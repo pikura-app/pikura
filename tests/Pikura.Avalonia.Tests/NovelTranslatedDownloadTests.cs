@@ -1,4 +1,5 @@
 using Pikura.Avalonia.Services;
+using Pikura.Avalonia.ViewModels;
 using Pikura.Core.Models;
 using Pikura.Core.Services;
 using Xunit;
@@ -44,4 +45,12 @@ public class NovelTranslatedDownloadTests
         var (_, rebuild) = NovelTranslation.PrepareContent("一行目\n二行目");
         Assert.Equal("one\n二行目", rebuild(["one", ""]));
     }
+
+    [Theory]
+    [InlineData(new[] { 3, 4, 5, 6, 7 }, "3–7")]
+    [InlineData(new[] { 8, 1, 3, 4, 5 }, "1, 3–5, 8")]
+    [InlineData(new[] { 2 }, "2")]
+    [InlineData(new[] { 1, 2, 4, 5 }, "1–2, 4–5")]
+    public void ChapterRange_CompressesRuns(int[] orders, string expected) =>
+        Assert.Equal(expected, NovelReaderViewModel.ChapterRange(orders));
 }

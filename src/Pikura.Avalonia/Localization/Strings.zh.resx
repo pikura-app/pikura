@@ -8297,4 +8297,7 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_ExportTranslatedTip" xml:space="preserve">
     <value>保存翻译成应用语言的正文，而不是原文。用 Hoshi 翻译整个系列可能需要较长时间。</value>
   </data>
+  <data name="Novel_ChapterRange" xml:space="preserve">
+    <value>第{0}章</value>
+  </data>
 </root>

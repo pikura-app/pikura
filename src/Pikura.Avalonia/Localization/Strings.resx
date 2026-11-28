@@ -8361,4 +8361,7 @@ Saved to: {3}</value>
   <data name="Novel_ExportTranslatedTip" xml:space="preserve">
     <value>Saves the text translated into the app language instead of the original. Hoshi can take a long time for a whole series.</value>
   </data>
+  <data name="Novel_ChapterRange" xml:space="preserve">
+    <value>ch. {0}</value>
+  </data>
 </root>

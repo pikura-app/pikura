@@ -436,8 +436,30 @@ public partial class NovelReaderViewModel : ObservableObject
     [RelayCommand] private void SelectAllSeries() { var all = SeriesItems.All(i => i.IsSelected); foreach (var i in SeriesItems) i.IsSelected = !all; }
 
     [RelayCommand] private Task DownloadChapterAsync() => Novel is { } n ? ExportAsync([n.Id], n.Title) : Task.CompletedTask;
-    [RelayCommand] private Task DownloadSelectedAsync() =>
-        ExportAsync(SeriesItems.Where(i => i.IsSelected).Select(i => i.Entry.Id).ToList(), Novel?.SeriesTitle ?? Title);
+    [RelayCommand]
+    private Task DownloadSelectedAsync()
+    {
+        var selected = SeriesItems.Where(i => i.IsSelected).ToList();
+        var name = Novel?.SeriesTitle ?? Title;
+        // Name a partial selection after its chapters, so it doesn't overwrite the whole-series file.
+        if (selected.Count < SeriesItems.Count)
+            name += $" ({LocalizationService.F("Novel_ChapterRange", ChapterRange(selected.Select(i => i.Entry.Order)))})";
+        return ExportAsync(selected.Select(i => i.Entry.Id).ToList(), name);
+    }
+
+    /// <summary>Chapter numbers as ranges, e.g. 1, 3–5, 8.</summary>
+    internal static string ChapterRange(IEnumerable<int> orders)
+    {
+        var sorted = orders.Distinct().Order().ToList();
+        var parts = new List<string>();
+        for (var i = 0; i < sorted.Count; i++)
+        {
+            var start = sorted[i];
+            while (i + 1 < sorted.Count && sorted[i + 1] == sorted[i] + 1) i++;
+            parts.Add(sorted[i] == start ? $"{start}" : $"{start}–{sorted[i]}");
+        }
+        return string.Join(", ", parts);
+    }
 
     [RelayCommand]
     private async Task DownloadSeriesAsync()
