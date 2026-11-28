@@ -143,6 +143,12 @@ public partial class DicView : UserControl
 
     private async void RenderArticle()
     {
+        try { await RenderArticleAsync(); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Dic: article render failed: {ex}"); }
+    }
+
+    private async System.Threading.Tasks.Task RenderArticleAsync()
+    {
         var renderId = ++_renderId;
         ArticleHost.Children.Clear();
         _headings.Clear();
