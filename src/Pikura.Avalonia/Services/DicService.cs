@@ -62,14 +62,16 @@ public sealed class DicService
         var web = _web;
         if (web is null) return false;
         await Dispatcher.UIThread.InvokeAsync(() => web.Navigate(new Uri(Origin + "/en/")));
-        // Requests only need the origin's document and cookies, not the page's images and scripts, so
-        // poll for the document instead of waiting for the page's load event.
+        // Requests only need the origin's document and cookies, so poll for the document rather than
+        // waiting for a fixed delay after the load event.
         // Cloudflare may show its "Just a moment" interstitial first and then reload.
         string? state = null;
         var until = DateTime.UtcNow + TimeSpan.FromSeconds(45);
         while (DateTime.UtcNow < until)
         {
-            state = await InvokeAsync(web, "location.host + '|' + document.readyState + '|' + document.title");
+            // Scripts can't run until the web view reports its first navigation.
+            try { state = await InvokeAsync(web, "location.host + '|' + document.readyState + '|' + document.title"); }
+            catch (InvalidOperationException) { state = null; }
             if (state is not null && state.StartsWith("dic.pixiv.net|", StringComparison.Ordinal)
                 && !state.StartsWith("dic.pixiv.net|loading", StringComparison.Ordinal)
                 && !state.Contains("Just a moment", StringComparison.OrdinalIgnoreCase))
