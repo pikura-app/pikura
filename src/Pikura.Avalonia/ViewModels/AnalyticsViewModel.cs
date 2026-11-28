@@ -307,7 +307,8 @@ public partial class AnalyticsViewModel : ViewModelBase
             events.Add(new ActivityEvent(v.ViewedAtUtc.ToLocalTime(), v.XRestrict >= 1 ? ActivityKind.ViewR18 : ActivityKind.View));
         foreach (var x in targets)
         {
-            var count = Math.Max(1, x.Target.DownloadedItems);
+            // A novel job's items are chapters fetched for one exported file.
+            var count = x.Target.Type == TargetType.Novel ? 1 : Math.Max(1, x.Target.DownloadedItems);
             for (var i = 0; i < count; i++) events.Add(new ActivityEvent(x.At, ActivityKind.Download));
         }
         var stats = ActivityStats.Compute(events, today);
@@ -324,7 +325,7 @@ public partial class AnalyticsViewModel : ViewModelBase
         };
         var downloaded = targets.Select(x => x.Target)
                 .Select(t => (Name: !string.IsNullOrWhiteSpace(t.UserName) ? t.UserName!.Trim() : t.Type == TargetType.Artist ? ArtistName(t.Name) : "",
-                    Items: Math.Max(1, t.DownloadedItems)))
+                    Items: t.Type == TargetType.Novel ? 1 : Math.Max(1, t.DownloadedItems)))
             .Where(t => t.Name.Length > 0)
             .GroupBy(t => t.Name).Select(g => (g.Key, g.Sum(t => t.Items)))
             .OrderByDescending(t => t.Item2).Take(8).ToList();
@@ -392,7 +393,7 @@ public partial class AnalyticsViewModel : ViewModelBase
             {
                 Name = name,
                 Count = count,
-                Percent = total > 0 ? pct : pct,
+                Percent = pct,
                 ValueText = value?.Invoke(count) ?? $"{N(count)}  ·  {Pct(pct)}",
                 IsTop = count == max && count > 0,
             });

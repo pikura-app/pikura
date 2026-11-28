@@ -125,11 +125,12 @@ public sealed class DicService
         }
     }
 
-    /// <summary>Loads a response into the cache in the background (e.g. the next page of a list).</summary>
-    public void PrefetchList(string path) => _ = GetAsync(path, ListTransform);
+    /// <summary>Loads a response into the cache in the background (e.g. the next page of a list).
+    /// Skipped when the request slots are nearly full, so prefetches never delay what the user opened.</summary>
+    public void PrefetchList(string path) { if (_slots.CurrentCount > 1) _ = GetAsync(path, ListTransform); }
 
     /// <summary>Loads an <c>/_api</c> response into the cache in the background.</summary>
-    public void PrefetchApi(string path) => _ = GetAsync("/_api" + path, null);
+    public void PrefetchApi(string path) { if (_slots.CurrentCount > 1) _ = GetAsync("/_api" + path, null); }
 
     private async Task<(int Status, string Body)> FetchAsync(string key, string path, string? transform)
     {

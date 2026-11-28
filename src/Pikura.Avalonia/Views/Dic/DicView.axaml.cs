@@ -56,8 +56,9 @@ public partial class DicView : UserControl
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(DicViewModel.Article) or nameof(DicViewModel.ArticleInfo))
-            Dispatcher.UIThread.Post(RenderArticle);
+        // Info arrives after the article, so it only refreshes its own line instead of re-rendering the article.
+        if (e.PropertyName == nameof(DicViewModel.Article)) Dispatcher.UIThread.Post(RenderArticle);
+        else if (e.PropertyName == nameof(DicViewModel.ArticleInfo)) Dispatcher.UIThread.Post(UpdateInfoLine);
     }
 
     private void OnJumpKeyDown(object? sender, KeyEventArgs e)
@@ -121,12 +122,31 @@ public partial class DicView : UserControl
     private IBrush Border2 => this.TryFindResource("Container2BorderBrush", ActualThemeVariant, out var b) && b is IBrush br ? br : Brushes.Gray;
 
     private int _renderId;
+    private TextBlock? _infoLine;
+
+    private void UpdateInfoLine()
+    {
+        if (_infoLine is null || _vm?.Article is not { } a) return;
+        var parts = new List<string>();
+        if (_vm.ArticleInfo is { } info)
+        {
+            void Add(string key, string label) { if (info.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number) parts.Add($"{label}: {v.GetInt64():N0}"); }
+            Add("articleViewCount", Tr("Dic_Views"));
+            Add("pixivWorkCount", Tr("Dic_Works"));
+            Add("checklistCount", Tr("Dic_Checklist"));
+        }
+        if (a.TryGetProperty("updatedAtTimestamp", out var ts) && ts.ValueKind == JsonValueKind.Number)
+            parts.Add($"{Tr("Dic_UpdatedAt")}: {DateTimeOffset.FromUnixTimeSeconds(ts.GetInt64()).ToLocalTime():yyyy-MM-dd}");
+        _infoLine.Text = string.Join("  ·  ", parts);
+        _infoLine.IsVisible = parts.Count > 0;
+    }
 
     private async void RenderArticle()
     {
         var renderId = ++_renderId;
         ArticleHost.Children.Clear();
         _headings.Clear();
+        _infoLine = null;
         if (_vm?.Article is not { } a) return;
 
         var lang = _vm.ArticleLang;
@@ -137,17 +157,9 @@ public partial class DicView : UserControl
         if (_vm.ArticleNote.Length > 0)
             ArticleHost.Children.Add(new Border { Background = Panel2, CornerRadius = new CornerRadius(4), Padding = new Thickness(8, 4), HorizontalAlignment = HorizontalAlignment.Left, Child = new TextBlock { Text = _vm.ArticleNote, FontSize = 12, TextWrapping = TextWrapping.Wrap } });
 
-        if (_vm.ArticleInfo is { } info)
-        {
-            var parts = new List<string>();
-            void Add(string key, string label) { if (info.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number) parts.Add($"{label}: {v.GetInt64():N0}"); }
-            Add("articleViewCount", Tr("Dic_Views"));
-            Add("pixivWorkCount", Tr("Dic_Works"));
-            Add("checklistCount", Tr("Dic_Checklist"));
-            if (a.TryGetProperty("updatedAtTimestamp", out var ts) && ts.ValueKind == JsonValueKind.Number)
-                parts.Add($"{Tr("Dic_UpdatedAt")}: {DateTimeOffset.FromUnixTimeSeconds(ts.GetInt64()).ToLocalTime():yyyy-MM-dd}");
-            ArticleHost.Children.Add(new TextBlock { Text = string.Join("  ·  ", parts), Foreground = Muted, FontSize = 11 });
-        }
+        _infoLine = new TextBlock { Foreground = Muted, FontSize = 11 };
+        ArticleHost.Children.Add(_infoLine);
+        UpdateInfoLine();
 
         var actions = new WrapPanel();
         var search = new Button { Content = Tr("Dic_SearchPixiv"), Margin = new Thickness(0, 4, 6, 4) };
@@ -221,7 +233,7 @@ public partial class DicView : UserControl
         var chunk = new List<JsonElement>();
         foreach (var n in nodes.EnumerateArray())
         {
-            if (chunk.Count >= 40 && Str(n, "tag") is "header" or "sub_header" || chunk.Count >= 120 && Str(n, "tag") == "p")
+            if ((chunk.Count >= 40 && Str(n, "tag") is "header" or "sub_header") || (chunk.Count >= 120 && Str(n, "tag") == "p"))
             {
                 yield return chunk;
                 chunk = new List<JsonElement>();
@@ -366,7 +378,7 @@ public partial class DicView : UserControl
     }
 
     private SelectableTextBlock NewParagraph() =>
-        new() { TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = 22, Inlines = new InlineCollection() };
+        new() { TextWrapping = TextWrapping.Wrap, FontSize = 14, LineSpacing = 6, Inlines = new InlineCollection() };
 
     private SelectableTextBlock Paragraph(JsonElement p, string lang)
     {

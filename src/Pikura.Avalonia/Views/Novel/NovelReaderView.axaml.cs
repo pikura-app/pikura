@@ -40,7 +40,7 @@ public partial class NovelReaderView : UserControl
     }
 
     private IBrush Muted => this.TryFindResource("DefaultForegroundBrushTertiary", ActualThemeVariant, out var b) && b is IBrush br ? br : Brushes.Gray;
-    private static readonly IBrush LinkBrush = new SolidColorBrush(Color.Parse("#4EA1F3"));
+    private IBrush LinkBrush => this.TryFindResource("DicLinkBrush", ActualThemeVariant, out var b) && b is IBrush br ? br : Brushes.DodgerBlue;
 
     private void Render()
     {
@@ -55,7 +55,7 @@ public partial class NovelReaderView : UserControl
                     PageHost.Children.Add(new SelectableTextBlock { Text = string.Concat(block.Spans.Select(s => s.Text)), FontSize = size + 4, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 4) });
                     break;
                 case NovelBlockKind.Text:
-                    var tb = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, FontSize = size, LineHeight = size * 1.8, Inlines = new InlineCollection() };
+                    var tb = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, FontSize = size, LineSpacing = size * 0.8, Inlines = new InlineCollection() };
                     foreach (var s in block.Spans)
                     {
                         if (s.Url is { } url)

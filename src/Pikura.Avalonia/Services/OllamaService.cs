@@ -326,11 +326,6 @@ public sealed class OllamaService : IDisposable, Pikura.Avalonia.Localization.IL
         return (await GetCapabilitiesAsync(model, ct)).Contains("tools");
     }
 
-    /// <summary>
-    /// Sends one user turn: [system] + budgeted history + new message, streams visible text,
-    /// executes tool calls (max 4 rounds), then commits the turn to history.
-    /// Replaces ChatAsync/ChatWithImageAsync.
-    /// </summary>
     /// <summary>One-off prompt with no chat history or tools (e.g. translation).</summary>
     public async Task<string> CompleteAsync(string systemPrompt, string userMessage, CancellationToken ct = default)
     {
@@ -359,6 +354,11 @@ public sealed class OllamaService : IDisposable, Pikura.Avalonia.Localization.IL
         return StripThink(sb.ToString()).Trim();
     }
 
+    /// <summary>
+    /// Sends one user turn: [system] + budgeted history + new message, streams visible text,
+    /// executes tool calls (max 4 rounds), then commits the turn to history.
+    /// Replaces ChatAsync/ChatWithImageAsync.
+    /// </summary>
     public async IAsyncEnumerable<string> SendAsync(
         string userMessage,
         byte[]? image,
