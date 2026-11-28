@@ -1,3 +1,24 @@
+## Pikura 2.7.0
+
+Novels, pixiv Encyclopedia and a new Analytics page.
+
+### New
+
+- **Novels** — Rankings › Novels shows the daily, weekly and other novel rankings, including R-18. Novels open as tabs in the same viewer as artworks, with pages, Series, Comments, Like, Bookmark, Favorite and Save for later. Click a tag to search for novels with it.
+- **Novel downloads** — download a chapter, selected chapters or a whole series as TXT, EPUB, PDF or DOCX. Each download is a job in Jobs.
+- **Novel translation** — Translate turns the current page into the app's language with Google Translate or Hoshi, keeping paragraphs and spacing.
+- **Dic** — browse pixiv Encyclopedia inside Pikura: popular, new and updated articles, categories, search, rankings, English and Japanese, saved articles and history.
+- **Analytics** — totals, streaks, activity over time, time of day and weekday charts, and top artists, tags and downloads. Pick a period for the whole page or for each section, and see artworks, articles and novels separately.
+- **Dragon Ball Super theme** — the Dragon Ball theme is now Dragon Ball Super and adds Super Saiyan Blue Goku and Vegeta, Ultra Instinct Goku, Beast Gohan, Broly, Beerus and Whis, each with its own colors, motif sprite and aura effect.
+- **Tab menu** — right-click a viewer tab to close it, close the other tabs or close the tabs to its right.
+
+### Improvements
+
+- **Dic speed** — pages and articles load in parallel and are kept for 10 minutes, the next page loads in the background, and long articles appear a section at a time.
+- **Themes** — open dropdowns and menus follow the current theme.
+
+---
+
 ## Pikura 2.6.9
 
 Smoother themes, fullscreen Load more that keeps your place, and Library card fixes.

@@ -408,12 +408,14 @@ public partial class InlineArtworkViewer : UserControl
         if (_subscribedVm != null)
         {
             _subscribedVm.PropertyChanged -= OnVmPropertyChanged;
+            _subscribedVm.NovelFullscreenRequested -= OnNovelFullscreenRequested;
             _subscribedVm.ViewerTabs.CollectionChanged -= OnViewerTabsCollectionChanged;
             _subscribedVm = null;
         }
 
         if (VM is not { } vm) return;
         vm.PropertyChanged += OnVmPropertyChanged;
+        vm.NovelFullscreenRequested += OnNovelFullscreenRequested;
         vm.ViewerTabs.CollectionChanged += OnViewerTabsCollectionChanged;
         _subscribedVm = vm;
 
@@ -527,6 +529,24 @@ public partial class InlineArtworkViewer : UserControl
             var gallery = new MenuItem { Header = Pikura.Avalonia.Localization.LocalizationService.Instance["Search_OpenArtistGallery"] };
             gallery.Click += (_, _) => NavigateToArtistGallery(tabCard.UserId, tabCard.Id);
             menu.Items.Add(gallery);
+        }
+        var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
+        var index = VM.ViewerTabs.IndexOf(tab);
+        menu.Items.Add(new Separator());
+        var close = new MenuItem { Header = loc["Viewer_CloseThisTab"] };
+        close.Click += (_, _) => VM.CloseViewerTabCommand.Execute(tab);
+        menu.Items.Add(close);
+        if (VM.ViewerTabs.Count > 1)
+        {
+            var others = new MenuItem { Header = loc["Viewer_CloseOtherTabs"] };
+            others.Click += (_, _) => VM.CloseOtherViewerTabs(tab);
+            menu.Items.Add(others);
+        }
+        if (index >= 0 && index < VM.ViewerTabs.Count - 1)
+        {
+            var right = new MenuItem { Header = loc["Viewer_CloseTabsToRight"] };
+            right.Click += (_, _) => VM.CloseViewerTabsToRight(tab);
+            menu.Items.Add(right);
         }
         menu.Open(border);
         e.Handled = true;
@@ -1949,10 +1969,28 @@ if (result != null && presetWindow.DownloadClicked)
         await viewer.ShowDialog(window);
     }
 
+    private void OnNovelFullscreenRequested(object? sender, string novelId)
+    {
+        if (!IsEffectivelyVisible || TopLevel.GetTopLevel(this) == null) return;
+        OpenNovelFullscreen();
+    }
+
+    private void OpenNovelFullscreen()
+    {
+        if (VM?.SelectedNovel is not { } reader || TopLevel.GetTopLevel(this) is not Window owner) return;
+        _ = new Pikura.Avalonia.Views.Novel.NovelFullscreenWindow(reader).ShowDialog(owner);
+    }
+
     private async void OnFullscreen(object? sender, RoutedEventArgs e)
     {
         var window = TopLevel.GetTopLevel(this) as Window;
         if (window == null || VM == null) return;
+
+        if (VM.SelectedViewerTab is { IsNovel: true })
+        {
+            OpenNovelFullscreen();
+            return;
+        }
 
         if (VM.IsCollageGridVisible && VM.CollageItems is { Count: > 0 } collageItems)
         {
@@ -2306,6 +2344,9 @@ if (result != null && presetWindow.DownloadClicked)
 
     /// <summary>Opens <paramref name="userId"/>'s gallery with the artist selected, then scrolls to
     /// <paramref name="artworkId"/> (default: the artwork on screen).</summary>
+    /// <summary>Opens an artist's gallery (used by novel tabs for the author).</summary>
+    public void OpenArtist(string userId) => NavigateToArtistGallery(userId, "");
+
     private async void NavigateToArtistGallery(string userId, string? artworkId = null)
     {
         var galleryVm = AppServices.Get<GalleryViewModel>();
