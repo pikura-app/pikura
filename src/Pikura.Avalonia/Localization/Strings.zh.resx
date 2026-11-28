@@ -8291,4 +8291,10 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="WhatsNew27_Fixes_Description" xml:space="preserve">
     <value>全屏中原图打开更快，大型图库和画廊加载更流畅，更新在安装前会经过校验。已下载的更新只显示一个横幅，包含发行说明和“安装并重启”。</value>
   </data>
+  <data name="Novel_ExportTranslated" xml:space="preserve">
+    <value>翻译后的文本（{0}）</value>
+  </data>
+  <data name="Novel_ExportTranslatedTip" xml:space="preserve">
+    <value>保存翻译成应用语言的正文，而不是原文。用 Hoshi 翻译整个系列可能需要较长时间。</value>
+  </data>
 </root>

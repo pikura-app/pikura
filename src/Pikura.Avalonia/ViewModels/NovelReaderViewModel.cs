@@ -63,6 +63,8 @@ public partial class NovelReaderViewModel : ObservableObject
     [ObservableProperty] private bool _exportEpub = true;
     [ObservableProperty] private bool _exportPdf;
     [ObservableProperty] private bool _exportDocx;
+    [ObservableProperty] private bool _exportTranslated;
+    public string ExportTranslatedLabel => LocalizationService.F("Novel_ExportTranslated", TranslatorName);
     public int SelectedChapterCount => SeriesItems.Count(i => i.IsSelected);
     public string SelectedCountLabel => LocalizationService.F("Novel_SelectedN", SelectedChapterCount);
     public bool HasSelectedChapters => SelectedChapterCount > 0;
@@ -210,6 +212,7 @@ public partial class NovelReaderViewModel : ObservableObject
         OnPropertyChanged(nameof(UseGoogle));
         OnPropertyChanged(nameof(UseHoshi));
         OnPropertyChanged(nameof(TranslatorName));
+        OnPropertyChanged(nameof(ExportTranslatedLabel));
         PageContentChanged();
     }
 
@@ -460,11 +463,13 @@ public partial class NovelReaderViewModel : ObservableObject
             if (ExportDocx) formats.Add(NovelExportFormat.Docx);
             if (formats.Count == 0) formats.Add(NovelExportFormat.Epub);
             var name = ids.Count == 1 && Novel is { } n && ids[0] == n.Id ? n.Title : title;
+            var translator = ExportTranslated ? Translator : null;
+            var language = ExportTranslated ? TargetLanguage : null;
             foreach (var format in formats)
             {
                 var target = new DownloadTarget
                 {
-                    TargetId = DownloadCoordinator.NovelTargetId(format, ids),
+                    TargetId = DownloadCoordinator.NovelTargetId(format, ids, translator, language),
                     Name = name,
                     UserName = Novel?.UserName,
                     UserId = Novel?.UserId,
@@ -472,7 +477,7 @@ public partial class NovelReaderViewModel : ObservableObject
                     Type = TargetType.Novel,
                 };
                 var job = await coordinator.CreateJobAsync(DownloadJobType.ImageId,
-                    $"{name} ({format.ToString().ToUpperInvariant()})", [target],
+                    $"{name} ({format.ToString().ToUpperInvariant()}{(language is null ? "" : ", " + language)})", [target],
                     new SettingsOverride { UseGlobalSettings = true }, startImmediately: true);
                 coordinator.SubscribeToProgress(job.Id, new Progress<JobProgress>(p =>
                 {

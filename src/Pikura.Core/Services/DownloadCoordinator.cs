@@ -112,6 +112,10 @@ public sealed class DownloadCoordinator : IDisposable
     }
 
     private readonly PixivClient _client;
+
+    /// <summary>Translates a chapter for translated novel downloads: (chapter, translator, language, ct).
+    /// Set by the UI layer, which owns the translators.</summary>
+    public Func<NovelText, string, string, CancellationToken, Task<NovelText>>? NovelTranslator { get; set; }
     private readonly PixivDownloadService _downloadService;
     private readonly SettingsService _settingsService;
     private readonly DownloadJobRepository _jobRepository;
@@ -1331,13 +1335,17 @@ public sealed class DownloadCoordinator : IDisposable
         DownloadTarget target, CancellationToken ct, Action<string>? onOutputFolder)
     {
         var (format, ids) = ParseNovelTargetId(target.TargetId);
+        var (translator, language) = ParseNovelTranslation(target.TargetId);
         if (ids.Count == 0) return (0, 0);
+        if (translator is not null && NovelTranslator is null)
+            throw new InvalidOperationException("Novel translation is not available.");
         var chapters = new List<NovelText>();
         for (var i = 0; i < ids.Count; i++)
         {
             ct.ThrowIfCancellationRequested();
             var c = await _client.GetNovelTextAsync(ids[i], ct);
-            if (c is { Content.Length: > 0 }) chapters.Add(c);
+            if (c is { Content.Length: > 0 })
+                chapters.Add(translator is not null ? await NovelTranslator!(c, translator, language!, ct) : c);
             target.DownloadedItems = chapters.Count;
             if (i < ids.Count - 1) await Task.Delay(400, ct);
         }
@@ -1345,19 +1353,33 @@ public sealed class DownloadCoordinator : IDisposable
         var author = chapters[0].UserName;
         var title = chapters.Count == 1 ? chapters[0].Title : (target.Name.Length > 0 ? target.Name : chapters[0].Title);
         var dir = Path.Combine(_settingsService.Current.DownloadRoot, "Novels", NovelExporter.SafeFileName(author));
-        var path = Path.Combine(dir, NovelExporter.SafeFileName(title) + NovelExporter.Extension(format));
+        var fileName = translator is not null ? $"{title} [{language}]" : title;
+        var path = Path.Combine(dir, NovelExporter.SafeFileName(fileName) + NovelExporter.Extension(format));
         await Task.Run(() => NovelExporter.Export(chapters, title, author, format, path), ct);
         onOutputFolder?.Invoke(dir);
         return (1, 1);
     }
 
-    public static string NovelTargetId(NovelExportFormat format, IEnumerable<string> ids) =>
-        format.ToString().ToUpperInvariant() + ":" + string.Join(",", ids);
+    /// <summary><c>"FORMAT:id,id"</c>, or <c>"FORMAT+translator.lang:id,id"</c> for a translated download.</summary>
+    public static string NovelTargetId(NovelExportFormat format, IEnumerable<string> ids, string? translator = null, string? language = null) =>
+        format.ToString().ToUpperInvariant()
+        + (translator is { Length: > 0 } && language is { Length: > 0 } ? $"+{translator}.{language}" : "")
+        + ":" + string.Join(",", ids);
+
+    public static (string? Translator, string? Language) ParseNovelTranslation(string targetId)
+    {
+        var colon = targetId.IndexOf(':');
+        var plus = targetId.IndexOf('+');
+        if (plus < 0 || colon < 0 || plus > colon) return (null, null);
+        var spec = targetId[(plus + 1)..colon].Split('.', 2);
+        return spec.Length == 2 && spec[0].Length > 0 && spec[1].Length > 0 ? (spec[0], spec[1]) : (null, null);
+    }
 
     public static (NovelExportFormat Format, List<string> Ids) ParseNovelTargetId(string targetId)
     {
         var colon = targetId.IndexOf(':');
-        var format = colon > 0 && Enum.TryParse<NovelExportFormat>(targetId[..colon], true, out var f) ? f : NovelExportFormat.Epub;
+        var head = colon > 0 ? targetId[..colon].Split('+')[0] : "";
+        var format = Enum.TryParse<NovelExportFormat>(head, true, out var f) ? f : NovelExportFormat.Epub;
         var ids = targetId[(colon + 1)..].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Where(id => id.All(char.IsAsciiDigit)).ToList();
         return (format, ids);

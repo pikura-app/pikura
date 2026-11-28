@@ -85,6 +85,8 @@
                                     <CheckBox Content="PDF" IsChecked="{Binding ExportPdf}" Margin="0,0,10,0"/>
                                     <CheckBox Content="DOCX" IsChecked="{Binding ExportDocx}"/>
                                 </WrapPanel>
+                                <CheckBox Content="{Binding ExportTranslatedLabel}" IsChecked="{Binding ExportTranslated}"
+                                          ToolTip.Tip="{loc:Tr Novel_ExportTranslatedTip}"/>
                                 <Button Content="{loc:Tr Novel_DownloadChapter}" HorizontalAlignment="Stretch" Command="{Binding DownloadChapterCommand}"/>
                                 <Button Content="{loc:Tr Novel_DownloadSeries}" HorizontalAlignment="Stretch" Command="{Binding DownloadSeriesCommand}" IsVisible="{Binding HasSeries}"/>
                             </StackPanel>
@@ -209,6 +211,8 @@
                                         <CheckBox Content="PDF" IsChecked="{Binding ExportPdf}" Margin="0,0,10,0"/>
                                         <CheckBox Content="DOCX" IsChecked="{Binding ExportDocx}"/>
                                     </WrapPanel>
+                                    <CheckBox Content="{Binding ExportTranslatedLabel}" IsChecked="{Binding ExportTranslated}"
+                                              ToolTip.Tip="{loc:Tr Novel_ExportTranslatedTip}"/>
                                     <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding DownloadSelectedCommand}">
                                         <TextBlock Text="{Binding SelectedCountLabel, StringFormat='↓ {0}'}"/>
                                     </Button>

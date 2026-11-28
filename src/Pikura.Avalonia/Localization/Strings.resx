@@ -8355,4 +8355,10 @@ Saved to: {3}</value>
   <data name="WhatsNew27_Fixes_Description" xml:space="preserve">
     <value>Full-quality images open faster in fullscreen, large Library and Gallery collections load smoothly, update downloads are verified before install, and a downloaded update shows a single banner with release notes and Install &amp; Restart.</value>
   </data>
+  <data name="Novel_ExportTranslated" xml:space="preserve">
+    <value>Translated text ({0})</value>
+  </data>
+  <data name="Novel_ExportTranslatedTip" xml:space="preserve">
+    <value>Saves the text translated into the app language instead of the original. Hoshi can take a long time for a whole series.</value>
+  </data>
 </root>
