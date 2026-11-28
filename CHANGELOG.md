@@ -2,6 +2,12 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.7.1]
+
+### Added
+
+- Anime themes `GokuGod` and `VegetaGod` (Super Saiyan God) in the Dragon Ball Super group; "Dragon Ball Super (all)" includes their effects.
+
 ## [2.7.0]
 
 ### Added
