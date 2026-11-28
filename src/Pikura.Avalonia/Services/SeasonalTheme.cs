@@ -702,6 +702,20 @@ public static class SeasonalSprites
     public static readonly PixelSprite BuuCloud = Cloud with { Palette = new Dictionary<char, string> { ['o'] = "#B04A80", ['c'] = "#F59AC8", ['w'] = "#FFE0F0" } };
 
     public static readonly PixelSprite KrillinOrb = Orb with { Palette = new Dictionary<char, string> { ['o'] = "#B05A10", ['O'] = "#F5A030", ['h'] = "#FFE0A0", ['R'] = "#F5A030" } };
+
+    public static readonly PixelSprite BlueAuraFlame = Flame with { Palette = new Dictionary<char, string> { ['R'] = "#1A5AC8", ['O'] = "#3AA8F0", ['Y'] = "#B8ECFF" } };
+
+    public static readonly PixelSprite InstinctFlame = Flame with { Palette = new Dictionary<char, string> { ['R'] = "#6A7A9A", ['O'] = "#B8C4DC", ['Y'] = "#F4F8FF" } };
+
+    public static readonly PixelSprite VegetaBlueGem = Gem with { Palette = new Dictionary<char, string> { ['o'] = "#0E3A7A", ['D'] = "#2E9AF0", ['d'] = "#C4ECFF" } };
+
+    public static readonly PixelSprite BeastBolt = Bolt with { Palette = new Dictionary<char, string> { ['o'] = "#7A1A20", ['Y'] = "#D8DCE8", ['y'] = "#FFFFFF" } };
+
+    public static readonly PixelSprite BrolyFlame = Flame with { Palette = new Dictionary<char, string> { ['R'] = "#1A7A34", ['O'] = "#46D06A", ['Y'] = "#C8FFB0" } };
+
+    public static readonly PixelSprite BeerusOrb = Orb with { Palette = new Dictionary<char, string> { ['o'] = "#3A1A5A", ['O'] = "#8A5AC8", ['h'] = "#E0C8FA", ['R'] = "#F2C94C" } };
+
+    public static readonly PixelSprite WhisSpiral = Spiral with { Palette = new Dictionary<char, string> { ['S'] = "#6ED0E0" } };
 }
 
 /// <summary>Optional season and holiday theming. Each is "Off", "Auto" (follows the calendar) or
@@ -709,7 +723,7 @@ public static class SeasonalSprites
 public static class SeasonalTheme
 {
     public static readonly string[] SeasonOptions = ["Off", "Auto", "Spring", "Summer", "Fall", "Winter"];
-    public static readonly string[] AnimeOptions = ["Off", "Miku", "Quintuplets", "Ichika", "Nino", "MikuNakano", "Yotsuba", "Itsuki", "DemonSlayer", "Tanjiro", "Nezuko", "Zenitsu", "Inosuke", "Kanao", "Giyu", "Shinobu", "Rengoku", "Tengen", "Mitsuri", "Muichiro", "Gyomei", "Sanemi", "Obanai", "JJK", "Yuji", "Megumi", "Nobara", "Gojo", "Maki", "Inumaki", "Panda", "Yuta", "Sukuna", "Naruto", "NarutoUzumaki", "Sasuke", "SakuraHaruno", "Kakashi", "Itachi", "Hinata", "Gaara", "Shikamaru", "Jiraiya", "OnePiece", "Luffy", "Zoro", "Nami", "Usopp", "Sanji", "Chopper", "Robin", "Franky", "Brook", "Jinbe", "Ace", "Shanks", "DBZ", "Goku", "Vegeta", "Gohan", "Piccolo", "Trunks", "Frieza", "Cell", "Buu", "Bulma", "Krillin"];
+    public static readonly string[] AnimeOptions = ["Off", "Miku", "Quintuplets", "Ichika", "Nino", "MikuNakano", "Yotsuba", "Itsuki", "DemonSlayer", "Tanjiro", "Nezuko", "Zenitsu", "Inosuke", "Kanao", "Giyu", "Shinobu", "Rengoku", "Tengen", "Mitsuri", "Muichiro", "Gyomei", "Sanemi", "Obanai", "JJK", "Yuji", "Megumi", "Nobara", "Gojo", "Maki", "Inumaki", "Panda", "Yuta", "Sukuna", "Naruto", "NarutoUzumaki", "Sasuke", "SakuraHaruno", "Kakashi", "Itachi", "Hinata", "Gaara", "Shikamaru", "Jiraiya", "OnePiece", "Luffy", "Zoro", "Nami", "Usopp", "Sanji", "Chopper", "Robin", "Franky", "Brook", "Jinbe", "Ace", "Shanks", "DBZ", "Goku", "Vegeta", "Gohan", "Piccolo", "Trunks", "Frieza", "Cell", "Buu", "Bulma", "Krillin", "GokuBlue", "GokuUI", "VegetaBlue", "BeastGohan", "Broly", "Beerus", "Whis"];
     public static readonly string[] HolidayOptions = ["Off", "Auto", "NewYear", "Valentines", "Halloween", "Thanksgiving", "Christmas"];
 
     private static readonly Dictionary<string, SeasonalOccasion> Occasions = new()
@@ -908,10 +922,10 @@ public static class SeasonalTheme
         ["Shanks"] = new("Shanks", "Red", "🍶", ["#2E1012", "#3A1418", "#1A1A1E"], ["#F0CCCE", "#F8E0E2", "#DCDCE0"],
             ["⚡", "🍶", "🗡️"], 0.6, 0.6,
             ["🍶", "👒", "🗡️", "☠️"], SeasonalSprites.ShanksKatana, "Lightning:#FF4040"),
-        // Dragon Ball Z: each character's colors and motifs; "DBZ" mixes the cast.
+        // Dragon Ball Super: each character's colors and motifs; "DBZ" (kept for saved settings) mixes the cast.
         ["DBZ"] = new("DBZ", "Orange", "🐉", ["#2E1E0E", "#3A2612", "#142438"], ["#F8DEC0", "#FCECDA", "#CCDDF2"],
             ["🐉", "⭐", "💥", "☁️"], 0.6, 0.6,
-            ["🐉", "⭐", "☁️", "💥"], SeasonalSprites.Orb, "Random:DragonBalls|Embers:#FFD84A,DragonBalls|Embers:#7FA8FF|Lightning:#FFE070|Sparkles:#F0E070|Wind:#D0C8F0|Sparkles:#D080FF|Embers:#9AE08A|Mist:#FFB0D8|Sparkles:#7FE0E0|Ripples:#FFE080"),
+            ["🐉", "⭐", "☁️", "💥"], SeasonalSprites.Orb, "Random:DragonBalls|Embers:#FFD84A,DragonBalls|Embers:#7FA8FF|Lightning:#FFE070|Sparkles:#F0E070|Wind:#D0C8F0|Sparkles:#D080FF|Embers:#9AE08A|Mist:#FFB0D8|Sparkles:#7FE0E0|Ripples:#FFE080|Embers:#4FC8FF,Sparkles:#B8ECFF|Mist:#C8D4E8,Sparkles:#F4F8FF|Embers:#3FA0FF,Lightning:#80D0FF|Lightning:#F04848,Embers:#E8E8F0|Embers:#5AF07A,Lightning:#7CFF9A|Sparkles:#C090FF,Mist:#8A60C0|Ripples:#8FE0E8,Sparkles:#D0F0FF"),
         ["Goku"] = new("Goku", "Orange", "🥋", ["#341E0C", "#40260E", "#14243A"], ["#F8D8B4", "#FCE8D4", "#CCDCF2"],
             ["🐉", "💥", "⭐", "☁️"], 0.6, 0.6,
             ["🐉", "🥋", "☁️", "🍖"], SeasonalSprites.Orb, "Embers:#FFD84A,DragonBalls"),
@@ -942,6 +956,27 @@ public static class SeasonalTheme
         ["Krillin"] = new("Krillin", "Orange", "💿", ["#2E1E10", "#3A2614", "#1A2436"], ["#F4DEC6", "#FAEADC", "#D4DEEE"],
             ["💿", "✨", "⭐"], 0.6, 0.6,
             ["💿", "🥋", "🐢", "⭐"], SeasonalSprites.KrillinOrb, "Ripples:#FFE080"),
+        ["GokuBlue"] = new("GokuBlue", "Blue", "💙", ["#0E1E3A", "#122646", "#341E0C"], ["#CCE4F8", "#E0F0FC", "#F8DCC0"],
+            ["💙", "✨", "💥"], 0.6, 0.6,
+            ["💙", "🥋", "💥", "⭐"], SeasonalSprites.BlueAuraFlame, "Embers:#4FC8FF,Sparkles:#B8ECFF"),
+        ["GokuUI"] = new("GokuUI", "Teal", "🤍", ["#141A26", "#1A2230", "#22283A"], ["#E0E6F0", "#EEF2F8", "#D8E0EE"],
+            ["✨", "🤍", "💫"], 0.4, 0.4,
+            ["🤍", "🥋", "💫", "✨"], SeasonalSprites.InstinctFlame, "Mist:#C8D4E8,Sparkles:#F4F8FF,Wind:#B8C8E0"),
+        ["VegetaBlue"] = new("VegetaBlue", "Blue", "👑", ["#0C1C3A", "#102448", "#2E2A14"], ["#C8E0F8", "#DEEEFC", "#F0E8C8"],
+            ["💙", "👑", "⚡"], 0.6, 0.6,
+            ["👑", "💙", "🥊", "⚡"], SeasonalSprites.VegetaBlueGem, "Embers:#3FA0FF,Lightning:#80D0FF"),
+        ["BeastGohan"] = new("BeastGohan", "Red", "🔥", ["#1E1A24", "#26202E", "#3A1418"], ["#E4E2EC", "#F0EEF6", "#F0CCCE"],
+            ["⚡", "🔥", "✨"], 0.6, 0.6,
+            ["⚡", "📚", "🔥", "💥"], SeasonalSprites.BeastBolt, "Lightning:#F04848,Embers:#E8E8F0"),
+        ["Broly"] = new("Broly", "Green", "💚", ["#0E2A16", "#12341C", "#2A2A14"], ["#CCEED4", "#E0F6E4", "#F0EAC8"],
+            ["💚", "💥", "⚡"], 0.7, 0.7,
+            ["💚", "💥", "⚡", "🪨"], SeasonalSprites.BrolyFlame, "Embers:#5AF07A,Lightning:#7CFF9A"),
+        ["Beerus"] = new("Beerus", "Purple", "🐱", ["#1E1430", "#261A3C", "#2E2610"], ["#E0D4F2", "#ECE4F8", "#F4ECC8"],
+            ["🟣", "✨", "🍮"], 0.5, 0.5,
+            ["🐱", "🟣", "🍮", "🍜"], SeasonalSprites.BeerusOrb, "Sparkles:#C090FF,Mist:#8A60C0"),
+        ["Whis"] = new("Whis", "Teal", "🪄", ["#0E2630", "#12303A", "#1E1E34"], ["#CCEAF0", "#E0F4F8", "#DCDCF2"],
+            ["✨", "🪄", "💫"], 0.5, 0.5,
+            ["🪄", "🍰", "💫", "✨"], SeasonalSprites.WhisSpiral, "Ripples:#8FE0E8,Sparkles:#D0F0FF"),
         ["Christmas"] = new("Christmas", "Red", "🎄", ["#12301E", "#163A26", "#5A2026"], ["#CFE8D2", "#E4F2E5", "#F0C8C4"],
             ["❄️", "🎄", "🎁", "⭐", "🔔", "⛄"], 0.4, 0.4,
             ["🎄", "🎁", "⛄", "🕯️", "🍬", "⭐"]),

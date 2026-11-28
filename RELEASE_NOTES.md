@@ -9,6 +9,7 @@ Novels, pixiv Encyclopedia and a new Analytics page.
 - **Novel translation** — Translate turns the current page into the app's language with Google Translate or Hoshi, keeping paragraphs and spacing.
 - **Dic** — browse pixiv Encyclopedia inside Pikura: popular, new and updated articles, categories, search, rankings, English and Japanese, saved articles and history.
 - **Analytics** — totals, streaks, activity over time, time of day and weekday charts, and top artists, tags and downloads. Pick a period for the whole page or for each section, and see artworks, articles and novels separately.
+- **Dragon Ball Super theme** — the Dragon Ball theme is now Dragon Ball Super and adds Super Saiyan Blue Goku and Vegeta, Ultra Instinct Goku, Beast Gohan, Broly, Beerus and Whis, each with its own colors, motif sprite and aura effect.
 - **Tab menu** — right-click a viewer tab to close it, close the other tabs or close the tabs to its right.
 
 ### Improvements

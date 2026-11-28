@@ -12,6 +12,7 @@ All notable changes to Pikura are documented in this file.
 - Novel translation (`NovelTranslation`) with Google or Hoshi into the app language, preserving blank lines and indentation.
 - Dic tab for pixiv Encyclopedia via a hidden `NativeWebView` (`DicService`): lists, categories, search, rankings, articles, EN/JA, Saved and History, Pixivision-style paging.
 - Analytics dashboard: totals, streaks, activity over time, time of day, weekday, top lists, per-section periods and a novels metric.
+- Anime theme `DBZ` is labelled Dragon Ball Super and adds `GokuBlue`, `GokuUI`, `VegetaBlue`, `BeastGohan`, `Broly`, `Beerus` and `Whis`.
 - Viewer tab menu: Close tab, Close other tabs, Close tabs to the right.
 
 ### Changed

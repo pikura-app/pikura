@@ -7644,10 +7644,10 @@ https://www.pixiv.net/en/artworks/12345678
     <value>샹크스</value>
   </data>
   <data name="Settings_Seasonal_DBZGroup" xml:space="preserve">
-    <value>드래곤볼 Z</value>
+    <value>드래곤볼 슈퍼</value>
   </data>
   <data name="Settings_Seasonal_DBZ" xml:space="preserve">
-    <value>드래곤볼 Z (모두)</value>
+    <value>드래곤볼 슈퍼 (모두)</value>
   </data>
   <data name="Settings_Seasonal_Goku" xml:space="preserve">
     <value>손오공</value>
@@ -7678,6 +7678,27 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_Seasonal_Krillin" xml:space="preserve">
     <value>크리링</value>
+  </data>
+  <data name="Settings_Seasonal_GokuBlue" xml:space="preserve">
+    <value>손오공 (초사이어인 블루)</value>
+  </data>
+  <data name="Settings_Seasonal_GokuUI" xml:space="preserve">
+    <value>손오공 (자재극의)</value>
+  </data>
+  <data name="Settings_Seasonal_VegetaBlue" xml:space="preserve">
+    <value>베지터 (초사이어인 블루)</value>
+  </data>
+  <data name="Settings_Seasonal_BeastGohan" xml:space="preserve">
+    <value>손오반 (비스트)</value>
+  </data>
+  <data name="Settings_Seasonal_Broly" xml:space="preserve">
+    <value>브로리</value>
+  </data>
+  <data name="Settings_Seasonal_Beerus" xml:space="preserve">
+    <value>비루스</value>
+  </data>
+  <data name="Settings_Seasonal_Whis" xml:space="preserve">
+    <value>위스</value>
   </data>
   <data name="Settings_ThemeColorsFrom" xml:space="preserve">
     <value>색상 기준</value>

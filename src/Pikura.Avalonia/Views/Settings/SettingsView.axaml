@@ -264,6 +264,14 @@
                                                     <MenuItem Header="{loc:Tr Settings_Seasonal_Buu}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Buu"/>
                                                     <MenuItem Header="{loc:Tr Settings_Seasonal_Bulma}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Bulma"/>
                                                     <MenuItem Header="{loc:Tr Settings_Seasonal_Krillin}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Krillin"/>
+                                                    <Separator/>
+                                                    <MenuItem Header="{loc:Tr Settings_Seasonal_GokuBlue}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="GokuBlue"/>
+                                                    <MenuItem Header="{loc:Tr Settings_Seasonal_GokuUI}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="GokuUI"/>
+                                                    <MenuItem Header="{loc:Tr Settings_Seasonal_VegetaBlue}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="VegetaBlue"/>
+                                                    <MenuItem Header="{loc:Tr Settings_Seasonal_BeastGohan}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="BeastGohan"/>
+                                                    <MenuItem Header="{loc:Tr Settings_Seasonal_Broly}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Broly"/>
+                                                    <MenuItem Header="{loc:Tr Settings_Seasonal_Beerus}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Beerus"/>
+                                                    <MenuItem Header="{loc:Tr Settings_Seasonal_Whis}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Whis"/>
                                                 </MenuItem>
                                             </MenuFlyout>
                                         </Button.Flyout>
