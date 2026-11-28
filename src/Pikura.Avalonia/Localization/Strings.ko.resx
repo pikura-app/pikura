@@ -8228,4 +8228,67 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_ByMonth" xml:space="preserve">
     <value>월별</value>
   </data>
+  <data name="WhatsNew27_Intro" xml:space="preserve">
+    <value>Pikura 2.7</value>
+  </data>
+  <data name="WhatsNew27_Intro_Subtitle" xml:space="preserve">
+    <value>이번 업데이트의 새로운 기능</value>
+  </data>
+  <data name="WhatsNew27_Intro_Description" xml:space="preserve">
+    <value>Pikura 2.7에서는 소설, 픽시브 백과사전, 새로운 분석 페이지, 그리고 앱 전체를 꾸미는 계절·기념일·애니메이션 테마가 추가되었습니다.</value>
+  </data>
+  <data name="WhatsNew27_Themes" xml:space="preserve">
+    <value>계절·기념일·애니메이션 테마</value>
+  </data>
+  <data name="WhatsNew27_Themes_Subtitle" xml:space="preserve">
+    <value>설정 › 모양</value>
+  </data>
+  <data name="WhatsNew27_Themes_Description" xml:space="preserve">
+    <value>계절, 기념일, 애니메이션 테마를 고르거나 여러 개를 함께 사용할 수 있습니다. 라이트/다크 모드에 맞춰 앱 색상이 바뀌고, 떨어지는 장식, 모서리 풍경, 모티프 스프라이트, 번개·불씨·안개 같은 효과가 더해집니다. 장식은 버튼, 텍스트, 작품을 피하고 창이 숨겨지면 멈춥니다. 드래곤볼 슈퍼에는 초사이어인 블루·갓, 울트라 인스팅트, 비스트 오반, 브로리, 비루스, 위스가 포함됩니다. pixiv 효과 태그가 있는 작품은 뷰어에서 해당 효과가 표시됩니다.</value>
+  </data>
+  <data name="WhatsNew27_Novels" xml:space="preserve">
+    <value>소설</value>
+  </data>
+  <data name="WhatsNew27_Novels_Subtitle" xml:space="preserve">
+    <value>랭킹 › 소설</value>
+  </data>
+  <data name="WhatsNew27_Novels_Description" xml:space="preserve">
+    <value>일간, 주간 등 소설 랭킹을 R-18을 포함해 볼 수 있습니다. 소설은 작품과 같은 뷰어의 탭으로 열리며 시리즈, 댓글, 좋아요, 북마크, 즐겨찾기, 나중에 보기를 지원합니다. Google 또는 Hoshi로 페이지를 앱 언어로 번역하고, 챕터·선택한 챕터·시리즈 전체를 TXT, EPUB, PDF, DOCX로 다운로드할 수 있습니다.</value>
+  </data>
+  <data name="WhatsNew27_Dic" xml:space="preserve">
+    <value>픽시브 백과사전</value>
+  </data>
+  <data name="WhatsNew27_Dic_Subtitle" xml:space="preserve">
+    <value>Dic 탭</value>
+  </data>
+  <data name="WhatsNew27_Dic_Description" xml:space="preserve">
+    <value>인기·신규·업데이트 문서, 카테고리, 검색, 랭킹을 영어 또는 일본어로 Pikura 안에서 읽을 수 있습니다. 문서를 저장하고, 기록에서 다시 열고, 목록의 원하는 페이지로 바로 이동할 수 있습니다.</value>
+  </data>
+  <data name="WhatsNew27_Analytics" xml:space="preserve">
+    <value>분석 페이지 개편</value>
+  </data>
+  <data name="WhatsNew27_Analytics_Subtitle" xml:space="preserve">
+    <value>새롭게 바뀐 분석 페이지</value>
+  </data>
+  <data name="WhatsNew27_Analytics_Description" xml:space="preserve">
+    <value>분석 페이지를 새로 만들었습니다. 합계, 연속 기록, 기간별 활동, 시간대·요일 차트, 자주 본 작가·태그·다운로드를 보여 줍니다. 페이지 전체 기간을 정하거나 섹션마다 따로 바꿀 수 있습니다. 작품, 문서, 소설은 따로 집계됩니다.</value>
+  </data>
+  <data name="WhatsNew27_Browsing" xml:space="preserve">
+    <value>더 편한 탐색</value>
+  </data>
+  <data name="WhatsNew27_Browsing_Subtitle" xml:space="preserve">
+    <value>탭, 기록, 라이브러리, 전체 화면</value>
+  </data>
+  <data name="WhatsNew27_Browsing_Description" xml:space="preserve">
+    <value>뷰어 탭을 오른쪽 클릭하면 다른 탭이나 오른쪽 탭을 닫을 수 있습니다. 기록에서 R-18 작품을 숨기기·만 보기·흐리게 할 수 있고, 라이브러리 드롭다운은 입력으로 검색되며, 전체 화면에는 R-18 필터가 있는 작품 스트립이, Pixivision에는 검색과 문서 기록이 있습니다.</value>
+  </data>
+  <data name="WhatsNew27_Fixes" xml:space="preserve">
+    <value>더 빠르고 안정적으로</value>
+  </data>
+  <data name="WhatsNew27_Fixes_Subtitle" xml:space="preserve">
+    <value>내부 개선</value>
+  </data>
+  <data name="WhatsNew27_Fixes_Description" xml:space="preserve">
+    <value>전체 화면에서 고화질 이미지가 더 빨리 열리고, 큰 라이브러리와 갤러리도 부드럽게 불러오며, 업데이트는 설치 전에 검증됩니다. 다운로드된 업데이트는 릴리스 노트와 설치 후 다시 시작이 있는 배너 하나로 표시됩니다.</value>
+  </data>
 </root>

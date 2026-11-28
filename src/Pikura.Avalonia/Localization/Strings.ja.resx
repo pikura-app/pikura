@@ -8228,4 +8228,67 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_ByMonth" xml:space="preserve">
     <value>月ごと</value>
   </data>
+  <data name="WhatsNew27_Intro" xml:space="preserve">
+    <value>Pikura 2.7</value>
+  </data>
+  <data name="WhatsNew27_Intro_Subtitle" xml:space="preserve">
+    <value>このアップデートの新機能</value>
+  </data>
+  <data name="WhatsNew27_Intro_Description" xml:space="preserve">
+    <value>Pikura 2.7 では、小説、ピクシブ百科事典、新しい分析ページ、そしてアプリ全体を彩る季節・祝日・アニメのテーマが加わりました。</value>
+  </data>
+  <data name="WhatsNew27_Themes" xml:space="preserve">
+    <value>季節・祝日・アニメのテーマ</value>
+  </data>
+  <data name="WhatsNew27_Themes_Subtitle" xml:space="preserve">
+    <value>設定 › 外観</value>
+  </data>
+  <data name="WhatsNew27_Themes_Description" xml:space="preserve">
+    <value>季節、祝日、アニメのテーマを選ぶか、複数を組み合わせられます。ライト/ダークモードに合わせてアプリの色が変わり、舞い落ちる飾り、隅の風景、モチーフのスプライト、稲妻・火の粉・霧などの演出が加わります。飾りはボタン、文字、作品を避け、ウィンドウが隠れている間は停止します。ドラゴンボール超には超サイヤ人ブルー・ゴッド、身勝手の極意、ビースト悟飯、ブロリー、ビルス、ウイスが含まれます。pixivのエフェクトタグが付いた作品はビューアでその演出が表示されます。</value>
+  </data>
+  <data name="WhatsNew27_Novels" xml:space="preserve">
+    <value>小説</value>
+  </data>
+  <data name="WhatsNew27_Novels_Subtitle" xml:space="preserve">
+    <value>ランキング › 小説</value>
+  </data>
+  <data name="WhatsNew27_Novels_Description" xml:space="preserve">
+    <value>デイリー、ウィークリーなどの小説ランキングをR-18も含めて閲覧できます。小説は作品と同じビューアのタブで開き、シリーズ、コメント、いいね、ブックマーク、お気に入り、あとで読むが使えます。GoogleまたはHoshiでページをアプリの言語に翻訳し、章・選択した章・シリーズ全体をTXT、EPUB、PDF、DOCXでダウンロードできます。</value>
+  </data>
+  <data name="WhatsNew27_Dic" xml:space="preserve">
+    <value>ピクシブ百科事典</value>
+  </data>
+  <data name="WhatsNew27_Dic_Subtitle" xml:space="preserve">
+    <value>Dicタブ</value>
+  </data>
+  <data name="WhatsNew27_Dic_Description" xml:space="preserve">
+    <value>人気・新着・更新記事、カテゴリ、検索、ランキングを英語または日本語で、Pikura内で読めます。記事を保存したり、履歴から再度開いたり、一覧の任意のページへ移動できます。</value>
+  </data>
+  <data name="WhatsNew27_Analytics" xml:space="preserve">
+    <value>分析ページを刷新</value>
+  </data>
+  <data name="WhatsNew27_Analytics_Subtitle" xml:space="preserve">
+    <value>分析ページのリニューアル</value>
+  </data>
+  <data name="WhatsNew27_Analytics_Description" xml:space="preserve">
+    <value>分析ページを全面的に作り直しました。合計、連続日数、期間ごとのアクティビティ、時間帯・曜日のグラフ、よく見る作者・タグ・ダウンロードを表示します。ページ全体の期間を設定するか、セクションごとに変更できます。作品、記事、小説は別々に集計されます。</value>
+  </data>
+  <data name="WhatsNew27_Browsing" xml:space="preserve">
+    <value>より快適な閲覧</value>
+  </data>
+  <data name="WhatsNew27_Browsing_Subtitle" xml:space="preserve">
+    <value>タブ、履歴、ライブラリ、全画面</value>
+  </data>
+  <data name="WhatsNew27_Browsing_Description" xml:space="preserve">
+    <value>ビューアのタブを右クリックすると、他のタブや右側のタブを閉じられます。履歴ではR-18作品の非表示・のみ表示・ぼかしができ、ライブラリのドロップダウンは入力で絞り込め、全画面にはR-18フィルター付きの作品ストリップがあり、Pixivisionには検索と記事の履歴があります。</value>
+  </data>
+  <data name="WhatsNew27_Fixes" xml:space="preserve">
+    <value>より速く、より安定</value>
+  </data>
+  <data name="WhatsNew27_Fixes_Subtitle" xml:space="preserve">
+    <value>内部の改善</value>
+  </data>
+  <data name="WhatsNew27_Fixes_Description" xml:space="preserve">
+    <value>全画面で高画質画像がより速く開き、大きなライブラリやギャラリーも滑らかに読み込まれ、アップデートはインストール前に検証されます。ダウンロード済みのアップデートは、リリースノートと「インストールして再起動」付きのバナー1つで表示されます。</value>
+  </data>
 </root>
