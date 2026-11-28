@@ -2,6 +2,17 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.7.2]
+
+### Changed
+
+- What's New (`BuildOnboardingPages`) describes 2.7: themes and effects, novels, Dic, Analytics, browsing and fixes (`WhatsNew27_*`, en/ja/ko/zh).
+
+### Fixed
+
+- What's New shows only when moving up to `HighlightsRelease` (2.7), not on any major.minor mismatch, so an older build no longer shows stale pages.
+- With Auto-download on or an already verified download, the "is available" banner is skipped; downloading and restoring a download clear it, so it doesn't stack above "ready to install". The ready banner has Release Notes.
+
 ## [2.7.1]
 
 ### Added
