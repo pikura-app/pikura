@@ -2,7 +2,7 @@
 
 ### Improvements
 
-- **What's New** — the welcome screen after updating now shows 2.7's features: themes and effects, novels, pixiv Encyclopedia, Analytics and easier browsing.
+- **What's New** — the welcome screen after updating now shows 2.7's features: themes and effects, novels, pixiv Encyclopedia, the Analytics overhaul and easier browsing.
 - **Updates** — with auto-download on, a downloaded update shows one banner with Release Notes, Install & Restart and Later.
 
 ### Fixes

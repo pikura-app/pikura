@@ -8265,13 +8265,13 @@ https://www.pixiv.net/en/artworks/12345678
     <value>在 Pikura 中阅读 pixiv 百科：热门、最新和更新的条目、分类、搜索和排行，支持英文和日文。可以保存条目、在历史记录中重新打开，并跳转到列表的任意页。</value>
   </data>
   <data name="WhatsNew27_Analytics" xml:space="preserve">
-    <value>分析</value>
+    <value>分析页面全面改版</value>
   </data>
   <data name="WhatsNew27_Analytics_Subtitle" xml:space="preserve">
-    <value>了解你的浏览习惯</value>
+    <value>重新设计的分析页面</value>
   </data>
   <data name="WhatsNew27_Analytics_Description" xml:space="preserve">
-    <value>显示总数、连续天数、各时段活动、时段和星期图表，以及常看的画师、标签和下载。可以为整页设置一个时间段，也可以单独修改每个部分。作品、条目和小说分别统计。</value>
+    <value>分析页面已全面重做：显示总数、连续天数、各时段活动、时段和星期图表，以及常看的画师、标签和下载。可以为整页设置一个时间段，也可以单独修改每个部分。作品、条目和小说分别统计。</value>
   </data>
   <data name="WhatsNew27_Browsing" xml:space="preserve">
     <value>更便捷的浏览</value>

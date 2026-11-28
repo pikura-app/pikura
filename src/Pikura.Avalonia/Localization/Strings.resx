@@ -8329,13 +8329,13 @@ Saved to: {3}</value>
     <value>Read pixiv Encyclopedia articles inside Pikura: popular, new and updated articles, categories, search and rankings, in English or Japanese. Save articles for later, find them again in History, and jump to any page of a list.</value>
   </data>
   <data name="WhatsNew27_Analytics" xml:space="preserve">
-    <value>Analytics</value>
+    <value>Analytics overhaul</value>
   </data>
   <data name="WhatsNew27_Analytics_Subtitle" xml:space="preserve">
-    <value>See how you browse</value>
+    <value>Redesigned Analytics page</value>
   </data>
   <data name="WhatsNew27_Analytics_Description" xml:space="preserve">
-    <value>Totals, streaks, activity over time, time of day and weekday charts, and top artists, tags and downloads. Set one period for the whole page or change each section on its own. Artworks, articles and novels are counted separately.</value>
+    <value>The Analytics page has been rebuilt: totals, streaks, activity over time, time of day and weekday charts, and top artists, tags and downloads. Set one period for the whole page or change each section on its own. Artworks, articles and novels are counted separately.</value>
   </data>
   <data name="WhatsNew27_Browsing" xml:space="preserve">
     <value>Easier browsing</value>

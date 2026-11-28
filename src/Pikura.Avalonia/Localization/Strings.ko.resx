@@ -8265,13 +8265,13 @@ https://www.pixiv.net/en/artworks/12345678
     <value>인기·신규·업데이트 문서, 카테고리, 검색, 랭킹을 영어 또는 일본어로 Pikura 안에서 읽을 수 있습니다. 문서를 저장하고, 기록에서 다시 열고, 목록의 원하는 페이지로 바로 이동할 수 있습니다.</value>
   </data>
   <data name="WhatsNew27_Analytics" xml:space="preserve">
-    <value>분석</value>
+    <value>분석 페이지 개편</value>
   </data>
   <data name="WhatsNew27_Analytics_Subtitle" xml:space="preserve">
-    <value>나의 감상 패턴</value>
+    <value>새롭게 바뀐 분석 페이지</value>
   </data>
   <data name="WhatsNew27_Analytics_Description" xml:space="preserve">
-    <value>합계, 연속 기록, 기간별 활동, 시간대·요일 차트, 자주 본 작가·태그·다운로드를 보여 줍니다. 페이지 전체 기간을 정하거나 섹션마다 따로 바꿀 수 있습니다. 작품, 문서, 소설은 따로 집계됩니다.</value>
+    <value>분석 페이지를 새로 만들었습니다. 합계, 연속 기록, 기간별 활동, 시간대·요일 차트, 자주 본 작가·태그·다운로드를 보여 줍니다. 페이지 전체 기간을 정하거나 섹션마다 따로 바꿀 수 있습니다. 작품, 문서, 소설은 따로 집계됩니다.</value>
   </data>
   <data name="WhatsNew27_Browsing" xml:space="preserve">
     <value>더 편한 탐색</value>

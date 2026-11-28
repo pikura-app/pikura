@@ -580,7 +580,7 @@ public partial class App : Application
             Subtitle = loc[$"WhatsNew27_{k}_Subtitle"],
             Description = loc[$"WhatsNew27_{k}_Description"],
             IconKey = icons[i],
-            IsNew = k is "Themes" or "Novels" or "Dic" or "Analytics"
+            IsNew = k is "Themes" or "Novels" or "Dic"
         }).ToList();
     }
 
