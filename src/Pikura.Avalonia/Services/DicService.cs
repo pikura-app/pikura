@@ -66,7 +66,8 @@ public sealed class DicService
         // waiting for a fixed delay after the load event.
         // Cloudflare may show its "Just a moment" interstitial first and then reload.
         string? state = null;
-        var until = DateTime.UtcNow + TimeSpan.FromSeconds(45);
+        var started = DateTime.UtcNow;
+        var until = started + TimeSpan.FromSeconds(45);
         while (DateTime.UtcNow < until)
         {
             // Scripts can't run until the web view reports its first navigation.
@@ -75,7 +76,10 @@ public sealed class DicService
             if (state is not null && state.StartsWith("dic.pixiv.net|", StringComparison.Ordinal)
                 && !state.StartsWith("dic.pixiv.net|loading", StringComparison.Ordinal)
                 && !state.Contains("Just a moment", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogInformation("Dic: dic.pixiv.net ready after {Ms} ms", (int)(DateTime.UtcNow - started).TotalMilliseconds);
                 return true;
+            }
             await Task.Delay(200);
         }
         _logger.LogWarning("Dic: dic.pixiv.net never became ready (last state: {State})", state ?? "null");
@@ -141,11 +145,12 @@ public sealed class DicService
             var tcs = new TaskCompletionSource<(int, string)>(TaskCreationOptions.RunContinuationsAsynchronously);
             lock (_lock) _pending[id] = tcs;
             var script =
-                "(function(){var r=window.__pk||(window.__pk={});" +
+                // Results go into window.__pk, looked up when the request finishes because polling replaces it.
+                "(function(){var put=function(v){(window.__pk||(window.__pk={}))[" + id + "]=v;};" +
                 "fetch(" + JsonSerializer.Serialize(path) + ",{credentials:'same-origin'}).then(function(x){return x.text().then(function(body){" +
                 (transform is null ? "" : "if(x.status===200){" + transform + "}") +
-                "r[" + id + "]={status:x.status,body:body};});})" +
-                ".catch(function(e){r[" + id + "]={status:-1,body:String(e)};});return '1';})()";
+                "put({status:x.status,body:body});});})" +
+                ".catch(function(e){put({status:-1,body:String(e)});});return '1';})()";
             if (await InvokeAsync(_web!, script) is null)
             {
                 lock (_lock) _pending.Remove(id);
