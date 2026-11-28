@@ -3587,6 +3587,12 @@
   <data name="Viewer_CloseThisTab" xml:space="preserve">
     <value>Close this tab</value>
   </data>
+  <data name="Viewer_CloseOtherTabs" xml:space="preserve">
+    <value>Close other tabs</value>
+  </data>
+  <data name="Viewer_CloseTabsToRight" xml:space="preserve">
+    <value>Close tabs to the right</value>
+  </data>
   <data name="Viewer_AllOpenTabs" xml:space="preserve">
     <value>All open tabs</value>
   </data>

@@ -3523,6 +3523,12 @@
   <data name="Viewer_CloseThisTab" xml:space="preserve">
     <value>이 탭 닫기</value>
   </data>
+  <data name="Viewer_CloseOtherTabs" xml:space="preserve">
+    <value>다른 탭 닫기</value>
+  </data>
+  <data name="Viewer_CloseTabsToRight" xml:space="preserve">
+    <value>오른쪽 탭 닫기</value>
+  </data>
   <data name="Viewer_AllOpenTabs" xml:space="preserve">
     <value>열려 있는 모든 탭</value>
   </data>

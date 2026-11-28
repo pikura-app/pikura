@@ -3122,6 +3122,22 @@ ShowPreview = true;
         }
     }
 
+    public void CloseOtherViewerTabs(ViewerTab tab)
+    {
+        if (!ViewerTabs.Contains(tab)) return;
+        foreach (var t in ViewerTabs.Where(t => !ReferenceEquals(t, tab)).ToList()) ViewerTabs.Remove(t);
+        SelectedViewerTab = tab;
+    }
+
+    public void CloseViewerTabsToRight(ViewerTab tab)
+    {
+        var idx = ViewerTabs.IndexOf(tab);
+        if (idx < 0) return;
+        var selectedClosed = SelectedViewerTab is { } sel && ViewerTabs.IndexOf(sel) > idx;
+        while (ViewerTabs.Count > idx + 1) ViewerTabs.RemoveAt(ViewerTabs.Count - 1);
+        if (selectedClosed) SelectedViewerTab = tab;
+    }
+
     [RelayCommand]
     public void CloseInlineViewer()
     {

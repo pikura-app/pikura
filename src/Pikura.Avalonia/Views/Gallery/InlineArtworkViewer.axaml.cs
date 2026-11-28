@@ -530,6 +530,24 @@ public partial class InlineArtworkViewer : UserControl
             gallery.Click += (_, _) => NavigateToArtistGallery(tabCard.UserId, tabCard.Id);
             menu.Items.Add(gallery);
         }
+        var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
+        var index = VM.ViewerTabs.IndexOf(tab);
+        menu.Items.Add(new Separator());
+        var close = new MenuItem { Header = loc["Viewer_CloseThisTab"] };
+        close.Click += (_, _) => VM.CloseViewerTabCommand.Execute(tab);
+        menu.Items.Add(close);
+        if (VM.ViewerTabs.Count > 1)
+        {
+            var others = new MenuItem { Header = loc["Viewer_CloseOtherTabs"] };
+            others.Click += (_, _) => VM.CloseOtherViewerTabs(tab);
+            menu.Items.Add(others);
+        }
+        if (index >= 0 && index < VM.ViewerTabs.Count - 1)
+        {
+            var right = new MenuItem { Header = loc["Viewer_CloseTabsToRight"] };
+            right.Click += (_, _) => VM.CloseViewerTabsToRight(tab);
+            menu.Items.Add(right);
+        }
         menu.Open(border);
         e.Handled = true;
 
