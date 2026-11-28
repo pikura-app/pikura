@@ -515,7 +515,7 @@ public partial class App : Application
     }
 
     // Highlights describe a feature release, so patch updates (2.5.0 -> 2.5.1) don't re-show them.
-    private const string HighlightsRelease = "2.6";
+    private const string HighlightsRelease = "2.7";
 
     private static string? MajorMinor(string? version) =>
         Version.TryParse(version, out var v) ? $"{v.Major}.{v.Minor}" : version;
@@ -572,54 +572,16 @@ public partial class App : Application
     private static List<OnboardingPage> BuildOnboardingPages()
     {
         var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
-        return new List<OnboardingPage>
+        string[] keys = ["Intro", "Themes", "Novels", "Dic", "Analytics", "Browsing", "Fixes"];
+        string[] icons = ["RefreshIcon", "PaletteIcon", "DocumentIcon", "InfoIcon", "ClockIcon", "NewTabIcon", "StarIcon"];
+        return keys.Select((k, i) => new OnboardingPage
         {
-            new()
-            {
-                Title = loc["WhatsNew_Pikura260"],
-                Subtitle = loc["WhatsNew_Pikura250_Subtitle"],
-                Description = loc["WhatsNew_Pikura260_Description"],
-                IconKey = "RefreshIcon"
-            },
-            new()
-            {
-                Title = loc["WhatsNew_QuickSetup"],
-                Subtitle = loc["WhatsNew_QuickSetup_Subtitle"],
-                Description = loc["WhatsNew_QuickSetup_Description"],
-                IconKey = "CheckIcon",
-                IsNew = true
-            },
-            new()
-            {
-                Title = loc["WhatsNew_AccentColors"],
-                Subtitle = loc["WhatsNew_AccentColors_Subtitle"],
-                Description = loc["WhatsNew_AccentColors_Description"],
-                IconKey = "PaletteIcon",
-                IsNew = true
-            },
-            new()
-            {
-                Title = loc["WhatsNew_PopupPages"],
-                Subtitle = loc["WhatsNew_PopupPages_Subtitle"],
-                Description = loc["WhatsNew_PopupPages_Description"],
-                IconKey = "PopupIcon",
-                IsNew = true
-            },
-            new()
-            {
-                Title = loc["WhatsNew_LanguageEverywhere"],
-                Subtitle = loc["WhatsNew_LanguageEverywhere_Subtitle"],
-                Description = loc["WhatsNew_LanguageEverywhere_Description"],
-                IconKey = "GlobeIcon"
-            },
-            new()
-            {
-                Title = loc["WhatsNew_Fixes260"],
-                Subtitle = loc["WhatsNew_Fixes260_Subtitle"],
-                Description = loc["WhatsNew_Fixes260_Description"],
-                IconKey = "StarIcon"
-            },
-        };
+            Title = loc[$"WhatsNew27_{k}"],
+            Subtitle = loc[$"WhatsNew27_{k}_Subtitle"],
+            Description = loc[$"WhatsNew27_{k}_Description"],
+            IconKey = icons[i],
+            IsNew = k is "Themes" or "Novels" or "Dic" or "Analytics"
+        }).ToList();
     }
 
     /// <summary>

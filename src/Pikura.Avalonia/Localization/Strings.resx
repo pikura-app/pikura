@@ -8292,4 +8292,67 @@ Saved to: {3}</value>
   <data name="Analytics_ByMonth" xml:space="preserve">
     <value>per month</value>
   </data>
+  <data name="WhatsNew27_Intro" xml:space="preserve">
+    <value>Pikura 2.7</value>
+  </data>
+  <data name="WhatsNew27_Intro_Subtitle" xml:space="preserve">
+    <value>What's new in this update</value>
+  </data>
+  <data name="WhatsNew27_Intro_Description" xml:space="preserve">
+    <value>Pikura 2.7 brings novels, pixiv Encyclopedia, a new Analytics page, and Season, Holiday and Anime themes that decorate the whole app.</value>
+  </data>
+  <data name="WhatsNew27_Themes" xml:space="preserve">
+    <value>Seasonal, holiday &amp; anime themes</value>
+  </data>
+  <data name="WhatsNew27_Themes_Subtitle" xml:space="preserve">
+    <value>Settings › Appearance</value>
+  </data>
+  <data name="WhatsNew27_Themes_Description" xml:space="preserve">
+    <value>Pick a season, holiday or anime theme, or combine several. Each one recolours the app in Light and Dark mode and adds falling decorations, corner scenery, a motif sprite and ambient effects like lightning, embers or mist. Decorations stay clear of buttons, text and artwork, and pause while the window is hidden. Dragon Ball Super includes Super Saiyan Blue and God, Ultra Instinct, Beast Gohan, Broly, Beerus and Whis. Artworks with pixiv effect tags show their effect in the viewer.</value>
+  </data>
+  <data name="WhatsNew27_Novels" xml:space="preserve">
+    <value>Novels</value>
+  </data>
+  <data name="WhatsNew27_Novels_Subtitle" xml:space="preserve">
+    <value>Rankings › Novels</value>
+  </data>
+  <data name="WhatsNew27_Novels_Description" xml:space="preserve">
+    <value>Browse daily, weekly and other novel rankings, including R-18. Novels open as tabs in the same viewer as artworks, with Series, Comments, Like, Bookmark, Favorite and Save for later. Translate a page into the app language with Google or Hoshi, and download a chapter, selected chapters or a whole series as TXT, EPUB, PDF or DOCX.</value>
+  </data>
+  <data name="WhatsNew27_Dic" xml:space="preserve">
+    <value>pixiv Encyclopedia</value>
+  </data>
+  <data name="WhatsNew27_Dic_Subtitle" xml:space="preserve">
+    <value>Dic tab</value>
+  </data>
+  <data name="WhatsNew27_Dic_Description" xml:space="preserve">
+    <value>Read pixiv Encyclopedia articles inside Pikura: popular, new and updated articles, categories, search and rankings, in English or Japanese. Save articles for later, find them again in History, and jump to any page of a list.</value>
+  </data>
+  <data name="WhatsNew27_Analytics" xml:space="preserve">
+    <value>Analytics</value>
+  </data>
+  <data name="WhatsNew27_Analytics_Subtitle" xml:space="preserve">
+    <value>See how you browse</value>
+  </data>
+  <data name="WhatsNew27_Analytics_Description" xml:space="preserve">
+    <value>Totals, streaks, activity over time, time of day and weekday charts, and top artists, tags and downloads. Set one period for the whole page or change each section on its own. Artworks, articles and novels are counted separately.</value>
+  </data>
+  <data name="WhatsNew27_Browsing" xml:space="preserve">
+    <value>Easier browsing</value>
+  </data>
+  <data name="WhatsNew27_Browsing_Subtitle" xml:space="preserve">
+    <value>Tabs, History, Library and fullscreen</value>
+  </data>
+  <data name="WhatsNew27_Browsing_Description" xml:space="preserve">
+    <value>Right-click a viewer tab to close the other tabs or the tabs to its right. History can hide, show only or blur R-18 works, Library dropdowns can be searched by typing, fullscreen has an artwork strip with an R-18 filter, and Pixivision has search and article history.</value>
+  </data>
+  <data name="WhatsNew27_Fixes" xml:space="preserve">
+    <value>Faster and more reliable</value>
+  </data>
+  <data name="WhatsNew27_Fixes_Subtitle" xml:space="preserve">
+    <value>Under the hood</value>
+  </data>
+  <data name="WhatsNew27_Fixes_Description" xml:space="preserve">
+    <value>Full-quality images open faster in fullscreen, large Library and Gallery collections load smoothly, update downloads are verified before install, and a downloaded update shows a single banner with release notes and Install &amp; Restart.</value>
+  </data>
 </root>

@@ -8228,4 +8228,67 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_ByMonth" xml:space="preserve">
     <value>按月</value>
   </data>
+  <data name="WhatsNew27_Intro" xml:space="preserve">
+    <value>Pikura 2.7</value>
+  </data>
+  <data name="WhatsNew27_Intro_Subtitle" xml:space="preserve">
+    <value>本次更新的新内容</value>
+  </data>
+  <data name="WhatsNew27_Intro_Description" xml:space="preserve">
+    <value>Pikura 2.7 带来了小说、pixiv 百科、全新的分析页面，以及装饰整个应用的季节、节日和动漫主题。</value>
+  </data>
+  <data name="WhatsNew27_Themes" xml:space="preserve">
+    <value>季节、节日和动漫主题</value>
+  </data>
+  <data name="WhatsNew27_Themes_Subtitle" xml:space="preserve">
+    <value>设置 › 外观</value>
+  </data>
+  <data name="WhatsNew27_Themes_Description" xml:space="preserve">
+    <value>选择季节、节日或动漫主题，也可以组合多个。主题会按浅色/深色模式为应用换色，并加入飘落装饰、角落景物、主题精灵以及闪电、火星、薄雾等氛围效果。装饰会避开按钮、文字和作品，窗口隐藏时自动暂停。龙珠超包含超级赛亚人蓝和神、自在极意功、野兽悟饭、布罗利、比鲁斯和维斯。带有 pixiv 特效标签的作品会在查看器中显示对应特效。</value>
+  </data>
+  <data name="WhatsNew27_Novels" xml:space="preserve">
+    <value>小说</value>
+  </data>
+  <data name="WhatsNew27_Novels_Subtitle" xml:space="preserve">
+    <value>排行榜 › 小说</value>
+  </data>
+  <data name="WhatsNew27_Novels_Description" xml:space="preserve">
+    <value>浏览每日、每周等小说排行榜，包括 R-18。小说在与作品相同的查看器标签页中打开，支持系列、评论、点赞、收藏、本地收藏和稍后阅读。可用 Google 或 Hoshi 将页面翻译成应用语言，并将单章、所选章节或整个系列下载为 TXT、EPUB、PDF 或 DOCX。</value>
+  </data>
+  <data name="WhatsNew27_Dic" xml:space="preserve">
+    <value>pixiv 百科</value>
+  </data>
+  <data name="WhatsNew27_Dic_Subtitle" xml:space="preserve">
+    <value>Dic 标签页</value>
+  </data>
+  <data name="WhatsNew27_Dic_Description" xml:space="preserve">
+    <value>在 Pikura 中阅读 pixiv 百科：热门、最新和更新的条目、分类、搜索和排行，支持英文和日文。可以保存条目、在历史记录中重新打开，并跳转到列表的任意页。</value>
+  </data>
+  <data name="WhatsNew27_Analytics" xml:space="preserve">
+    <value>分析</value>
+  </data>
+  <data name="WhatsNew27_Analytics_Subtitle" xml:space="preserve">
+    <value>了解你的浏览习惯</value>
+  </data>
+  <data name="WhatsNew27_Analytics_Description" xml:space="preserve">
+    <value>显示总数、连续天数、各时段活动、时段和星期图表，以及常看的画师、标签和下载。可以为整页设置一个时间段，也可以单独修改每个部分。作品、条目和小说分别统计。</value>
+  </data>
+  <data name="WhatsNew27_Browsing" xml:space="preserve">
+    <value>更便捷的浏览</value>
+  </data>
+  <data name="WhatsNew27_Browsing_Subtitle" xml:space="preserve">
+    <value>标签页、历史、图库和全屏</value>
+  </data>
+  <data name="WhatsNew27_Browsing_Description" xml:space="preserve">
+    <value>右键点击查看器标签页可关闭其他标签页或右侧的标签页。历史记录可隐藏、仅显示或模糊 R-18 作品，图库下拉列表可输入筛选，全屏带有 R-18 筛选的作品条，Pixivision 支持搜索和文章历史。</value>
+  </data>
+  <data name="WhatsNew27_Fixes" xml:space="preserve">
+    <value>更快、更稳定</value>
+  </data>
+  <data name="WhatsNew27_Fixes_Subtitle" xml:space="preserve">
+    <value>底层改进</value>
+  </data>
+  <data name="WhatsNew27_Fixes_Description" xml:space="preserve">
+    <value>全屏中原图打开更快，大型图库和画廊加载更流畅，更新在安装前会经过校验。已下载的更新只显示一个横幅，包含发行说明和“安装并重启”。</value>
+  </data>
 </root>
