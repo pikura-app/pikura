@@ -201,6 +201,8 @@ public partial class MainWindowViewModel : ViewModelBase
                 // Only set if nothing else has already shown a banner
                 if (UpdateAvailable || UpdateDownloading || UpdateReadyToInstall) return;
                 UpdateVersion        = ver;
+                if (string.IsNullOrEmpty(UpdateUrl)) UpdateUrl = $"https://github.com/pikura-app/pikura/releases/tag/v{ver}";
+                UpdateAvailable      = false;
                 UpdateReadyToInstall = true;
                 SetUpdateStatus("Update_Status_Ready", ver);
             });
@@ -240,7 +242,9 @@ public partial class MainWindowViewModel : ViewModelBase
             UpdateDownloading    = false;
             UpdateStatusText     = string.Empty;
 
-            if (settings.Current.NotifyOnUpdate)
+            // With auto-download on, the downloading and ready banners replace the "available" one.
+            var autoDownload = settings.Current.AutoDownloadUpdates && !string.IsNullOrEmpty(info.DownloadUrl);
+            if (settings.Current.NotifyOnUpdate && !alreadyDownloaded && !autoDownload)
                 UpdateAvailable = true;
 
             // Restore a previously downloaded, verified file if it still exists in temp
@@ -251,7 +255,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 UpdateAvailable      = false;
                 SetUpdateStatus("Update_Status_Ready", info.Version);
             }
-            else if (settings.Current.AutoDownloadUpdates && !string.IsNullOrEmpty(info.DownloadUrl))
+            else if (autoDownload)
                 _ = Task.Run(StartDownloadAsync);
         });
 
@@ -322,6 +326,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
+            UpdateAvailable      = false;
             UpdateDownloading    = true;
             UpdateReadyToInstall = false;
             SetUpdateStatus("Main_StartingDownload");

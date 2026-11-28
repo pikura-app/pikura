@@ -515,6 +515,8 @@ public partial class App : Application
     }
 
     // Highlights describe a feature release, so patch updates (2.5.0 -> 2.5.1) don't re-show them.
+    private const string HighlightsRelease = "2.6";
+
     private static string? MajorMinor(string? version) =>
         Version.TryParse(version, out var v) ? $"{v.Major}.{v.Minor}" : version;
 
@@ -524,8 +526,12 @@ public partial class App : Application
     /// </summary>
     private static Task<List<OnboardingPage>?> PrepareStartupHighlightsAsync(SettingsService settings)
     {
-        if (!settings.Current.ShowFeatureHighlights ||
-            MajorMinor(settings.Current.LastOnboardingVersionShown) == MajorMinor(GetCurrentVersionString()))
+        // The pages describe HighlightsRelease only, and are shown once when moving up to it, so running
+        // an older build after a newer one (or any later release) never shows them.
+        var current = MajorMinor(GetCurrentVersionString());
+        var last = MajorMinor(settings.Current.LastOnboardingVersionShown);
+        if (!settings.Current.ShowFeatureHighlights || current != HighlightsRelease ||
+            (last is not null && UpdateCheckService.CompareSemVer(current + ".0", last + ".0") <= 0))
             return Task.FromResult<List<OnboardingPage>?>(null);
 
         var pages = BuildOnboardingPages();
