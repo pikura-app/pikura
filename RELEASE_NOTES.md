@@ -1,3 +1,11 @@
+## Pikura 2.7.1
+
+### New
+
+- **Super Saiyan God** — Goku and Vegeta in their Super Saiyan God forms join the Dragon Ball Super theme, with red colors, a red aura sprite and red embers.
+
+---
+
 ## Pikura 2.7.0
 
 Novels, pixiv Encyclopedia and a new Analytics page.

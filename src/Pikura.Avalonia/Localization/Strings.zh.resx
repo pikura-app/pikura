@@ -7679,6 +7679,12 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_Seasonal_Krillin" xml:space="preserve">
     <value>克林</value>
   </data>
+  <data name="Settings_Seasonal_GokuGod" xml:space="preserve">
+    <value>孙悟空（超级赛亚人之神）</value>
+  </data>
+  <data name="Settings_Seasonal_VegetaGod" xml:space="preserve">
+    <value>贝吉塔（超级赛亚人之神）</value>
+  </data>
   <data name="Settings_Seasonal_GokuBlue" xml:space="preserve">
     <value>孙悟空（超级赛亚人之蓝）</value>
   </data>

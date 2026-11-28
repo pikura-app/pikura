@@ -7679,6 +7679,12 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_Seasonal_Krillin" xml:space="preserve">
     <value>크리링</value>
   </data>
+  <data name="Settings_Seasonal_GokuGod" xml:space="preserve">
+    <value>손오공 (초사이어인 갓)</value>
+  </data>
+  <data name="Settings_Seasonal_VegetaGod" xml:space="preserve">
+    <value>베지터 (초사이어인 갓)</value>
+  </data>
   <data name="Settings_Seasonal_GokuBlue" xml:space="preserve">
     <value>손오공 (초사이어인 블루)</value>
   </data>

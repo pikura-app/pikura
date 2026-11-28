@@ -265,6 +265,8 @@
                                                     <MenuItem Header="{loc:Tr Settings_Seasonal_Bulma}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Bulma"/>
                                                     <MenuItem Header="{loc:Tr Settings_Seasonal_Krillin}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Krillin"/>
                                                     <Separator/>
+                                                    <MenuItem Header="{loc:Tr Settings_Seasonal_GokuGod}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="GokuGod"/>
+                                                    <MenuItem Header="{loc:Tr Settings_Seasonal_VegetaGod}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="VegetaGod"/>
                                                     <MenuItem Header="{loc:Tr Settings_Seasonal_GokuBlue}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="GokuBlue"/>
                                                     <MenuItem Header="{loc:Tr Settings_Seasonal_GokuUI}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="GokuUI"/>
                                                     <MenuItem Header="{loc:Tr Settings_Seasonal_VegetaBlue}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="VegetaBlue"/>

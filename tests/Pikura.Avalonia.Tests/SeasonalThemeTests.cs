@@ -113,6 +113,8 @@ public class SeasonalThemeTests
     [InlineData("Shanks", "Lightning:#FF4040")]
     [InlineData("Goku", "Embers:#FFD84A")]
     [InlineData("Goku", "DragonBalls")]
+    [InlineData("GokuGod", "Embers:#FF4A5A")]
+    [InlineData("VegetaGod", "Embers:#E0303E")]
     [InlineData("GokuBlue", "Embers:#4FC8FF")]
     [InlineData("GokuUI", "Mist:#C8D4E8")]
     [InlineData("VegetaBlue", "Embers:#3FA0FF")]
