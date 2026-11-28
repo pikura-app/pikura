@@ -8364,4 +8364,7 @@ Saved to: {3}</value>
   <data name="Novel_ChapterRange" xml:space="preserve">
     <value>ch. {0}</value>
   </data>
+  <data name="Novel_TranslateLimited" xml:space="preserve">
+    <value>Google Translate is limiting requests. Try again in a few minutes, or use Hoshi.</value>
+  </data>
 </root>

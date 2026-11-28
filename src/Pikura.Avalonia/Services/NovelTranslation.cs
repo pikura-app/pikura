@@ -19,7 +19,8 @@ public static class NovelTranslation
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
-    public static async Task<IReadOnlyList<string>> TranslateAsync(IReadOnlyList<string> lines, string provider, string targetLang, CancellationToken ct)
+    /// <param name="parallel">Google batches sent at once; downloads use 1 so long series don't hit Google's rate limit.</param>
+    public static async Task<IReadOnlyList<string>> TranslateAsync(IReadOnlyList<string> lines, string provider, string targetLang, CancellationToken ct, int parallel = 3)
     {
         var hoshi = provider == "hoshi";
         // Long paragraphs are split into sentence pieces: Google's free endpoint stops partway
@@ -60,11 +61,15 @@ public static class NovelTranslation
             }
         }
 
-        if (hoshi)
-            foreach (var batch in batches) await RunBatchAsync(batch);
+        if (hoshi || parallel <= 1)
+            for (var b = 0; b < batches.Count; b++)
+            {
+                if (b > 0 && !hoshi) await Task.Delay(300, ct);
+                await RunBatchAsync(batches[b]);
+            }
         else
         {
-            using var gate = new SemaphoreSlim(3);
+            using var gate = new SemaphoreSlim(parallel);
             await Task.WhenAll(batches.Select(async batch =>
             {
                 await gate.WaitAsync(ct);
@@ -89,7 +94,7 @@ public static class NovelTranslation
     public static async Task<NovelText> TranslateChapterAsync(NovelText chapter, string provider, string targetLang, CancellationToken ct)
     {
         var (texts, rebuild) = PrepareContent(chapter.Content);
-        var result = await TranslateAsync([.. texts, chapter.Title], provider, targetLang, ct);
+        var result = await TranslateAsync([.. texts, chapter.Title], provider, targetLang, ct, parallel: 1);
         var title = result[^1] is { Length: > 0 } t ? t : chapter.Title;
         return chapter with { Title = title, Content = rebuild(result.Take(texts.Count).ToList()) };
     }
@@ -167,10 +172,24 @@ public static class NovelTranslation
     private static async Task<List<string>> GoogleAsync(List<string> lines, string target, CancellationToken ct)
     {
         var tl = target == "zh" ? "zh-CN" : target;
-        using var content = new FormUrlEncodedContent([new KeyValuePair<string, string>("q", string.Join("\n", lines))]);
-        using var resp = await Http.PostAsync($"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={tl}&dt=t", content, ct);
-        resp.EnsureSuccessStatusCode();
-        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+        string json;
+        for (var attempt = 0; ; attempt++)
+        {
+            using var content = new FormUrlEncodedContent([new KeyValuePair<string, string>("q", string.Join("\n", lines))]);
+            using var resp = await Http.PostAsync($"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={tl}&dt=t", content, ct);
+            // Google's free endpoint answers 429 (or 405/503) when it's sent too much; wait and try again.
+            if ((int)resp.StatusCode is 429 or 405 or 503)
+            {
+                if (attempt >= 5)
+                    throw new HttpRequestException(LocalizationService.Instance["Novel_TranslateLimited"], null, resp.StatusCode);
+                await Task.Delay(resp.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(3 << attempt), ct);
+                continue;
+            }
+            resp.EnsureSuccessStatusCode();
+            json = await resp.Content.ReadAsStringAsync(ct);
+            break;
+        }
+        using var doc = JsonDocument.Parse(json);
         var sb = new StringBuilder();
         foreach (var seg in doc.RootElement[0].EnumerateArray())
             if (seg.ValueKind == JsonValueKind.Array && seg[0].ValueKind == JsonValueKind.String) sb.Append(seg[0].GetString());

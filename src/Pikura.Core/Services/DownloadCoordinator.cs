@@ -1331,6 +1331,8 @@ public sealed class DownloadCoordinator : IDisposable
 
     /// <summary>Fetches the chapters in <c>"FORMAT:id,id"</c> and exports them as one file under
     /// <c>DownloadRoot/Novels/author</c>.</summary>
+    private readonly ConcurrentDictionary<string, NovelText> _novelChapters = new();
+
     private async Task<(int Found, int Downloaded)> DownloadNovelAsync(
         DownloadTarget target, CancellationToken ct, Action<string>? onOutputFolder)
     {
@@ -1340,12 +1342,26 @@ public sealed class DownloadCoordinator : IDisposable
         if (translator is not null && NovelTranslator is null)
             throw new InvalidOperationException("Novel translation is not available.");
         var chapters = new List<NovelText>();
+        var keys = ids.Select(id => $"{translator}.{language}:{id}").ToList();
         for (var i = 0; i < ids.Count; i++)
         {
             ct.ThrowIfCancellationRequested();
-            var c = await _client.GetNovelTextAsync(ids[i], ct);
+            // Chapters already fetched (and translated) by an earlier attempt aren't fetched again.
+            if (_novelChapters.TryGetValue(keys[i], out var cached)) { chapters.Add(cached); continue; }
+            NovelText? c;
+            try { c = await _client.GetNovelTextAsync(ids[i], ct); }
+            catch (HttpRequestException ex) when (ex.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.Forbidden)
+            {
+                // A deleted or private chapter shouldn't fail the whole series.
+                _logger.LogWarning("Skipping novel chapter {Id} ({Code})", ids[i], ex.StatusCode);
+                continue;
+            }
             if (c is { Content.Length: > 0 })
-                chapters.Add(translator is not null ? await NovelTranslator!(c, translator, language!, ct) : c);
+            {
+                if (translator is not null) c = await NovelTranslator!(c, translator, language!, ct);
+                _novelChapters[keys[i]] = c;
+                chapters.Add(c);
+            }
             target.DownloadedItems = chapters.Count;
             if (i < ids.Count - 1) await Task.Delay(400, ct);
         }
@@ -1357,6 +1373,7 @@ public sealed class DownloadCoordinator : IDisposable
         var path = Path.Combine(dir, NovelExporter.SafeFileName(fileName) + NovelExporter.Extension(format));
         await Task.Run(() => NovelExporter.Export(chapters, title, author, format, path), ct);
         onOutputFolder?.Invoke(dir);
+        foreach (var key in keys) _novelChapters.TryRemove(key, out _);
         return (1, 1);
     }
 

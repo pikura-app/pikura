@@ -809,7 +809,9 @@ public partial class DownloadJobViewModel : ObservableObject, ILanguageAware
         OnPropertyChanged(nameof(StatusAccentColor));
     }
 
-    public string TypeLabel => Job.Type switch
+    private bool IsNovelJob => Job.Targets.Count > 0 && Job.Targets.All(t => t.Type == TargetType.Novel);
+
+    public string TypeLabel => IsNovelJob ? "Novel" : Job.Type switch
     {
         DownloadJobType.Artist        => "Artist",
         DownloadJobType.ImageId       => "Image",
@@ -1247,7 +1249,12 @@ public partial class DownloadJobViewModel : ObservableObject, ILanguageAware
             var totalArtworks = TotalArtworksDownloaded;
             var artworkLabel = totalArtworks == 1 ? "artwork" : "artworks";
 
-            if (Job.Type is DownloadJobType.Artist or DownloadJobType.BookmarkArtist)
+            if (IsNovelJob)
+            {
+                var saved = Job.Targets.Count(t => t.Status == TargetStatus.Completed);
+                ResultSummary = $"{saved} {(saved == 1 ? "file" : "files")} saved";
+            }
+            else if (Job.Type is DownloadJobType.Artist or DownloadJobType.BookmarkArtist)
             {
                 var artistLabel = Job.TotalItems == 1 ? "artist" : "artists";
                 ResultSummary = $"{totalArtworks} {artworkLabel} from {Job.TotalItems} {artistLabel}";

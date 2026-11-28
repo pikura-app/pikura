@@ -8300,4 +8300,7 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_ChapterRange" xml:space="preserve">
     <value>{0}화</value>
   </data>
+  <data name="Novel_TranslateLimited" xml:space="preserve">
+    <value>Google 번역의 요청 제한에 걸렸습니다. 몇 분 후 다시 시도하거나 Hoshi를 사용하세요.</value>
+  </data>
 </root>

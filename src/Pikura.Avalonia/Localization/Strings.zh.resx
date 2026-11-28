@@ -8300,4 +8300,7 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_ChapterRange" xml:space="preserve">
     <value>第{0}章</value>
   </data>
+  <data name="Novel_TranslateLimited" xml:space="preserve">
+    <value>Google 翻译限制了请求次数。请过几分钟再试，或改用 Hoshi。</value>
+  </data>
 </root>
