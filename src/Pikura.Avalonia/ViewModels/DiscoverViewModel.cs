@@ -210,6 +210,7 @@ public partial class DiscoverViewModel : ViewModelBase
     [ObservableProperty] private bool _showInfo = true;
     [ObservableProperty] private bool _showBadges = true;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _showR18 = true;
     [ObservableProperty] private double _browsePanelWidth = 390;
 
@@ -420,6 +421,7 @@ ShowPreview = true;
 
     public DiscoverViewModel(PixivClient pixivClient, PixivImageLoader imageLoader, SettingsService settingsService, GalleryViewModel galleryVm)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
         _settingsService = settingsService;

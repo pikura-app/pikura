@@ -125,6 +125,7 @@ public partial class BookmarksViewModel : ViewModelBase
     [ObservableProperty] private bool _showInfo = true;
     [ObservableProperty] private bool _showBadges = true;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _showR18;
     [ObservableProperty] private double _browsePanelWidth = 450;
 
@@ -309,6 +310,7 @@ ShowPreview = true;
         ILogger<BookmarksViewModel>? logger = null)
         : base((ILogger?)logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
         _settingsService = settingsService;

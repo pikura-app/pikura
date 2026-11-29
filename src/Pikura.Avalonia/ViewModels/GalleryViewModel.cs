@@ -299,6 +299,7 @@ public partial class GalleryViewModel : ViewModelBase
     [ObservableProperty] private bool _showBadges = true;
     [ObservableProperty] private bool _isRecentFeedActive;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
 
     // ── Collage mode — dedicated "Collage" tabs in the global tab list. Multiple collages
     // can be open at once; each tab owns its own item list and instance state.
@@ -933,6 +934,7 @@ ShowPreview = true;
         Pikura.Core.Data.ViewedHistoryRepository? historyRepository = null,
         ILogger<GalleryViewModel>? logger = null) : base((ILogger?)logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
         _downloader = downloader;

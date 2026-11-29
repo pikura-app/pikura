@@ -280,6 +280,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
     [ObservableProperty] private bool _showTags = true;
     [ObservableProperty] private bool _showBadges = true;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private int _selectedCount;
 
     [ObservableProperty] private bool _isViewerExpanded;
@@ -445,6 +446,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
         PixivImageLoader imageLoader,
         SettingsService settingsService)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
         _settingsService = settingsService;
@@ -1144,6 +1146,7 @@ ShowPreview = true;
     public void Detach()
     {
         _cts?.Cancel();
+        _sidePanelSync.Dispose();
         _settingsService.Changed -= _onSettingsChanged;
         GalleryVm.PropertyChanged -= _onGalleryChanged;
         SearchHistory.CollectionChanged -= _onHistoryChanged;

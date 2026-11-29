@@ -44,6 +44,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
     [ObservableProperty] private bool _showTags = true;
     [ObservableProperty] private bool _showBadges = true;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _showNovelReader;
     [ObservableProperty] private bool _novelReaderExpanded;
     public NovelReaderHostViewModel NovelReaders { get; }
@@ -186,12 +187,13 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
 
     public EnhancedRankingsViewModel(PixivClient pixivClient, PixivImageLoader imageLoader, Pikura.Core.Settings.SettingsService settingsService, LocalFavoritesService favoritesService)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         NovelReaders = new NovelReaderHostViewModel(pixivClient, imageLoader, settingsService);
         NovelReaders.CloseRequested += (_, _) =>
         {
             ShowNovelReader = false;
             NovelReaderExpanded = false;
-            ShowPreview = GalleryVm.HasTabs;
+            ShowPreview = GalleryVm.HasTabs && Pikura.Avalonia.Services.SidePanelSync.IsOpen;
         };
         NovelReaders.ExpandRequested += (_, _) => NovelReaderExpanded = !NovelReaderExpanded;
         _pixivClient = pixivClient;

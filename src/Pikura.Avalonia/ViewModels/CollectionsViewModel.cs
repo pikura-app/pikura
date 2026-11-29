@@ -48,6 +48,7 @@ public partial class CollectionsViewModel : ViewModelBase
 
     [ObservableProperty] private string _collectionUrlOrId = string.Empty;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _isViewerExpanded;
     /// <summary>Side-panel width — shares the same persisted setting as Gallery/Bookmarks'
     /// resizable panels (rather than a fixed 420px) so the panel can be widened when the
@@ -248,6 +249,7 @@ public partial class CollectionsViewModel : ViewModelBase
         SettingsService settingsService,
         DialogService dialogService)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
         _coordinator = coordinator;

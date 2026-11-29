@@ -89,6 +89,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
     [ObservableProperty] private bool _canLoadMore;
     [ObservableProperty] private int _cardSize = 180;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _isViewerExpanded;
     [ObservableProperty] private int _selectedCount;
 
@@ -468,6 +469,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
         PixivImageLoader imageLoader,
         SettingsService settingsService)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _repository = repository;
         _imageLoader = imageLoader;
         _settingsService = settingsService;

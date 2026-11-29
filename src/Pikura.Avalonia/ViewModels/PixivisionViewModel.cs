@@ -557,6 +557,7 @@ public partial class PixivisionViewModel : ViewModelBase
     [ObservableProperty] private bool _showTags = true;
     [ObservableProperty] private bool _showBadges = true;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _isViewerExpanded;
     [ObservableProperty] private int _selectedCount;
     public string SidePanelLabel => Pikura.Avalonia.Localization.LocalizationService.Instance[ShowPreview ? "Gallery_HidePanel" : "Gallery_ShowPanel"];
@@ -680,6 +681,7 @@ public partial class PixivisionViewModel : ViewModelBase
         PixivisionSavedArticlesService savedArticles,
         PixivisionHistoryService history)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _pixivision = pixivision;
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
