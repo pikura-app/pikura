@@ -2787,22 +2787,23 @@ if (result != null && presetWindow.DownloadClicked)
         {
             var deleteButton = new Button
             {
-                Content = "Delete", FontSize = 10, Padding = new Thickness(0),
+                Content = Pikura.Avalonia.Localization.LocalizationService.Instance["Common_Delete"], FontSize = 10, Padding = new Thickness(0),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
-                Foreground = new SolidColorBrush(Color.Parse("#F87171")),
                 Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand),
             };
             var confirmButton = new Button
             {
-                Content = "Confirm?", FontSize = 10, Padding = new Thickness(0),
+                Content = Pikura.Avalonia.Localization.LocalizationService.Instance["Common_Confirm"] + "?", FontSize = 10, Padding = new Thickness(0),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
-                Foreground = new SolidColorBrush(Color.Parse("#F87171")), FontWeight = FontWeight.SemiBold,
+                FontWeight = FontWeight.SemiBold,
                 Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand),
                 IsVisible = false,
             };
+            deleteButton.Bind(Button.ForegroundProperty, deleteButton.GetResourceObservable("ErrorForegroundBrush"));
+            confirmButton.Bind(Button.ForegroundProperty, confirmButton.GetResourceObservable("ErrorForegroundBrush"));
             var cancelButton = new Button
             {
-                Content = "Cancel", FontSize = 10, Padding = new Thickness(0),
+                Content = Pikura.Avalonia.Localization.LocalizationService.Instance["Common_Cancel"], FontSize = 10, Padding = new Thickness(0),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
                 Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand),
                 IsVisible = false,

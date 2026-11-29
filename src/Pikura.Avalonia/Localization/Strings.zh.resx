@@ -8369,4 +8369,10 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Setup_OverlayHint" xml:space="preserve">
     <value>稍后可在“设置 › 外观”中添加图片并设置不透明度和轮换。</value>
   </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Common_AlreadyAdded" xml:space="preserve">
+    <value>已添加</value>
+  </data>
 </root>

@@ -8433,4 +8433,10 @@ Saved to: {3}</value>
   <data name="Setup_OverlayHint" xml:space="preserve">
     <value>Add your own images, and set opacity and cycling, later in Settings › Appearance.</value>
   </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Common_AlreadyAdded" xml:space="preserve">
+    <value>Already added</value>
+  </data>
 </root>
