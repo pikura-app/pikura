@@ -310,61 +310,8 @@
                                     <CheckBox Content="{loc:Tr Settings_ThemeBlendAccent}" IsChecked="{Binding ThemeBlendAccent}"
                                               ToolTip.Tip="{loc:Tr Settings_ThemeBlendAccentHint}"/>
                                 </StackPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28">
-                            <StackPanel Spacing="20">
-                                <TextBlock Text="{loc:Tr Settings_Accessibility}" FontWeight="SemiBold" FontSize="14"/>
-                                <WrapPanel>
-                                    <CheckBox Content="{loc:Tr Settings_HighContrast}" IsChecked="{Binding UseHighContrast, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_LargeFonts}" IsChecked="{Binding UseLargeFonts, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_IncreaseSpacing}" IsChecked="{Binding IncreaseSpacing, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_ReduceMotion}" IsChecked="{Binding ReduceMotion, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                </WrapPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
-                                    <TextBlock Text="{loc:Tr Settings_TouchMode}" FontSize="13" VerticalAlignment="Center"/>
-                                    <ComboBox SelectedItem="{Binding TouchMode, Mode=TwoWay}" Width="140"
-                                              ItemsSource="{Binding AvailableTouchModes}"
-                                              ToolTip.Tip="{loc:Tr Settings_TouchModeHint}">
-                                        <ComboBox.ItemTemplate><DataTemplate>
-                                            <TextBlock>
-                                                <TextBlock.Text>
-                                                    <MultiBinding Converter="{x:Static vm:SettingsViewModel+TouchModeLocConverter.Instance}">
-                                                        <ReflectionBinding/>
-                                                        <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
-                                                    </MultiBinding>
-                                                </TextBlock.Text>
-                                            </TextBlock>
-                                        </DataTemplate></ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                </StackPanel>
-                                <StackPanel Spacing="8" Margin="0,8,0,0">
-                                    <TextBlock Text="{loc:Tr Settings_FontSizeScale}" FontSize="13"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <Slider Grid.Column="0" Value="{Binding FontSizeScale, Mode=TwoWay}"
-                                               Minimum="0.5" Maximum="2.0" TickFrequency="0.1" IsSnapToTickEnabled="True"
-                                               Margin="0,0,16,0"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding FontSizeScale, StringFormat='{}{0:F1}x'}"
-                                                   FontSize="13" MinWidth="40" HorizontalAlignment="Right"/>
-                                    </Grid>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Background Artwork Overlay -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28">
-                            <StackPanel Spacing="20">
-                                <TextBlock Text="{loc:Tr Settings_BgOverlay}" FontWeight="SemiBold" FontSize="14"/>
+                                <Border Height="1" Background="{DynamicResource Container1BorderBrush}"/>
+                                <TextBlock Text="{loc:Tr Settings_BgOverlay}" FontWeight="SemiBold" FontSize="13"/>
                                 <CheckBox Content="{loc:Tr Settings_EnableBgOverlay}"
                                           IsChecked="{Binding OverlayService.IsEnabled, Mode=TwoWay}"
                                           FontSize="13"/>
@@ -514,6 +461,52 @@
                                         <NumericUpDown Grid.Column="1" Value="{Binding OverlayService.CycleInterval, Mode=TwoWay}"
                                                        Minimum="1" Maximum="999" FontSize="12" CornerRadius="6" Width="100"
                                                        HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28">
+                            <StackPanel Spacing="20">
+                                <TextBlock Text="{loc:Tr Settings_Accessibility}" FontWeight="SemiBold" FontSize="14"/>
+                                <WrapPanel>
+                                    <CheckBox Content="{loc:Tr Settings_HighContrast}" IsChecked="{Binding UseHighContrast, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="{loc:Tr Settings_LargeFonts}" IsChecked="{Binding UseLargeFonts, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="{loc:Tr Settings_IncreaseSpacing}" IsChecked="{Binding IncreaseSpacing, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="{loc:Tr Settings_ReduceMotion}" IsChecked="{Binding ReduceMotion, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+                                    <TextBlock Text="{loc:Tr Settings_TouchMode}" FontSize="13" VerticalAlignment="Center"/>
+                                    <ComboBox SelectedItem="{Binding TouchMode, Mode=TwoWay}" Width="140"
+                                              ItemsSource="{Binding AvailableTouchModes}"
+                                              ToolTip.Tip="{loc:Tr Settings_TouchModeHint}">
+                                        <ComboBox.ItemTemplate><DataTemplate>
+                                            <TextBlock>
+                                                <TextBlock.Text>
+                                                    <MultiBinding Converter="{x:Static vm:SettingsViewModel+TouchModeLocConverter.Instance}">
+                                                        <ReflectionBinding/>
+                                                        <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </DataTemplate></ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Spacing="8" Margin="0,8,0,0">
+                                    <TextBlock Text="{loc:Tr Settings_FontSizeScale}" FontSize="13"
+                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Slider Grid.Column="0" Value="{Binding FontSizeScale, Mode=TwoWay}"
+                                               Minimum="0.5" Maximum="2.0" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                               Margin="0,0,16,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding FontSizeScale, StringFormat='{}{0:F1}x'}"
+                                                   FontSize="13" MinWidth="40" HorizontalAlignment="Right"/>
                                     </Grid>
                                 </StackPanel>
                             </StackPanel>
