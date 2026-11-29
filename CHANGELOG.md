@@ -2,6 +2,18 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.7.3]
+
+### Added
+
+- Translated novel downloads: `ExportTranslated` in both novel Download menus; target IDs `FORMAT+translator.lang:ids` (`NovelTargetId`, `ParseNovelTranslation`); `NovelTranslation.TranslateChapterAsync` keeps markup, line breaks and indentation; files are named `Title [lang]`.
+
+### Fixed
+
+- Selected-chapter novel downloads are named `Series (ch. 1, 3–5, 8)` (`ChapterRange`, `Novel_ChapterRange`), so they don't overwrite the whole-series file.
+- Translated downloads send Google batches one at a time and retry 429/405/503 with backoff; fetched chapters are cached across retry attempts; 404/403 chapters are skipped.
+- Jobs show novel jobs as "Novel" with "N files saved".
+
 ## [2.7.2]
 
 ### Changed
