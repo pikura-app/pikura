@@ -8505,4 +8505,19 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_NoComments" xml:space="preserve">
     <value>まだコメントはありません。</value>
   </data>
+  <data name="Viewed_NoneOnDate" xml:space="preserve">
+    <value>{0} に閲覧した作品はありません。</value>
+  </data>
+  <data name="Viewed_EmptyHistory" xml:space="preserve">
+    <value>閲覧履歴はまだありません。開いた作品がここに表示されます。</value>
+  </data>
+  <data name="Viewed_CountOfTotal" xml:space="preserve">
+    <value>{1:N0} 件中 {0} 件を表示</value>
+  </data>
+  <data name="Viewed_CountOfTotalOnDate" xml:space="preserve">
+    <value>{2}: {1:N0} 件中 {0} 件を表示</value>
+  </data>
+  <data name="Library_NoMatchesTitle" xml:space="preserve">
+    <value>この条件に一致するファイルはありません</value>
+  </data>
 </root>

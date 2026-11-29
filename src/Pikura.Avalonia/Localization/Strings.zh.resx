@@ -8505,4 +8505,19 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_NoComments" xml:space="preserve">
     <value>还没有评论。</value>
   </data>
+  <data name="Viewed_NoneOnDate" xml:space="preserve">
+    <value>{0} 没有浏览过的作品。</value>
+  </data>
+  <data name="Viewed_EmptyHistory" xml:space="preserve">
+    <value>还没有浏览记录。打开的作品会显示在这里。</value>
+  </data>
+  <data name="Viewed_CountOfTotal" xml:space="preserve">
+    <value>已浏览 {1:N0} 个中的 {0} 个</value>
+  </data>
+  <data name="Viewed_CountOfTotalOnDate" xml:space="preserve">
+    <value>{2}：已浏览 {1:N0} 个中的 {0} 个</value>
+  </data>
+  <data name="Library_NoMatchesTitle" xml:space="preserve">
+    <value>没有符合这些筛选条件的文件</value>
+  </data>
 </root>

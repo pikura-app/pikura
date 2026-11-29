@@ -442,6 +442,8 @@ public partial class ViewedHistoryViewModel : ViewModelBase
     /// always resets back to that persisted setting the next time the app launches.
     /// </summary>
     [ObservableProperty] private bool _incognitoModeEnabled;
+    [ObservableProperty] private bool _loadFailed;
+
     [RelayCommand] public void ToggleIncognitoMode() => IncognitoModeEnabled = !IncognitoModeEnabled;
     partial void OnIncognitoModeEnabledChanged(bool value)
     {
@@ -570,6 +572,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
         SelectedCount = 0;
         CurrentPage = 1;
         IsLoading = true;
+        LoadFailed = false;
         SetStatus("Viewed_LoadingHistory");
 
         try
@@ -580,15 +583,18 @@ public partial class ViewedHistoryViewModel : ViewModelBase
                 AddCard(entry);
 
             CanLoadMore = Results.Count < total && entries.Count > 0;
+            var L = Pikura.Avalonia.Localization.LocalizationService.Instance;
             StatusMessage = Results.Count == 0
                 ? (IsFilteredByDate
-                    ? $"No artworks viewed on {DateLabel}."
-                    : "No viewing history yet — artworks you open will show up here.")
-                : $"{Results.Count} of {total:N0} viewed" + (IsFilteredByDate ? $" on {DateLabel}" : "");
+                    ? string.Format(L["Viewed_NoneOnDate"], DateLabel)
+                    : L["Viewed_EmptyHistory"])
+                : IsFilteredByDate
+                    ? string.Format(L["Viewed_CountOfTotalOnDate"], Results.Count, total, DateLabel)
+                    : string.Format(L["Viewed_CountOfTotal"], Results.Count, total);
             OnPropertyChanged(nameof(HasResults));
             UpdateDisplayedResults();
         }
-        catch (Exception ex) { SetStatus("History_Status_LoadFailed", ex.Message); }
+        catch (Exception ex) { SetStatus("History_Status_LoadFailed", ex.Message); LoadFailed = true; }
         finally { IsLoading = false; }
     }
 

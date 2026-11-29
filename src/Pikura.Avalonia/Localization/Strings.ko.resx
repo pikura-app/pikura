@@ -8505,4 +8505,19 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_NoComments" xml:space="preserve">
     <value>아직 댓글이 없습니다.</value>
   </data>
+  <data name="Viewed_NoneOnDate" xml:space="preserve">
+    <value>{0}에 본 작품이 없습니다.</value>
+  </data>
+  <data name="Viewed_EmptyHistory" xml:space="preserve">
+    <value>아직 조회 기록이 없습니다. 연 작품이 여기에 표시됩니다.</value>
+  </data>
+  <data name="Viewed_CountOfTotal" xml:space="preserve">
+    <value>{1:N0}개 중 {0}개 조회</value>
+  </data>
+  <data name="Viewed_CountOfTotalOnDate" xml:space="preserve">
+    <value>{2}: {1:N0}개 중 {0}개 조회</value>
+  </data>
+  <data name="Library_NoMatchesTitle" xml:space="preserve">
+    <value>이 필터와 일치하는 파일이 없습니다</value>
+  </data>
 </root>

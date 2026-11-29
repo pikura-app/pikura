@@ -8569,4 +8569,19 @@ Saved to: {3}</value>
   <data name="Novel_NoComments" xml:space="preserve">
     <value>No comments yet.</value>
   </data>
+  <data name="Viewed_NoneOnDate" xml:space="preserve">
+    <value>No artworks viewed on {0}.</value>
+  </data>
+  <data name="Viewed_EmptyHistory" xml:space="preserve">
+    <value>No viewing history yet. Artworks you open show up here.</value>
+  </data>
+  <data name="Viewed_CountOfTotal" xml:space="preserve">
+    <value>{0} of {1:N0} viewed</value>
+  </data>
+  <data name="Viewed_CountOfTotalOnDate" xml:space="preserve">
+    <value>{0} of {1:N0} viewed on {2}</value>
+  </data>
+  <data name="Library_NoMatchesTitle" xml:space="preserve">
+    <value>No files match these filters</value>
+  </data>
 </root>
