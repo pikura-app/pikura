@@ -649,6 +649,15 @@
                         <TextBlock Text="{Binding StatusMessage}"
                                    FontSize="13" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                    HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="400"/>
+                        <Button Content="{loc:Tr Viewer_Retry}" Command="{Binding RetryLoadCommand}" HorizontalAlignment="Center"
+                                CornerRadius="6" Padding="16,6">
+                            <Button.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="LoadFailed"/>
+                                    <Binding Path="!IsLoading"/>
+                                </MultiBinding>
+                            </Button.IsVisible>
+                        </Button>
                     </StackPanel>
 
                     <!-- GRID view -->

@@ -40,6 +40,7 @@ public partial class PixivisionViewModel : ViewModelBase
     private CancellationTokenSource? _articlesListCts;
 
     [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private bool _loadFailed;
     [ObservableProperty] private bool _isLoadingArticle;
     [ObservableProperty] private string _statusMessage = Pikura.Avalonia.Localization.LocalizationService.Instance["Pixivision_LoadingPixivisionArticles"];
 
@@ -753,6 +754,9 @@ public partial class PixivisionViewModel : ViewModelBase
     public Task LoadArticlesAsync() => GoToPageAsync(1);
 
     [RelayCommand]
+    private Task RetryLoad() => LoadArticlesPageAsync(Math.Max(1, ArticlePage), append: false);
+
+    [RelayCommand]
     public Task GoToPageAsync(int page)
     {
         SelectedDate = null;
@@ -784,6 +788,7 @@ public partial class PixivisionViewModel : ViewModelBase
         IsLoading = true;
         SetStatus("Pixivision_LoadingPixivisionArticles");
 
+        LoadFailed = false;
         try
         {
             var result = await FetchListPageAsync(page, cts.Token);
@@ -813,7 +818,7 @@ public partial class PixivisionViewModel : ViewModelBase
             RefreshCardSavedStates();
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { SetStatus("Pixivision_LoadFailed", ex.Message); }
+        catch (Exception ex) { SetStatus("Pixivision_LoadFailed", ex.Message); LoadFailed = true; }
         finally { if (!cts.IsCancellationRequested) IsLoading = false; }
     }
 
