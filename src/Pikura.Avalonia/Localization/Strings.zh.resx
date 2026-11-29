@@ -8061,7 +8061,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>今天</value>
   </data>
   <data name="Analytics_TodaySub" xml:space="preserve">
-    <value>作品 {0}（漫画 {4}） · 图片 {1} · 文章 {2} · 小说 {3}</value>
+    <value>作品 {0}（漫画 {4}，动图 {5}） · 图片 {1} · 文章 {2} · 小说 {3}</value>
   </data>
   <data name="Analytics_Past7" xml:space="preserve">
     <value>过去 7 天</value>
@@ -8550,5 +8550,8 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_CloudflareRefreshed" xml:space="preserve">
     <value>Cloudflare 会话已刷新。</value>
+  </data>
+  <data name="Analytics_UgoiraViewed" xml:space="preserve">
+    <value>观看的动图</value>
   </data>
 </root>

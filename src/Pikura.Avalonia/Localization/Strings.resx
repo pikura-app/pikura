@@ -8125,7 +8125,7 @@ Saved to: {3}</value>
     <value>Today</value>
   </data>
   <data name="Analytics_TodaySub" xml:space="preserve">
-    <value>{0} artworks viewed ({4} manga) · {1} images downloaded · {2} articles read · {3} novels read</value>
+    <value>{0} artworks viewed ({4} manga, {5} Ugoira) · {1} images downloaded · {2} articles read · {3} novels read</value>
   </data>
   <data name="Analytics_Past7" xml:space="preserve">
     <value>Past 7 days</value>
@@ -8614,5 +8614,8 @@ Click Sign in to try again.</value>
   </data>
   <data name="Settings_CloudflareRefreshed" xml:space="preserve">
     <value>Cloudflare session refreshed.</value>
+  </data>
+  <data name="Analytics_UgoiraViewed" xml:space="preserve">
+    <value>Ugoira viewed</value>
   </data>
 </root>

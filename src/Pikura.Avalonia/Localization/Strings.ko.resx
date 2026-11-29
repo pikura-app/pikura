@@ -8061,7 +8061,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>오늘</value>
   </data>
   <data name="Analytics_TodaySub" xml:space="preserve">
-    <value>작품 {0}개 (만화 {4}개) · 이미지 {1}개 · 글 {2}개 · 소설 {3}개</value>
+    <value>작품 {0}개 (만화 {4}개, 움직이는 일러스트 {5}개) · 이미지 {1}개 · 글 {2}개 · 소설 {3}개</value>
   </data>
   <data name="Analytics_Past7" xml:space="preserve">
     <value>지난 7일</value>
@@ -8550,5 +8550,8 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_CloudflareRefreshed" xml:space="preserve">
     <value>Cloudflare 세션을 갱신했습니다.</value>
+  </data>
+  <data name="Analytics_UgoiraViewed" xml:space="preserve">
+    <value>본 움직이는 일러스트</value>
   </data>
 </root>

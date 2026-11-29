@@ -1,6 +1,6 @@
 namespace Pikura.Core.Services;
 
-public enum ActivityKind { View, ViewR18, Download, Article, Novel, Manga }
+public enum ActivityKind { View, ViewR18, Download, Article, Novel, Manga, Ugoira }
 
 public readonly record struct ActivityEvent(DateTime Local, ActivityKind Kind);
 
@@ -20,6 +20,9 @@ public sealed class ActivityStats
     /// <summary>Manga views (any rating); not counted in <see cref="Views"/> or <see cref="ViewsR18"/>.</summary>
     public int Manga { get; private init; }
     public int TodayManga { get; private init; }
+    /// <summary>Ugoira views (any rating); not counted in <see cref="Views"/> or <see cref="ViewsR18"/>.</summary>
+    public int Ugoira { get; private init; }
+    public int TodayUgoira { get; private init; }
     public int Today { get; private init; }
     public int TodayViews { get; private init; }
     public int TodayDownloads { get; private init; }
@@ -49,7 +52,7 @@ public sealed class ActivityStats
             daily[d] = daily.GetValueOrDefault(d) + 1;
             all[e.Local.Hour]++;
             if (e.Kind == ActivityKind.Download) downloads[e.Local.Hour]++;
-            else if (e.Kind is ActivityKind.View or ActivityKind.ViewR18 or ActivityKind.Manga) views[e.Local.Hour]++;
+            else if (e.Kind is ActivityKind.View or ActivityKind.ViewR18 or ActivityKind.Manga or ActivityKind.Ugoira) views[e.Local.Hour]++;
             weekdays[(int)e.Local.DayOfWeek]++;
         }
 
@@ -83,8 +86,10 @@ public sealed class ActivityStats
             TodayNovels = todayEvents.Count(e => e.Kind == ActivityKind.Novel),
             Manga = list.Count(e => e.Kind == ActivityKind.Manga),
             TodayManga = todayEvents.Count(e => e.Kind == ActivityKind.Manga),
+            Ugoira = list.Count(e => e.Kind == ActivityKind.Ugoira),
+            TodayUgoira = todayEvents.Count(e => e.Kind == ActivityKind.Ugoira),
             Today = todayEvents.Count,
-            TodayViews = todayEvents.Count(e => e.Kind is ActivityKind.View or ActivityKind.ViewR18 or ActivityKind.Manga),
+            TodayViews = todayEvents.Count(e => e.Kind is ActivityKind.View or ActivityKind.ViewR18 or ActivityKind.Manga or ActivityKind.Ugoira),
             TodayDownloads = todayEvents.Count(e => e.Kind == ActivityKind.Download),
             Past7 = Range(0, 7),
             Prev7 = Range(7, 14),
