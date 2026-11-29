@@ -211,6 +211,15 @@
                         <TextBlock Name="SessionTitleLabel" Text="Hoshi 星" FontSize="15" FontWeight="SemiBold"/>
                         <TextBlock Name="StatusLabel" Text="{Binding StatusText}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center"/>
+                        <Button Content="{loc:Tr Viewer_Retry}" Command="{Binding RetryLastCommand}" FontSize="11" Padding="10,2"
+                                CornerRadius="6" VerticalAlignment="Center">
+                            <Button.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="HasFailedPrompt"/>
+                                    <Binding Path="!IsThinking"/>
+                                </MultiBinding>
+                            </Button.IsVisible>
+                        </Button>
                         <TextBlock Text="{Binding ActiveModelName}" FontSize="10"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center"/>
                     </StackPanel>
