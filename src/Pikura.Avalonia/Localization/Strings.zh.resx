@@ -1271,10 +1271,10 @@
     <value>⧉ 在弹出窗口打开</value>
   </data>
   <data name="Bookmarks_Download" xml:space="preserve">
-    <value>↓ 下载</value>
+    <value>下载</value>
   </data>
   <data name="Bookmarks_DownloadWithPreset_2" xml:space="preserve">
-    <value>🎨 使用预设下载</value>
+    <value>使用预设下载</value>
   </data>
   <data name="Bookmarks_OpenArtistGallery_2" xml:space="preserve">
     <value>👤 打开作者画廊</value>
@@ -1286,7 +1286,7 @@
     <value>★ 从收藏中移除</value>
   </data>
   <data name="Bookmarks_SetFolder" xml:space="preserve">
-    <value>📁 设置文件夹…</value>
+    <value>设置文件夹…</value>
   </data>
   <data name="Bookmarks_CopyImage_2" xml:space="preserve">
     <value>📋 复制图片</value>
@@ -1463,10 +1463,10 @@
     <value>取消全选</value>
   </data>
   <data name="Collections_DownloadSelected" xml:space="preserve">
-    <value>⊞ 下载所选</value>
+    <value>下载所选</value>
   </data>
   <data name="Collections_DownloadSelectedWithPreset" xml:space="preserve">
-    <value>🎨 使用预设下载所选</value>
+    <value>使用预设下载所选</value>
   </data>
   <data name="Collections_ShowAllArtworksFromEachSelected" xml:space="preserve">
     <value>在新拼贴标签页中显示每个所选合集的所有作品（最多 100 个）</value>
@@ -1475,7 +1475,7 @@
     <value>将每个所选合集的所有作品添加到当前拼贴。用箭头选择拼贴</value>
   </data>
   <data name="Collections_DownloadLoaded" xml:space="preserve">
-    <value>⊞ 下载已加载</value>
+    <value>下载已加载</value>
   </data>
   <data name="Collections_DownloadEveryCollectionCurrentlyShownBel" xml:space="preserve">
     <value>下载下方当前显示的所有合集</value>
@@ -1484,7 +1484,7 @@
     <value>每个合集一个文件夹</value>
   </data>
   <data name="Collections_Refresh" xml:space="preserve">
-    <value>↻ 刷新</value>
+    <value>刷新</value>
   </data>
   <data name="Collections_ToggleTheSidePanelOnlyShows" xml:space="preserve">
     <value>切换侧边面板（打开合集后才显示内容）</value>
@@ -1916,7 +1916,7 @@
     <value>横向</value>
   </data>
   <data name="Preset_CustomEdit" xml:space="preserve">
-    <value>✏️ 自定义编辑...</value>
+    <value>自定义编辑...</value>
   </data>
   <data name="Preset_1ImageSelected" xml:space="preserve">
     <value>已选择 1 张图片</value>
@@ -2009,10 +2009,10 @@
     <value>预设操作</value>
   </data>
   <data name="Preset_SaveCurrentAsPreset" xml:space="preserve">
-    <value>💾 将当前设置另存为预设</value>
+    <value>将当前设置另存为预设</value>
   </data>
   <data name="Preset_DeleteCustomPreset" xml:space="preserve">
-    <value>🗑 删除自定义预设</value>
+    <value>删除自定义预设</value>
   </data>
   <data name="Preset_OriginalNoProcessing" xml:space="preserve">
     <value>原始（不处理）</value>
@@ -2237,7 +2237,7 @@
     <value>就绪</value>
   </data>
   <data name="Editor_ApplyClose" xml:space="preserve">
-    <value>✓ 应用并关闭</value>
+    <value>应用并关闭</value>
   </data>
   <data name="Discover_OpenInSidePanel" xml:space="preserve">
     <value>在侧边面板打开</value>
@@ -2441,7 +2441,7 @@
     <value>所选作者</value>
   </data>
   <data name="Batch_ClearAll" xml:space="preserve">
-    <value>🗑 全部清除</value>
+    <value>全部清除</value>
   </data>
   <data name="Batch_RemoveAllSelectedArtists" xml:space="preserve">
     <value>移除所有所选作者</value>
@@ -2480,7 +2480,7 @@
     <value>粘贴最近复制的 ID</value>
   </data>
   <data name="Batch_Clear" xml:space="preserve">
-    <value>✕ 清除</value>
+    <value>清除</value>
   </data>
   <data name="Batch_ClearTheInputBox" xml:space="preserve">
     <value>清空输入框</value>
@@ -2597,13 +2597,13 @@
     <value>重试间隔（秒）</value>
   </data>
   <data name="Batch_Save" xml:space="preserve">
-    <value>💾 保存</value>
+    <value>保存</value>
   </data>
   <data name="Batch_SaveCurrentArtistListAndSettings" xml:space="preserve">
     <value>将当前作者列表和设置保存为可复用预设</value>
   </data>
   <data name="Batch_Load" xml:space="preserve">
-    <value>📂 加载</value>
+    <value>加载</value>
   </data>
   <data name="Batch_LoadAPreviouslySavedPresetWith" xml:space="preserve">
     <value>加载以前保存的含作者列表和设置的预设</value>
@@ -2630,7 +2630,7 @@
     <value>输入图片 ID、URL...</value>
   </data>
   <data name="Batch_StartImageIDDownload" xml:space="preserve">
-    <value>▶ 开始图片 ID 下载</value>
+    <value>开始图片 ID 下载</value>
   </data>
   <data name="Batch_ByCollection" xml:space="preserve">
     <value>🗂️ 按合集</value>
@@ -2648,7 +2648,7 @@
     <value>开：每个合集的作品放入各自 Collections\{title} 文件夹。关：仍归入 Collections\ 文件夹，但保留常规按作者/作品结构。</value>
   </data>
   <data name="Batch_StartCollectionDownload" xml:space="preserve">
-    <value>▶ 开始合集下载</value>
+    <value>开始合集下载</value>
   </data>
   <data name="Batch_Bookmarks" xml:space="preserve">
     <value>🔖 收藏</value>
@@ -2687,7 +2687,7 @@
     <value>包含漫画</value>
   </data>
   <data name="Batch_StartRemoteBookmarkDownload" xml:space="preserve">
-    <value>▶ 开始远程收藏下载</value>
+    <value>开始远程收藏下载</value>
   </data>
   <data name="Batch_DownloadFromPixivBookmarksPublicPrivate" xml:space="preserve">
     <value>从 Pixiv 收藏（公开/私密）下载</value>
@@ -2696,7 +2696,7 @@
     <value>本地收藏</value>
   </data>
   <data name="Batch_DownloadAllFavorites" xml:space="preserve">
-    <value>↓ 下载所有收藏</value>
+    <value>下载所有收藏</value>
   </data>
   <data name="Batch_DownloadFromFolder" xml:space="preserve">
     <value>下载到文件夹:</value>
@@ -2723,13 +2723,13 @@
     <value>未选择文件...</value>
   </data>
   <data name="Batch_Browse" xml:space="preserve">
-    <value>📁 浏览</value>
+    <value>浏览</value>
   </data>
   <data name="Batch_Items" xml:space="preserve">
     <value>数量:</value>
   </data>
   <data name="Batch_Search" xml:space="preserve">
-    <value>🔍 搜索</value>
+    <value>搜索</value>
   </data>
   <data name="Batch_SearchKeyword" xml:space="preserve">
     <value>搜索关键词</value>
@@ -2798,7 +2798,7 @@
     <value>图片文件名:</value>
   </data>
   <data name="Batch_Download" xml:space="preserve">
-    <value>▶ 下载</value>
+    <value>下载</value>
   </data>
   <data name="Batch_Schedules" xml:space="preserve">
     <value>⏰ 计划任务</value>
@@ -2813,13 +2813,13 @@
     <value>● 运行中</value>
   </data>
   <data name="Batch_Edit" xml:space="preserve">
-    <value>✏ 编辑</value>
+    <value>编辑</value>
   </data>
   <data name="Batch_EditThisSchedule" xml:space="preserve">
     <value>编辑此计划</value>
   </data>
   <data name="Batch_Run" xml:space="preserve">
-    <value>▶ 运行</value>
+    <value>运行</value>
   </data>
   <data name="Batch_RunThisScheduleImmediately" xml:space="preserve">
     <value>立即运行此计划</value>
@@ -2834,7 +2834,7 @@
     <value>计划名称</value>
   </data>
   <data name="Batch_ClearAll_2" xml:space="preserve">
-    <value>✕ 全部清除</value>
+    <value>全部清除</value>
   </data>
   <data name="Batch_ArtistIDOrPixivNetEn" xml:space="preserve">
     <value>作者 ID 或 pixiv.net/en/users/123…</value>
@@ -3083,10 +3083,10 @@
     <value>输入图片 ID、URL 或从剪贴板粘贴...</value>
   </data>
   <data name="DlId_PasteFromClipboard" xml:space="preserve">
-    <value>📋 从剪贴板粘贴</value>
+    <value>从剪贴板粘贴</value>
   </data>
   <data name="DlId_ImportFromFile" xml:space="preserve">
-    <value>📁 从文件导入</value>
+    <value>从文件导入</value>
   </data>
   <data name="DlId_SomeEntriesCouldNotBeParsed" xml:space="preserve">
     <value>⚠ 部分条目无法解析:</value>
@@ -3113,10 +3113,10 @@
     <value>此次下载使用自定义设置</value>
   </data>
   <data name="DlId_SavePreset" xml:space="preserve">
-    <value>💾 保存预设</value>
+    <value>保存预设</value>
   </data>
   <data name="DlId_StartDownload" xml:space="preserve">
-    <value>▶ 开始下载</value>
+    <value>开始下载</value>
   </data>
   <data name="Queue_DownloadQueue" xml:space="preserve">
     <value>下载队列</value>
@@ -3353,7 +3353,7 @@
     <value>显示此日期前的作品</value>
   </data>
   <data name="Gallery_ClearFilters" xml:space="preserve">
-    <value>✕ 清除过滤</value>
+    <value>清除过滤</value>
   </data>
   <data name="Gallery_ClearAllTagAndDateFilters" xml:space="preserve">
     <value>清除所有标签和日期过滤</value>
@@ -3443,7 +3443,7 @@
     <value>将 id、作者、链接、尺寸、上传日期、浏览量、收藏数和标签保存为 CSV/TSV/JSON/TXT</value>
   </data>
   <data name="Gallery_ExportMetadataOfSelected" xml:space="preserve">
-    <value>💾 导出所选项的元数据…</value>
+    <value>导出所选项的元数据…</value>
   </data>
   <data name="Gallery_OpenPopup" xml:space="preserve">
     <value>打开弹出窗口</value>
@@ -3713,19 +3713,19 @@
     <value>↓ 下载页码范围…</value>
   </data>
   <data name="Viewer_FullscreenF11" xml:space="preserve">
-    <value>⛶ 全屏（F11）</value>
+    <value>全屏（F11）</value>
   </data>
   <data name="Viewer_OpenInPopupWindow" xml:space="preserve">
     <value>在弹出窗口打开</value>
   </data>
   <data name="Viewer_OpenArtworkOnPixiv" xml:space="preserve">
-    <value>🌐 在 Pixiv 打开作品</value>
+    <value>在 Pixiv 打开作品</value>
   </data>
   <data name="Viewer_GoToArtistSGallery" xml:space="preserve">
-    <value>👤 前往作者画廊</value>
+    <value>前往作者画廊</value>
   </data>
   <data name="Viewer_OpenArtistOnPixiv" xml:space="preserve">
-    <value>🌐 在 Pixiv 打开作者</value>
+    <value>在 Pixiv 打开作者</value>
   </data>
   <data name="Viewer_CopyArtworkID" xml:space="preserve">
     <value>复制作品 ID</value>
@@ -3782,7 +3782,7 @@
     <value>建议标签</value>
   </data>
   <data name="Viewer_SimilarArt" xml:space="preserve">
-    <value>🖼 相似作品</value>
+    <value>相似作品</value>
   </data>
   <data name="Viewer_RecommendArtworksSimilarToThisImage" xml:space="preserve">
     <value>推荐与此图片相似的作品</value>
@@ -3806,7 +3806,7 @@
     <value>下载此作品</value>
   </data>
   <data name="Viewer_Clear" xml:space="preserve">
-    <value>🗑 清除</value>
+    <value>清除</value>
   </data>
   <data name="Viewer_ClearChatHistory" xml:space="preserve">
     <value>清除聊天记录</value>
@@ -3902,7 +3902,7 @@
     <value>移除</value>
   </data>
   <data name="History_ExportMetadata" xml:space="preserve">
-    <value>💾 导出元数据…</value>
+    <value>导出元数据…</value>
   </data>
   <data name="History_FetchAndSaveIdArtistLink" xml:space="preserve">
     <value>获取并保存此任务中每个作品的 id、作者、链接、尺寸、上传日期、浏览量、收藏数和标签</value>
@@ -3974,7 +3974,7 @@
     <value>🖼 设为应用背景</value>
   </data>
   <data name="Viewed_RemoveFromHistory" xml:space="preserve">
-    <value>✕ 从历史中移除</value>
+    <value>从历史中移除</value>
   </data>
   <data name="Viewed_IncognitoModeArtworksYouOpenWon" xml:space="preserve">
     <value>隐身模式：启用期间，打开的作品不会加入此历史。</value>
@@ -4109,28 +4109,28 @@
     <value>将图片拖到此处、按 Ctrl+V 粘贴，或点击 📂 打开</value>
   </data>
   <data name="Hoshi_ViewArtwork" xml:space="preserve">
-    <value>🖼 查看作品</value>
+    <value>查看作品</value>
   </data>
   <data name="Hoshi_OpenThisArtworkInTheGallery" xml:space="preserve">
     <value>在画廊查看器中打开此作品</value>
   </data>
   <data name="Hoshi_Open" xml:space="preserve">
-    <value>📂 打开</value>
+    <value>打开</value>
   </data>
   <data name="Hoshi_AttachAnImageFromYourComputer" xml:space="preserve">
     <value>从电脑附加图片</value>
   </data>
   <data name="Hoshi_Paste" xml:space="preserve">
-    <value>📋 粘贴</value>
+    <value>粘贴</value>
   </data>
   <data name="Hoshi_PasteImageFromClipboardCtrlV" xml:space="preserve">
     <value>从剪贴板粘贴图片（也可用 Ctrl+V）</value>
   </data>
   <data name="Hoshi_URL" xml:space="preserve">
-    <value>🌐 URL</value>
+    <value>URL</value>
   </data>
   <data name="Hoshi_ClearChat" xml:space="preserve">
-    <value>🗑 清除对话</value>
+    <value>清除对话</value>
   </data>
   <data name="Hoshi_ClearsTheConversationOnlyTheAttached" xml:space="preserve">
     <value>仅清除对话 — 附加的图片保留。</value>
@@ -4142,13 +4142,13 @@
     <value>在新查看器标签页中打开此作品</value>
   </data>
   <data name="Hoshi_Gallery" xml:space="preserve">
-    <value>👤 画廊</value>
+    <value>画廊</value>
   </data>
   <data name="Hoshi_OpenThisArtistSGallery" xml:space="preserve">
     <value>打开此作者的画廊</value>
   </data>
   <data name="Hoshi_OpenURL" xml:space="preserve">
-    <value>🌐 打开链接</value>
+    <value>打开链接</value>
   </data>
   <data name="Hoshi_OpenThisPixivPageInYour" xml:space="preserve">
     <value>在浏览器中打开此 Pixiv 页面</value>
@@ -4157,7 +4157,7 @@
     <value>Hoshi 正在思考…</value>
   </data>
   <data name="Hoshi_Describe" xml:space="preserve">
-    <value>👁 描述</value>
+    <value>描述</value>
   </data>
   <data name="Hoshi_DescribeTheImageItsStyleAnd" xml:space="preserve">
     <value>描述图片、其风格和角色</value>
@@ -4166,16 +4166,16 @@
     <value>描述图片、其风格和角色。用箭头可描述所有页。</value>
   </data>
   <data name="Hoshi_DescribeCurrentPage" xml:space="preserve">
-    <value>👁 描述当前页</value>
+    <value>描述当前页</value>
   </data>
   <data name="Hoshi_DescribeAllPages" xml:space="preserve">
-    <value>📚 描述所有页</value>
+    <value>描述所有页</value>
   </data>
   <data name="Hoshi_DescribesEveryPageOfAMulti" xml:space="preserve">
     <value>描述多页投稿的每一页，而不只是当前页</value>
   </data>
   <data name="Hoshi_Tags" xml:space="preserve">
-    <value>🏷 标签</value>
+    <value>标签</value>
   </data>
   <data name="Hoshi_SimilarArt" xml:space="preserve">
     <value>🖼 相似作品</value>
@@ -4190,10 +4190,10 @@
     <value>推荐画风相似的作者</value>
   </data>
   <data name="Hoshi_Fav" xml:space="preserve">
-    <value>⭐ 收藏</value>
+    <value>收藏</value>
   </data>
   <data name="Hoshi_DL" xml:space="preserve">
-    <value>↓ 下载</value>
+    <value>下载</value>
   </data>
   <data name="Hoshi_AskHoshiAnythingDropAnImage" xml:space="preserve">
     <value>向 Hoshi 提问 — 拖入图片、粘贴或输入问题…</value>
@@ -4283,13 +4283,13 @@
     <value>动图选项…</value>
   </data>
   <data name="Pixivision_SaveForLater" xml:space="preserve">
-    <value>🔖 稍后阅读</value>
+    <value>稍后阅读</value>
   </data>
   <data name="Pixivision_RemoveFromSaved" xml:space="preserve">
-    <value>🔖 从已保存移除</value>
+    <value>从已保存移除</value>
   </data>
   <data name="Pixivision_OpenOnPixivisionNet" xml:space="preserve">
-    <value>🌐 在 pixivision.net 打开</value>
+    <value>在 pixivision.net 打开</value>
   </data>
   <data name="Pixivision_ArticlesSavedForReadingLater" xml:space="preserve">
     <value>保存以便稍后阅读的文章</value>
@@ -4448,7 +4448,7 @@
     <value>在新查看器标签页中打开此作品</value>
   </data>
   <data name="Rankings_OpenInPopupWindow" xml:space="preserve">
-    <value>⧉ 在弹出窗口打开</value>
+    <value>在弹出窗口打开</value>
   </data>
   <data name="Rankings_OpenInAFloatingWindow" xml:space="preserve">
     <value>在浮动窗口打开</value>
@@ -4472,7 +4472,7 @@
     <value>🌐 在 pixiv.net 打开</value>
   </data>
   <data name="Rankings_OpenArtistOnPixiv" xml:space="preserve">
-    <value>🌐 在 pixiv 打开作者</value>
+    <value>在 pixiv 打开作者</value>
   </data>
   <data name="Rankings_AddToLocalFavorites" xml:space="preserve">
     <value>★ 添加到本地收藏</value>
@@ -4649,40 +4649,40 @@
     <value>下一页 ›</value>
   </data>
   <data name="Search_Select" xml:space="preserve">
-    <value>☑ 选择</value>
+    <value>选择</value>
   </data>
   <data name="Search_Deselect" xml:space="preserve">
-    <value>☒ 取消选择</value>
+    <value>取消选择</value>
   </data>
   <data name="Search_DownloadAll" xml:space="preserve">
-    <value>↓ 全部下载</value>
+    <value>全部下载</value>
   </data>
   <data name="Search_FirstPageOnly" xml:space="preserve">
-    <value>↓ 仅第一页</value>
+    <value>仅第一页</value>
   </data>
   <data name="Search_OpenInSidePanel" xml:space="preserve">
-    <value>👁 在侧边面板打开</value>
+    <value>在侧边面板打开</value>
   </data>
   <data name="Search_OpenFullScreen" xml:space="preserve">
-    <value>⛶ 全屏打开</value>
+    <value>全屏打开</value>
   </data>
   <data name="Search_OpenInNewTab" xml:space="preserve">
-    <value>⊞ 在新标签页中打开</value>
+    <value>在新标签页中打开</value>
   </data>
   <data name="Search_OpenInPopup" xml:space="preserve">
-    <value>⧉ 在弹出窗口打开</value>
+    <value>在弹出窗口打开</value>
   </data>
   <data name="Search_OpenOnPixivNet" xml:space="preserve">
-    <value>🌐 在 pixiv.net 打开</value>
+    <value>在 pixiv.net 打开</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
     <value>👤 打开作者画廊</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
-    <value>★ 添加到本地收藏</value>
+    <value>添加到本地收藏</value>
   </data>
   <data name="Search_RemoveFromFavorites" xml:space="preserve">
-    <value>★ 从收藏中移除</value>
+    <value>从收藏中移除</value>
   </data>
   <data name="Search_CopyArtworkID" xml:space="preserve">
     <value>复制作品 ID</value>
@@ -4691,10 +4691,10 @@
     <value>复制作者 ID</value>
   </data>
   <data name="Search_CopyImage" xml:space="preserve">
-    <value>📋 复制图片</value>
+    <value>复制图片</value>
   </data>
   <data name="Search_UseAsAppBackground" xml:space="preserve">
-    <value>🖼 设为应用背景</value>
+    <value>设为应用背景</value>
   </data>
   <data name="Search_SearchAllOfPixiv" xml:space="preserve">
     <value>搜索整个 Pixiv…</value>
@@ -4706,7 +4706,7 @@
     <value>还没有搜索历史。</value>
   </data>
   <data name="Search_Reset" xml:space="preserve">
-    <value>✕ 重置</value>
+    <value>重置</value>
   </data>
   <data name="Search_ClearResultsAndGoBackTo" xml:space="preserve">
     <value>清除结果并返回搜索起始页</value>
@@ -4865,10 +4865,10 @@
     <value>下载可见项</value>
   </data>
   <data name="Search_SelectAll" xml:space="preserve">
-    <value>☑ 全选</value>
+    <value>全选</value>
   </data>
   <data name="Search_DownloadPreset" xml:space="preserve">
-    <value>🎨 下载预设</value>
+    <value>下载预设</value>
   </data>
   <data name="Search_DownloadWithImageProcessingPreset" xml:space="preserve">
     <value>使用图像处理预设下载</value>
@@ -8422,5 +8422,20 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Search_AiHiddenBySettings" xml:space="preserve">
     <value>已在 设置 › 内容过滤 中隐藏。</value>
+  </data>
+  <data name="Settings_Icons" xml:space="preserve">
+    <value>图标</value>
+  </data>
+  <data name="Settings_IconsHint" xml:space="preserve">
+    <value>标准使用文字颜色。彩色为每个图标使用各自的颜色，色块则把图标放在彩色方块上。</value>
+  </data>
+  <data name="Settings_IconsStandard" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="Settings_IconsColored" xml:space="preserve">
+    <value>彩色</value>
+  </data>
+  <data name="Settings_IconsTiles" xml:space="preserve">
+    <value>彩色色块</value>
   </data>
 </root>

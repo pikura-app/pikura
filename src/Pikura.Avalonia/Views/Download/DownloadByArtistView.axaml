@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -132,9 +133,8 @@
                                 <Button Content="{loc:Tr DlArtist_AddFollowedArtists}"
                                         Command="{Binding AddFollowedArtistsCommand}"
                                          />
-                                <Button Content="{loc:Tr DlId_ImportFromFile}"
-                                        Command="{Binding ImportArtistsFromFileAsync}"
-                                         />
+                                <Button 
+                    Command="{Binding ImportArtistsFromFileAsync}"><ctl:IconLabel Icon="Folder" Text="{loc:Tr DlId_ImportFromFile}"/></Button>
                                 <Button Content="{loc:Tr Hoshi_ClearAll}"
                                         Command="{Binding ClearArtistsCommand}"
                                         IsEnabled="{Binding SelectedArtists.Count}"
@@ -156,11 +156,11 @@
                                          CornerRadius="6" MinHeight="80"/>
 
                                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                                    <Button Content="{loc:Tr Hoshi_Paste}"
-                                            Command="{Binding PasteFromClipboardCommand}"
-                                            ToolTip.Tip="{loc:Tr DlArtist_PasteLastCopiedID}"
-                                             Padding="10,6"
-                                            IsVisible="{Binding HasClipboardContent}"/>
+                                    <Button 
+                      Command="{Binding PasteFromClipboardCommand}"
+                      ToolTip.Tip="{loc:Tr DlArtist_PasteLastCopiedID}"
+                       Padding="10,6"
+                      IsVisible="{Binding HasClipboardContent}"><ctl:IconLabel Icon="Copy" Text="{loc:Tr Hoshi_Paste}"/></Button>
                                     <Button Content="{loc:Tr DlArtist_AddArtists}"
                                             Command="{Binding AddArtistByIdCommand}"
                                             IsEnabled="{Binding ParsedArtistIds.Count}"
@@ -315,21 +315,20 @@
                 BorderBrush="{DynamicResource Container2BorderBrush}"
                 BorderThickness="0,1,0,0" Padding="16">
             <Grid ColumnDefinitions="*,Auto,Auto">
-                <Button Grid.Column="0" Content="{loc:Tr DlId_SavePreset}"
-                        Command="{Binding SavePresetCommand}"
-                         />
+                <Button Grid.Column="0" 
+            Command="{Binding SavePresetCommand}"><ctl:IconLabel Icon="Download" Text="{loc:Tr DlId_SavePreset}"/></Button>
 
                 <Button Grid.Column="1" Content="{loc:Tr Common_Cancel}"
                         Command="{Binding CancelDownloadCommand}"
                         IsVisible="{Binding HasActiveJob}"
                          Padding="16,10" Margin="0,0,8,0"/>
 
-                <Button Grid.Column="2" Content="{loc:Tr DlId_StartDownload}"
-                        Command="{Binding StartDownloadCommand}"
-                        IsEnabled="{Binding SelectedArtists.Count}"
-                        IsVisible="{Binding !HasActiveJob}"
-                        Classes="accent"
-                         Padding="20,12" />
+                <Button Grid.Column="2" 
+            Command="{Binding StartDownloadCommand}"
+            IsEnabled="{Binding SelectedArtists.Count}"
+            IsVisible="{Binding !HasActiveJob}"
+            Classes="accent"
+             Padding="20,12"><ctl:IconLabel Icon="Play" Text="{loc:Tr DlId_StartDownload}"/></Button>
             </Grid>
         </Border>
 

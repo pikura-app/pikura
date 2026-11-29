@@ -55,7 +55,7 @@
                             Classes.accent="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=all}"/>
                 <Button Command="{Binding LoadAnalyticsCommand}" Padding="12,6" Margin="8,0,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                        <ctl:AppIcon Icon="Refresh" Size="14"/>
                         <TextBlock Text="{loc:Tr Common_Refresh}" FontSize="13"/>
                     </StackPanel>
                 </Button>

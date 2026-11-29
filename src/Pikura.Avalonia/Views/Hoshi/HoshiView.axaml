@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -243,18 +244,18 @@
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                        <Button Classes="hoshiIcon" Name="ViewArtworkBtn" Content="{loc:Tr Hoshi_ViewArtwork}"
-                                Click="OnViewArtworkClicked" IsVisible="False"
-                                ToolTip.Tip="{loc:Tr Hoshi_OpenThisArtworkInTheGallery}"/>
-                        <Button Classes="hoshiIcon" Name="OpenImageBtn" Content="{loc:Tr Hoshi_Open}"
-                                Click="OnOpenImageClicked"
-                                ToolTip.Tip="{loc:Tr Hoshi_AttachAnImageFromYourComputer}"/>
-                        <Button Classes="hoshiIcon" Content="{loc:Tr Hoshi_Paste}" Click="OnPasteImageClicked"
-                                ToolTip.Tip="{loc:Tr Hoshi_PasteImageFromClipboardCtrlV}"/>
-                        <Button Classes="hoshiIcon" Content="{loc:Tr Hoshi_URL}" Click="OnUrlImageClicked"
-                                ToolTip.Tip="{loc:Tr Hoshi_PasteAnImageUrl}"/>
-                        <Button Classes="hoshiIcon" Content="{loc:Tr Hoshi_ClearChat}" Click="OnClearClicked"
-                                ToolTip.Tip="{loc:Tr Hoshi_ClearsTheConversationOnlyTheAttached}"/>
+                        <Button Classes="hoshiIcon" Name="ViewArtworkBtn" 
+                Click="OnViewArtworkClicked" IsVisible="False"
+                ToolTip.Tip="{loc:Tr Hoshi_OpenThisArtworkInTheGallery}"><ctl:IconLabel Icon="Image" Text="{loc:Tr Hoshi_ViewArtwork}"/></Button>
+                        <Button Classes="hoshiIcon" Name="OpenImageBtn" 
+                Click="OnOpenImageClicked"
+                ToolTip.Tip="{loc:Tr Hoshi_AttachAnImageFromYourComputer}"><ctl:IconLabel Icon="Folder" Text="{loc:Tr Hoshi_Open}"/></Button>
+                        <Button Classes="hoshiIcon" Click="OnPasteImageClicked"
+                ToolTip.Tip="{loc:Tr Hoshi_PasteImageFromClipboardCtrlV}"><ctl:IconLabel Icon="Copy" Text="{loc:Tr Hoshi_Paste}"/></Button>
+                        <Button Classes="hoshiIcon" Click="OnUrlImageClicked"
+                ToolTip.Tip="{loc:Tr Hoshi_PasteAnImageUrl}"><ctl:IconLabel Icon="Globe" Text="{loc:Tr Hoshi_URL}"/></Button>
+                        <Button Classes="hoshiIcon" Click="OnClearClicked"
+                ToolTip.Tip="{loc:Tr Hoshi_ClearsTheConversationOnlyTheAttached}"><ctl:IconLabel Icon="Trash" Text="{loc:Tr Hoshi_ClearChat}"/></Button>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -316,21 +317,21 @@
                                             <!-- Quick actions for artwork/artist results -->
                                             <StackPanel Orientation="Horizontal" Spacing="6"
                                                         IsVisible="{Binding HasAnyAction}">
-                                                <Button Content="{loc:Tr Hoshi_ViewArtwork}"  FontSize="10" 
-                                                        IsVisible="{Binding HasArtworkAction}"
-                                                        Click="OnOpenArtworkFromChat"
-                                                        Tag="{Binding ArtworkId}"
-                                                        ToolTip.Tip="{loc:Tr Rankings_OpenThisArtworkInANew}"/>
-                                                <Button Content="{loc:Tr Hoshi_Gallery}"  FontSize="10" 
-                                                        IsVisible="{Binding HasArtistAction}"
-                                                        Click="OnOpenArtistFromChat"
-                                                        Tag="{Binding ArtistId}"
-                                                        ToolTip.Tip="{loc:Tr Hoshi_OpenThisArtistSGallery}"/>
-                                                <Button Content="{loc:Tr Hoshi_OpenURL}"  FontSize="10" 
-                                                        IsVisible="{Binding HasUrlAction}"
-                                                        Click="OnOpenUrlFromChat"
-                                                        Tag="{Binding PixivUrl}"
-                                                        ToolTip.Tip="{loc:Tr Hoshi_OpenThisPixivPageInYour}"/>
+                                                <Button  FontSize="10" 
+                            IsVisible="{Binding HasArtworkAction}"
+                            Click="OnOpenArtworkFromChat"
+                            Tag="{Binding ArtworkId}"
+                            ToolTip.Tip="{loc:Tr Rankings_OpenThisArtworkInANew}"><ctl:IconLabel Icon="Image" Text="{loc:Tr Hoshi_ViewArtwork}"/></Button>
+                                                <Button  FontSize="10" 
+                            IsVisible="{Binding HasArtistAction}"
+                            Click="OnOpenArtistFromChat"
+                            Tag="{Binding ArtistId}"
+                            ToolTip.Tip="{loc:Tr Hoshi_OpenThisArtistSGallery}"><ctl:IconLabel Icon="Person" Text="{loc:Tr Hoshi_Gallery}"/></Button>
+                                                <Button  FontSize="10" 
+                            IsVisible="{Binding HasUrlAction}"
+                            Click="OnOpenUrlFromChat"
+                            Tag="{Binding PixivUrl}"
+                            ToolTip.Tip="{loc:Tr Hoshi_OpenThisPixivPageInYour}"><ctl:IconLabel Icon="Globe" Text="{loc:Tr Hoshi_OpenURL}"/></Button>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -372,30 +373,30 @@
                     BorderBrush="{DynamicResource Container1BorderBrush}" BorderThickness="0,1,0,0" Padding="10,8">
                 <StackPanel Spacing="8">
                     <WrapPanel Orientation="Horizontal" ItemSpacing="4">
-                        <Button Classes="hoshiChip" Content="{loc:Tr Hoshi_Describe}" Name="DescribeBtn" Click="OnDescribeClicked"
-                                IsVisible="{Binding !IsCurrentSubmissionMultiPage}" IsEnabled="{Binding !IsThinking}"
-                                ToolTip.Tip="{loc:Tr Hoshi_DescribeTheImageItsStyleAnd}"/>
-                        <SplitButton Classes="hoshiChip" Content="{loc:Tr Hoshi_Describe}" Name="DescribeSplitBtn" Click="OnDescribeClicked"
-                                IsVisible="{Binding IsCurrentSubmissionMultiPage}" IsEnabled="{Binding !IsThinking}"
-                                ToolTip.Tip="{loc:Tr Hoshi_DescribeTheImageItsStyleAnd_2}">
+                        <Button Classes="hoshiChip" Name="DescribeBtn" Click="OnDescribeClicked"
+                IsVisible="{Binding !IsCurrentSubmissionMultiPage}" IsEnabled="{Binding !IsThinking}"
+                ToolTip.Tip="{loc:Tr Hoshi_DescribeTheImageItsStyleAnd}"><ctl:IconLabel Icon="Eye" Text="{loc:Tr Hoshi_Describe}"/></Button>
+                        <SplitButton Classes="hoshiChip" Name="DescribeSplitBtn" Click="OnDescribeClicked"
+                IsVisible="{Binding IsCurrentSubmissionMultiPage}" IsEnabled="{Binding !IsThinking}"
+                ToolTip.Tip="{loc:Tr Hoshi_DescribeTheImageItsStyleAnd_2}"><ctl:IconLabel Icon="Eye" Text="{loc:Tr Hoshi_Describe}"/>
                             <SplitButton.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                                    <MenuItem Header="{loc:Tr Hoshi_DescribeCurrentPage}" Click="OnDescribeClicked"/>
+                                    <MenuItem Header="{loc:Tr Hoshi_DescribeCurrentPage}" Click="OnDescribeClicked"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
                                     <MenuItem Header="{loc:Tr Hoshi_DescribeAllPages}" Click="OnAllPagesClicked"
-                                              ToolTip.Tip="{loc:Tr Hoshi_DescribesEveryPageOfAMulti}"/>
+                                              ToolTip.Tip="{loc:Tr Hoshi_DescribesEveryPageOfAMulti}"><MenuItem.Icon><ctl:AppIcon Icon="Book" Size="14"/></MenuItem.Icon></MenuItem>
                                 </MenuFlyout>
                             </SplitButton.Flyout>
                         </SplitButton>
-                        <Button Classes="hoshiChip" Content="{loc:Tr Hoshi_Tags}" Name="TagsBtn" Click="OnTagsClicked"
-                                IsEnabled="{Binding !IsThinking}"/>
+                        <Button Classes="hoshiChip" Name="TagsBtn" Click="OnTagsClicked"
+                IsEnabled="{Binding !IsThinking}"><ctl:IconLabel Icon="Tag" Text="{loc:Tr Hoshi_Tags}"/></Button>
                         <Button Classes="hoshiChip" Content="{loc:Tr Hoshi_SimilarArt}" Name="SimilarArtBtn" Click="OnSimilarArtworksClicked"
                                 IsEnabled="{Binding !IsThinking}"
                                 ToolTip.Tip="{loc:Tr Hoshi_RecommendArtworksSimilarToThisImage}"/>
                         <Button Classes="hoshiChip" Content="{loc:Tr Hoshi_SimilarArtists}" Name="SimilarArtistsBtn" Click="OnSimilarArtistsClicked"
                                 IsEnabled="{Binding !IsThinking}"
                                 ToolTip.Tip="{loc:Tr Hoshi_RecommendArtistsWithASimilarStyle}"/>
-                        <Button Classes="hoshiChip" Content="{loc:Tr Hoshi_Fav}" Name="FavBtn" Click="OnFavClicked"/>
-                        <Button Classes="hoshiChip" Content="{loc:Tr Hoshi_DL}" Name="DlBtn" Click="OnDlClicked"/>
+                        <Button Classes="hoshiChip" Name="FavBtn" Click="OnFavClicked"><ctl:IconLabel Icon="Star" Text="{loc:Tr Hoshi_Fav}"/></Button>
+                        <Button Classes="hoshiChip" Name="DlBtn" Click="OnDlClicked"><ctl:IconLabel Icon="Download" Text="{loc:Tr Hoshi_DL}"/></Button>
                     </WrapPanel>
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBox Grid.Column="0" Name="InputBox"

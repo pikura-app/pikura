@@ -560,6 +560,9 @@ public sealed class AppSettings
     /// name such as "Indigo", "Purple", "Pink", "Red", "Orange", "Green", "Teal".</summary>
     public string AccentColor { get; set; } = "Default";
 
+    /// <summary>Icon look: "Standard" (text colour), "Colored" or "Tiles".</summary>
+    public string IconStyle { get; set; } = "Standard";
+
     /// <summary>Season theming: "Off", "Auto" (follows the calendar) or a pinned season such as "Fall".</summary>
     public string SeasonalTheme { get; set; } = "Off";
 

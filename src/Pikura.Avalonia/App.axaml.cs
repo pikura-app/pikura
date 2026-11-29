@@ -43,6 +43,7 @@ public partial class App : Application
         // already in the right language. Previously AppLanguage was saved but never read by
         // anything, which is why switching it appeared to do nothing (issue #23).
         var settingsService = AppServices.Get<SettingsService>();
+        Controls.IconStyle.Current = Controls.IconStyle.Parse(settingsService.Current.IconStyle);
         var loc = Localization.LocalizationService.Instance;
         loc.SetLanguage(settingsService.Current.AppLanguage);
 

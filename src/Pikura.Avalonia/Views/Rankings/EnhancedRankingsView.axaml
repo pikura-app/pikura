@@ -1,4 +1,5 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:novel="using:Pikura.Avalonia.Views.Novel"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Pikura.Avalonia.Localization"
@@ -24,32 +25,32 @@
         <!-- Shared context menu — DataContext is RankingCardViewModel -->
         <ContextMenu x:Key="RankingCardContextMenu" x:DataType="vm:RankingCardViewModel">
             <MenuItem Header="{loc:Tr Search_OpenInSidePanel}" Click="OnContextPreview"
-                      ToolTip.Tip="{loc:Tr Rankings_OpenInTheInlineViewerWith}"/>
+                      ToolTip.Tip="{loc:Tr Rankings_OpenInTheInlineViewerWith}"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Search_OpenFullScreen}" Click="OnContextOpenFullScreen"
-                      ToolTip.Tip="{loc:Tr Rankings_OpenInTheInlineViewerIn}"/>
+                      ToolTip.Tip="{loc:Tr Rankings_OpenInTheInlineViewerIn}"><MenuItem.Icon><ctl:AppIcon Icon="Fullscreen" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Search_OpenInNewTab}" Click="OnContextOpenInNewTab"
-                      ToolTip.Tip="{loc:Tr Rankings_OpenThisArtworkInANew}"/>
+                      ToolTip.Tip="{loc:Tr Rankings_OpenThisArtworkInANew}"><MenuItem.Icon><ctl:AppIcon Icon="GridView" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Rankings_OpenInPopupWindow}" Click="OnContextOpenPopup"
-                      ToolTip.Tip="{loc:Tr Rankings_OpenInAFloatingWindow}"/>
+                      ToolTip.Tip="{loc:Tr Rankings_OpenInAFloatingWindow}"><MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="14"/></MenuItem.Icon></MenuItem>
             <Separator/>
             <MenuItem Header="{loc:Tr Search_Select}" Click="OnContextToggleSelection"
                       IsVisible="{Binding !IsSelected}"
-                      ToolTip.Tip="{loc:Tr Rankings_AddToBulkSelection}"/>
+                      ToolTip.Tip="{loc:Tr Rankings_AddToBulkSelection}"><MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Search_Deselect}" Click="OnContextToggleSelection"
-                      IsVisible="{Binding IsSelected}"/>
+                      IsVisible="{Binding IsSelected}"><MenuItem.Icon><ctl:AppIcon Icon="Close" Size="14"/></MenuItem.Icon></MenuItem>
             <Separator/>
             <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                       ToolTip.Tip="{loc:Tr Rankings_SwitchToTheGalleryTabAnd}"/>
-            <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}" Click="OnContextOpenPixiv"/>
-            <MenuItem Header="{loc:Tr Rankings_OpenArtistOnPixiv}" Click="OnContextOpenArtist"/>
+            <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{loc:Tr Rankings_OpenArtistOnPixiv}" Click="OnContextOpenArtist"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
             <Separator/>
-            <MenuItem Header="{loc:Tr Search_AddToLocalFavorites}" Click="OnContextAddFavorite" IsVisible="{Binding !IsSelected}"/>
-            <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextRemoveFavorite" IsVisible="{Binding IsSelected}"/>
+            <MenuItem Header="{loc:Tr Search_AddToLocalFavorites}" Click="OnContextAddFavorite" IsVisible="{Binding !IsSelected}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextRemoveFavorite" IsVisible="{Binding IsSelected}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
             <Separator/>
             <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
             <MenuItem Header="{loc:Tr Rankings_CopyArtworkURL}" Click="OnContextCopyUrl"/>
-            <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"/>
-            <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"/>
+            <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
         </ContextMenu>
     </UserControl.Resources>
 
@@ -57,7 +58,7 @@
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
 
         <!-- ══ Row 0: Title + date controls ══ -->
-        <Border Grid.Row="0"
+        <Border Classes="toolbar" Grid.Row="0"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1" Padding="20,10"
@@ -166,7 +167,7 @@
         </Border>
 
         <!-- ══ Row 1: Content tabs (left) + view/size controls (right) ══ -->
-        <Border Grid.Row="1"
+        <Border Classes="toolbar" Grid.Row="1"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1" Padding="20,7">
@@ -174,21 +175,21 @@
             <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                 <!-- LEFT: content type tabs -->
                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <Button Content="{loc:Tr Rankings_Overall}"      CornerRadius="6" Padding="14,5" FontSize="12"
-                            Command="{Binding SelectContentCommand}" CommandParameter="all"
-                            Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=all}"/>
-                    <Button Content="{loc:Tr Search_Illustrations}" CornerRadius="6" Padding="14,5" FontSize="12"
-                            Command="{Binding SelectContentCommand}" CommandParameter="illust"
-                            Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=illust}"/>
-                    <Button Content="{loc:Tr Rankings_Ugoira}"        CornerRadius="6" Padding="14,5" FontSize="12"
-                            Command="{Binding SelectContentCommand}" CommandParameter="ugoira"
-                            Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=ugoira}"/>
-                    <Button Content="{loc:Tr Search_Manga}"         CornerRadius="6" Padding="14,5" FontSize="12"
-                            Command="{Binding SelectContentCommand}" CommandParameter="manga"
-                            Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=manga}"/>
-                    <Button Content="{loc:Tr Search_Novels}"        CornerRadius="6" Padding="14,5" FontSize="12"
-                            Command="{Binding SelectContentCommand}" CommandParameter="novel"
-                            Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel}"/>
+                    <Button    CornerRadius="6" Padding="14,5" FontSize="12"
+              Command="{Binding SelectContentCommand}" CommandParameter="all"
+              Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=all}"><ctl:IconLabel Icon="Star" Optional="True" Text="{loc:Tr Rankings_Overall}"/></Button>
+                    <Button CornerRadius="6" Padding="14,5" FontSize="12"
+              Command="{Binding SelectContentCommand}" CommandParameter="illust"
+              Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=illust}"><ctl:IconLabel Icon="Image" Optional="True" Text="{loc:Tr Search_Illustrations}"/></Button>
+                    <Button     CornerRadius="6" Padding="14,5" FontSize="12"
+              Command="{Binding SelectContentCommand}" CommandParameter="ugoira"
+              Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=ugoira}"><ctl:IconLabel Icon="Play" Optional="True" Text="{loc:Tr Rankings_Ugoira}"/></Button>
+                    <Button     CornerRadius="6" Padding="14,5" FontSize="12"
+              Command="{Binding SelectContentCommand}" CommandParameter="manga"
+              Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=manga}"><ctl:IconLabel Icon="Book" Optional="True" Text="{loc:Tr Search_Manga}"/></Button>
+                    <Button     CornerRadius="6" Padding="14,5" FontSize="12"
+              Command="{Binding SelectContentCommand}" CommandParameter="novel"
+              Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel}"><ctl:IconLabel Icon="Document" Optional="True" Text="{loc:Tr Search_Novels}"/></Button>
                 </StackPanel>
                 <!-- Spacer — visually separates content-type tabs from the view controls -->
                 <Rectangle Width="32" Fill="Transparent"/>
@@ -197,10 +198,10 @@
                     <!-- Grid/List -->
                     <ToggleButton IsChecked="{Binding IsGridView}" CornerRadius="5" Padding="9,5" FontSize="11"
                                   Command="{Binding SetGridViewCommand}"
-                                  ToolTip.Tip="{loc:Tr Rankings_GridView}"><TextBlock FontSize="{Binding $parent[ContentControl].FontSize}"><Run Text="⊞ "/><Run Text="{loc:Tr Gallery_Grid}"/></TextBlock></ToggleButton>
+                                  ToolTip.Tip="{loc:Tr Rankings_GridView}"><ctl:IconLabel Icon="GridView" Size="12" Text="{loc:Tr Gallery_Grid}"/></ToggleButton>
                     <ToggleButton IsChecked="{Binding IsListView}" CornerRadius="5" Padding="9,5" FontSize="11"
                                   Command="{Binding SetListViewCommand}"
-                                  ToolTip.Tip="{loc:Tr Rankings_ListView}"><TextBlock FontSize="{Binding $parent[ContentControl].FontSize}"><Run Text="☰ "/><Run Text="{loc:Tr Gallery_List}"/></TextBlock></ToggleButton>
+                                  ToolTip.Tip="{loc:Tr Rankings_ListView}"><ctl:IconLabel Icon="ListView" Size="12" Text="{loc:Tr Gallery_List}"/></ToggleButton>
                     <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"
                                IsVisible="{Binding IsGridView}"/>
                     <!-- Fixed / Natural height -->
@@ -239,7 +240,7 @@
                                   CornerRadius="5" Padding="10,5" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Rankings_ToggleTheSidePanelBrowseArtworks}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="▣" FontSize="12" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="Panel" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding !ShowPreview}"/>
                             <TextBlock Text="{loc:Tr Search_HidePanel}" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding ShowPreview}"/>
                         </StackPanel>
@@ -263,7 +264,7 @@
         </Border>
 
         <!-- ══ Row 2: Mode pills ══ -->
-        <Border Grid.Row="2"
+        <Border Classes="toolbar" Grid.Row="2"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1" Padding="20,7">
@@ -368,7 +369,7 @@
         </Border>
 
         <!-- ══ Row 3: Action buttons ══ -->
-        <Border Grid.Row="3"
+        <Border Classes="toolbar" Grid.Row="3"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1" Padding="20,6">
@@ -379,7 +380,7 @@
                         Classes.accent="{Binding HasSelection}"
                         ToolTip.Tip="{loc:Tr Novel_BatchDownloadTip}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <TextBlock Text="↓" FontSize="12"/>
+                        <ctl:AppIcon Icon="Download" Size="14"/>
                         <TextBlock Text="{loc:Tr Novel_BatchDownload}"/>
                         <TextBlock Text="▾" FontSize="10" VerticalAlignment="Center"/>
                     </StackPanel>
@@ -407,12 +408,16 @@
                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                 <Button CornerRadius="6" Padding="12,6" FontSize="11"
                         Classes.accent="{Binding HasSelection}"
-                        IsEnabled="{Binding HasSelection}"
                         Command="{Binding DownloadSelectedCommand}"
-                        IsVisible="{Binding !ShowNovelModes}"
                         ToolTip.Tip="{loc:Tr Rankings_DownloadSelectedArtworks}">
+                    <Button.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="HasSelection"/>
+                            <Binding Path="!ShowNovelModes"/>
+                        </MultiBinding>
+                    </Button.IsVisible>
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <TextBlock Text="↓" FontSize="12"/>
+                        <ctl:AppIcon Icon="Download" Size="14"/>
                         <TextBlock Text="{Binding SelectedCount, StringFormat='Download Selected ({0})'}" />
                     </StackPanel>
                 </Button>
@@ -422,7 +427,7 @@
                         IsVisible="{Binding CanViewSelectedAsCollage}"
                         ToolTip.Tip="{loc:Tr Search_ShowTheSelectedArtworksTiledTogether}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <TextBlock Text="⊞" FontSize="12"/>
+                        <ctl:AppIcon Icon="GridView" Size="14"/>
                         <TextBlock Text="{loc:Tr Search_Collage}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
@@ -431,7 +436,7 @@
                         IsVisible="{Binding CanAddSelectedAsCollage}"
                         ToolTip.Tip="{loc:Tr Search_AddTheSelectedArtworksToThe}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <TextBlock Text="⊞" FontSize="12"/>
+                        <ctl:AppIcon Icon="GridView" Size="14"/>
                         <TextBlock Text="{loc:Tr Collage_AddToCollage}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <SplitButton.Flyout>
@@ -446,7 +451,7 @@
                         IsVisible="{Binding CanViewSelectedInNewTabs}"
                         ToolTip.Tip="{loc:Tr Search_OpenEachSelectedArtworkInIts}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <PathIcon Data="{StaticResource NewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                        <ctl:AppIcon Icon="New" Size="14" VerticalAlignment="Center"/>
                         <TextBlock Text="{loc:Tr Search_ViewInNewTabs}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
@@ -456,19 +461,19 @@
                         IsVisible="{Binding !ShowNovelModes}"
                         ToolTip.Tip="{loc:Tr Rankings_DownloadAllVisibleArtworks}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <TextBlock Text="⊞" FontSize="12"/>
+                        <ctl:AppIcon Icon="GridView" Size="14"/>
                         <TextBlock Text="{loc:Tr Search_DownloadVisible}"/>
                     </StackPanel>
                 </Button>
-                <Button Content="{loc:Tr Search_DownloadPreset}" CornerRadius="6" Padding="12,6" FontSize="11"
-                        Classes="accent"
-                        Click="OnDownloadPresetClicked"
-                        IsVisible="{Binding !ShowNovelModes}"
-                        IsEnabled="{Binding !IsLoading}"
-                        ToolTip.Tip="{loc:Tr Search_DownloadWithImageProcessingPreset}"/>
-                <Button Content="{loc:Tr Search_SelectAll}" CornerRadius="6" Padding="12,6" FontSize="11"
-                        Command="{Binding SelectAllCommand}"
-                        ToolTip.Tip="{loc:Tr Rankings_SelectAllVisibleArtworks}"/>
+                <Button CornerRadius="6" Padding="12,6" FontSize="11"
+            Classes="accent"
+            Click="OnDownloadPresetClicked"
+            IsVisible="{Binding !ShowNovelModes}"
+            IsEnabled="{Binding !IsLoading}"
+            ToolTip.Tip="{loc:Tr Search_DownloadWithImageProcessingPreset}"><ctl:IconLabel Icon="Palette" Text="{loc:Tr Search_DownloadPreset}"/></Button>
+                <Button CornerRadius="6" Padding="12,6" FontSize="11"
+            Command="{Binding SelectAllCommand}"
+            ToolTip.Tip="{loc:Tr Rankings_SelectAllVisibleArtworks}"><ctl:IconLabel Icon="Check" Text="{loc:Tr Search_SelectAll}"/></Button>
                 <Button Content="{Binding SelectedCount, StringFormat='☒ Deselect All ({0})'}"
                         CornerRadius="6" Padding="12,6" FontSize="11"
                         Command="{Binding ClearSelectionCommand}"
@@ -960,7 +965,7 @@
                                   CornerRadius="6" Padding="8,4" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Search_TogglePaginationOffAutoloadWhileScrollin}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="📄" FontSize="12" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="Document" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Search_Pages}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>

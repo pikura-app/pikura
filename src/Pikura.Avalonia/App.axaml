@@ -312,6 +312,16 @@
             <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
             <Setter Property="CornerRadius" Value="{TemplateBinding CornerRadius}"/>
         </Style>
+        <!-- Toolbars: one filled main action (.accent); other buttons stay flat until hovered.
+             Every button and toggle in a toolbar gets the same minimum height. -->
+        <Style Selector="Border.toolbar Button:not(.accent)">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.toolbar Button, Border.toolbar ToggleButton, Border.toolbar SplitButton">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
         <Style Selector="ToggleButton">
             <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
@@ -336,6 +346,10 @@
                                       RecognizesAccessKey="True"/>
                 </ControlTemplate>
             </Setter>
+        </Style>
+        <Style Selector="Border.toolbar ToggleButton:not(:checked)">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
         </Style>
         <Style Selector="ToggleButton:checked">
             <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>

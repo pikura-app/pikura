@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -39,14 +40,14 @@
                     </Button>
                     <Button Classes="tb" Command="{Binding ExpandCommand}" IsVisible="{Binding CanExpand}" ToolTip.Tip="{loc:Tr Viewer_ExpandToFullScreenRestoreSide}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <PathIcon Data="{StaticResource FullscreenEnterIcon}" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                            <ctl:AppIcon Icon="FullscreenEnter" Size="14"/>
                             <TextBlock Text="{loc:Tr Viewer_Expand}" VerticalAlignment="Center" IsVisible="{Binding !IsExpanded}"/>
                             <TextBlock Text="{loc:Tr Viewer_Restore}" VerticalAlignment="Center" IsVisible="{Binding IsExpanded}"/>
                         </StackPanel>
                     </Button>
                     <Button Classes="tb accent" Command="{Binding FullscreenCommand}" ToolTip.Tip="{loc:Tr Novel_Fullscreen}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <PathIcon Data="{StaticResource FullscreenEnterIcon}" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                            <ctl:AppIcon Icon="FullscreenEnter" Size="14"/>
                             <TextBlock Text="{loc:Tr Common_Fullscreen}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>

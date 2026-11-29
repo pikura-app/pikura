@@ -125,6 +125,9 @@ public partial class SettingsViewModel : ViewModelBase
 
     [ObservableProperty] private string _accentColor = "Default";
 
+    [ObservableProperty] private string _iconStyle = "Standard";
+    public string[] AvailableIconStyles { get; } = ["Standard", "Colored", "Tiles"];
+
     /// <summary>Accent choices; "System" (the Windows accent color) is Windows-only.</summary>
     public string[] AvailableAccentColors { get; } = OperatingSystem.IsWindows()
         ? ["Default", "System", "Indigo", "Purple", "Pink", "Red", "Orange", "Green", "Teal"]
@@ -241,6 +244,13 @@ public partial class SettingsViewModel : ViewModelBase
                 .Select(a => a.Occasion).OrderBy(x => ReferenceEquals(x, o) ? 0 : 1)
                 .Select(x => loc["Settings_Seasonal_" + x.Key]));
         App.ApplyTheme();
+    }
+
+    partial void OnIconStyleChanged(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return;
+        Pikura.Avalonia.Controls.IconStyle.Current = Pikura.Avalonia.Controls.IconStyle.Parse(value);
+        if (_settingsService.Current.IconStyle != value) _settingsService.Update(s => s.IconStyle = value);
     }
 
     partial void OnAccentColorChanged(string value)
@@ -994,6 +1004,7 @@ public partial class SettingsViewModel : ViewModelBase
         // Theme
         SelectTheme(s.Theme);
         AccentColor = s.AccentColor;
+        IconStyle = s.IconStyle;
         SeasonalTheme = s.SeasonalTheme;
         HolidayTheme = s.HolidayTheme;
         AnimeTheme = s.AnimeTheme;

@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
         xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
@@ -390,7 +391,7 @@
                     <StackPanel Spacing="8">
                         <TextBlock Text="{loc:Tr Editor_SaveAsPreset}" FontWeight="SemiBold" FontSize="14"/>
                         <TextBox x:Name="PresetNameTextBox" PlaceholderText="{loc:Tr Editor_EnterPresetName}"/>
-                        <Button x:Name="SaveAsPresetButton" Content="{loc:Tr DlId_SavePreset}" HorizontalAlignment="Stretch" Click="OnSaveAsPresetClick"/>
+                        <Button x:Name="SaveAsPresetButton" HorizontalAlignment="Stretch" Click="OnSaveAsPresetClick"><ctl:IconLabel Icon="Download" Text="{loc:Tr DlId_SavePreset}"/></Button>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>
@@ -408,7 +409,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
                     <Button x:Name="CancelButton" Content="{loc:Tr Common_Cancel}" Click="OnCancelClick" MinWidth="100"/>
-                    <Button x:Name="SaveButton" Content="{loc:Tr Editor_ApplyClose}" Classes="accent" Click="OnSaveClick" MinWidth="120"/>
+                    <Button x:Name="SaveButton" Classes="accent" Click="OnSaveClick" MinWidth="120"><ctl:IconLabel Icon="Check" Text="{loc:Tr Editor_ApplyClose}"/></Button>
                 </StackPanel>
             </Grid>
         </Border>

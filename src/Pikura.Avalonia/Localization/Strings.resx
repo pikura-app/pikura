@@ -1335,10 +1335,10 @@
     <value>⧉ Open in popup</value>
   </data>
   <data name="Bookmarks_Download" xml:space="preserve">
-    <value>↓ Download</value>
+    <value>Download</value>
   </data>
   <data name="Bookmarks_DownloadWithPreset_2" xml:space="preserve">
-    <value>🎨 Download with Preset</value>
+    <value>Download with Preset</value>
   </data>
   <data name="Bookmarks_OpenArtistGallery_2" xml:space="preserve">
     <value>👤 Open artist gallery</value>
@@ -1350,7 +1350,7 @@
     <value>★ Remove from favorites</value>
   </data>
   <data name="Bookmarks_SetFolder" xml:space="preserve">
-    <value>📁 Set folder…</value>
+    <value>Set folder…</value>
   </data>
   <data name="Bookmarks_CopyImage_2" xml:space="preserve">
     <value>📋 Copy image</value>
@@ -1527,10 +1527,10 @@
     <value>Deselect All</value>
   </data>
   <data name="Collections_DownloadSelected" xml:space="preserve">
-    <value>⊞ Download Selected</value>
+    <value>Download Selected</value>
   </data>
   <data name="Collections_DownloadSelectedWithPreset" xml:space="preserve">
-    <value>🎨 Download Selected with Preset</value>
+    <value>Download Selected with Preset</value>
   </data>
   <data name="Collections_ShowAllArtworksFromEachSelected" xml:space="preserve">
     <value>Show all artworks from each selected collection in a new collage tab (up to 100)</value>
@@ -1539,7 +1539,7 @@
     <value>Add all artworks from each selected collection to the active collage. Use the arrow to choose which collage.</value>
   </data>
   <data name="Collections_DownloadLoaded" xml:space="preserve">
-    <value>⊞ Download Loaded</value>
+    <value>Download Loaded</value>
   </data>
   <data name="Collections_DownloadEveryCollectionCurrentlyShownBel" xml:space="preserve">
     <value>Download every collection currently shown below</value>
@@ -1548,7 +1548,7 @@
     <value>One folder per collection</value>
   </data>
   <data name="Collections_Refresh" xml:space="preserve">
-    <value>↻ Refresh</value>
+    <value>Refresh</value>
   </data>
   <data name="Collections_ToggleTheSidePanelOnlyShows" xml:space="preserve">
     <value>Toggle the side panel (only shows content once a collection is open)</value>
@@ -1980,7 +1980,7 @@
     <value>Landscape</value>
   </data>
   <data name="Preset_CustomEdit" xml:space="preserve">
-    <value>✏️ Custom Edit...</value>
+    <value>Custom Edit...</value>
   </data>
   <data name="Preset_1ImageSelected" xml:space="preserve">
     <value>1 image selected</value>
@@ -2073,10 +2073,10 @@
     <value>Preset Actions</value>
   </data>
   <data name="Preset_SaveCurrentAsPreset" xml:space="preserve">
-    <value>💾 Save Current as Preset</value>
+    <value>Save Current as Preset</value>
   </data>
   <data name="Preset_DeleteCustomPreset" xml:space="preserve">
-    <value>🗑 Delete Custom Preset</value>
+    <value>Delete Custom Preset</value>
   </data>
   <data name="Preset_OriginalNoProcessing" xml:space="preserve">
     <value>Original (No Processing)</value>
@@ -2301,7 +2301,7 @@
     <value>Ready</value>
   </data>
   <data name="Editor_ApplyClose" xml:space="preserve">
-    <value>✓ Apply &amp; Close</value>
+    <value>Apply &amp; Close</value>
   </data>
   <data name="Discover_OpenInSidePanel" xml:space="preserve">
     <value>Open in side panel</value>
@@ -2505,7 +2505,7 @@
     <value>Selected Artists</value>
   </data>
   <data name="Batch_ClearAll" xml:space="preserve">
-    <value>🗑 Clear all</value>
+    <value>Clear all</value>
   </data>
   <data name="Batch_RemoveAllSelectedArtists" xml:space="preserve">
     <value>Remove all selected artists</value>
@@ -2544,7 +2544,7 @@
     <value>Paste last copied ID</value>
   </data>
   <data name="Batch_Clear" xml:space="preserve">
-    <value>✕ Clear</value>
+    <value>Clear</value>
   </data>
   <data name="Batch_ClearTheInputBox" xml:space="preserve">
     <value>Clear the input box</value>
@@ -2661,13 +2661,13 @@
     <value>Retry Delay (sec)</value>
   </data>
   <data name="Batch_Save" xml:space="preserve">
-    <value>💾 Save</value>
+    <value>Save</value>
   </data>
   <data name="Batch_SaveCurrentArtistListAndSettings" xml:space="preserve">
     <value>Save current artist list and settings as a reusable preset</value>
   </data>
   <data name="Batch_Load" xml:space="preserve">
-    <value>📂 Load</value>
+    <value>Load</value>
   </data>
   <data name="Batch_LoadAPreviouslySavedPresetWith" xml:space="preserve">
     <value>Load a previously saved preset with artist list and settings</value>
@@ -2694,7 +2694,7 @@
     <value>Enter image IDs, URLs...</value>
   </data>
   <data name="Batch_StartImageIDDownload" xml:space="preserve">
-    <value>▶ Start Image ID Download</value>
+    <value>Start Image ID Download</value>
   </data>
   <data name="Batch_ByCollection" xml:space="preserve">
     <value>🗂️ By Collection</value>
@@ -2712,7 +2712,7 @@
     <value>On: each collection's works go into their own Collections\{title} folder. Off: still nests everything under a Collections\ folder, but keeps your normal per-artist/artwork folder structure beneath it.</value>
   </data>
   <data name="Batch_StartCollectionDownload" xml:space="preserve">
-    <value>▶ Start Collection Download</value>
+    <value>Start Collection Download</value>
   </data>
   <data name="Batch_Bookmarks" xml:space="preserve">
     <value>🔖 Bookmarks</value>
@@ -2751,7 +2751,7 @@
     <value>Include Manga</value>
   </data>
   <data name="Batch_StartRemoteBookmarkDownload" xml:space="preserve">
-    <value>▶ Start Remote Bookmark Download</value>
+    <value>Start Remote Bookmark Download</value>
   </data>
   <data name="Batch_DownloadFromPixivBookmarksPublicPrivate" xml:space="preserve">
     <value>Download from Pixiv bookmarks (Public/Private)</value>
@@ -2760,7 +2760,7 @@
     <value>Local Favorites</value>
   </data>
   <data name="Batch_DownloadAllFavorites" xml:space="preserve">
-    <value>↓ Download All Favorites</value>
+    <value>Download All Favorites</value>
   </data>
   <data name="Batch_DownloadFromFolder" xml:space="preserve">
     <value>Download from folder:</value>
@@ -2787,13 +2787,13 @@
     <value>No file selected...</value>
   </data>
   <data name="Batch_Browse" xml:space="preserve">
-    <value>📁 Browse</value>
+    <value>Browse</value>
   </data>
   <data name="Batch_Items" xml:space="preserve">
     <value>Items:</value>
   </data>
   <data name="Batch_Search" xml:space="preserve">
-    <value>🔍 Search</value>
+    <value>Search</value>
   </data>
   <data name="Batch_SearchKeyword" xml:space="preserve">
     <value>Search Keyword</value>
@@ -2862,7 +2862,7 @@
     <value>Image Filenames:</value>
   </data>
   <data name="Batch_Download" xml:space="preserve">
-    <value>▶ Download</value>
+    <value>Download</value>
   </data>
   <data name="Batch_Schedules" xml:space="preserve">
     <value>⏰ Schedules</value>
@@ -2877,13 +2877,13 @@
     <value>● Running</value>
   </data>
   <data name="Batch_Edit" xml:space="preserve">
-    <value>✏ Edit</value>
+    <value>Edit</value>
   </data>
   <data name="Batch_EditThisSchedule" xml:space="preserve">
     <value>Edit this schedule</value>
   </data>
   <data name="Batch_Run" xml:space="preserve">
-    <value>▶ Run</value>
+    <value>Run</value>
   </data>
   <data name="Batch_RunThisScheduleImmediately" xml:space="preserve">
     <value>Run this schedule immediately</value>
@@ -2898,7 +2898,7 @@
     <value>Schedule Name</value>
   </data>
   <data name="Batch_ClearAll_2" xml:space="preserve">
-    <value>✕ Clear all</value>
+    <value>Clear all</value>
   </data>
   <data name="Batch_ArtistIDOrPixivNetEn" xml:space="preserve">
     <value>Artist ID or pixiv.net/en/users/123…</value>
@@ -3147,10 +3147,10 @@
     <value>Enter image IDs, URLs, or paste from clipboard...</value>
   </data>
   <data name="DlId_PasteFromClipboard" xml:space="preserve">
-    <value>📋 Paste from Clipboard</value>
+    <value>Paste from Clipboard</value>
   </data>
   <data name="DlId_ImportFromFile" xml:space="preserve">
-    <value>📁 Import from File</value>
+    <value>Import from File</value>
   </data>
   <data name="DlId_SomeEntriesCouldNotBeParsed" xml:space="preserve">
     <value>⚠ Some entries could not be parsed:</value>
@@ -3177,10 +3177,10 @@
     <value>Use custom settings for this download</value>
   </data>
   <data name="DlId_SavePreset" xml:space="preserve">
-    <value>💾 Save Preset</value>
+    <value>Save Preset</value>
   </data>
   <data name="DlId_StartDownload" xml:space="preserve">
-    <value>▶ Start Download</value>
+    <value>Start Download</value>
   </data>
   <data name="Queue_DownloadQueue" xml:space="preserve">
     <value>Download Queue</value>
@@ -3417,7 +3417,7 @@
     <value>Show artworks up to this date</value>
   </data>
   <data name="Gallery_ClearFilters" xml:space="preserve">
-    <value>✕ Clear filters</value>
+    <value>Clear filters</value>
   </data>
   <data name="Gallery_ClearAllTagAndDateFilters" xml:space="preserve">
     <value>Clear all tag and date filters</value>
@@ -3507,7 +3507,7 @@
     <value>Save id, artist, link, size, upload date, views, bookmarks and tags to CSV/TSV/JSON/TXT</value>
   </data>
   <data name="Gallery_ExportMetadataOfSelected" xml:space="preserve">
-    <value>💾 Export metadata of selected…</value>
+    <value>Export metadata of selected…</value>
   </data>
   <data name="Gallery_OpenPopup" xml:space="preserve">
     <value>Open popup</value>
@@ -3777,19 +3777,19 @@
     <value>↓ Download page range…</value>
   </data>
   <data name="Viewer_FullscreenF11" xml:space="preserve">
-    <value>⛶ Fullscreen (F11)</value>
+    <value>Fullscreen (F11)</value>
   </data>
   <data name="Viewer_OpenInPopupWindow" xml:space="preserve">
     <value>Open in popup window</value>
   </data>
   <data name="Viewer_OpenArtworkOnPixiv" xml:space="preserve">
-    <value>🌐 Open artwork on Pixiv</value>
+    <value>Open artwork on Pixiv</value>
   </data>
   <data name="Viewer_GoToArtistSGallery" xml:space="preserve">
-    <value>👤 Go to artist's gallery</value>
+    <value>Go to artist's gallery</value>
   </data>
   <data name="Viewer_OpenArtistOnPixiv" xml:space="preserve">
-    <value>🌐 Open artist on Pixiv</value>
+    <value>Open artist on Pixiv</value>
   </data>
   <data name="Viewer_CopyArtworkID" xml:space="preserve">
     <value>Copy artwork ID</value>
@@ -3846,7 +3846,7 @@
     <value>Suggest tags</value>
   </data>
   <data name="Viewer_SimilarArt" xml:space="preserve">
-    <value>🖼 Similar Art</value>
+    <value>Similar Art</value>
   </data>
   <data name="Viewer_RecommendArtworksSimilarToThisImage" xml:space="preserve">
     <value>Recommend artworks similar to this image</value>
@@ -3870,7 +3870,7 @@
     <value>Download this artwork</value>
   </data>
   <data name="Viewer_Clear" xml:space="preserve">
-    <value>🗑 Clear</value>
+    <value>Clear</value>
   </data>
   <data name="Viewer_ClearChatHistory" xml:space="preserve">
     <value>Clear chat history</value>
@@ -3966,7 +3966,7 @@
     <value>Remove</value>
   </data>
   <data name="History_ExportMetadata" xml:space="preserve">
-    <value>💾 Export metadata…</value>
+    <value>Export metadata…</value>
   </data>
   <data name="History_FetchAndSaveIdArtistLink" xml:space="preserve">
     <value>Fetch and save id, artist, link, size, upload date, views, bookmarks and tags for every artwork in this job</value>
@@ -4038,7 +4038,7 @@
     <value>🖼 Use as app background</value>
   </data>
   <data name="Viewed_RemoveFromHistory" xml:space="preserve">
-    <value>✕ Remove from history</value>
+    <value>Remove from history</value>
   </data>
   <data name="Viewed_IncognitoModeArtworksYouOpenWon" xml:space="preserve">
     <value>Incognito mode: artworks you open won't be added to this history while enabled.</value>
@@ -4173,28 +4173,28 @@
     <value>Drop an image here, paste with Ctrl+V, or click 📂 Open</value>
   </data>
   <data name="Hoshi_ViewArtwork" xml:space="preserve">
-    <value>🖼 View Artwork</value>
+    <value>View Artwork</value>
   </data>
   <data name="Hoshi_OpenThisArtworkInTheGallery" xml:space="preserve">
     <value>Open this artwork in the Gallery viewer</value>
   </data>
   <data name="Hoshi_Open" xml:space="preserve">
-    <value>📂 Open</value>
+    <value>Open</value>
   </data>
   <data name="Hoshi_AttachAnImageFromYourComputer" xml:space="preserve">
     <value>Attach an image from your computer</value>
   </data>
   <data name="Hoshi_Paste" xml:space="preserve">
-    <value>📋 Paste</value>
+    <value>Paste</value>
   </data>
   <data name="Hoshi_PasteImageFromClipboardCtrlV" xml:space="preserve">
     <value>Paste image from clipboard (Ctrl+V also works)</value>
   </data>
   <data name="Hoshi_URL" xml:space="preserve">
-    <value>🌐 URL</value>
+    <value>URL</value>
   </data>
   <data name="Hoshi_ClearChat" xml:space="preserve">
-    <value>🗑 Clear Chat</value>
+    <value>Clear Chat</value>
   </data>
   <data name="Hoshi_ClearsTheConversationOnlyTheAttached" xml:space="preserve">
     <value>Clears the conversation. The attached image stays.</value>
@@ -4206,13 +4206,13 @@
     <value>Open this artwork in a new viewer tab</value>
   </data>
   <data name="Hoshi_Gallery" xml:space="preserve">
-    <value>👤 Gallery</value>
+    <value>Gallery</value>
   </data>
   <data name="Hoshi_OpenThisArtistSGallery" xml:space="preserve">
     <value>Open this artist's gallery</value>
   </data>
   <data name="Hoshi_OpenURL" xml:space="preserve">
-    <value>🌐 Open URL</value>
+    <value>Open URL</value>
   </data>
   <data name="Hoshi_OpenThisPixivPageInYour" xml:space="preserve">
     <value>Open this Pixiv page in your browser</value>
@@ -4221,7 +4221,7 @@
     <value>Hoshi is thinking…</value>
   </data>
   <data name="Hoshi_Describe" xml:space="preserve">
-    <value>👁 Describe</value>
+    <value>Describe</value>
   </data>
   <data name="Hoshi_DescribeTheImageItsStyleAnd" xml:space="preserve">
     <value>Describe the image, its style, and the character(s)</value>
@@ -4230,16 +4230,16 @@
     <value>Describe the image, its style, and the character(s). Use the arrow to describe all pages.</value>
   </data>
   <data name="Hoshi_DescribeCurrentPage" xml:space="preserve">
-    <value>👁 Describe current page</value>
+    <value>Describe current page</value>
   </data>
   <data name="Hoshi_DescribeAllPages" xml:space="preserve">
-    <value>📚 Describe all pages</value>
+    <value>Describe all pages</value>
   </data>
   <data name="Hoshi_DescribesEveryPageOfAMulti" xml:space="preserve">
     <value>Describes every page of a multi-page submission, not just the one you're viewing</value>
   </data>
   <data name="Hoshi_Tags" xml:space="preserve">
-    <value>🏷 Tags</value>
+    <value>Tags</value>
   </data>
   <data name="Hoshi_SimilarArt" xml:space="preserve">
     <value>� Similar Art</value>
@@ -4254,10 +4254,10 @@
     <value>Recommend artists with a similar style</value>
   </data>
   <data name="Hoshi_Fav" xml:space="preserve">
-    <value>⭐ Fav</value>
+    <value>Fav</value>
   </data>
   <data name="Hoshi_DL" xml:space="preserve">
-    <value>↓ DL</value>
+    <value>DL</value>
   </data>
   <data name="Hoshi_AskHoshiAnythingDropAnImage" xml:space="preserve">
     <value>Ask Hoshi a question, or drop or paste an image…</value>
@@ -4347,13 +4347,13 @@
     <value>Ugoira options…</value>
   </data>
   <data name="Pixivision_SaveForLater" xml:space="preserve">
-    <value>🔖 Save for later</value>
+    <value>Save for later</value>
   </data>
   <data name="Pixivision_RemoveFromSaved" xml:space="preserve">
-    <value>🔖 Remove from saved</value>
+    <value>Remove from saved</value>
   </data>
   <data name="Pixivision_OpenOnPixivisionNet" xml:space="preserve">
-    <value>🌐 Open on pixivision.net</value>
+    <value>Open on pixivision.net</value>
   </data>
   <data name="Pixivision_ArticlesSavedForReadingLater" xml:space="preserve">
     <value>Articles saved for reading later</value>
@@ -4512,7 +4512,7 @@
     <value>Open this artwork in a new viewer tab</value>
   </data>
   <data name="Rankings_OpenInPopupWindow" xml:space="preserve">
-    <value>⧉ Open in popup window</value>
+    <value>Open in popup window</value>
   </data>
   <data name="Rankings_OpenInAFloatingWindow" xml:space="preserve">
     <value>Open in a floating window</value>
@@ -4536,7 +4536,7 @@
     <value>🌐 Open on pixiv.net</value>
   </data>
   <data name="Rankings_OpenArtistOnPixiv" xml:space="preserve">
-    <value>🌐 Open artist on pixiv</value>
+    <value>Open artist on pixiv</value>
   </data>
   <data name="Rankings_AddToLocalFavorites" xml:space="preserve">
     <value>★ Add to local favorites</value>
@@ -4713,40 +4713,40 @@
     <value>Next ›</value>
   </data>
   <data name="Search_Select" xml:space="preserve">
-    <value>☑ Select</value>
+    <value>Select</value>
   </data>
   <data name="Search_Deselect" xml:space="preserve">
-    <value>☒ Deselect</value>
+    <value>Deselect</value>
   </data>
   <data name="Search_DownloadAll" xml:space="preserve">
-    <value>↓ Download all</value>
+    <value>Download all</value>
   </data>
   <data name="Search_FirstPageOnly" xml:space="preserve">
-    <value>↓ First page only</value>
+    <value>First page only</value>
   </data>
   <data name="Search_OpenInSidePanel" xml:space="preserve">
-    <value>👁 Open in side panel</value>
+    <value>Open in side panel</value>
   </data>
   <data name="Search_OpenFullScreen" xml:space="preserve">
-    <value>⛶ Open full screen</value>
+    <value>Open full screen</value>
   </data>
   <data name="Search_OpenInNewTab" xml:space="preserve">
-    <value>⊞ Open in new tab</value>
+    <value>Open in new tab</value>
   </data>
   <data name="Search_OpenInPopup" xml:space="preserve">
-    <value>⧉ Open in popup</value>
+    <value>Open in popup</value>
   </data>
   <data name="Search_OpenOnPixivNet" xml:space="preserve">
-    <value>🌐 Open on pixiv.net</value>
+    <value>Open on pixiv.net</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
     <value>👤 Open artist gallery</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
-    <value>★ Add to local favorites</value>
+    <value>Add to local favorites</value>
   </data>
   <data name="Search_RemoveFromFavorites" xml:space="preserve">
-    <value>★ Remove from favorites</value>
+    <value>Remove from favorites</value>
   </data>
   <data name="Search_CopyArtworkID" xml:space="preserve">
     <value>Copy artwork ID</value>
@@ -4755,10 +4755,10 @@
     <value>Copy artist ID</value>
   </data>
   <data name="Search_CopyImage" xml:space="preserve">
-    <value>📋 Copy image</value>
+    <value>Copy image</value>
   </data>
   <data name="Search_UseAsAppBackground" xml:space="preserve">
-    <value>🖼 Use as app background</value>
+    <value>Use as app background</value>
   </data>
   <data name="Search_SearchAllOfPixiv" xml:space="preserve">
     <value>Search all of Pixiv…</value>
@@ -4770,7 +4770,7 @@
     <value>No search history yet.</value>
   </data>
   <data name="Search_Reset" xml:space="preserve">
-    <value>✕ Reset</value>
+    <value>Reset</value>
   </data>
   <data name="Search_ClearResultsAndGoBackTo" xml:space="preserve">
     <value>Clear results and go back to the search start screen</value>
@@ -4929,10 +4929,10 @@
     <value>Download Visible</value>
   </data>
   <data name="Search_SelectAll" xml:space="preserve">
-    <value>☑ Select All</value>
+    <value>Select All</value>
   </data>
   <data name="Search_DownloadPreset" xml:space="preserve">
-    <value>🎨 Download Preset</value>
+    <value>Download Preset</value>
   </data>
   <data name="Search_DownloadWithImageProcessingPreset" xml:space="preserve">
     <value>Download with image processing preset</value>
@@ -8486,5 +8486,20 @@ Saved to: {3}</value>
   </data>
   <data name="Search_AiHiddenBySettings" xml:space="preserve">
     <value>Hidden by Settings › Content Filtering.</value>
+  </data>
+  <data name="Settings_Icons" xml:space="preserve">
+    <value>Icons</value>
+  </data>
+  <data name="Settings_IconsHint" xml:space="preserve">
+    <value>Standard uses the text colour. Coloured gives each icon its own colour; Tiles puts it on a coloured square.</value>
+  </data>
+  <data name="Settings_IconsStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Settings_IconsColored" xml:space="preserve">
+    <value>Coloured</value>
+  </data>
+  <data name="Settings_IconsTiles" xml:space="preserve">
+    <value>Coloured tiles</value>
   </data>
 </root>

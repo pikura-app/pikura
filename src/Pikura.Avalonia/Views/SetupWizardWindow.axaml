@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+        xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
         xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -235,7 +236,7 @@
                               HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="14" VerticalAlignment="Center">
                     <TextBlock Classes="title" Text="{loc:Tr Setup_Appearance}"/>
-                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
                         <TextBlock Grid.Row="0" Classes="label" Margin="0,0,16,0" Text="{loc:Tr Settings_Theme}"/>
                         <ComboBox Grid.Row="0" Grid.Column="1" Width="180"
                                   ItemsSource="{Binding ThemeOptions}"
@@ -279,6 +280,21 @@
                                 </MultiBinding></TextBlock.Text>
                             </TextBlock></DataTemplate></ComboBox.ItemTemplate>
                         </ComboBox>
+
+                        <TextBlock Grid.Row="4" Classes="label" Margin="0,12,16,0" Text="{loc:Tr Settings_Icons}"/>
+                        <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="0,12,0,0">
+                            <ComboBox Width="180" ItemsSource="{Binding Settings.AvailableIconStyles}"
+                                      SelectedItem="{Binding Settings.IconStyle, Mode=TwoWay}"
+                                      ToolTip.Tip="{loc:Tr Settings_IconsHint}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock>
+                                    <TextBlock.Text><MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_Icons">
+                                        <ReflectionBinding/>
+                                        <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                    </MultiBinding></TextBlock.Text>
+                                </TextBlock></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ctl:IconLabel Icon="Download" Text="{loc:Tr Common_Download}" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Grid>
 
                     <StackPanel DataContext="{Binding Settings}" x:DataType="vm:SettingsViewModel" Spacing="12" Margin="0,8,0,0">

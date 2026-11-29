@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
              xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -288,7 +289,7 @@
                                             Command="{Binding SetThemeCommand}" CommandParameter="Light"
                                             Classes.accent="{Binding IsThemeLight}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <PathIcon Data="{StaticResource SunIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                            <ctl:AppIcon Icon="Sun" Size="14" VerticalAlignment="Center"/>
                                             <TextBlock Text="{loc:Tr Settings_ThemeLight}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -296,7 +297,7 @@
                                             Command="{Binding SetThemeCommand}" CommandParameter="Dark"
                                             Classes.accent="{Binding IsThemeDark}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <PathIcon Data="{StaticResource MoonIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                            <ctl:AppIcon Icon="Moon" Size="14" VerticalAlignment="Center"/>
                                             <TextBlock Text="{loc:Tr Settings_ThemeDark}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -304,7 +305,7 @@
                                             Command="{Binding SetThemeCommand}" CommandParameter="System"
                                             Classes.accent="{Binding IsThemeSystem}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <PathIcon Data="{StaticResource MonitorIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                            <ctl:AppIcon Icon="Monitor" Size="14" VerticalAlignment="Center"/>
                                             <TextBlock Text="{loc:Tr Settings_ThemeSystem}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -312,7 +313,7 @@
                                             Command="{Binding SetThemeCommand}" CommandParameter="Scheduled"
                                             Classes.accent="{Binding IsThemeScheduled}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <PathIcon Data="{StaticResource ClockIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                            <ctl:AppIcon Icon="Clock" Size="14" VerticalAlignment="Center"/>
                                             <TextBlock Text="{loc:Tr Settings_ThemeScheduled}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -339,6 +340,20 @@
                                             </MultiBinding></TextBlock.Text>
                                         </TextBlock></DataTemplate></ComboBox.ItemTemplate>
                                     </ComboBox>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="{loc:Tr Settings_Icons}" FontSize="13" VerticalAlignment="Center"/>
+                                    <ComboBox ItemsSource="{Binding AvailableIconStyles}"
+                                              SelectedItem="{Binding IconStyle, Mode=TwoWay}" MinWidth="180"
+                                              ToolTip.Tip="{loc:Tr Settings_IconsHint}">
+                                        <ComboBox.ItemTemplate><DataTemplate><TextBlock>
+                                            <TextBlock.Text><MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_Icons">
+                                                <ReflectionBinding/>
+                                                <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                            </MultiBinding></TextBlock.Text>
+                                        </TextBlock></DataTemplate></ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <ctl:IconLabel Icon="Download" Text="{loc:Tr Common_Download}" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <Border Height="1" Background="{DynamicResource Container1BorderBrush}"/>
                                 <Grid ColumnDefinitions="*,Auto">
@@ -944,7 +959,7 @@
                                     </Grid>
                                     <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0"
                                                 VerticalAlignment="Center">
-                                        <PathIcon Data="{StaticResource FolderIcon}" Width="12" Height="12" VerticalAlignment="Center"/>
+                                        <ctl:AppIcon Icon="Folder" Size="12" VerticalAlignment="Center"/>
                                         <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding FolderPreview}"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>
@@ -977,7 +992,7 @@
                                     </Grid>
                                     <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0"
                                                 VerticalAlignment="Center">
-                                        <PathIcon Data="{StaticResource DocumentIcon}" Width="12" Height="12" VerticalAlignment="Center"/>
+                                        <ctl:AppIcon Icon="Document" Size="12" VerticalAlignment="Center"/>
                                         <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding FilenamePreview}"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>
@@ -1010,7 +1025,7 @@
                                     </Grid>
                                     <StackPanel Grid.Row="6" Grid.Column="0" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0"
                                                 VerticalAlignment="Center">
-                                        <PathIcon Data="{StaticResource DocumentIcon}" Width="12" Height="12" VerticalAlignment="Center"/>
+                                        <ctl:AppIcon Icon="Document" Size="12" VerticalAlignment="Center"/>
                                         <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding MangaFilenamePreview}"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>
@@ -1036,7 +1051,7 @@
                                     </Grid>
                                     <StackPanel Grid.Row="6" Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0"
                                                 VerticalAlignment="Center">
-                                        <PathIcon Data="{StaticResource DocumentIcon}" Width="12" Height="12" VerticalAlignment="Center"/>
+                                        <ctl:AppIcon Icon="Document" Size="12" VerticalAlignment="Center"/>
                                         <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding InfoFilenamePreview}"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>
@@ -1374,7 +1389,7 @@
                                             Command="{Binding OpenImageEditorCommand}"
                                              FontSize="12" >
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <PathIcon Data="{StaticResource EditIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                            <ctl:AppIcon Icon="Edit" Size="14" VerticalAlignment="Center"/>
                                             <TextBlock Text="{loc:Tr Settings_OpenImageEditor}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -1521,7 +1536,7 @@
                                                     <Button Grid.Column="5" FontSize="10"  
                                                             Command="{Binding $parent[ItemsControl].DataContext.RemoveBlocklistEntryCommand}"
                                                             CommandParameter="{Binding}" VerticalAlignment="Center">
-                                                        <PathIcon Data="{StaticResource CloseIcon}" Width="10" Height="10" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                        <ctl:AppIcon Icon="Close" Size="10" VerticalAlignment="Center"/>
                                                     </Button>
                                                 </Grid>
                                             </Border>
@@ -1624,7 +1639,7 @@
                                          doesn't read as "my selection got cleared" — it's just still loading. -->
                                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
                                                 IsVisible="{Binding IsLoadingModels}">
-                                        <PathIcon Data="{StaticResource ClockIcon}" Width="14" Height="14" VerticalAlignment="Center"/>
+                                        <ctl:AppIcon Icon="Clock" Size="14" VerticalAlignment="Center"/>
                                         <TextBlock Text="{loc:Tr Settings_LoadingOllama}" FontSize="12" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>
@@ -1967,7 +1982,7 @@
                                                 Command="{Binding RefreshInstalledModelsCommand}"
                                                 IsEnabled="{Binding !IsLoadingModels}">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <PathIcon Data="{StaticResource RefreshIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                <ctl:AppIcon Icon="Refresh" Size="12" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{loc:Tr Common_Refresh}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
