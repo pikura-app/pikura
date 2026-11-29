@@ -34,9 +34,9 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
                         HorizontalAlignment="Right" VerticalAlignment="Center">
-                <TextBlock Text="{Binding StatusLine}" FontSize="11"
+                <TextBlock Text="{Binding StatusLine}" FontSize="11" VerticalAlignment="Center"
                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                <TextBlock Text="{Binding LastScanText}" FontSize="11"
+                <TextBlock Text="{Binding LastScanText}" FontSize="11" VerticalAlignment="Center"
                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                            IsVisible="{Binding LastScanText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 <Button Content="{loc:Tr Gallery_Grid}"
