@@ -1333,8 +1333,11 @@ public sealed class DownloadCoordinator : IDisposable
     /// <c>DownloadRoot/Novels/author</c>.</summary>
     private readonly ConcurrentDictionary<string, NovelText> _novelChapters = new();
 
-    private static readonly TimeSpan NovelTranslatorLimitWait = TimeSpan.FromMinutes(2);
-    private const int NovelTranslatorLimitWaits = 5;
+    private const int NovelTranslatorLimitWaits = 6;
+
+    // 30 s, 1, 2, 4, 5, 5 min: about 17 minutes in all before the target fails.
+    private static TimeSpan NovelTranslatorLimitWait(int wait) =>
+        TimeSpan.FromSeconds(Math.Min(300, 30 << Math.Min(wait - 1, 4)));
 
     private async Task<(int Found, int Downloaded)> DownloadNovelAsync(
         Guid jobId, DownloadTarget target, int completedTargets, int totalTargets,
@@ -1400,8 +1403,8 @@ public sealed class DownloadCoordinator : IDisposable
             catch (HttpRequestException ex) when (wait <= NovelTranslatorLimitWaits && (int?)ex.StatusCode is 429 or 405 or 503)
             {
                 _logger.LogWarning("Translator {Translator} is limiting requests; waiting {Wait} ({N}/{Max})",
-                    translator, NovelTranslatorLimitWait, wait, NovelTranslatorLimitWaits);
-                await WaitAsync(jobId, JobWaitReason.TranslatorLimited, NovelTranslatorLimitWait,
+                    translator, NovelTranslatorLimitWait(wait), wait, NovelTranslatorLimitWaits);
+                await WaitAsync(jobId, JobWaitReason.TranslatorLimited, NovelTranslatorLimitWait(wait),
                     wait, NovelTranslatorLimitWaits, ex.Message, ct);
             }
         }

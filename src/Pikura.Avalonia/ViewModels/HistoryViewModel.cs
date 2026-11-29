@@ -57,12 +57,16 @@ public partial class HistoryViewModel : ViewModelBase
             var queued  = ActiveJobs.Count(j => j.Job.Status == JobStatus.Pending);
 
             // Artwork-level progress — seeded from DB on construction, updated live via progress
-            var artworksDone  = ActiveJobs.Sum(j => j.CompletedArtworks);
-            var artworksTotal = ActiveJobs.Sum(j => j.TotalArtworks);
+            var artworkJobs   = ActiveJobs.Where(j => !j.IsNovelJob).ToList();
+            var novelJobs     = ActiveJobs.Where(j => j.IsNovelJob).ToList();
+            var artworksDone  = artworkJobs.Sum(j => j.CompletedArtworks);
+            var artworksTotal = artworkJobs.Sum(j => j.TotalArtworks);
+            var novelsTotal   = novelJobs.Sum(j => j.Job.Targets.Count);
+            var novelsDone    = novelJobs.Sum(j => j.Job.Targets.Count(t => t.Status == TargetStatus.Completed));
 
             // Artist/target-level progress (Job.Targets gives the authoritative list)
-            var artistsTotal = ActiveJobs.Sum(j => j.Job.Targets.Count);
-            var artistsDone  = ActiveJobs.Sum(j => j.Job.Targets.Count(t =>
+            var artistsTotal = artworkJobs.Sum(j => j.Job.Targets.Count);
+            var artistsDone  = artworkJobs.Sum(j => j.Job.Targets.Count(t =>
                 t.Status == TargetStatus.Completed || t.Status == TargetStatus.Failed || t.Status == TargetStatus.Skipped));
 
             var parts = new List<string>();
@@ -77,6 +81,8 @@ public partial class HistoryViewModel : ViewModelBase
                 details.Add($"{artistsDone}/{artistsTotal} artists");
             if (artworksTotal > 0)
                 details.Add($"{artworksDone}/{artworksTotal} artworks");
+            if (novelsTotal > 0)
+                details.Add(string.Format(LocalizationService.Instance["Jobs_NovelsProgress"], novelsDone, novelsTotal));
 
             var totalBytes = ActiveJobs.Sum(j => j.TotalDownloadedBytes);
             if (totalBytes > 0)
@@ -820,7 +826,7 @@ public partial class DownloadJobViewModel : ObservableObject, ILanguageAware
         OnPropertyChanged(nameof(StatusAccentColor));
     }
 
-    private bool IsNovelJob => Job.Targets.Count > 0 && Job.Targets.All(t => t.Type == TargetType.Novel);
+    public bool IsNovelJob => Job.Targets.Count > 0 && Job.Targets.All(t => t.Type == TargetType.Novel);
 
     public string TypeLabel => IsNovelJob ? "Novel" : Job.Type switch
     {
