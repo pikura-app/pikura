@@ -1,3 +1,11 @@
+## Pikura 2.7.5
+
+### Fixes
+
+- **Dic in installed copies** — opening Dic in a copy installed under Program Files showed "We couldn't create the data directory", because the hidden browser tried to save its data next to Pikura.exe. It now keeps it in `%LocalAppData%\Pikura\WebView2`. The pixiv login window uses the same folder.
+
+---
+
 ## Pikura 2.7.4
 
 ### New

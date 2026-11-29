@@ -34,6 +34,8 @@ sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        Services.WebViewDataFolder.ApplyToProcess();
+
         // Velopack lifecycle hook — must run before anything else.
         // No-op when the app isn't installed via Velopack.
         // OnAfterUpdateFastCallback: restart the Agent service if it was running

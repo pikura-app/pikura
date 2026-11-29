@@ -27,6 +27,7 @@ public partial class DicView : UserControl
     public DicView()
     {
         InitializeComponent();
+        Web.EnvironmentRequested += (_, args) => Pikura.Avalonia.Services.WebViewDataFolder.Apply(args);
         DataContextChanged += (_, _) => Hook(DataContext as DicViewModel);
         AttachedToVisualTree += (_, _) =>
         {
