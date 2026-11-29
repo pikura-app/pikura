@@ -1204,6 +1204,19 @@ public partial class SettingsViewModel : ViewModelBase
         LoadSettings();
     }
 
+    private static bool CanWriteTo(string folder)
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(folder);
+            var probe = System.IO.Path.Combine(folder, $".pikura-write-test-{Guid.NewGuid():N}");
+            System.IO.File.WriteAllText(probe, "");
+            System.IO.File.Delete(probe);
+            return true;
+        }
+        catch { return false; }
+    }
+
     [RelayCommand]
     private async Task ChangeDownloadFolderAsync()
     {
@@ -1212,6 +1225,12 @@ public partial class SettingsViewModel : ViewModelBase
             var folder = await _filePickerService.PickFolderAsync("Select Download Folder");
             if (!string.IsNullOrEmpty(folder))
             {
+                if (!CanWriteTo(folder))
+                {
+                    await _dialogService.ShowMessageAsync(Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_Error"],
+                        Pikura.Avalonia.Localization.LocalizationService.F("Settings_FolderNotWritable", folder));
+                    return;
+                }
                 _settingsService.Update(s => s.DownloadRoot = folder);
                 LoadSettings();
             }

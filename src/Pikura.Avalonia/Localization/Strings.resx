@@ -8584,4 +8584,7 @@ Saved to: {3}</value>
   <data name="Library_NoMatchesTitle" xml:space="preserve">
     <value>No files match these filters</value>
   </data>
+  <data name="Settings_FolderNotWritable" xml:space="preserve">
+    <value>Pikura can't save files in {0}. Pick another folder.</value>
+  </data>
 </root>

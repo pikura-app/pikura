@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Pikura.Avalonia.Localization"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:vm="using:Pikura.Avalonia.ViewModels"
              xmlns:conv="using:Pikura.Avalonia.Converters"
              x:Class="Pikura.Avalonia.Views.Dic.DicView"
@@ -103,7 +104,7 @@
                         </MultiBinding>
                     </Button.IsVisible>
                 </Button>
-                <Button Content="⟳" Padding="10,5" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Tr Dic_Refresh}"/>
+                <Button Padding="10,5" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Tr Dic_Refresh}"><ctl:AppIcon Icon="Refresh" Size="13"/></Button>
                 <Button Content="↗" Padding="10,5" Click="OnOpenInBrowser" ToolTip.Tip="{loc:Tr Dic_OpenInBrowser}"/>
             </StackPanel>
         </Grid>

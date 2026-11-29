@@ -8520,4 +8520,7 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Library_NoMatchesTitle" xml:space="preserve">
     <value>この条件に一致するファイルはありません</value>
   </data>
+  <data name="Settings_FolderNotWritable" xml:space="preserve">
+    <value>{0} にファイルを保存できません。別のフォルダーを選んでください。</value>
+  </data>
 </root>

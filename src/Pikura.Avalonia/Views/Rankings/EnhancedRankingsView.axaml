@@ -132,7 +132,7 @@
                         </StackPanel>
                     </Border>
                     <Button CornerRadius="6" Padding="9,5" FontSize="12"
-                            Command="{Binding ReloadCommand}" ToolTip.Tip="{loc:Tr Rankings_Reload}">⟳</Button>
+                            Command="{Binding ReloadCommand}" ToolTip.Tip="{loc:Tr Rankings_Reload}"><ctl:AppIcon Icon="Refresh" Size="13"/></Button>
                 </StackPanel>
 
                 <!-- R-18 toggle — right -->

@@ -54,9 +54,9 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <TextBlock Text="{loc:Tr Nav_History}" FontWeight="Bold" FontSize="20" VerticalAlignment="Center"/>
-                    <Button Content="⟳"   FontSize="11"
+                    <Button FontSize="11"
                             VerticalAlignment="Center"
-                            Command="{Binding ReloadCommand}" ToolTip.Tip="{loc:Tr Common_Refresh}"/>
+                            Command="{Binding ReloadCommand}" ToolTip.Tip="{loc:Tr Common_Refresh}"><ctl:AppIcon Icon="Refresh" Size="13"/></Button>
                     <ToggleButton IsChecked="{Binding IncognitoModeEnabled, Mode=TwoWay}"   FontSize="11"
                                   BorderThickness="1" VerticalAlignment="Center"
                                   ToolTip.Tip="{loc:Tr Viewed_IncognitoModeArtworksYouOpenWon}">
