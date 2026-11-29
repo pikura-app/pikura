@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -20,7 +21,8 @@ public static class NovelTranslation
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
     /// <param name="parallel">Google batches sent at once; downloads use 1 so long series don't hit Google's rate limit.</param>
-    public static async Task<IReadOnlyList<string>> TranslateAsync(IReadOnlyList<string> lines, string provider, string targetLang, CancellationToken ct, int parallel = 3)
+    /// <param name="googleAttempts">Requests per Google batch before giving up while it's limiting requests.</param>
+    public static async Task<IReadOnlyList<string>> TranslateAsync(IReadOnlyList<string> lines, string provider, string targetLang, CancellationToken ct, int parallel = 3, int googleAttempts = 6)
     {
         var hoshi = provider == "hoshi";
         // Long paragraphs are split into sentence pieces: Google's free endpoint stops partway
@@ -47,7 +49,7 @@ public static class NovelTranslation
         async Task RunBatchAsync(List<int> batch)
         {
             var input = batch.Select(k => pieces[k].Text).ToList();
-            var output = hoshi ? await HoshiAsync(input, targetLang, ct) : await GoogleAsync(input, targetLang, ct);
+            var output = hoshi ? await HoshiAsync(input, targetLang, ct) : await GoogleAsync(input, targetLang, ct, googleAttempts);
             if (output.Count == input.Count)
             {
                 for (var j = 0; j < batch.Count; j++) translated[batch[j]] = output[j];
@@ -56,7 +58,7 @@ public static class NovelTranslation
             // Line count didn't survive: translate each piece on its own so nothing is left untranslated.
             for (var j = 0; j < batch.Count; j++)
             {
-                var single = hoshi ? await HoshiAsync([input[j]], targetLang, ct) : await GoogleAsync([input[j]], targetLang, ct);
+                var single = hoshi ? await HoshiAsync([input[j]], targetLang, ct) : await GoogleAsync([input[j]], targetLang, ct, googleAttempts);
                 translated[batch[j]] = string.Join(" ", single);
             }
         }
@@ -94,7 +96,9 @@ public static class NovelTranslation
     public static async Task<NovelText> TranslateChapterAsync(NovelText chapter, string provider, string targetLang, CancellationToken ct)
     {
         var (texts, rebuild) = PrepareContent(chapter.Content);
-        var result = await TranslateAsync([.. texts, chapter.Title], provider, targetLang, ct, parallel: 1);
+        // Downloads give up quickly so the job can show its own countdown; batches translated before
+        // the limit hit are cached, so the retry continues from there.
+        var result = await TranslateAsync([.. texts, chapter.Title], provider, targetLang, ct, parallel: 1, googleAttempts: 2);
         var title = result[^1] is { Length: > 0 } t ? t : chapter.Title;
         return chapter with { Title = title, Content = rebuild(result.Take(texts.Count).ToList()) };
     }
@@ -169,9 +173,13 @@ public static class NovelTranslation
         }
     }
 
-    private static async Task<List<string>> GoogleAsync(List<string> lines, string target, CancellationToken ct)
+    private static readonly ConcurrentDictionary<string, List<string>> GoogleCache = new();
+
+    private static async Task<List<string>> GoogleAsync(List<string> lines, string target, CancellationToken ct, int attempts)
     {
         var tl = target == "zh" ? "zh-CN" : target;
+        var key = tl + "\u0001" + string.Join("\n", lines);
+        if (GoogleCache.TryGetValue(key, out var hit)) return hit;
         string json;
         for (var attempt = 0; ; attempt++)
         {
@@ -180,7 +188,7 @@ public static class NovelTranslation
             // Google's free endpoint answers 429 (or 405/503) when it's sent too much; wait and try again.
             if ((int)resp.StatusCode is 429 or 405 or 503)
             {
-                if (attempt >= 5)
+                if (attempt >= attempts - 1)
                     throw new HttpRequestException(LocalizationService.Instance["Novel_TranslateLimited"], null, resp.StatusCode);
                 await Task.Delay(resp.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(3 << attempt), ct);
                 continue;
@@ -193,7 +201,10 @@ public static class NovelTranslation
         var sb = new StringBuilder();
         foreach (var seg in doc.RootElement[0].EnumerateArray())
             if (seg.ValueKind == JsonValueKind.Array && seg[0].ValueKind == JsonValueKind.String) sb.Append(seg[0].GetString());
-        return Split(sb.ToString(), lines.Count);
+        var output = Split(sb.ToString(), lines.Count);
+        if (GoogleCache.Count >= 4000) GoogleCache.Clear();
+        GoogleCache[key] = output;
+        return output;
     }
 
     private static async Task<List<string>> HoshiAsync(List<string> lines, string target, CancellationToken ct)

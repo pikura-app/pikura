@@ -57,12 +57,16 @@ public partial class HistoryViewModel : ViewModelBase
             var queued  = ActiveJobs.Count(j => j.Job.Status == JobStatus.Pending);
 
             // Artwork-level progress — seeded from DB on construction, updated live via progress
-            var artworksDone  = ActiveJobs.Sum(j => j.CompletedArtworks);
-            var artworksTotal = ActiveJobs.Sum(j => j.TotalArtworks);
+            var artworkJobs   = ActiveJobs.Where(j => !j.IsNovelJob).ToList();
+            var novelJobs     = ActiveJobs.Where(j => j.IsNovelJob).ToList();
+            var artworksDone  = artworkJobs.Sum(j => j.CompletedArtworks);
+            var artworksTotal = artworkJobs.Sum(j => j.TotalArtworks);
+            var novelsTotal   = novelJobs.Sum(j => j.Job.Targets.Count);
+            var novelsDone    = novelJobs.Sum(j => j.Job.Targets.Count(t => t.Status == TargetStatus.Completed));
 
             // Artist/target-level progress (Job.Targets gives the authoritative list)
-            var artistsTotal = ActiveJobs.Sum(j => j.Job.Targets.Count);
-            var artistsDone  = ActiveJobs.Sum(j => j.Job.Targets.Count(t =>
+            var artistsTotal = artworkJobs.Sum(j => j.Job.Targets.Count);
+            var artistsDone  = artworkJobs.Sum(j => j.Job.Targets.Count(t =>
                 t.Status == TargetStatus.Completed || t.Status == TargetStatus.Failed || t.Status == TargetStatus.Skipped));
 
             var parts = new List<string>();
@@ -77,6 +81,8 @@ public partial class HistoryViewModel : ViewModelBase
                 details.Add($"{artistsDone}/{artistsTotal} artists");
             if (artworksTotal > 0)
                 details.Add($"{artworksDone}/{artworksTotal} artworks");
+            if (novelsTotal > 0)
+                details.Add(string.Format(LocalizationService.Instance["Jobs_NovelsProgress"], novelsDone, novelsTotal));
 
             var totalBytes = ActiveJobs.Sum(j => j.TotalDownloadedBytes);
             if (totalBytes > 0)
@@ -610,10 +616,14 @@ public partial class DownloadJobViewModel : ObservableObject, ILanguageAware
             return false;
         }
         var time = $"{(int)left.TotalMinutes}:{left.Seconds:D2}";
-        WaitText = _waitReason == JobWaitReason.RateLimited
-            ? string.Format(LocalizationService.Instance["Jobs_WaitRateLimited"], time)
-            : string.Format(LocalizationService.Instance["Jobs_WaitRetry"],
-                time, _waitAttempt, _waitMax, _waitMessage ?? "");
+        WaitText = _waitReason switch
+        {
+            JobWaitReason.RateLimited => string.Format(LocalizationService.Instance["Jobs_WaitRateLimited"], time),
+            JobWaitReason.TranslatorLimited => string.Format(LocalizationService.Instance["Jobs_WaitTranslatorLimited"],
+                time, _waitAttempt, _waitMax),
+            _ => string.Format(LocalizationService.Instance["Jobs_WaitRetry"],
+                time, _waitAttempt, _waitMax, _waitMessage ?? "")
+        };
         return true;
     }
 
@@ -783,6 +793,12 @@ public partial class DownloadJobViewModel : ObservableObject, ILanguageAware
     {
         get
         {
+            if (IsNovelJob)
+            {
+                var total = TotalCount > 0 ? TotalCount : Job.Targets.Count;
+                var done = TotalCount > 0 ? CompletedCount : Job.Targets.Count(t => t.Status == TargetStatus.Completed);
+                return string.Format(LocalizationService.Instance["Jobs_NovelsProgress"], done, total);
+            }
             if (TotalArtworks > 0)
                 return $"{CompletedArtworks} / {TotalArtworks} artworks";
             var t = Job.Targets.Count;
@@ -797,7 +813,8 @@ public partial class DownloadJobViewModel : ObservableObject, ILanguageAware
     /// </summary>
     public bool IsPreparing => Job.Status == JobStatus.Running && TotalCount == 0 && TotalArtworks == 0;
 
-    partial void OnTotalCountChanged(int value) => OnPropertyChanged(nameof(IsPreparing));
+    partial void OnTotalCountChanged(int value) { OnPropertyChanged(nameof(IsPreparing)); OnPropertyChanged(nameof(TargetSummaryText)); }
+    partial void OnCompletedCountChanged(int value) => OnPropertyChanged(nameof(TargetSummaryText));
     partial void OnTotalArtworksChanged(int value)   { OnPropertyChanged(nameof(IsPreparing)); OnPropertyChanged(nameof(TargetSummaryText)); }
     partial void OnCompletedArtworksChanged(int value) => OnPropertyChanged(nameof(TargetSummaryText));
 
@@ -809,7 +826,7 @@ public partial class DownloadJobViewModel : ObservableObject, ILanguageAware
         OnPropertyChanged(nameof(StatusAccentColor));
     }
 
-    private bool IsNovelJob => Job.Targets.Count > 0 && Job.Targets.All(t => t.Type == TargetType.Novel);
+    public bool IsNovelJob => Job.Targets.Count > 0 && Job.Targets.All(t => t.Type == TargetType.Novel);
 
     public string TypeLabel => IsNovelJob ? "Novel" : Job.Type switch
     {
@@ -861,7 +878,9 @@ public partial class DownloadJobViewModel : ObservableObject, ILanguageAware
         CompletedArtworks    = job.Targets.Sum(t => t.DownloadedItems > 0 ? t.DownloadedItems : t.CompletedArtworkIds.Count);
         TotalArtworks        = job.Targets.Sum(t => t.FoundItems > 0 ? t.FoundItems : t.DownloadedItems);
         TotalDownloadedBytes = job.Targets.Sum(t => t.DownloadedBytes);
-        if (TotalArtworks > 0)
+        if (IsNovelJob)
+            ProgressPercent = job.Targets.Count(t => t.Status == TargetStatus.Completed) * 100.0 / job.Targets.Count;
+        else if (TotalArtworks > 0)
             ProgressPercent = CompletedArtworks * 100.0 / TotalArtworks;
 
         // For completed jobs with no stored byte data (pre-dates byte tracking), scan the
@@ -1188,6 +1207,13 @@ public partial class DownloadJobViewModel : ObservableObject, ILanguageAware
                         _ = LoadThumbnailAsync(progress.CurrentThumbnailUrl, _imageLoader);
                 }
             }
+        }
+        else if (IsNovelJob && progress.CurrentPageTotal > 0)
+        {
+            CurrentFileLabel = string.Format(LocalizationService.Instance["Jobs_NovelChapter"],
+                progress.CurrentPageIndex + 1, progress.CurrentPageTotal);
+            CurrentFilePct   = (int)(100.0 * progress.CurrentPageIndex / progress.CurrentPageTotal);
+            HasCurrentFile   = true;
         }
 
         // Accumulate completed-artwork bytes into the running total

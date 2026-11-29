@@ -532,6 +532,14 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool   _autoDownloadUpdates;
     [ObservableProperty] private bool   _notifyOnUpdate = true;
     [ObservableProperty] private string _updateChannel  = "Stable";
+
+    // Update preferences save as soon as they change, like the rest of Settings.
+    private bool _loadingUpdatePrefs;
+    partial void OnUpdateCheckFrequencyChanged(string value) => SaveUpdatePrefsIfLoaded();
+    partial void OnAutoDownloadUpdatesChanged(bool value)    => SaveUpdatePrefsIfLoaded();
+    partial void OnNotifyOnUpdateChanged(bool value)         => SaveUpdatePrefsIfLoaded();
+    partial void OnUpdateChannelChanged(string value)        => SaveUpdatePrefsIfLoaded();
+    private void SaveUpdatePrefsIfLoaded() { if (!_loadingUpdatePrefs) SaveUpdateSettings(); }
     [ObservableProperty] private string _updateStatusMessage = string.Empty;
     [ObservableProperty] private bool   _checkingForUpdates;
 
@@ -953,10 +961,12 @@ public partial class SettingsViewModel : ViewModelBase
         VerboseLogging = s.VerboseLogging;
 
         // Updates
+        _loadingUpdatePrefs = true;
         UpdateCheckFrequency = s.UpdateCheckFrequency;
         AutoDownloadUpdates  = s.AutoDownloadUpdates;
         NotifyOnUpdate       = s.NotifyOnUpdate;
         UpdateChannel        = s.UpdateChannel;
+        _loadingUpdatePrefs = false;
 
         // Hoshi AI model preferences — assign backing fields directly (not through the public
         // property setters) so loading saved values doesn't trip their "UseCustomHoshiModels = true"

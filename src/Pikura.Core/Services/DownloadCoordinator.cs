@@ -33,7 +33,7 @@ public sealed record JobProgress(
     long ArtworkBytesCompleted = 0);
 
 /// <summary>Why a job is currently in a timed wait.</summary>
-public enum JobWaitReason { RateLimited, RetryingAfterError }
+public enum JobWaitReason { RateLimited, RetryingAfterError, TranslatorLimited }
 
 /// <summary>Wait state for a running job. Raised when a timed wait starts and again when it ends.</summary>
 public sealed class JobWaitEventArgs : EventArgs
@@ -907,7 +907,7 @@ public sealed class DownloadCoordinator : IDisposable
                                 },
                                 onArtwork: jobArtworks.Add),
                             TargetType.Post    => await DownloadFanboxPostAsync(target, targetSettings, ct),
-                            TargetType.Novel   => await DownloadNovelAsync(target, ct, folder =>
+                            TargetType.Novel   => await DownloadNovelAsync(job.Id, target, completedCount, totalCount, ct, folder =>
                                 {
                                     job.OutputFolder = folder;
                                     _ = _jobRepository.SaveJobAsync(job, ct);
@@ -1333,8 +1333,15 @@ public sealed class DownloadCoordinator : IDisposable
     /// <c>DownloadRoot/Novels/author</c>.</summary>
     private readonly ConcurrentDictionary<string, NovelText> _novelChapters = new();
 
+    private const int NovelTranslatorLimitWaits = 6;
+
+    // 30 s, 1, 2, 4, 5, 5 min: about 17 minutes in all before the target fails.
+    private static TimeSpan NovelTranslatorLimitWait(int wait) =>
+        TimeSpan.FromSeconds(Math.Min(300, 30 << Math.Min(wait - 1, 4)));
+
     private async Task<(int Found, int Downloaded)> DownloadNovelAsync(
-        DownloadTarget target, CancellationToken ct, Action<string>? onOutputFolder)
+        Guid jobId, DownloadTarget target, int completedTargets, int totalTargets,
+        CancellationToken ct, Action<string>? onOutputFolder)
     {
         var (format, ids) = ParseNovelTargetId(target.TargetId);
         var (translator, language) = ParseNovelTranslation(target.TargetId);
@@ -1343,9 +1350,16 @@ public sealed class DownloadCoordinator : IDisposable
             throw new InvalidOperationException("Novel translation is not available.");
         var chapters = new List<NovelText>();
         var keys = ids.Select(id => $"{translator}.{language}:{id}").ToList();
+        // Chapter progress travels in the page fields (CurrentArtworkId stays null) so the job
+        // card can show "Chapter n of m" and a bar that moves through a long series.
+        void Report(int done) => ReportProgress(jobId, new JobProgress(
+            jobId, JobStatus.Running, completedTargets, totalTargets,
+            (completedTargets + (double)done / ids.Count) * 100.0 / Math.Max(1, totalTargets),
+            target.Name, null, CurrentPageIndex: Math.Min(done, ids.Count - 1), CurrentPageTotal: ids.Count));
         for (var i = 0; i < ids.Count; i++)
         {
             ct.ThrowIfCancellationRequested();
+            Report(i);
             // Chapters already fetched (and translated) by an earlier attempt aren't fetched again.
             if (_novelChapters.TryGetValue(keys[i], out var cached)) { chapters.Add(cached); continue; }
             NovelText? c;
@@ -1358,14 +1372,14 @@ public sealed class DownloadCoordinator : IDisposable
             }
             if (c is { Content.Length: > 0 })
             {
-                if (translator is not null) c = await NovelTranslator!(c, translator, language!, ct);
+                if (translator is not null) c = await TranslateNovelChapterAsync(jobId, c, translator, language!, ct);
                 _novelChapters[keys[i]] = c;
                 chapters.Add(c);
             }
-            target.DownloadedItems = chapters.Count;
             if (i < ids.Count - 1) await Task.Delay(400, ct);
         }
         if (chapters.Count == 0) return (1, 0);
+        Report(ids.Count);
         var author = chapters[0].UserName;
         var title = chapters.Count == 1 ? chapters[0].Title : (target.Name.Length > 0 ? target.Name : chapters[0].Title);
         var dir = Path.Combine(_settingsService.Current.DownloadRoot, "Novels", NovelExporter.SafeFileName(author));
@@ -1375,6 +1389,25 @@ public sealed class DownloadCoordinator : IDisposable
         onOutputFolder?.Invoke(dir);
         foreach (var key in keys) _novelChapters.TryRemove(key, out _);
         return (1, 1);
+    }
+
+    /// <summary>
+    /// Translates a chapter, pausing the job (shown as a countdown on its card) while the
+    /// translator refuses requests instead of spending the job's retry attempts.
+    /// </summary>
+    private async Task<NovelText> TranslateNovelChapterAsync(Guid jobId, NovelText chapter, string translator, string language, CancellationToken ct)
+    {
+        for (var wait = 1; ; wait++)
+        {
+            try { return await NovelTranslator!(chapter, translator, language, ct); }
+            catch (HttpRequestException ex) when (wait <= NovelTranslatorLimitWaits && (int?)ex.StatusCode is 429 or 405 or 503)
+            {
+                _logger.LogWarning("Translator {Translator} is limiting requests; waiting {Wait} ({N}/{Max})",
+                    translator, NovelTranslatorLimitWait(wait), wait, NovelTranslatorLimitWaits);
+                await WaitAsync(jobId, JobWaitReason.TranslatorLimited, NovelTranslatorLimitWait(wait),
+                    wait, NovelTranslatorLimitWaits, ex.Message, ct);
+            }
+        }
     }
 
     /// <summary><c>"FORMAT:id,id"</c>, or <c>"FORMAT+translator.lang:id,id"</c> for a translated download.</summary>

@@ -8336,4 +8336,34 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Search_TabLimit" xml:space="preserve">
     <value>検索タブは最大 {0} 個まで開けます。</value>
   </data>
+  <data name="Jobs_NovelChapter" xml:space="preserve">
+    <value>第{0}話 / 全{1}話</value>
+  </data>
+  <data name="Jobs_NovelsProgress" xml:space="preserve">
+    <value>{0} / {1} 作品</value>
+  </data>
+  <data name="Jobs_WaitTranslatorLimited" xml:space="preserve">
+    <value>翻訳サービスが制限中 — {0}後に再開 ({1}/{2})</value>
+  </data>
+  <data name="Settings_ColorMode" xml:space="preserve">
+    <value>カラーモード</value>
+  </data>
+  <data name="Settings_General" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="Settings_Downloads" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Settings_FilesNaming" xml:space="preserve">
+    <value>ファイルと命名</value>
+  </data>
+  <data name="Settings_ImageAnimation" xml:space="preserve">
+    <value>画像とアニメーション</value>
+  </data>
+  <data name="Settings_HoshiTranslation" xml:space="preserve">
+    <value>Hoshi AI と翻訳</value>
+  </data>
+  <data name="Settings_DataSection" xml:space="preserve">
+    <value>設定とデータ</value>
+  </data>
 </root>
