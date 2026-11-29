@@ -2,6 +2,12 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.7.5]
+
+### Fixed
+
+- WebView2 user data moved to `%LocalAppData%\Pikura\WebView2` (`WebViewDataFolder`: `WEBVIEW2_USER_DATA_FOLDER` at startup plus `UserDataFolder` on `EnvironmentRequested` for the Dic and login web views), so Program Files installs no longer fail with "couldn't create the data directory".
+
 ## [2.7.4]
 
 ### Added

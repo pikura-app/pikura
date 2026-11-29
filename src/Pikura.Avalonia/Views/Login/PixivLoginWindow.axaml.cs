@@ -84,6 +84,7 @@ public partial class PixivLoginWindow : Window
                     System.IO.Path.GetTempPath(), $"pikura_login_{Guid.NewGuid():N}");
                 t.GetProperty("UserDataFolder")?.SetValue(args, tmpDir);
             }
+            else Pikura.Avalonia.Services.WebViewDataFolder.Apply(args);
 
             // WPE WebKit (default) uses offscreen SHM rendering — no GPU required, works in VMs.
             // Do NOT set PreferWebKitGtkInstead; WebKitGTK needs a compositor and fails without GPU.
@@ -119,6 +120,8 @@ public partial class PixivLoginWindow : Window
                 System.IO.Path.Combine(localApp, $"{exeName}.WebView2", "EBWebView", "Default", "Network", "Cookies"),
                 System.IO.Path.Combine(localApp, $"{exeName}.WebView2", "Default", "Cookies"),
                 System.IO.Path.Combine(localApp, $"{exeName}.WebView2", "Default", "Network", "Cookies"),
+                System.IO.Path.Combine(Pikura.Avalonia.Services.WebViewDataFolder.Path, "EBWebView", "Default", "Cookies"),
+                System.IO.Path.Combine(Pikura.Avalonia.Services.WebViewDataFolder.Path, "EBWebView", "Default", "Network", "Cookies"),
                 // Avalonia.Controls.WebView may also use %AppData%\Pikura\EBWebView
                 System.IO.Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
