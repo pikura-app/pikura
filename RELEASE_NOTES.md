@@ -1,3 +1,31 @@
+## Pikura 2.7.6
+
+### New
+
+- **Settings, reorganized**: 11 tabs along the top: General, Appearance, Downloads, Files & Naming, Image & Animation, Content Filtering, Hoshi AI & Translation, Advanced, Accounts, Updates and About. Ugoira formats and metadata export now appear once each, and Updates saves as soon as you change it.
+- **Appearance**: Color mode, Themes and Background overlay share one section. Quick Setup's Appearance step now has the Season, Holiday and Anime themes and a Background overlay switch.
+- **Icons**: Settings › Appearance › Icons offers Standard, Coloured and Coloured tiles. Buttons, menus and tabs use one set of drawn icons instead of text symbols.
+- **AI badge**: AI-generated works show an "AI" badge next to the R-18 badge on cards and in the viewer.
+- **Filter AI-generated content** now applies on every screen. Search's own AI option is greyed out while it's on.
+- **Analytics**: manga and Ugoira each get their own part of the total bar, a legend line and a count in Today. Recently viewed and Most viewed include them.
+- **Side panel**: hiding the panel on one screen hides it on every screen, and it stays hidden when you come back.
+
+### Fixes
+
+- **Retry**: failed loads in Gallery's artist list, the viewer, fullscreen pages, Search, Rankings, novels, History, Pixivision, Dic, Collections and Hoshi now show a Retry button. Rankings also offers Previous day.
+- **Empty and missing content**: deleted or private artworks and novels say they're unavailable, and the artwork tab offers Close. Search names the query that found nothing, Library offers Clear filters when no files match, and novels with no comments say so.
+- **Fullscreen**: shows "Loading full-resolution image…" while the original downloads, and a note at the first or last work.
+- **Download folder**: Pikura checks that it can save files in a new folder before using it.
+- **Sign-in**: a failed sign-in in Settings › Accounts now shows the error.
+- **Remove all data**: the confirmation warns when download jobs are running.
+- **Novel jobs**: show per-chapter progress and a countdown while the translator is rate limited.
+- **Readability**: error, success and warning text has its own Light and Dark colours, Hoshi chat bubbles follow Light/Dark, and the smallest text is 1px larger.
+- **Display scaling**: per-monitor DPI awareness, and windows fit the screen at any scale.
+- **Text**: more messages are translated into Japanese, Korean and Chinese, and English messages are shorter.
+- **Library toolbar**: the file count lines up with the buttons, and selected view buttons are highlighted instead of greyed out.
+
+---
+
 ## Pikura 2.7.5
 
 ### Fixes
