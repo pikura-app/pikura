@@ -85,4 +85,17 @@ public class ActivityStatsTests
         Assert.Equal(1, stats.HoursViews[21]);
         Assert.Equal(3, stats.HoursAll[21]);
     }
+
+    [Fact]
+    public void Manga_Is_Counted_Separately_From_Other_Views()
+    {
+        var today = new DateOnly(2026, 11, 28);
+        var at = today.ToDateTime(new TimeOnly(20, 0));
+        var stats = ActivityStats.Compute([new(at, ActivityKind.Manga), new(at, ActivityKind.Manga), new(at, ActivityKind.View)], today);
+        Assert.Equal(2, stats.Manga);
+        Assert.Equal(2, stats.TodayManga);
+        Assert.Equal(1, stats.Views);
+        Assert.Equal(3, stats.TodayViews);
+        Assert.Equal(3, stats.HoursViews[20]);
+    }
 }

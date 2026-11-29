@@ -8061,7 +8061,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>今天</value>
   </data>
   <data name="Analytics_TodaySub" xml:space="preserve">
-    <value>作品 {0} · 图片 {1} · 文章 {2} · 小说 {3}</value>
+    <value>作品 {0}（漫画 {4}） · 图片 {1} · 文章 {2} · 小说 {3}</value>
   </data>
   <data name="Analytics_Past7" xml:space="preserve">
     <value>过去 7 天</value>
@@ -8437,5 +8437,8 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_IconsTiles" xml:space="preserve">
     <value>彩色色块</value>
+  </data>
+  <data name="Analytics_MangaRead" xml:space="preserve">
+    <value>阅读的漫画</value>
   </data>
 </root>

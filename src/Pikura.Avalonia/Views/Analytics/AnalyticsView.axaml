@@ -89,9 +89,13 @@
                                 <Border Width="12" Height="12" CornerRadius="2" Background="MediumPurple"/>
                                 <TextBlock Text="{Binding ArticlesLegend}" FontSize="13"/>
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,24,0">
                                 <Border Width="12" Height="12" CornerRadius="2" Background="#E8A33D"/>
                                 <TextBlock Text="{Binding NovelsLegend}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Border Width="12" Height="12" CornerRadius="2" Background="#EC4899"/>
+                                <TextBlock Text="{Binding MangaLegend}" FontSize="13"/>
                             </StackPanel>
                         </WrapPanel>
                     </StackPanel>

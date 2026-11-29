@@ -8061,7 +8061,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>今日</value>
   </data>
   <data name="Analytics_TodaySub" xml:space="preserve">
-    <value>作品 {0} 件閲覧 · 画像 {1} 枚DL · 記事 {2} 件 · 小説 {3} 件</value>
+    <value>作品 {0} 件閲覧（マンガ {4} 件） · 画像 {1} 枚DL · 記事 {2} 件 · 小説 {3} 件</value>
   </data>
   <data name="Analytics_Past7" xml:space="preserve">
     <value>過去7日間</value>
@@ -8437,5 +8437,8 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_IconsTiles" xml:space="preserve">
     <value>カラータイル</value>
+  </data>
+  <data name="Analytics_MangaRead" xml:space="preserve">
+    <value>読んだマンガ</value>
   </data>
 </root>
