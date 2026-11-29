@@ -40,6 +40,7 @@ public partial class PixivisionViewModel : ViewModelBase
     private CancellationTokenSource? _articlesListCts;
 
     [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private bool _loadFailed;
     [ObservableProperty] private bool _isLoadingArticle;
     [ObservableProperty] private string _statusMessage = Pikura.Avalonia.Localization.LocalizationService.Instance["Pixivision_LoadingPixivisionArticles"];
 
@@ -557,6 +558,7 @@ public partial class PixivisionViewModel : ViewModelBase
     [ObservableProperty] private bool _showTags = true;
     [ObservableProperty] private bool _showBadges = true;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _isViewerExpanded;
     [ObservableProperty] private int _selectedCount;
     public string SidePanelLabel => Pikura.Avalonia.Localization.LocalizationService.Instance[ShowPreview ? "Gallery_HidePanel" : "Gallery_ShowPanel"];
@@ -680,6 +682,7 @@ public partial class PixivisionViewModel : ViewModelBase
         PixivisionSavedArticlesService savedArticles,
         PixivisionHistoryService history)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _pixivision = pixivision;
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
@@ -751,6 +754,9 @@ public partial class PixivisionViewModel : ViewModelBase
     public Task LoadArticlesAsync() => GoToPageAsync(1);
 
     [RelayCommand]
+    private Task RetryLoad() => LoadArticlesPageAsync(Math.Max(1, ArticlePage), append: false);
+
+    [RelayCommand]
     public Task GoToPageAsync(int page)
     {
         SelectedDate = null;
@@ -782,6 +788,7 @@ public partial class PixivisionViewModel : ViewModelBase
         IsLoading = true;
         SetStatus("Pixivision_LoadingPixivisionArticles");
 
+        LoadFailed = false;
         try
         {
             var result = await FetchListPageAsync(page, cts.Token);
@@ -811,7 +818,7 @@ public partial class PixivisionViewModel : ViewModelBase
             RefreshCardSavedStates();
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { SetStatus("Pixivision_LoadFailed", ex.Message); }
+        catch (Exception ex) { SetStatus("Pixivision_LoadFailed", ex.Message); LoadFailed = true; }
         finally { if (!cts.IsCancellationRequested) IsLoading = false; }
     }
 
@@ -1148,7 +1155,7 @@ public partial class PixivisionViewModel : ViewModelBase
                 while (nextToFlush < cards.Length && isDone[nextToFlush])
                 {
                     var card = cards[nextToFlush];
-                    if (card != null && !_settingsService.Current.IsArtworkHidden("Pixivision", card.UserId, card.UserName, card.Title, card.Tags))
+                    if (card != null && !_settingsService.Current.IsArtworkHidden("Pixivision", card.UserId, card.UserName, card.Title, card.Tags, card.IsAi))
                     {
                         FeaturedWorks.Add(card);
                         _ = card.LoadThumbnailAsync(_imageLoader);

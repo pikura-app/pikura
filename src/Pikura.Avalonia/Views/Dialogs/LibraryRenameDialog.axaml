@@ -59,7 +59,7 @@
                                                VerticalAlignment="Center" IsVisible="{Binding IsRename}"/>
                                     <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Note}" FontSize="11" Margin="10,0,0,0"
                                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Note}"
-                                               Foreground="#F59E0B" IsVisible="{Binding IsSkipped}"/>
+                                               Foreground="{DynamicResource WarningForegroundBrush}" IsVisible="{Binding IsSkipped}"/>
                                     <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Note}" FontSize="11" Margin="10,0,0,0"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}" IsVisible="{Binding IsUnchanged}"/>

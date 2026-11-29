@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
         xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -33,22 +34,22 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
                         HorizontalAlignment="Right" VerticalAlignment="Center">
-                <TextBlock Text="{Binding StatusLine}" FontSize="11"
+                <TextBlock Text="{Binding StatusLine}" FontSize="11" VerticalAlignment="Center"
                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                <TextBlock Text="{Binding LastScanText}" FontSize="11"
+                <TextBlock Text="{Binding LastScanText}" FontSize="11" VerticalAlignment="Center"
                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                            IsVisible="{Binding LastScanText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 <Button Content="{loc:Tr Gallery_Grid}"
-                        Command="{Binding SetGridViewCommand}" IsEnabled="{Binding !IsGridView}"
+                        Command="{Binding SetGridViewCommand}" Classes.accent="{Binding IsGridView}"
                         ToolTip.Tip="{loc:Tr Gallery_GridView}"/>
                 <Button Content="{loc:Tr Gallery_List}"
-                        Command="{Binding SetListViewCommand}" IsEnabled="{Binding !IsListView}"
+                        Command="{Binding SetListViewCommand}" Classes.accent="{Binding IsListView}"
                         ToolTip.Tip="{loc:Tr Gallery_ListView}"/>
                 <Button Content="{loc:Tr Gallery_Fixed}"
-                        Command="{Binding SetFixedHeightCommand}" IsEnabled="{Binding !IsFixedHeight}"
+                        Command="{Binding SetFixedHeightCommand}" Classes.accent="{Binding IsFixedHeight}"
                         ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}"/>
                 <Button Content="{loc:Tr Gallery_Natural}"
-                        Command="{Binding SetNaturalHeightCommand}" IsEnabled="{Binding !IsNaturalHeight}"
+                        Command="{Binding SetNaturalHeightCommand}" Classes.accent="{Binding IsNaturalHeight}"
                         ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}"/>
                 <CheckBox Content="{loc:Tr Gallery_Info}" IsChecked="{Binding ShowInfo}" VerticalAlignment="Center"/>
                 <CheckBox Content="{loc:Tr Gallery_Tags}" IsChecked="{Binding ShowTags}" VerticalAlignment="Center"/>
@@ -56,13 +57,9 @@
                         Width="90" VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Gallery_Size}"/>
                 <ToggleButton IsChecked="{Binding ShowPreview, Mode=TwoWay}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                        <Path Data="{StaticResource ShowPanelIcon}" Width="14" Height="14"
-                              Stretch="Uniform" Stroke="{Binding $parent[ToggleButton].Foreground}" StrokeThickness="1.5"
-                              StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"
+                        <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
                               IsVisible="{Binding !ShowPreview}"/>
-                        <Path Data="{StaticResource HidePanelIcon}" Width="14" Height="14"
-                              Stretch="Uniform" Stroke="{Binding $parent[ToggleButton].Foreground}" StrokeThickness="1.5"
-                              StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"
+                        <ctl:AppIcon Icon="HidePanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
                               IsVisible="{Binding ShowPreview}"/>
                         <TextBlock Text="{loc:Tr Search_ShowPanel}" IsVisible="{Binding !ShowPreview}"/>
                         <TextBlock Text="{loc:Tr Search_HidePanel}" IsVisible="{Binding ShowPreview}"/>
@@ -259,6 +256,21 @@
                         </StackPanel>
                     </StackPanel>
                 </Border>
+
+                <StackPanel Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="420">
+                    <StackPanel.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="HasFiles"/>
+                            <Binding Path="HasActiveFilters"/>
+                            <Binding Path="!Items.Count"/>
+                            <Binding Path="!IsBusy"/>
+                        </MultiBinding>
+                    </StackPanel.IsVisible>
+                    <TextBlock Text="{loc:Tr Library_NoMatchesTitle}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"
+                               TextAlignment="Center" TextWrapping="Wrap"/>
+                    <Button Content="{loc:Tr Library_ClearFilters}" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center"
+                            CornerRadius="6" Padding="16,6"/>
+                </StackPanel>
 
                 <WrapPanel Grid.Row="0" ItemSpacing="12" Margin="0,0,0,4" IsVisible="{Binding HasFiles}">
                     <TextBlock Text="{Binding ResultsText}" FontSize="11" VerticalAlignment="Center"

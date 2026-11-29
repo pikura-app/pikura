@@ -21,6 +21,7 @@
         </Style>
     </Window.Styles>
 
+    <Panel>
     <Canvas Name="Canvas" ClipToBounds="True" Background="{DynamicResource ImageCanvasBackgroundBrush}">
         <Image Name="Image"
                Source="{Binding CurrentPageBitmap}"
@@ -255,4 +256,26 @@
             </Grid>
         </Border>
     </Canvas>
+
+        <Border IsVisible="{Binding IsLoadingPage}" IsHitTestVisible="False"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,20,0,0"
+                Background="#99000000" CornerRadius="12" Padding="12,5">
+            <TextBlock Text="{loc:Tr Preview_LoadingFullResolutionImage}" FontSize="12" Foreground="White"/>
+        </Border>
+        <Border x:Name="EdgeNote" IsVisible="False" IsHitTestVisible="False"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,56,0,0"
+                Background="#CC000000" CornerRadius="12" Padding="14,6">
+            <TextBlock x:Name="EdgeNoteText" FontSize="13" Foreground="White"/>
+        </Border>
+        <Border IsVisible="{Binding PageError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="#CC000000" CornerRadius="10" Padding="20,16" MaxWidth="360">
+            <StackPanel Spacing="10">
+                <TextBlock Text="{Binding PageError}" FontSize="13" Foreground="White"
+                           TextAlignment="Center" TextWrapping="Wrap"/>
+                <Button Content="{loc:Tr Viewer_Retry}" Command="{Binding RetryPageCommand}"
+                        HorizontalAlignment="Center" CornerRadius="6" Padding="16,6"/>
+            </StackPanel>
+        </Border>
+    </Panel>
 </Window>

@@ -345,12 +345,13 @@ public partial class SelectFollowedArtistsDialog : Window
 
         if (artist.IsAlreadyAdded)
         {
-            info.Children.Add(new TextBlock
+            var added = new TextBlock
             {
-                Text = "✓ Already added",
+                Text = "✓ " + Pikura.Avalonia.Localization.LocalizationService.Instance["Common_AlreadyAdded"],
                 FontSize = 11,
-                Foreground = Brushes.Green
-            });
+            };
+            added.Bind(TextBlock.ForegroundProperty, added.GetResourceObservable("SuccessForegroundBrush"));
+            info.Children.Add(added);
         }
 
         var profileBtn = new Button

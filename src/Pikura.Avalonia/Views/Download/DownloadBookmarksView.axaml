@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -84,9 +85,9 @@
         <Border Grid.Row="3" Background="{DynamicResource Container2BackgroundBrush}"
                 BorderBrush="{DynamicResource Container2BorderBrush}"
                 BorderThickness="0,1,0,0" Padding="16">
-            <Button Content="{loc:Tr DlId_StartDownload}" Command="{Binding StartDownloadCommand}"
-                    Classes="accent" HorizontalAlignment="Right"
-                     Padding="20,12" />
+            <Button Command="{Binding StartDownloadCommand}"
+          Classes="accent" HorizontalAlignment="Right"
+           Padding="20,12"><ctl:IconLabel Icon="Play" Text="{loc:Tr DlId_StartDownload}"/></Button>
         </Border>
     </Grid>
 </UserControl>

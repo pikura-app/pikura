@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Pikura.Avalonia.Localization"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:vm="using:Pikura.Avalonia.ViewModels"
              xmlns:conv="using:Pikura.Avalonia.Converters"
              x:Class="Pikura.Avalonia.Views.Dic.DicView"
@@ -34,7 +35,6 @@
     </UserControl.Styles>
 
     <UserControl.Resources>
-        <SolidColorBrush x:Key="DicLinkBrush" Color="#4EA1F3"/>
         <DataTemplate x:Key="SideItem" x:DataType="vm:DicArticleCard">
             <Button Classes="linkItem" Click="OnArticleCardClick" PointerEntered="OnArticleCardHover">
                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -49,7 +49,7 @@
                     </Border>
                     <StackPanel VerticalAlignment="Center" MaxWidth="200">
                         <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
-                                   TextTrimming="CharacterEllipsis" Foreground="{StaticResource DicLinkBrush}"/>
+                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource DicLinkBrush}"/>
                         <TextBlock Text="{Binding Meta}" FontSize="10" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                     </StackPanel>
                 </StackPanel>
@@ -104,7 +104,7 @@
                         </MultiBinding>
                     </Button.IsVisible>
                 </Button>
-                <Button Content="⟳" Padding="10,5" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Tr Dic_Refresh}"/>
+                <Button Padding="10,5" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Tr Dic_Refresh}"><ctl:AppIcon Icon="Refresh" Size="13"/></Button>
                 <Button Content="↗" Padding="10,5" Click="OnOpenInBrowser" ToolTip.Tip="{loc:Tr Dic_OpenInBrowser}"/>
             </StackPanel>
         </Grid>
@@ -165,7 +165,7 @@
                                             <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="4">
                                                 <Button Classes="linkItem" Padding="0" Click="OnArticleCardClick" PointerEntered="OnArticleCardHover">
                                                     <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold"
-                                                               Foreground="{StaticResource DicLinkBrush}" TextWrapping="Wrap"/>
+                                                               Foreground="{DynamicResource DicLinkBrush}" TextWrapping="Wrap"/>
                                                 </Button>
                                                 <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontSize="13" IsVisible="{Binding HasSummary}"/>
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -212,7 +212,10 @@
                 <Border IsVisible="{Binding HasStatus}" Classes="dicCard" VerticalAlignment="Top" Margin="0,40,0,0">
                     <StackPanel Spacing="8">
                         <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
-                        <Button Content="{loc:Tr Dic_SearchPixiv}" Click="OnSearchPixiv" IsVisible="{Binding IsArticleOpen}"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="{loc:Tr Viewer_Retry}" Command="{Binding RefreshCommand}" IsVisible="{Binding LoadFailed}"/>
+                            <Button Content="{loc:Tr Dic_SearchPixiv}" Click="OnSearchPixiv" IsVisible="{Binding IsArticleOpen}"/>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
                 <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" VerticalAlignment="Top" Height="3"/>

@@ -560,7 +560,7 @@
     <value>AI生成コンテンツを除外</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>AI生成作品（aiType==2）のダウンロードをスキップ</value>
+    <value>検索を含むすべての画面でAI生成作品を非表示にし、ダウンロードでもスキップします。</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>詳細設定</value>
@@ -1271,10 +1271,10 @@
     <value>⧉ ポップアップで開く</value>
   </data>
   <data name="Bookmarks_Download" xml:space="preserve">
-    <value>↓ ダウンロード</value>
+    <value>ダウンロード</value>
   </data>
   <data name="Bookmarks_DownloadWithPreset_2" xml:space="preserve">
-    <value>🎨 プリセットでダウンロード</value>
+    <value>プリセットでダウンロード</value>
   </data>
   <data name="Bookmarks_OpenArtistGallery_2" xml:space="preserve">
     <value>👤 作者ギャラリーを開く</value>
@@ -1286,7 +1286,7 @@
     <value>★ お気に入りから削除</value>
   </data>
   <data name="Bookmarks_SetFolder" xml:space="preserve">
-    <value>📁 フォルダーを設定…</value>
+    <value>フォルダーを設定…</value>
   </data>
   <data name="Bookmarks_CopyImage_2" xml:space="preserve">
     <value>📋 画像をコピー</value>
@@ -1463,10 +1463,10 @@
     <value>すべて解除</value>
   </data>
   <data name="Collections_DownloadSelected" xml:space="preserve">
-    <value>⊞ 選択をダウンロード</value>
+    <value>選択をダウンロード</value>
   </data>
   <data name="Collections_DownloadSelectedWithPreset" xml:space="preserve">
-    <value>🎨 プリセットで選択をダウンロード</value>
+    <value>プリセットで選択をダウンロード</value>
   </data>
   <data name="Collections_ShowAllArtworksFromEachSelected" xml:space="preserve">
     <value>選択した各コレクションの全作品を新しいコラージュタブで表示（最大100件）</value>
@@ -1475,7 +1475,7 @@
     <value>選択した各コレクションの全作品を有効なコラージュに追加。矢印でコラージュを選択</value>
   </data>
   <data name="Collections_DownloadLoaded" xml:space="preserve">
-    <value>⊞ 読み込み済みをダウンロード</value>
+    <value>読み込み済みをダウンロード</value>
   </data>
   <data name="Collections_DownloadEveryCollectionCurrentlyShownBel" xml:space="preserve">
     <value>下に表示中のすべてのコレクションをダウンロード</value>
@@ -1484,7 +1484,7 @@
     <value>コレクションごとに1フォルダー</value>
   </data>
   <data name="Collections_Refresh" xml:space="preserve">
-    <value>↻ 更新</value>
+    <value>更新</value>
   </data>
   <data name="Collections_ToggleTheSidePanelOnlyShows" xml:space="preserve">
     <value>サイドパネル切替（コレクションを開くと内容が表示されます）</value>
@@ -1916,7 +1916,7 @@
     <value>横向き</value>
   </data>
   <data name="Preset_CustomEdit" xml:space="preserve">
-    <value>✏️ カスタム編集...</value>
+    <value>カスタム編集...</value>
   </data>
   <data name="Preset_1ImageSelected" xml:space="preserve">
     <value>1件の画像を選択中</value>
@@ -2009,10 +2009,10 @@
     <value>プリセット操作</value>
   </data>
   <data name="Preset_SaveCurrentAsPreset" xml:space="preserve">
-    <value>💾 現在の設定をプリセットとして保存</value>
+    <value>現在の設定をプリセットとして保存</value>
   </data>
   <data name="Preset_DeleteCustomPreset" xml:space="preserve">
-    <value>🗑 カスタムプリセットを削除</value>
+    <value>カスタムプリセットを削除</value>
   </data>
   <data name="Preset_OriginalNoProcessing" xml:space="preserve">
     <value>オリジナル（処理なし）</value>
@@ -2237,7 +2237,7 @@
     <value>準備完了</value>
   </data>
   <data name="Editor_ApplyClose" xml:space="preserve">
-    <value>✓ 適用して閉じる</value>
+    <value>適用して閉じる</value>
   </data>
   <data name="Discover_OpenInSidePanel" xml:space="preserve">
     <value>サイドパネルで開く</value>
@@ -2441,7 +2441,7 @@
     <value>選択した作者</value>
   </data>
   <data name="Batch_ClearAll" xml:space="preserve">
-    <value>🗑 すべてクリア</value>
+    <value>すべてクリア</value>
   </data>
   <data name="Batch_RemoveAllSelectedArtists" xml:space="preserve">
     <value>選択した作者をすべて削除</value>
@@ -2480,7 +2480,7 @@
     <value>最後にコピーしたIDを貼り付け</value>
   </data>
   <data name="Batch_Clear" xml:space="preserve">
-    <value>✕ クリア</value>
+    <value>クリア</value>
   </data>
   <data name="Batch_ClearTheInputBox" xml:space="preserve">
     <value>入力ボックスをクリア</value>
@@ -2597,13 +2597,13 @@
     <value>リトライ間隔（秒）</value>
   </data>
   <data name="Batch_Save" xml:space="preserve">
-    <value>💾 保存</value>
+    <value>保存</value>
   </data>
   <data name="Batch_SaveCurrentArtistListAndSettings" xml:space="preserve">
     <value>現在の作者リストと設定を再利用可能なプリセットとして保存</value>
   </data>
   <data name="Batch_Load" xml:space="preserve">
-    <value>📂 読み込み</value>
+    <value>読み込み</value>
   </data>
   <data name="Batch_LoadAPreviouslySavedPresetWith" xml:space="preserve">
     <value>以前に保存した作者リストと設定のプリセットを読み込み</value>
@@ -2630,7 +2630,7 @@
     <value>画像ID、URLを入力...</value>
   </data>
   <data name="Batch_StartImageIDDownload" xml:space="preserve">
-    <value>▶ 画像IDダウンロード開始</value>
+    <value>画像IDダウンロード開始</value>
   </data>
   <data name="Batch_ByCollection" xml:space="preserve">
     <value>🗂️ コレクション別</value>
@@ -2648,7 +2648,7 @@
     <value>オン: 各コレクションの作品を個別の Collections\{title} フォルダーへ。オフ: Collections\ フォルダー配下に、通常の作者別/作品別構造を維持。</value>
   </data>
   <data name="Batch_StartCollectionDownload" xml:space="preserve">
-    <value>▶ コレクションダウンロード開始</value>
+    <value>コレクションダウンロード開始</value>
   </data>
   <data name="Batch_Bookmarks" xml:space="preserve">
     <value>🔖 ブックマーク</value>
@@ -2687,7 +2687,7 @@
     <value>マンガを含む</value>
   </data>
   <data name="Batch_StartRemoteBookmarkDownload" xml:space="preserve">
-    <value>▶ リモートブックマークダウンロード開始</value>
+    <value>リモートブックマークダウンロード開始</value>
   </data>
   <data name="Batch_DownloadFromPixivBookmarksPublicPrivate" xml:space="preserve">
     <value>Pixivブックマーク（公開/非公開）からダウンロード</value>
@@ -2696,7 +2696,7 @@
     <value>ローカルお気に入り</value>
   </data>
   <data name="Batch_DownloadAllFavorites" xml:space="preserve">
-    <value>↓ すべてのお気に入りをダウンロード</value>
+    <value>すべてのお気に入りをダウンロード</value>
   </data>
   <data name="Batch_DownloadFromFolder" xml:space="preserve">
     <value>ダウンロード先フォルダー:</value>
@@ -2723,13 +2723,13 @@
     <value>ファイルが選択されていません...</value>
   </data>
   <data name="Batch_Browse" xml:space="preserve">
-    <value>📁 参照</value>
+    <value>参照</value>
   </data>
   <data name="Batch_Items" xml:space="preserve">
     <value>件数:</value>
   </data>
   <data name="Batch_Search" xml:space="preserve">
-    <value>🔍 検索</value>
+    <value>検索</value>
   </data>
   <data name="Batch_SearchKeyword" xml:space="preserve">
     <value>検索キーワード</value>
@@ -2798,7 +2798,7 @@
     <value>画像ファイル名:</value>
   </data>
   <data name="Batch_Download" xml:space="preserve">
-    <value>▶ ダウンロード</value>
+    <value>ダウンロード</value>
   </data>
   <data name="Batch_Schedules" xml:space="preserve">
     <value>⏰ スケジュール</value>
@@ -2813,13 +2813,13 @@
     <value>● 実行中</value>
   </data>
   <data name="Batch_Edit" xml:space="preserve">
-    <value>✏ 編集</value>
+    <value>編集</value>
   </data>
   <data name="Batch_EditThisSchedule" xml:space="preserve">
     <value>このスケジュールを編集</value>
   </data>
   <data name="Batch_Run" xml:space="preserve">
-    <value>▶ 実行</value>
+    <value>実行</value>
   </data>
   <data name="Batch_RunThisScheduleImmediately" xml:space="preserve">
     <value>このスケジュールを今すぐ実行</value>
@@ -2834,7 +2834,7 @@
     <value>スケジュール名</value>
   </data>
   <data name="Batch_ClearAll_2" xml:space="preserve">
-    <value>✕ すべてクリア</value>
+    <value>すべてクリア</value>
   </data>
   <data name="Batch_ArtistIDOrPixivNetEn" xml:space="preserve">
     <value>作者IDまたは pixiv.net/en/users/123…</value>
@@ -3083,10 +3083,10 @@
     <value>画像ID、URLを入力するかクリップボードから貼り付け...</value>
   </data>
   <data name="DlId_PasteFromClipboard" xml:space="preserve">
-    <value>📋 クリップボードから貼り付け</value>
+    <value>クリップボードから貼り付け</value>
   </data>
   <data name="DlId_ImportFromFile" xml:space="preserve">
-    <value>📁 ファイルからインポート</value>
+    <value>ファイルからインポート</value>
   </data>
   <data name="DlId_SomeEntriesCouldNotBeParsed" xml:space="preserve">
     <value>⚠ 解析できなかったエントリ:</value>
@@ -3113,10 +3113,10 @@
     <value>このダウンロードにカスタム設定を使用</value>
   </data>
   <data name="DlId_SavePreset" xml:space="preserve">
-    <value>💾 プリセットを保存</value>
+    <value>プリセットを保存</value>
   </data>
   <data name="DlId_StartDownload" xml:space="preserve">
-    <value>▶ ダウンロード開始</value>
+    <value>ダウンロード開始</value>
   </data>
   <data name="Queue_DownloadQueue" xml:space="preserve">
     <value>ダウンロードキュー</value>
@@ -3353,7 +3353,7 @@
     <value>この日までの作品を表示</value>
   </data>
   <data name="Gallery_ClearFilters" xml:space="preserve">
-    <value>✕ フィルターをクリア</value>
+    <value>フィルターをクリア</value>
   </data>
   <data name="Gallery_ClearAllTagAndDateFilters" xml:space="preserve">
     <value>すべてのタグ・日付フィルターをクリア</value>
@@ -3443,7 +3443,7 @@
     <value>id・作者・リンク・サイズ・投稿日・閲覧数・ブックマーク数・タグをCSV/TSV/JSON/TXTに保存</value>
   </data>
   <data name="Gallery_ExportMetadataOfSelected" xml:space="preserve">
-    <value>💾 選択分のメタデータを出力…</value>
+    <value>選択分のメタデータを出力…</value>
   </data>
   <data name="Gallery_OpenPopup" xml:space="preserve">
     <value>ポップアップを開く</value>
@@ -3701,7 +3701,7 @@
     <value>画像をクリックしてここにプレビュー</value>
   </data>
   <data name="Viewer_Retry" xml:space="preserve">
-    <value>↺ 再試行</value>
+    <value>再試行</value>
   </data>
   <data name="Viewer_DownloadThisPage" xml:space="preserve">
     <value>↓ このページをダウンロード</value>
@@ -3713,19 +3713,19 @@
     <value>↓ ページ範囲をダウンロード…</value>
   </data>
   <data name="Viewer_FullscreenF11" xml:space="preserve">
-    <value>⛶ 全画面（F11）</value>
+    <value>全画面（F11）</value>
   </data>
   <data name="Viewer_OpenInPopupWindow" xml:space="preserve">
     <value>ポップアップウィンドウで開く</value>
   </data>
   <data name="Viewer_OpenArtworkOnPixiv" xml:space="preserve">
-    <value>🌐 Pixivで作品を開く</value>
+    <value>Pixivで作品を開く</value>
   </data>
   <data name="Viewer_GoToArtistSGallery" xml:space="preserve">
-    <value>👤 作者のギャラリーへ</value>
+    <value>作者のギャラリーへ</value>
   </data>
   <data name="Viewer_OpenArtistOnPixiv" xml:space="preserve">
-    <value>🌐 Pixivで作者を開く</value>
+    <value>Pixivで作者を開く</value>
   </data>
   <data name="Viewer_CopyArtworkID" xml:space="preserve">
     <value>作品IDをコピー</value>
@@ -3782,7 +3782,7 @@
     <value>タグを提案</value>
   </data>
   <data name="Viewer_SimilarArt" xml:space="preserve">
-    <value>🖼 類似作品</value>
+    <value>類似作品</value>
   </data>
   <data name="Viewer_RecommendArtworksSimilarToThisImage" xml:space="preserve">
     <value>この画像に似た作品を推薦</value>
@@ -3806,7 +3806,7 @@
     <value>この作品をダウンロード</value>
   </data>
   <data name="Viewer_Clear" xml:space="preserve">
-    <value>🗑 クリア</value>
+    <value>クリア</value>
   </data>
   <data name="Viewer_ClearChatHistory" xml:space="preserve">
     <value>チャット履歴をクリア</value>
@@ -3902,7 +3902,7 @@
     <value>削除</value>
   </data>
   <data name="History_ExportMetadata" xml:space="preserve">
-    <value>💾 メタデータを出力…</value>
+    <value>メタデータを出力…</value>
   </data>
   <data name="History_FetchAndSaveIdArtistLink" xml:space="preserve">
     <value>このジョブの全作品のid・作者・リンク・サイズ・投稿日・閲覧数・ブックマーク数・タグを取得して保存</value>
@@ -3974,7 +3974,7 @@
     <value>🖼 アプリの背景に設定</value>
   </data>
   <data name="Viewed_RemoveFromHistory" xml:space="preserve">
-    <value>✕ 履歴から削除</value>
+    <value>履歴から削除</value>
   </data>
   <data name="Viewed_IncognitoModeArtworksYouOpenWon" xml:space="preserve">
     <value>シークレットモード: 有効な間、開いた作品はこの履歴に追加されません。</value>
@@ -4109,28 +4109,28 @@
     <value>ここに画像をドロップ、Ctrl+Vで貼り付け、または 📂 開く をクリック</value>
   </data>
   <data name="Hoshi_ViewArtwork" xml:space="preserve">
-    <value>🖼 作品を表示</value>
+    <value>作品を表示</value>
   </data>
   <data name="Hoshi_OpenThisArtworkInTheGallery" xml:space="preserve">
     <value>この作品をギャラリービューアで開く</value>
   </data>
   <data name="Hoshi_Open" xml:space="preserve">
-    <value>📂 開く</value>
+    <value>開く</value>
   </data>
   <data name="Hoshi_AttachAnImageFromYourComputer" xml:space="preserve">
     <value>コンピューターから画像を添付</value>
   </data>
   <data name="Hoshi_Paste" xml:space="preserve">
-    <value>📋 貼り付け</value>
+    <value>貼り付け</value>
   </data>
   <data name="Hoshi_PasteImageFromClipboardCtrlV" xml:space="preserve">
     <value>クリップボードから画像を貼り付け（Ctrl+Vでも可）</value>
   </data>
   <data name="Hoshi_URL" xml:space="preserve">
-    <value>🌐 URL</value>
+    <value>URL</value>
   </data>
   <data name="Hoshi_ClearChat" xml:space="preserve">
-    <value>🗑 チャットをクリア</value>
+    <value>チャットをクリア</value>
   </data>
   <data name="Hoshi_ClearsTheConversationOnlyTheAttached" xml:space="preserve">
     <value>会話のみクリア — 添付画像はそのまま残ります。</value>
@@ -4142,13 +4142,13 @@
     <value>この作品を新しいビューアタブで開く</value>
   </data>
   <data name="Hoshi_Gallery" xml:space="preserve">
-    <value>👤 ギャラリー</value>
+    <value>ギャラリー</value>
   </data>
   <data name="Hoshi_OpenThisArtistSGallery" xml:space="preserve">
     <value>この作者のギャラリーを開く</value>
   </data>
   <data name="Hoshi_OpenURL" xml:space="preserve">
-    <value>🌐 URLを開く</value>
+    <value>URLを開く</value>
   </data>
   <data name="Hoshi_OpenThisPixivPageInYour" xml:space="preserve">
     <value>このPixivページをブラウザーで開く</value>
@@ -4157,7 +4157,7 @@
     <value>Hoshiが考え中…</value>
   </data>
   <data name="Hoshi_Describe" xml:space="preserve">
-    <value>👁 説明</value>
+    <value>説明</value>
   </data>
   <data name="Hoshi_DescribeTheImageItsStyleAnd" xml:space="preserve">
     <value>画像、そのスタイル、キャラクターを説明</value>
@@ -4166,16 +4166,16 @@
     <value>画像、そのスタイル、キャラクターを説明。矢印ですべてのページを説明できます。</value>
   </data>
   <data name="Hoshi_DescribeCurrentPage" xml:space="preserve">
-    <value>👁 現在のページを説明</value>
+    <value>現在のページを説明</value>
   </data>
   <data name="Hoshi_DescribeAllPages" xml:space="preserve">
-    <value>📚 すべてのページを説明</value>
+    <value>すべてのページを説明</value>
   </data>
   <data name="Hoshi_DescribesEveryPageOfAMulti" xml:space="preserve">
     <value>複数ページ投稿の各ページを説明（表示中のページだけでなく）</value>
   </data>
   <data name="Hoshi_Tags" xml:space="preserve">
-    <value>🏷 タグ</value>
+    <value>タグ</value>
   </data>
   <data name="Hoshi_SimilarArt" xml:space="preserve">
     <value>🖼 類似作品</value>
@@ -4190,10 +4190,10 @@
     <value>似た画風の作者を推薦</value>
   </data>
   <data name="Hoshi_Fav" xml:space="preserve">
-    <value>⭐ お気に入り</value>
+    <value>お気に入り</value>
   </data>
   <data name="Hoshi_DL" xml:space="preserve">
-    <value>↓ DL</value>
+    <value>DL</value>
   </data>
   <data name="Hoshi_AskHoshiAnythingDropAnImage" xml:space="preserve">
     <value>Hoshiに何でも聞く — 画像をドロップ、貼り付け、または質問を入力…</value>
@@ -4283,13 +4283,13 @@
     <value>うごイラオプション…</value>
   </data>
   <data name="Pixivision_SaveForLater" xml:space="preserve">
-    <value>🔖 あとで読む</value>
+    <value>あとで読む</value>
   </data>
   <data name="Pixivision_RemoveFromSaved" xml:space="preserve">
-    <value>🔖 保存から削除</value>
+    <value>保存から削除</value>
   </data>
   <data name="Pixivision_OpenOnPixivisionNet" xml:space="preserve">
-    <value>🌐 pixivision.netで開く</value>
+    <value>pixivision.netで開く</value>
   </data>
   <data name="Pixivision_ArticlesSavedForReadingLater" xml:space="preserve">
     <value>あとで読むに保存した記事</value>
@@ -4448,7 +4448,7 @@
     <value>この作品を新しいビューアタブで開く</value>
   </data>
   <data name="Rankings_OpenInPopupWindow" xml:space="preserve">
-    <value>⧉ ポップアップウィンドウで開く</value>
+    <value>ポップアップウィンドウで開く</value>
   </data>
   <data name="Rankings_OpenInAFloatingWindow" xml:space="preserve">
     <value>フローティングウィンドウで開く</value>
@@ -4472,7 +4472,7 @@
     <value>🌐 pixiv.netで開く</value>
   </data>
   <data name="Rankings_OpenArtistOnPixiv" xml:space="preserve">
-    <value>🌐 pixivで作者を開く</value>
+    <value>pixivで作者を開く</value>
   </data>
   <data name="Rankings_AddToLocalFavorites" xml:space="preserve">
     <value>★ ローカルお気に入りに追加</value>
@@ -4649,40 +4649,40 @@
     <value>次へ ›</value>
   </data>
   <data name="Search_Select" xml:space="preserve">
-    <value>☑ 選択</value>
+    <value>選択</value>
   </data>
   <data name="Search_Deselect" xml:space="preserve">
-    <value>☒ 解除</value>
+    <value>解除</value>
   </data>
   <data name="Search_DownloadAll" xml:space="preserve">
-    <value>↓ すべてダウンロード</value>
+    <value>すべてダウンロード</value>
   </data>
   <data name="Search_FirstPageOnly" xml:space="preserve">
-    <value>↓ 最初のページのみ</value>
+    <value>最初のページのみ</value>
   </data>
   <data name="Search_OpenInSidePanel" xml:space="preserve">
-    <value>👁 サイドパネルで開く</value>
+    <value>サイドパネルで開く</value>
   </data>
   <data name="Search_OpenFullScreen" xml:space="preserve">
-    <value>⛶ 全画面で開く</value>
+    <value>全画面で開く</value>
   </data>
   <data name="Search_OpenInNewTab" xml:space="preserve">
-    <value>⊞ 新しいタブで開く</value>
+    <value>新しいタブで開く</value>
   </data>
   <data name="Search_OpenInPopup" xml:space="preserve">
-    <value>⧉ ポップアップで開く</value>
+    <value>ポップアップで開く</value>
   </data>
   <data name="Search_OpenOnPixivNet" xml:space="preserve">
-    <value>🌐 pixiv.netで開く</value>
+    <value>pixiv.netで開く</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
     <value>👤 作者ギャラリーを開く</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
-    <value>★ ローカルお気に入りに追加</value>
+    <value>ローカルお気に入りに追加</value>
   </data>
   <data name="Search_RemoveFromFavorites" xml:space="preserve">
-    <value>★ お気に入りから削除</value>
+    <value>お気に入りから削除</value>
   </data>
   <data name="Search_CopyArtworkID" xml:space="preserve">
     <value>作品IDをコピー</value>
@@ -4691,10 +4691,10 @@
     <value>作者IDをコピー</value>
   </data>
   <data name="Search_CopyImage" xml:space="preserve">
-    <value>📋 画像をコピー</value>
+    <value>画像をコピー</value>
   </data>
   <data name="Search_UseAsAppBackground" xml:space="preserve">
-    <value>🖼 アプリの背景に設定</value>
+    <value>アプリの背景に設定</value>
   </data>
   <data name="Search_SearchAllOfPixiv" xml:space="preserve">
     <value>Pixiv全体を検索…</value>
@@ -4706,7 +4706,7 @@
     <value>まだ検索履歴がありません。</value>
   </data>
   <data name="Search_Reset" xml:space="preserve">
-    <value>✕ リセット</value>
+    <value>リセット</value>
   </data>
   <data name="Search_ClearResultsAndGoBackTo" xml:space="preserve">
     <value>結果をクリアして検索スタート画面に戻る</value>
@@ -4865,10 +4865,10 @@
     <value>表示分をダウンロード</value>
   </data>
   <data name="Search_SelectAll" xml:space="preserve">
-    <value>☑ すべて選択</value>
+    <value>すべて選択</value>
   </data>
   <data name="Search_DownloadPreset" xml:space="preserve">
-    <value>🎨 ダウンロードプリセット</value>
+    <value>ダウンロードプリセット</value>
   </data>
   <data name="Search_DownloadWithImageProcessingPreset" xml:space="preserve">
     <value>画像処理プリセットでダウンロード</value>
@@ -5667,7 +5667,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>結果なし — セッションを確認するか別のモードを試してください。</value>
   </data>
   <data name="Rankings_NovelsCanTBeDownloadedFrom" xml:space="preserve">
-    <value>小説はランキングからダウンロードできません — pixiv.netで開いてください。</value>
+    <value>小説は「小説をダウンロード ▾」から保存できます。このボタンはイラスト用です。</value>
   </data>
   <data name="Rankings_RankingsLoadedSuccessfully" xml:space="preserve">
     <value>ランキングを読み込みました</value>
@@ -8061,7 +8061,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>今日</value>
   </data>
   <data name="Analytics_TodaySub" xml:space="preserve">
-    <value>作品 {0} 件閲覧 · 画像 {1} 枚DL · 記事 {2} 件 · 小説 {3} 件</value>
+    <value>作品 {0} 件閲覧（マンガ {4} 件、うごイラ {5} 件） · 画像 {1} 枚DL · 記事 {2} 件 · 小説 {3} 件</value>
   </data>
   <data name="Analytics_Past7" xml:space="preserve">
     <value>過去7日間</value>
@@ -8365,5 +8365,193 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>設定とデータ</value>
+  </data>
+  <data name="Setup_OverlayHint" xml:space="preserve">
+    <value>画像の追加、不透明度や切り替えの設定は、あとで「設定 › 外観」で行えます。</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Common_AlreadyAdded" xml:space="preserve">
+    <value>追加済み</value>
+  </data>
+  <data name="A11y_FollowedArtists" xml:space="preserve">
+    <value>pixivでフォロー中のユーザー</value>
+  </data>
+  <data name="A11y_RefreshFollowed" xml:space="preserve">
+    <value>フォロー中のユーザーをpixivから再読み込み</value>
+  </data>
+  <data name="A11y_FollowedFeed" xml:space="preserve">
+    <value>フォロー中の全ユーザーの新着作品を表示</value>
+  </data>
+  <data name="A11y_BatchArtistList" xml:space="preserve">
+    <value>ダウンロード対象のユーザー</value>
+  </data>
+  <data name="A11y_BatchArtistInput" xml:space="preserve">
+    <value>pixivのユーザーIDまたはプロフィールURL（カンマか改行で区切る）</value>
+  </data>
+  <data name="A11y_BatchAddArtists" xml:space="preserve">
+    <value>上に入力した有効なユーザーIDをすべて追加</value>
+  </data>
+  <data name="A11y_BatchProgress" xml:space="preserve">
+    <value>ダウンロードの進行状況</value>
+  </data>
+  <data name="A11y_BatchPreview" xml:space="preserve">
+    <value>ダウンロードされる内容</value>
+  </data>
+  <data name="A11y_BatchSaveConfig" xml:space="preserve">
+    <value>この設定を保存して再利用</value>
+  </data>
+  <data name="A11y_BatchLoadConfig" xml:space="preserve">
+    <value>保存した設定を読み込む</value>
+  </data>
+  <data name="A11y_BatchStart" xml:space="preserve">
+    <value>選択したすべてのユーザーのダウンロードを開始</value>
+  </data>
+  <data name="Common_Enabled" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="Common_Disabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Pikura_ViewReplies" xml:space="preserve">
+    <value>▾ 返信を表示</value>
+  </data>
+  <data name="Common_IdCopied" xml:space="preserve">
+    <value>ID {0} をコピーしました</value>
+  </data>
+  <data name="Search_AiHiddenBySettings" xml:space="preserve">
+    <value>設定 › コンテンツフィルターで非表示になっています。</value>
+  </data>
+  <data name="Settings_Icons" xml:space="preserve">
+    <value>アイコン</value>
+  </data>
+  <data name="Settings_IconsHint" xml:space="preserve">
+    <value>標準は文字色で表示します。カラーは各アイコンに固有の色を付け、タイルは色付きの四角に表示します。</value>
+  </data>
+  <data name="Settings_IconsStandard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="Settings_IconsColored" xml:space="preserve">
+    <value>カラー</value>
+  </data>
+  <data name="Settings_IconsTiles" xml:space="preserve">
+    <value>カラータイル</value>
+  </data>
+  <data name="Analytics_MangaRead" xml:space="preserve">
+    <value>読んだマンガ</value>
+  </data>
+  <data name="Gallery_NoFollowedTitle" xml:space="preserve">
+    <value>フォロー中のユーザーはいません</value>
+  </data>
+  <data name="Gallery_NoFollowedBody" xml:space="preserve">
+    <value>pixivでフォローしたユーザーがここに表示されます。検索でユーザーを探せます。</value>
+  </data>
+  <data name="Gallery_OpenSearch" xml:space="preserve">
+    <value>検索を開く</value>
+  </data>
+  <data name="Gallery_ArtistsLoadFailed" xml:space="preserve">
+    <value>フォロー中のユーザーを読み込めませんでした。</value>
+  </data>
+  <data name="Gallery_ViewingNotFollowed" xml:space="preserve">
+    <value>{0} を表示中（未フォロー）。「{2}」に {1} 件一致</value>
+  </data>
+  <data name="Viewer_RateLimited" xml:space="preserve">
+    <value>pixivがリクエストを制限しています (HTTP 429)。しばらく待ってから再試行するか、設定 › ダウンロードでセーフモードをオンにしてください。</value>
+  </data>
+  <data name="Viewer_LoadFailed" xml:space="preserve">
+    <value>画像を読み込めませんでした。
+{0}</value>
+  </data>
+  <data name="Viewer_WorkUnavailable" xml:space="preserve">
+    <value>この作品は削除されたか非公開になっています。</value>
+  </data>
+  <data name="Viewer_CloseTab" xml:space="preserve">
+    <value>タブを閉じる</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenArtist" xml:space="preserve">
+    <value>作者のギャラリーを開く</value>
+  </data>
+  <data name="Viewer_TagMenu_FilterGallery" xml:space="preserve">
+    <value>このタグでギャラリーを絞り込む</value>
+  </data>
+  <data name="Viewer_TagMenu_GlobalSearch" xml:space="preserve">
+    <value>このタグをpixivで検索</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenOnPixiv" xml:space="preserve">
+    <value>pixiv.netでタグを開く</value>
+  </data>
+  <data name="Viewer_NoMoreWorks" xml:space="preserve">
+    <value>これが最後の作品です。</value>
+  </data>
+  <data name="Viewer_FirstWorkNote" xml:space="preserve">
+    <value>これが最初の作品です。</value>
+  </data>
+  <data name="Viewer_PageLoadFailed" xml:space="preserve">
+    <value>このページを読み込めませんでした。</value>
+  </data>
+  <data name="Search_NoResultsFor" xml:space="preserve">
+    <value>「{0}」の検索結果はありません。タグを減らすか、より広いタグで試してください。</value>
+  </data>
+  <data name="Rankings_LoadFailed" xml:space="preserve">
+    <value>ランキングを読み込めませんでした: {0}</value>
+  </data>
+  <data name="Rankings_PreviousDayBtn" xml:space="preserve">
+    <value>前日</value>
+  </data>
+  <data name="Novel_Unavailable" xml:space="preserve">
+    <value>この小説は削除されたか非公開になっています。</value>
+  </data>
+  <data name="Novel_NoComments" xml:space="preserve">
+    <value>まだコメントはありません。</value>
+  </data>
+  <data name="Viewed_NoneOnDate" xml:space="preserve">
+    <value>{0} に閲覧した作品はありません。</value>
+  </data>
+  <data name="Viewed_EmptyHistory" xml:space="preserve">
+    <value>閲覧履歴はまだありません。開いた作品がここに表示されます。</value>
+  </data>
+  <data name="Viewed_CountOfTotal" xml:space="preserve">
+    <value>{1:N0} 件中 {0} 件を表示</value>
+  </data>
+  <data name="Viewed_CountOfTotalOnDate" xml:space="preserve">
+    <value>{2}: {1:N0} 件中 {0} 件を表示</value>
+  </data>
+  <data name="Library_NoMatchesTitle" xml:space="preserve">
+    <value>この条件に一致するファイルはありません</value>
+  </data>
+  <data name="Settings_FolderNotWritable" xml:space="preserve">
+    <value>{0} にファイルを保存できません。別のフォルダーを選んでください。</value>
+  </data>
+  <data name="Analytics_IncognitoNote" xml:space="preserve">
+    <value>シークレットモードの閲覧は記録されません。</value>
+  </data>
+  <data name="Settings_UpdateReady" xml:space="preserve">
+    <value>v{0} のダウンロードが完了しました。上部のバナーで「インストールして再起動」をクリックしてください。</value>
+  </data>
+  <data name="Settings_UpdateDownloading" xml:space="preserve">
+    <value>v{0} をダウンロード中 ({1}%)。進行状況は上部のバナーに表示されます。</value>
+  </data>
+  <data name="Settings_UpdateFound" xml:space="preserve">
+    <value>v{0} が利用可能です。上部のバナーをご覧ください。</value>
+  </data>
+  <data name="Settings_UpToDate" xml:space="preserve">
+    <value>最新バージョンです。</value>
+  </data>
+  <data name="Settings_RemoveAllDataJobsWarning" xml:space="preserve">
+    <value>{0} 件のダウンロードジョブが実行中で、停止されます。</value>
+  </data>
+  <data name="Settings_SignInFailed" xml:space="preserve">
+    <value>サインインに失敗しました: {0}
+もう一度サインインをクリックしてください。</value>
+  </data>
+  <data name="Settings_CloudflareFailed" xml:space="preserve">
+    <value>Cloudflare のクリアランス Cookie を取得できませんでした。コレクションのサムネイルなど一部の機能が読み込めない場合があります。</value>
+  </data>
+  <data name="Settings_CloudflareRefreshed" xml:space="preserve">
+    <value>Cloudflare セッションを更新しました。</value>
+  </data>
+  <data name="Analytics_UgoiraViewed" xml:space="preserve">
+    <value>見たうごイラ</value>
   </data>
 </root>

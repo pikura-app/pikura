@@ -27,7 +27,7 @@ public partial class LibraryView : UserControl
         AttachedToVisualTree += (_, _) =>
         {
             if (VM is not { } vm) return;
-            if (vm.GalleryVm.HasTabs && !vm.ShowPreview) vm.ShowPreview = true;
+            if (vm.GalleryVm.HasTabs && !vm.ShowPreview) vm.ShowPreview = Pikura.Avalonia.Services.SidePanelSync.IsOpen;
             // Same reload trick as Bookmarks — forces the viewer to rebind the current card.
             var gvm = vm.GalleryVm;
             LibraryInlineViewer.DataContext = null;

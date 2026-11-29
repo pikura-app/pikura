@@ -44,6 +44,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
     [ObservableProperty] private string _searchMode = "safe";  // safe, r18, all
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _hasSearched;
+    [ObservableProperty] private bool _searchFailed;
     [ObservableProperty] private string _statusMessage = "Search all of Pixiv";
     [ObservableProperty] private bool _canLoadMore;
 
@@ -111,7 +112,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
         AdvancedFilterEdit.MaxHeight = MaxHeight;
         AdvancedFilterEdit.MinBookmarks = MinBookmarks;
         AdvancedFilterEdit.MaxBookmarks = MaxBookmarks;
-        AdvancedFilterEdit.AiFilter = AiFilter;
+        AdvancedFilterEdit.AiFilter = AiFilterLocked ? "hide" : AiFilter;
     }
 
     /// <summary>
@@ -143,7 +144,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
         // Bookmark count filter is Premium-only on pixiv's end — don't send it for free accounts.
         MinBookmarks = IsPremiumAccount ? (int?)MinBookmarks : null,
         MaxBookmarks = IsPremiumAccount ? (int?)MaxBookmarks : null,
-        AiType = AiFilter == "hide" ? 1 : null,
+        AiType = AiFilter == "hide" || _settingsService.Current.FilterAiGenerated ? 1 : null,
     };
 
     /// <summary>
@@ -209,6 +210,9 @@ public partial class GlobalSearchViewModel : ViewModelBase
     partial void OnMaxHeightChanged(decimal? value) => OnPropertyChanged(nameof(HasAdvancedFilters));
     partial void OnMinBookmarksChanged(decimal? value) => OnPropertyChanged(nameof(HasAdvancedFilters));
     partial void OnMaxBookmarksChanged(decimal? value) => OnPropertyChanged(nameof(HasAdvancedFilters));
+    /// <summary>Settings › Content Filtering hides AI works everywhere, so Search cannot show them.</summary>
+    public bool AiFilterLocked => _settingsService.Current.FilterAiGenerated;
+
     partial void OnAiFilterChanged(string value) => OnPropertyChanged(nameof(HasAdvancedFilters));
 
     [RelayCommand]
@@ -277,6 +281,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
     [ObservableProperty] private bool _showTags = true;
     [ObservableProperty] private bool _showBadges = true;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private int _selectedCount;
 
     [ObservableProperty] private bool _isViewerExpanded;
@@ -442,6 +447,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
         PixivImageLoader imageLoader,
         SettingsService settingsService)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
         _settingsService = settingsService;
@@ -457,6 +463,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
         {
             OnPropertyChanged(nameof(ShowR18Buttons));
             OnPropertyChanged(nameof(IsPremiumAccount));
+            OnPropertyChanged(nameof(AiFilterLocked));
             var shared = _settingsService.Current.CardSize;
             if (CardSize != shared) CardSize = shared;
             // If Premium lapsed while popularity sort was selected, fall back to date order.
@@ -602,6 +609,7 @@ ShowPreview = true;
         _knownTotal = null;
         SelectedCount = 0;
         HasSearched = true;
+        SearchFailed = false;
         IsLoading = true;
         _currentPage = 1;
         SetStatus("Search_Searching");
@@ -621,7 +629,7 @@ ShowPreview = true;
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { SetStatus("Gallery_Status_SearchFailed", ex.Message); }
+        catch (Exception ex) { SetStatus("Gallery_Status_SearchFailed", ex.Message); SearchFailed = true; }
         finally
         {
             IsLoading = false;
@@ -673,7 +681,7 @@ ShowPreview = true;
         }
         var section = result?.IllustManga;
         var data = section?.Data;
-        if (data is null || data.Count == 0) { SetStatus("Search_NoResultsFound"); CanLoadMore = false; return; }
+        if (data is null || data.Count == 0) { SetStatus("Search_NoResultsFor", TabQuery); CanLoadMore = false; return; }
 
         AddResults(FilterByCategory(data));
         UpdateKnownTotalAndCanLoadMore(section, data.Count);
@@ -1012,7 +1020,7 @@ ShowPreview = true;
     {
         foreach (var preview in data)
         {
-            if (_settingsService.Current.IsArtworkHidden("Search", preview.UserId, preview.UserName, preview.Title, preview.Tags))
+            if (_settingsService.Current.IsArtworkHidden("Search", preview.UserId, preview.UserName, preview.Title, preview.Tags, preview.AiType == 2))
                 continue;
 
             var card = new ArtworkCardViewModel(preview)
@@ -1140,6 +1148,7 @@ ShowPreview = true;
     public void Detach()
     {
         _cts?.Cancel();
+        _sidePanelSync.Dispose();
         _settingsService.Changed -= _onSettingsChanged;
         GalleryVm.PropertyChanged -= _onGalleryChanged;
         SearchHistory.CollectionChanged -= _onHistoryChanged;

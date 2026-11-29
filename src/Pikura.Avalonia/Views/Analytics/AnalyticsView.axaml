@@ -39,6 +39,8 @@
                 <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
                     <TextBlock Text="{loc:Tr Analytics_Stats}" FontSize="26" FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding Subtitle}" Classes="sub" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Tr Analytics_IncognitoNote}" Classes="sub" VerticalAlignment="Center"/>
+                    <ProgressBar IsIndeterminate="True" Width="60" Height="3" VerticalAlignment="Center" IsVisible="{Binding IsLoading}"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
                     <Button Content="{loc:Tr Analytics_Period7d}" Padding="12,4" Command="{Binding SetPeriodCommand}" CommandParameter="7d"
@@ -55,7 +57,7 @@
                             Classes.accent="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=all}"/>
                 <Button Command="{Binding LoadAnalyticsCommand}" Padding="12,6" Margin="8,0,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}"/>
+                        <ctl:AppIcon Icon="Refresh" Size="14"/>
                         <TextBlock Text="{loc:Tr Common_Refresh}" FontSize="13"/>
                     </StackPanel>
                 </Button>
@@ -89,9 +91,17 @@
                                 <Border Width="12" Height="12" CornerRadius="2" Background="MediumPurple"/>
                                 <TextBlock Text="{Binding ArticlesLegend}" FontSize="13"/>
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,24,0">
                                 <Border Width="12" Height="12" CornerRadius="2" Background="#E8A33D"/>
                                 <TextBlock Text="{Binding NovelsLegend}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,24,0">
+                                <Border Width="12" Height="12" CornerRadius="2" Background="#EC4899"/>
+                                <TextBlock Text="{Binding MangaLegend}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Border Width="12" Height="12" CornerRadius="2" Background="#06B6D4"/>
+                                <TextBlock Text="{Binding UgoiraLegend}" FontSize="13"/>
                             </StackPanel>
                         </WrapPanel>
                     </StackPanel>

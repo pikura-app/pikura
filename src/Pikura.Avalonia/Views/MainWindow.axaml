@@ -1,4 +1,5 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
         xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -118,92 +119,79 @@
                                        Margin="20,4,0,4" LetterSpacing="1.5"/>
                             <Button Classes="nav" Click="GalleryButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource GalleryIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource GalleryIconGeometry}" Tone="Blue" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Gallery}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="LibraryButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource LibraryIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource LibraryIconGeometry}" Tone="Amber" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Library}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="RankingsButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource RankingsIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource RankingsIconGeometry}" Tone="Yellow" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Rankings}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="PixivisionButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource PixivisionIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource PixivisionIconGeometry}" Tone="Cyan" Size="16"/>
                                     <TextBlock Text="Pixivision"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="DicButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource DicIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource DicIconGeometry}" Tone="Violet" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Dic}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="DiscoverButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource DiscoverIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource DiscoverIconGeometry}" Tone="Green" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Discover}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="CollectionsButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource CollectionsIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource CollectionsIconGeometry}" Tone="Pink" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Collections}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="SearchButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource SearchIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource SearchIconGeometry}" Tone="Sky" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Search}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="BookmarksButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource BookmarksIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource BookmarksIconGeometry}" Tone="Red" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Bookmarks}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="HoshiButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource HoshiIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource HoshiIconGeometry}" Tone="Purple" Size="16"/>
                                     <TextBlock Text="Hoshi 星"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="ViewedButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource ViewedIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource ViewedIconGeometry}" Tone="Teal" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_History}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="BatchDownloadButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource BatchIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource BatchIconGeometry}" Tone="Green" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Batch}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="JobsButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource JobsIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource JobsIconGeometry}" Tone="Orange" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Jobs}"/>
                                 </StackPanel>
                             </Button>
@@ -215,15 +203,13 @@
                                        Margin="20,4,0,4" LetterSpacing="1.5"/>
                             <Button Classes="nav" Click="AnalyticsButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource AnalyticsIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource AnalyticsIconGeometry}" Tone="Indigo" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Analytics}"/>
                                 </StackPanel>
                             </Button>
                             <Button Classes="nav" Click="SettingsButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Path Data="{StaticResource SettingsIconGeometry}" Width="16" Height="16"
-                                          Stretch="Uniform" Fill="{Binding $parent[Button].Foreground}"/>
+                                    <ctl:AppIcon Data="{StaticResource SettingsIconGeometry}" Tone="Gray" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Settings}"/>
                                 </StackPanel>
                             </Button>
@@ -251,7 +237,7 @@
                                                     Padding="6,6" CornerRadius="4"
                                                     Click="AddAccountBtn_Click">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                                    <PathIcon Data="{StaticResource PlusIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                    <ctl:AppIcon Icon="Plus" Size="12" VerticalAlignment="Center"/>
                                                     <TextBlock Text="{loc:Tr Main_AddAccount}" FontSize="12" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
@@ -273,8 +259,8 @@
                                     <TextBlock Text="{Binding SidebarUserStatus}" FontSize="10"
                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                 </StackPanel>
-                                <PathIcon Grid.Column="2" Data="{StaticResource ChevronDownIcon}" Width="12" Height="12" VerticalAlignment="Center"
-                                          Foreground="{Binding $parent[Button].Foreground}"
+                                <ctl:AppIcon Icon="ChevronDown" Size="12" Grid.Column="2" VerticalAlignment="Center"
+                                         
                                           Margin="6,0,0,0"/>
                             </Grid>
                         </Button>
@@ -317,7 +303,7 @@
                                     Background="Transparent" BorderThickness="0"
                                     FontSize="12" Padding="6,4" CornerRadius="4"
                                     Foreground="{DynamicResource DefaultForegroundBrushSecondary}">
-                                <PathIcon Data="{StaticResource CloseIcon}" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" />
+                                <ctl:AppIcon Icon="Close" Size="12"/>
                             </Button>
                         </Grid>
                     </Border>
@@ -338,7 +324,7 @@
                                     Background="Transparent" BorderThickness="0"
                                     FontSize="12" Padding="6,4" CornerRadius="4"
                                     Foreground="{DynamicResource DefaultForegroundBrushSecondary}">
-                                <PathIcon Data="{StaticResource CloseIcon}" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" />
+                                <ctl:AppIcon Icon="Close" Size="12"/>
                             </Button>
                         </Grid>
                     </Border>
@@ -478,9 +464,7 @@
                 <!-- Close -->
                 <Button x:Name="CloseBtn" Classes="caption"
                         ToolTip.Tip="{loc:Tr Common_Close}" Click="CloseBtn_Click">
-                    <Path Data="{StaticResource CloseIcon}" Width="12" Height="12"
-                          Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                          VerticalAlignment="Center" HorizontalAlignment="Center" UseLayoutRounding="False"/>
+                    <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center" UseLayoutRounding="False"/>
                 </Button>
             </StackPanel>
 
@@ -495,7 +479,7 @@
                     IsHitTestVisible="True"
                     Click="HamburgerBtn_Click"
                     ToolTip.Tip="{loc:Tr Main_ToggleSidebar}">
-                <PathIcon Data="{StaticResource HamburgerIcon}" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}" />
+                <ctl:AppIcon Icon="Hamburger" Size="16"/>
             </Button>
             <controls:SeasonalParticles Grid.RowSpan="10" Grid.ColumnSpan="10" ZIndex="1000"/>
     </Grid>

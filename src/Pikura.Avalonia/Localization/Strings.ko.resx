@@ -560,7 +560,7 @@
     <value>AI 생성 콘텐츠 필터링</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>AI 생성 작품 다운로드 건너뛰기 (aiType==2)</value>
+    <value>검색을 포함한 모든 화면에서 AI 생성 작품을 숨기고 다운로드에서도 건너뜁니다.</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>고급</value>
@@ -1271,10 +1271,10 @@
     <value>⧉ 팝업에서 열기</value>
   </data>
   <data name="Bookmarks_Download" xml:space="preserve">
-    <value>↓ 다운로드</value>
+    <value>다운로드</value>
   </data>
   <data name="Bookmarks_DownloadWithPreset_2" xml:space="preserve">
-    <value>🎨 프리셋으로 다운로드</value>
+    <value>프리셋으로 다운로드</value>
   </data>
   <data name="Bookmarks_OpenArtistGallery_2" xml:space="preserve">
     <value>👤 작가 갤러리 열기</value>
@@ -1286,7 +1286,7 @@
     <value>★ 즐겨찾기에서 제거</value>
   </data>
   <data name="Bookmarks_SetFolder" xml:space="preserve">
-    <value>📁 폴더 설정…</value>
+    <value>폴더 설정…</value>
   </data>
   <data name="Bookmarks_CopyImage_2" xml:space="preserve">
     <value>📋 이미지 복사</value>
@@ -1463,10 +1463,10 @@
     <value>모두 해제</value>
   </data>
   <data name="Collections_DownloadSelected" xml:space="preserve">
-    <value>⊞ 선택 항목 다운로드</value>
+    <value>선택 항목 다운로드</value>
   </data>
   <data name="Collections_DownloadSelectedWithPreset" xml:space="preserve">
-    <value>🎨 프리셋으로 선택 항목 다운로드</value>
+    <value>프리셋으로 선택 항목 다운로드</value>
   </data>
   <data name="Collections_ShowAllArtworksFromEachSelected" xml:space="preserve">
     <value>선택한 각 컬렉션의 모든 작품을 새 콜라주 탭에 표시(최대 100개)</value>
@@ -1475,7 +1475,7 @@
     <value>선택한 각 컬렉션의 모든 작품을 활성 콜라주에 추가. 화살표로 콜라주 선택</value>
   </data>
   <data name="Collections_DownloadLoaded" xml:space="preserve">
-    <value>⊞ 로드된 항목 다운로드</value>
+    <value>로드된 항목 다운로드</value>
   </data>
   <data name="Collections_DownloadEveryCollectionCurrentlyShownBel" xml:space="preserve">
     <value>아래에 현재 표시된 모든 컬렉션 다운로드</value>
@@ -1484,7 +1484,7 @@
     <value>컬렉션당 하나의 폴더</value>
   </data>
   <data name="Collections_Refresh" xml:space="preserve">
-    <value>↻ 새로 고침</value>
+    <value>새로 고침</value>
   </data>
   <data name="Collections_ToggleTheSidePanelOnlyShows" xml:space="preserve">
     <value>사이드 패널 전환(컬렉션을 열어야 내용이 표시됨)</value>
@@ -1916,7 +1916,7 @@
     <value>가로</value>
   </data>
   <data name="Preset_CustomEdit" xml:space="preserve">
-    <value>✏️ 사용자 지정 편집...</value>
+    <value>사용자 지정 편집...</value>
   </data>
   <data name="Preset_1ImageSelected" xml:space="preserve">
     <value>이미지 1개 선택됨</value>
@@ -2009,10 +2009,10 @@
     <value>프리셋 작업</value>
   </data>
   <data name="Preset_SaveCurrentAsPreset" xml:space="preserve">
-    <value>💾 현재 설정을 프리셋으로 저장</value>
+    <value>현재 설정을 프리셋으로 저장</value>
   </data>
   <data name="Preset_DeleteCustomPreset" xml:space="preserve">
-    <value>🗑 사용자 지정 프리셋 삭제</value>
+    <value>사용자 지정 프리셋 삭제</value>
   </data>
   <data name="Preset_OriginalNoProcessing" xml:space="preserve">
     <value>원본(처리 없음)</value>
@@ -2237,7 +2237,7 @@
     <value>준비됨</value>
   </data>
   <data name="Editor_ApplyClose" xml:space="preserve">
-    <value>✓ 적용 후 닫기</value>
+    <value>적용 후 닫기</value>
   </data>
   <data name="Discover_OpenInSidePanel" xml:space="preserve">
     <value>사이드 패널에서 열기</value>
@@ -2441,7 +2441,7 @@
     <value>선택한 작가</value>
   </data>
   <data name="Batch_ClearAll" xml:space="preserve">
-    <value>🗑 모두 지우기</value>
+    <value>모두 지우기</value>
   </data>
   <data name="Batch_RemoveAllSelectedArtists" xml:space="preserve">
     <value>선택한 모든 작가 제거</value>
@@ -2480,7 +2480,7 @@
     <value>마지막으로 복사한 ID 붙여넣기</value>
   </data>
   <data name="Batch_Clear" xml:space="preserve">
-    <value>✕ 지우기</value>
+    <value>지우기</value>
   </data>
   <data name="Batch_ClearTheInputBox" xml:space="preserve">
     <value>입력 상자 지우기</value>
@@ -2597,13 +2597,13 @@
     <value>재시도 지연(초)</value>
   </data>
   <data name="Batch_Save" xml:space="preserve">
-    <value>💾 저장</value>
+    <value>저장</value>
   </data>
   <data name="Batch_SaveCurrentArtistListAndSettings" xml:space="preserve">
     <value>현재 작가 목록과 설정을 재사용 가능한 프리셋으로 저장</value>
   </data>
   <data name="Batch_Load" xml:space="preserve">
-    <value>📂 불러오기</value>
+    <value>불러오기</value>
   </data>
   <data name="Batch_LoadAPreviouslySavedPresetWith" xml:space="preserve">
     <value>이전에 저장한 작가 목록 및 설정 프리셋 불러오기</value>
@@ -2630,7 +2630,7 @@
     <value>이미지 ID, URL 입력...</value>
   </data>
   <data name="Batch_StartImageIDDownload" xml:space="preserve">
-    <value>▶ 이미지 ID 다운로드 시작</value>
+    <value>이미지 ID 다운로드 시작</value>
   </data>
   <data name="Batch_ByCollection" xml:space="preserve">
     <value>🗂️ 컬렉션별</value>
@@ -2648,7 +2648,7 @@
     <value>켜기: 각 컬렉션의 작품을 개별 Collections\{title} 폴더에 넣습니다. 끄기: Collections\ 폴더 아래에 두되 일반 작가/작품별 구조 유지.</value>
   </data>
   <data name="Batch_StartCollectionDownload" xml:space="preserve">
-    <value>▶ 컬렉션 다운로드 시작</value>
+    <value>컬렉션 다운로드 시작</value>
   </data>
   <data name="Batch_Bookmarks" xml:space="preserve">
     <value>🔖 북마크</value>
@@ -2687,7 +2687,7 @@
     <value>만화 포함</value>
   </data>
   <data name="Batch_StartRemoteBookmarkDownload" xml:space="preserve">
-    <value>▶ 원격 북마크 다운로드 시작</value>
+    <value>원격 북마크 다운로드 시작</value>
   </data>
   <data name="Batch_DownloadFromPixivBookmarksPublicPrivate" xml:space="preserve">
     <value>Pixiv 북마크(공개/비공개)에서 다운로드</value>
@@ -2696,7 +2696,7 @@
     <value>로컬 즐겨찾기</value>
   </data>
   <data name="Batch_DownloadAllFavorites" xml:space="preserve">
-    <value>↓ 모든 즐겨찾기 다운로드</value>
+    <value>모든 즐겨찾기 다운로드</value>
   </data>
   <data name="Batch_DownloadFromFolder" xml:space="preserve">
     <value>다운로드 폴더:</value>
@@ -2723,13 +2723,13 @@
     <value>선택된 파일 없음...</value>
   </data>
   <data name="Batch_Browse" xml:space="preserve">
-    <value>📁 찾아보기</value>
+    <value>찾아보기</value>
   </data>
   <data name="Batch_Items" xml:space="preserve">
     <value>항목:</value>
   </data>
   <data name="Batch_Search" xml:space="preserve">
-    <value>🔍 검색</value>
+    <value>검색</value>
   </data>
   <data name="Batch_SearchKeyword" xml:space="preserve">
     <value>검색 키워드</value>
@@ -2798,7 +2798,7 @@
     <value>이미지 파일명:</value>
   </data>
   <data name="Batch_Download" xml:space="preserve">
-    <value>▶ 다운로드</value>
+    <value>다운로드</value>
   </data>
   <data name="Batch_Schedules" xml:space="preserve">
     <value>⏰ 스케줄</value>
@@ -2813,13 +2813,13 @@
     <value>● 실행 중</value>
   </data>
   <data name="Batch_Edit" xml:space="preserve">
-    <value>✏ 편집</value>
+    <value>편집</value>
   </data>
   <data name="Batch_EditThisSchedule" xml:space="preserve">
     <value>이 스케줄 편집</value>
   </data>
   <data name="Batch_Run" xml:space="preserve">
-    <value>▶ 실행</value>
+    <value>실행</value>
   </data>
   <data name="Batch_RunThisScheduleImmediately" xml:space="preserve">
     <value>이 스케줄 즉시 실행</value>
@@ -2834,7 +2834,7 @@
     <value>스케줄 이름</value>
   </data>
   <data name="Batch_ClearAll_2" xml:space="preserve">
-    <value>✕ 모두 지우기</value>
+    <value>모두 지우기</value>
   </data>
   <data name="Batch_ArtistIDOrPixivNetEn" xml:space="preserve">
     <value>작가 ID 또는 pixiv.net/en/users/123…</value>
@@ -3083,10 +3083,10 @@
     <value>이미지 ID, URL 입력 또는 클립보드에서 붙여넣기...</value>
   </data>
   <data name="DlId_PasteFromClipboard" xml:space="preserve">
-    <value>📋 클립보드에서 붙여넣기</value>
+    <value>클립보드에서 붙여넣기</value>
   </data>
   <data name="DlId_ImportFromFile" xml:space="preserve">
-    <value>📁 파일에서 가져오기</value>
+    <value>파일에서 가져오기</value>
   </data>
   <data name="DlId_SomeEntriesCouldNotBeParsed" xml:space="preserve">
     <value>⚠ 일부 항목을 해석할 수 없음:</value>
@@ -3113,10 +3113,10 @@
     <value>이 다운로드에 사용자 지정 설정 사용</value>
   </data>
   <data name="DlId_SavePreset" xml:space="preserve">
-    <value>💾 프리셋 저장</value>
+    <value>프리셋 저장</value>
   </data>
   <data name="DlId_StartDownload" xml:space="preserve">
-    <value>▶ 다운로드 시작</value>
+    <value>다운로드 시작</value>
   </data>
   <data name="Queue_DownloadQueue" xml:space="preserve">
     <value>다운로드 큐</value>
@@ -3353,7 +3353,7 @@
     <value>이 날짜까지의 작품 표시</value>
   </data>
   <data name="Gallery_ClearFilters" xml:space="preserve">
-    <value>✕ 필터 지우기</value>
+    <value>필터 지우기</value>
   </data>
   <data name="Gallery_ClearAllTagAndDateFilters" xml:space="preserve">
     <value>모든 태그 및 날짜 필터 지우기</value>
@@ -3443,7 +3443,7 @@
     <value>id, 작가, 링크, 크기, 업로드 날짜, 조회수, 북마크 수, 태그를 CSV/TSV/JSON/TXT로 저장</value>
   </data>
   <data name="Gallery_ExportMetadataOfSelected" xml:space="preserve">
-    <value>💾 선택 항목 메타데이터 내보내기…</value>
+    <value>선택 항목 메타데이터 내보내기…</value>
   </data>
   <data name="Gallery_OpenPopup" xml:space="preserve">
     <value>팝업 열기</value>
@@ -3701,7 +3701,7 @@
     <value>이미지를 클릭해 여기에 미리보기</value>
   </data>
   <data name="Viewer_Retry" xml:space="preserve">
-    <value>↺ 다시 시도</value>
+    <value>다시 시도</value>
   </data>
   <data name="Viewer_DownloadThisPage" xml:space="preserve">
     <value>↓ 이 페이지 다운로드</value>
@@ -3713,19 +3713,19 @@
     <value>↓ 페이지 범위 다운로드…</value>
   </data>
   <data name="Viewer_FullscreenF11" xml:space="preserve">
-    <value>⛶ 전체 화면(F11)</value>
+    <value>전체 화면(F11)</value>
   </data>
   <data name="Viewer_OpenInPopupWindow" xml:space="preserve">
     <value>팝업 창에서 열기</value>
   </data>
   <data name="Viewer_OpenArtworkOnPixiv" xml:space="preserve">
-    <value>🌐 Pixiv에서 작품 열기</value>
+    <value>Pixiv에서 작품 열기</value>
   </data>
   <data name="Viewer_GoToArtistSGallery" xml:space="preserve">
-    <value>👤 작가 갤러리로 이동</value>
+    <value>작가 갤러리로 이동</value>
   </data>
   <data name="Viewer_OpenArtistOnPixiv" xml:space="preserve">
-    <value>🌐 Pixiv에서 작가 열기</value>
+    <value>Pixiv에서 작가 열기</value>
   </data>
   <data name="Viewer_CopyArtworkID" xml:space="preserve">
     <value>작품 ID 복사</value>
@@ -3782,7 +3782,7 @@
     <value>태그 제안</value>
   </data>
   <data name="Viewer_SimilarArt" xml:space="preserve">
-    <value>🖼 유사 작품</value>
+    <value>유사 작품</value>
   </data>
   <data name="Viewer_RecommendArtworksSimilarToThisImage" xml:space="preserve">
     <value>이 이미지와 유사한 작품 추천</value>
@@ -3806,7 +3806,7 @@
     <value>이 작품 다운로드</value>
   </data>
   <data name="Viewer_Clear" xml:space="preserve">
-    <value>🗑 지우기</value>
+    <value>지우기</value>
   </data>
   <data name="Viewer_ClearChatHistory" xml:space="preserve">
     <value>채팅 기록 지우기</value>
@@ -3902,7 +3902,7 @@
     <value>제거</value>
   </data>
   <data name="History_ExportMetadata" xml:space="preserve">
-    <value>💾 메타데이터 내보내기…</value>
+    <value>메타데이터 내보내기…</value>
   </data>
   <data name="History_FetchAndSaveIdArtistLink" xml:space="preserve">
     <value>이 작업의 모든 작품에 대해 id, 작가, 링크, 크기, 업로드 날짜, 조회수, 북마크 수, 태그를 가져와 저장</value>
@@ -3974,7 +3974,7 @@
     <value>🖼 앱 배경으로 사용</value>
   </data>
   <data name="Viewed_RemoveFromHistory" xml:space="preserve">
-    <value>✕ 기록에서 제거</value>
+    <value>기록에서 제거</value>
   </data>
   <data name="Viewed_IncognitoModeArtworksYouOpenWon" xml:space="preserve">
     <value>시크릿 모드: 켜져 있는 동안 연 작품이 이 기록에 추가되지 않습니다.</value>
@@ -4109,28 +4109,28 @@
     <value>여기에 이미지를 드롭하거나 Ctrl+V로 붙여넣기 또는 📂 열기 클릭</value>
   </data>
   <data name="Hoshi_ViewArtwork" xml:space="preserve">
-    <value>🖼 작품 보기</value>
+    <value>작품 보기</value>
   </data>
   <data name="Hoshi_OpenThisArtworkInTheGallery" xml:space="preserve">
     <value>갤러리 뷰어에서 이 작품 열기</value>
   </data>
   <data name="Hoshi_Open" xml:space="preserve">
-    <value>📂 열기</value>
+    <value>열기</value>
   </data>
   <data name="Hoshi_AttachAnImageFromYourComputer" xml:space="preserve">
     <value>컴퓨터에서 이미지 첨부</value>
   </data>
   <data name="Hoshi_Paste" xml:space="preserve">
-    <value>📋 붙여넣기</value>
+    <value>붙여넣기</value>
   </data>
   <data name="Hoshi_PasteImageFromClipboardCtrlV" xml:space="preserve">
     <value>클립보드에서 이미지 붙여넣기(Ctrl+V도 가능)</value>
   </data>
   <data name="Hoshi_URL" xml:space="preserve">
-    <value>🌐 URL</value>
+    <value>URL</value>
   </data>
   <data name="Hoshi_ClearChat" xml:space="preserve">
-    <value>🗑 대화 지우기</value>
+    <value>대화 지우기</value>
   </data>
   <data name="Hoshi_ClearsTheConversationOnlyTheAttached" xml:space="preserve">
     <value>대화만 지웁니다 — 첨부된 이미지는 유지됩니다.</value>
@@ -4142,13 +4142,13 @@
     <value>새 뷰어 탭에서 이 작품 열기</value>
   </data>
   <data name="Hoshi_Gallery" xml:space="preserve">
-    <value>👤 갤러리</value>
+    <value>갤러리</value>
   </data>
   <data name="Hoshi_OpenThisArtistSGallery" xml:space="preserve">
     <value>이 작가의 갤러리 열기</value>
   </data>
   <data name="Hoshi_OpenURL" xml:space="preserve">
-    <value>🌐 URL 열기</value>
+    <value>URL 열기</value>
   </data>
   <data name="Hoshi_OpenThisPixivPageInYour" xml:space="preserve">
     <value>이 Pixiv 페이지를 브라우저에서 열기</value>
@@ -4157,7 +4157,7 @@
     <value>Hoshi 생각 중…</value>
   </data>
   <data name="Hoshi_Describe" xml:space="preserve">
-    <value>👁 설명</value>
+    <value>설명</value>
   </data>
   <data name="Hoshi_DescribeTheImageItsStyleAnd" xml:space="preserve">
     <value>이미지, 스타일, 캐릭터 설명</value>
@@ -4166,16 +4166,16 @@
     <value>이미지, 스타일, 캐릭터를 설명합니다. 화살표로 모든 페이지를 설명할 수 있습니다.</value>
   </data>
   <data name="Hoshi_DescribeCurrentPage" xml:space="preserve">
-    <value>👁 현재 페이지 설명</value>
+    <value>현재 페이지 설명</value>
   </data>
   <data name="Hoshi_DescribeAllPages" xml:space="preserve">
-    <value>📚 모든 페이지 설명</value>
+    <value>모든 페이지 설명</value>
   </data>
   <data name="Hoshi_DescribesEveryPageOfAMulti" xml:space="preserve">
     <value>여러 페이지 게시물의 모든 페이지를 설명(현재 페이지만이 아님)</value>
   </data>
   <data name="Hoshi_Tags" xml:space="preserve">
-    <value>🏷 태그</value>
+    <value>태그</value>
   </data>
   <data name="Hoshi_SimilarArt" xml:space="preserve">
     <value>🖼 유사 작품</value>
@@ -4190,10 +4190,10 @@
     <value>유사한 화풍의 작가 추천</value>
   </data>
   <data name="Hoshi_Fav" xml:space="preserve">
-    <value>⭐ 즐겨찾기</value>
+    <value>즐겨찾기</value>
   </data>
   <data name="Hoshi_DL" xml:space="preserve">
-    <value>↓ DL</value>
+    <value>DL</value>
   </data>
   <data name="Hoshi_AskHoshiAnythingDropAnImage" xml:space="preserve">
     <value>Hoshi에게 무엇이든 물어보세요 — 이미지 드롭, 붙여넣기 또는 질문 입력…</value>
@@ -4283,13 +4283,13 @@
     <value>우고이라 옵션…</value>
   </data>
   <data name="Pixivision_SaveForLater" xml:space="preserve">
-    <value>🔖 나중에 읽기</value>
+    <value>나중에 읽기</value>
   </data>
   <data name="Pixivision_RemoveFromSaved" xml:space="preserve">
-    <value>🔖 저장에서 제거</value>
+    <value>저장에서 제거</value>
   </data>
   <data name="Pixivision_OpenOnPixivisionNet" xml:space="preserve">
-    <value>🌐 pixivision.net에서 열기</value>
+    <value>pixivision.net에서 열기</value>
   </data>
   <data name="Pixivision_ArticlesSavedForReadingLater" xml:space="preserve">
     <value>나중에 읽기 위해 저장한 기사</value>
@@ -4448,7 +4448,7 @@
     <value>새 뷰어 탭에서 이 작품 열기</value>
   </data>
   <data name="Rankings_OpenInPopupWindow" xml:space="preserve">
-    <value>⧉ 팝업 창에서 열기</value>
+    <value>팝업 창에서 열기</value>
   </data>
   <data name="Rankings_OpenInAFloatingWindow" xml:space="preserve">
     <value>플로팅 창에서 열기</value>
@@ -4472,7 +4472,7 @@
     <value>🌐 pixiv.net에서 열기</value>
   </data>
   <data name="Rankings_OpenArtistOnPixiv" xml:space="preserve">
-    <value>🌐 pixiv에서 작가 열기</value>
+    <value>pixiv에서 작가 열기</value>
   </data>
   <data name="Rankings_AddToLocalFavorites" xml:space="preserve">
     <value>★ 로컬 즐겨찾기에 추가</value>
@@ -4649,40 +4649,40 @@
     <value>다음 ›</value>
   </data>
   <data name="Search_Select" xml:space="preserve">
-    <value>☑ 선택</value>
+    <value>선택</value>
   </data>
   <data name="Search_Deselect" xml:space="preserve">
-    <value>☒ 해제</value>
+    <value>해제</value>
   </data>
   <data name="Search_DownloadAll" xml:space="preserve">
-    <value>↓ 모두 다운로드</value>
+    <value>모두 다운로드</value>
   </data>
   <data name="Search_FirstPageOnly" xml:space="preserve">
-    <value>↓ 첫 페이지만</value>
+    <value>첫 페이지만</value>
   </data>
   <data name="Search_OpenInSidePanel" xml:space="preserve">
-    <value>👁 사이드 패널에서 열기</value>
+    <value>사이드 패널에서 열기</value>
   </data>
   <data name="Search_OpenFullScreen" xml:space="preserve">
-    <value>⛶ 전체 화면으로 열기</value>
+    <value>전체 화면으로 열기</value>
   </data>
   <data name="Search_OpenInNewTab" xml:space="preserve">
-    <value>⊞ 새 탭에서 열기</value>
+    <value>새 탭에서 열기</value>
   </data>
   <data name="Search_OpenInPopup" xml:space="preserve">
-    <value>⧉ 팝업에서 열기</value>
+    <value>팝업에서 열기</value>
   </data>
   <data name="Search_OpenOnPixivNet" xml:space="preserve">
-    <value>🌐 pixiv.net에서 열기</value>
+    <value>pixiv.net에서 열기</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
     <value>👤 작가 갤러리 열기</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
-    <value>★ 로컬 즐겨찾기에 추가</value>
+    <value>로컬 즐겨찾기에 추가</value>
   </data>
   <data name="Search_RemoveFromFavorites" xml:space="preserve">
-    <value>★ 즐겨찾기에서 제거</value>
+    <value>즐겨찾기에서 제거</value>
   </data>
   <data name="Search_CopyArtworkID" xml:space="preserve">
     <value>작품 ID 복사</value>
@@ -4691,10 +4691,10 @@
     <value>작가 ID 복사</value>
   </data>
   <data name="Search_CopyImage" xml:space="preserve">
-    <value>📋 이미지 복사</value>
+    <value>이미지 복사</value>
   </data>
   <data name="Search_UseAsAppBackground" xml:space="preserve">
-    <value>🖼 앱 배경으로 사용</value>
+    <value>앱 배경으로 사용</value>
   </data>
   <data name="Search_SearchAllOfPixiv" xml:space="preserve">
     <value>Pixiv 전체 검색…</value>
@@ -4706,7 +4706,7 @@
     <value>아직 검색 기록이 없습니다.</value>
   </data>
   <data name="Search_Reset" xml:space="preserve">
-    <value>✕ 재설정</value>
+    <value>재설정</value>
   </data>
   <data name="Search_ClearResultsAndGoBackTo" xml:space="preserve">
     <value>결과를 지우고 검색 시작 화면으로 돌아가기</value>
@@ -4865,10 +4865,10 @@
     <value>표시 항목 다운로드</value>
   </data>
   <data name="Search_SelectAll" xml:space="preserve">
-    <value>☑ 모두 선택</value>
+    <value>모두 선택</value>
   </data>
   <data name="Search_DownloadPreset" xml:space="preserve">
-    <value>🎨 다운로드 프리셋</value>
+    <value>다운로드 프리셋</value>
   </data>
   <data name="Search_DownloadWithImageProcessingPreset" xml:space="preserve">
     <value>이미지 처리 프리셋으로 다운로드</value>
@@ -5667,7 +5667,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>결과 없음 — 세션을 확인하거나 다른 모드를 시도하세요.</value>
   </data>
   <data name="Rankings_NovelsCanTBeDownloadedFrom" xml:space="preserve">
-    <value>소설은 랭킹에서 다운로드할 수 없습니다 — pixiv.net에서 여세요.</value>
+    <value>소설은 「소설 다운로드 ▾」에서 저장합니다. 이 버튼은 일러스트용입니다.</value>
   </data>
   <data name="Rankings_RankingsLoadedSuccessfully" xml:space="preserve">
     <value>랭킹을 불러왔습니다</value>
@@ -8061,7 +8061,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>오늘</value>
   </data>
   <data name="Analytics_TodaySub" xml:space="preserve">
-    <value>작품 {0}개 · 이미지 {1}개 · 글 {2}개 · 소설 {3}개</value>
+    <value>작품 {0}개 (만화 {4}개, 움직이는 일러스트 {5}개) · 이미지 {1}개 · 글 {2}개 · 소설 {3}개</value>
   </data>
   <data name="Analytics_Past7" xml:space="preserve">
     <value>지난 7일</value>
@@ -8365,5 +8365,193 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>설정 및 데이터</value>
+  </data>
+  <data name="Setup_OverlayHint" xml:space="preserve">
+    <value>이미지 추가와 불투명도, 순환 설정은 나중에 설정 › 모양에서 할 수 있습니다.</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="Common_AlreadyAdded" xml:space="preserve">
+    <value>이미 추가됨</value>
+  </data>
+  <data name="A11y_FollowedArtists" xml:space="preserve">
+    <value>pixiv에서 팔로우하는 작가</value>
+  </data>
+  <data name="A11y_RefreshFollowed" xml:space="preserve">
+    <value>pixiv에서 팔로우 목록 새로 고침</value>
+  </data>
+  <data name="A11y_FollowedFeed" xml:space="preserve">
+    <value>팔로우하는 모든 작가의 새 작품 보기</value>
+  </data>
+  <data name="A11y_BatchArtistList" xml:space="preserve">
+    <value>다운로드할 작가</value>
+  </data>
+  <data name="A11y_BatchArtistInput" xml:space="preserve">
+    <value>pixiv 작가 ID 또는 프로필 URL(쉼표나 줄바꿈으로 구분)</value>
+  </data>
+  <data name="A11y_BatchAddArtists" xml:space="preserve">
+    <value>위에 입력한 유효한 작가 ID를 모두 추가</value>
+  </data>
+  <data name="A11y_BatchProgress" xml:space="preserve">
+    <value>다운로드 진행률</value>
+  </data>
+  <data name="A11y_BatchPreview" xml:space="preserve">
+    <value>다운로드될 항목</value>
+  </data>
+  <data name="A11y_BatchSaveConfig" xml:space="preserve">
+    <value>이 설정을 저장해 다시 사용</value>
+  </data>
+  <data name="A11y_BatchLoadConfig" xml:space="preserve">
+    <value>저장된 설정 불러오기</value>
+  </data>
+  <data name="A11y_BatchStart" xml:space="preserve">
+    <value>선택한 모든 작가의 다운로드 시작</value>
+  </data>
+  <data name="Common_Enabled" xml:space="preserve">
+    <value>사용</value>
+  </data>
+  <data name="Common_Disabled" xml:space="preserve">
+    <value>사용 안 함</value>
+  </data>
+  <data name="Pikura_ViewReplies" xml:space="preserve">
+    <value>▾ 답글 보기</value>
+  </data>
+  <data name="Common_IdCopied" xml:space="preserve">
+    <value>ID {0} 복사됨</value>
+  </data>
+  <data name="Search_AiHiddenBySettings" xml:space="preserve">
+    <value>설정 › 콘텐츠 필터링에서 숨김으로 설정됨.</value>
+  </data>
+  <data name="Settings_Icons" xml:space="preserve">
+    <value>아이콘</value>
+  </data>
+  <data name="Settings_IconsHint" xml:space="preserve">
+    <value>표준은 글자 색을 사용합니다. 컬러는 아이콘마다 고유한 색을, 타일은 색이 있는 사각형을 사용합니다.</value>
+  </data>
+  <data name="Settings_IconsStandard" xml:space="preserve">
+    <value>표준</value>
+  </data>
+  <data name="Settings_IconsColored" xml:space="preserve">
+    <value>컬러</value>
+  </data>
+  <data name="Settings_IconsTiles" xml:space="preserve">
+    <value>컬러 타일</value>
+  </data>
+  <data name="Analytics_MangaRead" xml:space="preserve">
+    <value>읽은 만화</value>
+  </data>
+  <data name="Gallery_NoFollowedTitle" xml:space="preserve">
+    <value>팔로우한 작가가 없습니다</value>
+  </data>
+  <data name="Gallery_NoFollowedBody" xml:space="preserve">
+    <value>pixiv에서 팔로우한 작가가 여기에 표시됩니다. 검색에서 작가를 찾아보세요.</value>
+  </data>
+  <data name="Gallery_OpenSearch" xml:space="preserve">
+    <value>검색 열기</value>
+  </data>
+  <data name="Gallery_ArtistsLoadFailed" xml:space="preserve">
+    <value>팔로우한 작가를 불러오지 못했습니다.</value>
+  </data>
+  <data name="Gallery_ViewingNotFollowed" xml:space="preserve">
+    <value>{0} 보는 중 (팔로우 안 함). "{2}" 일치 {1}개</value>
+  </data>
+  <data name="Viewer_RateLimited" xml:space="preserve">
+    <value>pixiv가 요청을 제한하고 있습니다 (HTTP 429). 잠시 후 다시 시도하거나 설정 › 다운로드에서 안전 모드를 켜세요.</value>
+  </data>
+  <data name="Viewer_LoadFailed" xml:space="preserve">
+    <value>이미지를 불러오지 못했습니다.
+{0}</value>
+  </data>
+  <data name="Viewer_WorkUnavailable" xml:space="preserve">
+    <value>이 작품은 삭제되었거나 비공개로 전환되었습니다.</value>
+  </data>
+  <data name="Viewer_CloseTab" xml:space="preserve">
+    <value>탭 닫기</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenArtist" xml:space="preserve">
+    <value>작가 갤러리 열기</value>
+  </data>
+  <data name="Viewer_TagMenu_FilterGallery" xml:space="preserve">
+    <value>이 태그로 갤러리 필터</value>
+  </data>
+  <data name="Viewer_TagMenu_GlobalSearch" xml:space="preserve">
+    <value>pixiv에서 이 태그 검색</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenOnPixiv" xml:space="preserve">
+    <value>pixiv.net에서 태그 열기</value>
+  </data>
+  <data name="Viewer_NoMoreWorks" xml:space="preserve">
+    <value>마지막 작품입니다.</value>
+  </data>
+  <data name="Viewer_FirstWorkNote" xml:space="preserve">
+    <value>첫 번째 작품입니다.</value>
+  </data>
+  <data name="Viewer_PageLoadFailed" xml:space="preserve">
+    <value>이 페이지를 불러오지 못했습니다.</value>
+  </data>
+  <data name="Search_NoResultsFor" xml:space="preserve">
+    <value>“{0}”에 대한 결과가 없습니다. 태그를 줄이거나 더 넓은 태그로 시도해 보세요.</value>
+  </data>
+  <data name="Rankings_LoadFailed" xml:space="preserve">
+    <value>랭킹을 불러오지 못했습니다: {0}</value>
+  </data>
+  <data name="Rankings_PreviousDayBtn" xml:space="preserve">
+    <value>전날</value>
+  </data>
+  <data name="Novel_Unavailable" xml:space="preserve">
+    <value>이 소설은 삭제되었거나 비공개로 전환되었습니다.</value>
+  </data>
+  <data name="Novel_NoComments" xml:space="preserve">
+    <value>아직 댓글이 없습니다.</value>
+  </data>
+  <data name="Viewed_NoneOnDate" xml:space="preserve">
+    <value>{0}에 본 작품이 없습니다.</value>
+  </data>
+  <data name="Viewed_EmptyHistory" xml:space="preserve">
+    <value>아직 조회 기록이 없습니다. 연 작품이 여기에 표시됩니다.</value>
+  </data>
+  <data name="Viewed_CountOfTotal" xml:space="preserve">
+    <value>{1:N0}개 중 {0}개 조회</value>
+  </data>
+  <data name="Viewed_CountOfTotalOnDate" xml:space="preserve">
+    <value>{2}: {1:N0}개 중 {0}개 조회</value>
+  </data>
+  <data name="Library_NoMatchesTitle" xml:space="preserve">
+    <value>이 필터와 일치하는 파일이 없습니다</value>
+  </data>
+  <data name="Settings_FolderNotWritable" xml:space="preserve">
+    <value>{0}에 파일을 저장할 수 없습니다. 다른 폴더를 선택하세요.</value>
+  </data>
+  <data name="Analytics_IncognitoNote" xml:space="preserve">
+    <value>시크릿 모드 열람은 집계되지 않습니다.</value>
+  </data>
+  <data name="Settings_UpdateReady" xml:space="preserve">
+    <value>v{0} 다운로드가 완료되었습니다. 상단 배너에서 설치 후 다시 시작을 클릭하세요.</value>
+  </data>
+  <data name="Settings_UpdateDownloading" xml:space="preserve">
+    <value>v{0} 다운로드 중 ({1}%). 진행 상황은 상단 배너에 표시됩니다.</value>
+  </data>
+  <data name="Settings_UpdateFound" xml:space="preserve">
+    <value>v{0}을(를) 사용할 수 있습니다. 상단 배너를 확인하세요.</value>
+  </data>
+  <data name="Settings_UpToDate" xml:space="preserve">
+    <value>최신 버전입니다.</value>
+  </data>
+  <data name="Settings_RemoveAllDataJobsWarning" xml:space="preserve">
+    <value>다운로드 작업 {0}개가 실행 중이며 중지됩니다.</value>
+  </data>
+  <data name="Settings_SignInFailed" xml:space="preserve">
+    <value>로그인 실패: {0}
+로그인을 다시 클릭하세요.</value>
+  </data>
+  <data name="Settings_CloudflareFailed" xml:space="preserve">
+    <value>Cloudflare 클리어런스 쿠키를 받지 못했습니다. 컬렉션 썸네일 등 일부 기능이 로드되지 않을 수 있습니다.</value>
+  </data>
+  <data name="Settings_CloudflareRefreshed" xml:space="preserve">
+    <value>Cloudflare 세션을 갱신했습니다.</value>
+  </data>
+  <data name="Analytics_UgoiraViewed" xml:space="preserve">
+    <value>본 움직이는 일러스트</value>
   </data>
 </root>

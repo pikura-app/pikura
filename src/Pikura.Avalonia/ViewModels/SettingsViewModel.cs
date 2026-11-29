@@ -125,6 +125,9 @@ public partial class SettingsViewModel : ViewModelBase
 
     [ObservableProperty] private string _accentColor = "Default";
 
+    [ObservableProperty] private string _iconStyle = "Standard";
+    public string[] AvailableIconStyles { get; } = ["Standard", "Colored", "Tiles"];
+
     /// <summary>Accent choices; "System" (the Windows accent color) is Windows-only.</summary>
     public string[] AvailableAccentColors { get; } = OperatingSystem.IsWindows()
         ? ["Default", "System", "Indigo", "Purple", "Pink", "Red", "Orange", "Green", "Teal"]
@@ -241,6 +244,13 @@ public partial class SettingsViewModel : ViewModelBase
                 .Select(a => a.Occasion).OrderBy(x => ReferenceEquals(x, o) ? 0 : 1)
                 .Select(x => loc["Settings_Seasonal_" + x.Key]));
         App.ApplyTheme();
+    }
+
+    partial void OnIconStyleChanged(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return;
+        Pikura.Avalonia.Controls.IconStyle.Current = Pikura.Avalonia.Controls.IconStyle.Parse(value);
+        if (_settingsService.Current.IconStyle != value) _settingsService.Update(s => s.IconStyle = value);
     }
 
     partial void OnAccentColorChanged(string value)
@@ -994,6 +1004,7 @@ public partial class SettingsViewModel : ViewModelBase
         // Theme
         SelectTheme(s.Theme);
         AccentColor = s.AccentColor;
+        IconStyle = s.IconStyle;
         SeasonalTheme = s.SeasonalTheme;
         HolidayTheme = s.HolidayTheme;
         AnimeTheme = s.AnimeTheme;
@@ -1061,13 +1072,10 @@ public partial class SettingsViewModel : ViewModelBase
 
             await global::Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
             {
-                UpdateStatusMessage = mainVm.UpdateReadyToInstall
-                    ? $"v{mainVm.UpdateVersion} downloaded — click \"Install & Restart\" in the banner above."
-                    : mainVm.UpdateDownloading
-                        ? $"Downloading v{mainVm.UpdateVersion} ({mainVm.UpdateDownloadProgress}%) — see the banner above."
-                    : mainVm.UpdateAvailable
-                        ? $"Update available: v{mainVm.UpdateVersion} — see the banner above."
-                        : "You're up to date — no newer release found.";
+                if (mainVm.UpdateReadyToInstall) SetUpdateStatus("Settings_UpdateReady", mainVm.UpdateVersion);
+                else if (mainVm.UpdateDownloading) SetUpdateStatus("Settings_UpdateDownloading", mainVm.UpdateVersion, mainVm.UpdateDownloadProgress);
+                else if (mainVm.UpdateAvailable) SetUpdateStatus("Settings_UpdateFound", mainVm.UpdateVersion);
+                else SetUpdateStatus("Settings_UpToDate");
             });
         }
         catch (Exception ex)
@@ -1150,6 +1158,9 @@ public partial class SettingsViewModel : ViewModelBase
     {
         var login = AppServices.Get<Services.PixivLoginService>();
         var result = await login.LoginAsync(owner, clearCookies);
+        if (!result.Success && !string.IsNullOrWhiteSpace(result.ErrorMessage))
+            await _dialogService.ShowMessageAsync(Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_Error"],
+                Pikura.Avalonia.Localization.LocalizationService.F("Settings_SignInFailed", result.ErrorMessage));
         return result.Success;
     }
 
@@ -1172,8 +1183,8 @@ public partial class SettingsViewModel : ViewModelBase
             await login.RefreshCloudflareSessionAsync();
             await _dialogService.ShowMessageAsync(Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_CloudflareSession"],
                 string.IsNullOrWhiteSpace(_settingsService.Current.CfClearance)
-                    ? "Couldn't obtain a Cloudflare clearance cookie. Some features (like Collection thumbnails) may not load."
-                    : "Cloudflare session refreshed.");
+                    ? Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_CloudflareFailed"]
+                    : Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_CloudflareRefreshed"]);
         }
         catch (Exception ex)
         {
@@ -1193,6 +1204,19 @@ public partial class SettingsViewModel : ViewModelBase
         LoadSettings();
     }
 
+    private static bool CanWriteTo(string folder)
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(folder);
+            var probe = System.IO.Path.Combine(folder, $".pikura-write-test-{Guid.NewGuid():N}");
+            System.IO.File.WriteAllText(probe, "");
+            System.IO.File.Delete(probe);
+            return true;
+        }
+        catch { return false; }
+    }
+
     [RelayCommand]
     private async Task ChangeDownloadFolderAsync()
     {
@@ -1201,6 +1225,12 @@ public partial class SettingsViewModel : ViewModelBase
             var folder = await _filePickerService.PickFolderAsync("Select Download Folder");
             if (!string.IsNullOrEmpty(folder))
             {
+                if (!CanWriteTo(folder))
+                {
+                    await _dialogService.ShowMessageAsync(Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_Error"],
+                        Pikura.Avalonia.Localization.LocalizationService.F("Settings_FolderNotWritable", folder));
+                    return;
+                }
                 _settingsService.Update(s => s.DownloadRoot = folder);
                 LoadSettings();
             }
@@ -1512,9 +1542,17 @@ public partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     private async Task RemoveAllDataAsync()
     {
+        var confirm = Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_RemoveAllDataConfirm"];
+        try
+        {
+            var jobs = await AppServices.Get<Pikura.Core.Data.DownloadJobRepository>().GetJobsAsync();
+            var running = jobs.Count(j => j.Status == Pikura.Core.Models.JobStatus.Running);
+            if (running > 0)
+                confirm = Pikura.Avalonia.Localization.LocalizationService.F("Settings_RemoveAllDataJobsWarning", running) + "\n\n" + confirm;
+        }
+        catch { /* the warning is advisory */ }
         var ok = await _dialogService.ShowConfirmationAsync(
-            Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_RemoveAllDataTitle"],
-            Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_RemoveAllDataConfirm"]);
+            Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_RemoveAllDataTitle"], confirm);
         if (!ok) return;
         var script = Pikura.Core.Services.DataCleanupScript.WriteForCurrentProcess();
         var psi = new System.Diagnostics.ProcessStartInfo

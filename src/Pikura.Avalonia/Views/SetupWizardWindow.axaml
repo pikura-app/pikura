@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+        xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
         xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -29,7 +30,7 @@
         <Style Selector="TextBlock.error">
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Foreground" Value="#FC8181"/>
+            <Setter Property="Foreground" Value="{DynamicResource ErrorForegroundBrush}"/>
         </Style>
     </Window.Styles>
 
@@ -231,9 +232,11 @@
                 </StackPanel>
 
                 <!-- 4 · Appearance -->
-                <StackPanel IsVisible="{Binding Page4}" Spacing="14" VerticalAlignment="Center">
+                <ScrollViewer IsVisible="{Binding Page4}" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="14" VerticalAlignment="Center">
                     <TextBlock Classes="title" Text="{loc:Tr Setup_Appearance}"/>
-                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
                         <TextBlock Grid.Row="0" Classes="label" Margin="0,0,16,0" Text="{loc:Tr Settings_Theme}"/>
                         <ComboBox Grid.Row="0" Grid.Column="1" Width="180"
                                   ItemsSource="{Binding ThemeOptions}"
@@ -277,8 +280,229 @@
                                 </MultiBinding></TextBlock.Text>
                             </TextBlock></DataTemplate></ComboBox.ItemTemplate>
                         </ComboBox>
+
+                        <TextBlock Grid.Row="4" Classes="label" Margin="0,12,16,0" Text="{loc:Tr Settings_Icons}"/>
+                        <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="0,12,0,0">
+                            <ComboBox Width="180" ItemsSource="{Binding Settings.AvailableIconStyles}"
+                                      SelectedItem="{Binding Settings.IconStyle, Mode=TwoWay}"
+                                      ToolTip.Tip="{loc:Tr Settings_IconsHint}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock>
+                                    <TextBlock.Text><MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_Icons">
+                                        <ReflectionBinding/>
+                                        <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                    </MultiBinding></TextBlock.Text>
+                                </TextBlock></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ctl:IconLabel Icon="Download" Text="{loc:Tr Common_Download}" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Grid>
+
+                    <StackPanel DataContext="{Binding Settings}" x:DataType="vm:SettingsViewModel" Spacing="12" Margin="0,8,0,0">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{loc:Tr Settings_SeasonalSection}" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock Text="{loc:Tr Settings_SeasonalSectionHint}" FontSize="12" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" VerticalAlignment="Top" Padding="10,4" CornerRadius="12" Background="{DynamicResource ControlBackgroundBrushSoftAccent}"
+                                    IsVisible="{Binding SeasonalThemeNow, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{Binding SeasonalThemeEmoji}" FontSize="16" VerticalAlignment="Center"
+                                               FontFamily="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji"/>
+                                    <TextBlock FontSize="13" VerticalAlignment="Center">
+                                        <Run Text="{loc:Tr Settings_SeasonalActive}"/>
+                                        <Run Text="{Binding SeasonalThemeNow}" FontWeight="SemiBold"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{loc:Tr Settings_SeasonalSeason}" FontSize="13" VerticalAlignment="Center" MinWidth="110"/>
+                            <ComboBox ItemsSource="{Binding AvailableSeasonalThemes}"
+                                      SelectedItem="{Binding SeasonalTheme, Mode=TwoWay}" MinWidth="180"
+                                      ToolTip.Tip="{loc:Tr Settings_SeasonalThemeHint}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock>
+                                    <TextBlock.Text><MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_Seasonal_">
+                                        <ReflectionBinding/>
+                                        <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                    </MultiBinding></TextBlock.Text>
+                                </TextBlock></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{loc:Tr Settings_SeasonalHoliday}" FontSize="13" VerticalAlignment="Center" MinWidth="110"/>
+                            <ComboBox ItemsSource="{Binding AvailableHolidayThemes}"
+                                      SelectedItem="{Binding HolidayTheme, Mode=TwoWay}" MinWidth="180"
+                                      ToolTip.Tip="{loc:Tr Settings_HolidayThemeHint}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock>
+                                    <TextBlock.Text><MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_Seasonal_">
+                                        <ReflectionBinding/>
+                                        <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                    </MultiBinding></TextBlock.Text>
+                                </TextBlock></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{loc:Tr Settings_SeasonalAnime}" FontSize="13" VerticalAlignment="Center" MinWidth="110"/>
+                            <Button MinWidth="180" HorizontalContentAlignment="Stretch" ToolTip.Tip="{loc:Tr Settings_AnimeThemeHint}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="▾" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    <TextBlock VerticalAlignment="Center">
+                                        <TextBlock.Text><MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_Seasonal_">
+                                            <Binding Path="AnimeTheme"/>
+                                            <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                        </MultiBinding></TextBlock.Text>
+                                    </TextBlock>
+                                </DockPanel>
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                        <MenuItem Header="{loc:Tr Settings_Seasonal_Off}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Off"/>
+                                        <MenuItem Header="{loc:Tr Settings_Seasonal_Miku}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Miku"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_QuintupletsGroup}">
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_QuintupletsAll}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Quintuplets"/>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Ichika}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Ichika"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Nino}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Nino"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_MikuNakano}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="MikuNakano"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Yotsuba}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Yotsuba"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Itsuki}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Itsuki"/>
+                                        </MenuItem>
+                                        <MenuItem Header="{loc:Tr Settings_Seasonal_DemonSlayerGroup}">
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_DemonSlayerAll}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="DemonSlayer"/>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Tanjiro}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Tanjiro"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Nezuko}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Nezuko"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Zenitsu}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Zenitsu"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Inosuke}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Inosuke"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Kanao}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Kanao"/>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Giyu}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Giyu"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Shinobu}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Shinobu"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Rengoku}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Rengoku"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Tengen}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Tengen"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Mitsuri}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Mitsuri"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Muichiro}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Muichiro"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Gyomei}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Gyomei"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Sanemi}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Sanemi"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Obanai}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Obanai"/>
+                                        </MenuItem>
+                                        <MenuItem Header="{loc:Tr Settings_Seasonal_JJKGroup}">
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_DemonSlayerAll}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="JJK"/>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Yuji}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Yuji"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Megumi}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Megumi"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Nobara}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Nobara"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Gojo}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Gojo"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Maki}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Maki"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Inumaki}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Inumaki"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Panda}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Panda"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Yuta}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Yuta"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Sukuna}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Sukuna"/>
+                                        </MenuItem>
+                                        <MenuItem Header="{loc:Tr Settings_Seasonal_NarutoGroup}">
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_DemonSlayerAll}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Naruto"/>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_NarutoUzumaki}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="NarutoUzumaki"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Sasuke}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Sasuke"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_SakuraHaruno}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="SakuraHaruno"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Kakashi}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Kakashi"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Itachi}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Itachi"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Hinata}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Hinata"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Gaara}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Gaara"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Shikamaru}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Shikamaru"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Jiraiya}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Jiraiya"/>
+                                        </MenuItem>
+                                        <MenuItem Header="{loc:Tr Settings_Seasonal_OnePieceGroup}">
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_DemonSlayerAll}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="OnePiece"/>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Luffy}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Luffy"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Zoro}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Zoro"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Nami}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Nami"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Usopp}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Usopp"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Sanji}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Sanji"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Chopper}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Chopper"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Robin}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Robin"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Franky}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Franky"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Brook}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Brook"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Jinbe}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Jinbe"/>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Ace}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Ace"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Shanks}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Shanks"/>
+                                        </MenuItem>
+                                        <MenuItem Header="{loc:Tr Settings_Seasonal_DBZGroup}">
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_DemonSlayerAll}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="DBZ"/>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Goku}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Goku"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Vegeta}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Vegeta"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Gohan}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Gohan"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Piccolo}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Piccolo"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Trunks}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Trunks"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Frieza}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Frieza"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Cell}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Cell"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Buu}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Buu"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Bulma}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Bulma"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Krillin}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Krillin"/>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_GokuGod}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="GokuGod"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_VegetaGod}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="VegetaGod"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_GokuBlue}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="GokuBlue"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_GokuUI}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="GokuUI"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_VegetaBlue}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="VegetaBlue"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_BeastGohan}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="BeastGohan"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Broly}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Broly"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Beerus}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Beerus"/>
+                                            <MenuItem Header="{loc:Tr Settings_Seasonal_Whis}" Command="{Binding SetAnimeThemeCommand}" CommandParameter="Whis"/>
+                                        </MenuItem>
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasMultipleThemes}">
+                            <TextBlock Text="{loc:Tr Settings_ThemeColorsFrom}" FontSize="13" VerticalAlignment="Center" MinWidth="110"/>
+                            <ComboBox ItemsSource="{Binding AvailableThemeColorsFrom}"
+                                      SelectedItem="{Binding ThemeColorsFrom, Mode=TwoWay}" MinWidth="180"
+                                      ToolTip.Tip="{loc:Tr Settings_ThemeColorsFromHint}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock>
+                                    <TextBlock.Text><MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_ThemeColorsFrom_">
+                                        <ReflectionBinding/>
+                                        <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                    </MultiBinding></TextBlock.Text>
+                                </TextBlock></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsSeasonalThemeOn}">
+                            <TextBlock Text="{loc:Tr Settings_SeasonalIntensity}" FontSize="13" VerticalAlignment="Center" MinWidth="110"/>
+                            <ComboBox ItemsSource="{Binding AvailableSeasonalIntensities}"
+                                      SelectedItem="{Binding SeasonalIntensity, Mode=TwoWay}" MinWidth="180"
+                                      ToolTip.Tip="{loc:Tr Settings_SeasonalIntensityHint}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock>
+                                    <TextBlock.Text><MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_SeasonalIntensity_">
+                                        <ReflectionBinding/>
+                                        <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                    </MultiBinding></TextBlock.Text>
+                                </TextBlock></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding IsSeasonalThemeOn}">
+                            <CheckBox Content="{loc:Tr Settings_SeasonalTint}" IsChecked="{Binding SeasonalTint}"/>
+                            <CheckBox Content="{loc:Tr Settings_SeasonalScenery}" IsChecked="{Binding SeasonalScenery}"/>
+                            <CheckBox Content="{loc:Tr Settings_SeasonalEffects}" IsChecked="{Binding SeasonalEffects}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="16" IsVisible="{Binding HasMultipleThemes}">
+                            <CheckBox Content="{loc:Tr Settings_ThemeMixDecorations}" IsChecked="{Binding ThemeMixDecorations}"
+                                      ToolTip.Tip="{loc:Tr Settings_ThemeMixDecorationsHint}"/>
+                            <CheckBox Content="{loc:Tr Settings_ThemeBlendAccent}" IsChecked="{Binding ThemeBlendAccent}"
+                                      ToolTip.Tip="{loc:Tr Settings_ThemeBlendAccentHint}"/>
+                        </StackPanel>
+
+                        <TextBlock Classes="label" FontWeight="SemiBold" Margin="0,8,0,0" Text="{loc:Tr Settings_BgOverlay}"/>
+                        <CheckBox Content="{loc:Tr Settings_EnableBgOverlay}"
+                                  IsChecked="{Binding OverlayService.IsEnabled, Mode=TwoWay}"
+                                  FontSize="13"/>
+                        <TextBlock Classes="hint" TextWrapping="Wrap" Text="{loc:Tr Setup_OverlayHint}"/>
+                    </StackPanel>
                 </StackPanel>
+                </ScrollViewer>
 
                 <!-- 5 · Startup & updates -->
                 <StackPanel IsVisible="{Binding Page5}" Spacing="14" VerticalAlignment="Center">
@@ -348,7 +572,7 @@
                                             <TextBlock Text="{Binding Name}" FontSize="12"/>
                                             <TextBlock Text="{Binding SizeText}" FontSize="11"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                            <TextBlock Text="{loc:Tr Setup_InstalledMark}" FontSize="11" Foreground="#68D391"
+                                            <TextBlock Text="{loc:Tr Setup_InstalledMark}" FontSize="11" Foreground="{DynamicResource SuccessForegroundBrush}"
                                                        IsVisible="{Binding IsInstalled}"/>
                                         </StackPanel>
                                     </DataTemplate>
@@ -410,7 +634,7 @@
                                         Content="{loc:Tr Setup_InstallVision}"/>
                                 <TextBlock Classes="hint" VerticalAlignment="Center" Text="{loc:Tr Setup_InstallVisionHint}"/>
                             </StackPanel>
-                            <TextBlock Classes="label" Foreground="#68D391" IsVisible="{Binding UsingRecommendedVision}"
+                            <TextBlock Classes="label" Foreground="{DynamicResource SuccessForegroundBrush}" IsVisible="{Binding UsingRecommendedVision}"
                                        Text="{loc:Tr Setup_UsingRecommendedVision}"/>
                             <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding CanSwitchToRecommendedVision}">
                                 <Button FontSize="12" Padding="12,6" Classes="accent"

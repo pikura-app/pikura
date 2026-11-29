@@ -21,6 +21,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
     private readonly LocalFavoritesService _favoritesService;
 
     [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private bool _loadFailed;
     [ObservableProperty] private string _statusMessage = "Loading daily rankings…";
     [ObservableProperty] private string _selectedMode = "daily";
     [ObservableProperty] private string _selectedContent = "all";
@@ -44,6 +45,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
     [ObservableProperty] private bool _showTags = true;
     [ObservableProperty] private bool _showBadges = true;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _showNovelReader;
     [ObservableProperty] private bool _novelReaderExpanded;
     public NovelReaderHostViewModel NovelReaders { get; }
@@ -79,8 +81,9 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
     // Effective R-18 toggle - respects global setting
     public bool IsR18Enabled => _settingsService.Current.R18Mode != Pikura.Core.Settings.R18Mode.Off;
     // AI button visible when R-18 is Off, or when in Show mode but toggle is OFF
-    public bool ShowAiButton => _settingsService.Current.R18Mode == Pikura.Core.Settings.R18Mode.Off 
-        || (_settingsService.Current.R18Mode == Pikura.Core.Settings.R18Mode.Show && !ShowR18);
+    public bool ShowAiButton => !_settingsService.Current.FilterAiGenerated
+        && (_settingsService.Current.R18Mode == Pikura.Core.Settings.R18Mode.Off
+        || (_settingsService.Current.R18Mode == Pikura.Core.Settings.R18Mode.Show && !ShowR18));
 
     // Content-type specific mode visibility
     public bool ShowOverallModes => SelectedContent == "all";
@@ -185,12 +188,13 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
 
     public EnhancedRankingsViewModel(PixivClient pixivClient, PixivImageLoader imageLoader, Pikura.Core.Settings.SettingsService settingsService, LocalFavoritesService favoritesService)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         NovelReaders = new NovelReaderHostViewModel(pixivClient, imageLoader, settingsService);
         NovelReaders.CloseRequested += (_, _) =>
         {
             ShowNovelReader = false;
             NovelReaderExpanded = false;
-            ShowPreview = GalleryVm.HasTabs;
+            ShowPreview = GalleryVm.HasTabs && Pikura.Avalonia.Services.SidePanelSync.IsOpen;
         };
         NovelReaders.ExpandRequested += (_, _) => NovelReaderExpanded = !NovelReaderExpanded;
         _pixivClient = pixivClient;
@@ -416,6 +420,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
         CurrentPage = 1;
         CanLoadMore = false;
         IsLoading = true;
+        LoadFailed = false;
         SetStatus("Rankings_Status_LoadingMode", SelectedMode);
 
         // Determine effective mode based on R-18 toggle and selected mode
@@ -473,14 +478,14 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
                     if (ct.IsCancellationRequested) break;
                     if (globalR18Off && entry.Tags.Any(t => t.Contains("R-18", StringComparison.OrdinalIgnoreCase)))
                         continue;
-                    if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags))
+                    if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                         continue;
 
                     // Blur must key off the card's own IsR18 (isR18Source / R-18 tag), not the raw
                     // ContentType.Sexual flag — that's a mild content-warning, not an age rating,
                     // so plenty of R-18 rankings entries (e.g. R-18G violence/grotesque) have it
                     // false and would otherwise slip through unblurred while others get blurred.
-                    var card = new RankingCardViewModel(entry, isR18Source);
+                    var card = new RankingCardViewModel(entry, isR18Source) { IsAi = entry.IsAi || SelectedMode.EndsWith("_ai", StringComparison.Ordinal) };
                     card.IsBlurred = _settingsService.Current.BlurR18Content && card.IsR18;
                     card.PropertyChanged += OnCardPropertyChanged;
                     Items.Add(card);
@@ -522,10 +527,10 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
                     continue;
 
                 // Skip items matching the unified blocklist for Rankings
-                if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags))
+                if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                     continue;
 
-                var card = new RankingCardViewModel(entry, isR18Source);
+                var card = new RankingCardViewModel(entry, isR18Source) { IsAi = entry.IsAi || SelectedMode.EndsWith("_ai", StringComparison.Ordinal) };
                 card.IsBlurred = _settingsService.Current.BlurR18Content && card.IsR18;
                 card.PropertyChanged += OnCardPropertyChanged;
                 Items.Add(card);
@@ -541,7 +546,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
             SetStatus("Rankings_Status_Range", Items[0].Rank, Items[^1].Rank, TotalItems, effectiveMode, RankingDate);
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { StatusMessage = $"Failed: {ex.Message}"; }
+        catch (Exception ex) { SetStatus("Rankings_LoadFailed", ex.Message); LoadFailed = true; }
         finally { IsLoading = false; }
     }
 
@@ -594,9 +599,9 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
                 foreach (var entry in novelResp.Contents)
                 {
                     if (ct.IsCancellationRequested) break;
-                    if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags))
+                    if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                         continue;
-                    var card = new RankingCardViewModel(entry, isR18Source);
+                    var card = new RankingCardViewModel(entry, isR18Source) { IsAi = entry.IsAi || SelectedMode.EndsWith("_ai", StringComparison.Ordinal) };
                     card.IsBlurred = _settingsService.Current.BlurR18Content && card.IsR18;
                     card.PropertyChanged += OnCardPropertyChanged;
                     Items.Add(card);
@@ -621,9 +626,9 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
             foreach (var entry in resp.Contents)
             {
                 if (ct.IsCancellationRequested) break;
-                if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags))
+                if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                     continue;
-                var card = new RankingCardViewModel(entry, isR18Source);
+                var card = new RankingCardViewModel(entry, isR18Source) { IsAi = entry.IsAi || SelectedMode.EndsWith("_ai", StringComparison.Ordinal) };
                 card.IsBlurred = _settingsService.Current.BlurR18Content && card.IsR18;
                 card.PropertyChanged += OnCardPropertyChanged;
                 Items.Add(card);
@@ -648,7 +653,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
             SetStatus("Rankings_Status_Range", Items[0].Rank, Items[^1].Rank, TotalItems, effectiveMode, RankingDate);
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { StatusMessage = $"Failed: {ex.Message}"; }
+        catch (Exception ex) { SetStatus("Rankings_LoadFailed", ex.Message); }
         finally { IsLoading = false; }
     }
 
@@ -744,7 +749,7 @@ ShowPreview = true;
     [RelayCommand]
     public Task DownloadSelectedAsync()
     {
-        // Novels have no download pipeline in this app — open them on pixiv.net instead.
+        // Ticked novels download through the Download novels menu instead.
         var previews = Items.Where(c => c.IsSelected && !c.IsNovel).Select(c => c.ToPreview()).ToList();
         if (previews.Count == 0)
         {
@@ -1006,7 +1011,9 @@ ShowPreview = true;
         var r18Type = _settingsService.Current.R18Type;
 
         // Blocklist filter
-        src = src.Where(a => !_settingsService.Current.IsArtworkHidden("Rankings", a.UserId, a.UserName, a.Title, a.Tags));
+        src = src.Where(a => !_settingsService.Current.IsArtworkHidden("Rankings", a.UserId, a.UserName, a.Title, a.Tags, a.IsAi));
+        if (_settingsService.Current.FilterAiGenerated && SelectedMode.EndsWith("_ai", StringComparison.Ordinal))
+            src = Enumerable.Empty<RankingCardViewModel>();
 
         if (r18Mode == R18Mode.Only)
         {

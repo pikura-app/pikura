@@ -40,6 +40,15 @@
                     <SolidColorBrush x:Key="DefaultForegroundBrushTertiary" Color="#1A202C"/>
                     <!-- #64748B: disabled text still readable (≈4.7:1 on white; #94A3B8 was ≈2.6:1). -->
                     <SolidColorBrush x:Key="DefaultForegroundBrushDisabled" Color="#64748B"/>
+                    <SolidColorBrush x:Key="ErrorForegroundBrush" Color="#B91C1C"/>
+                    <SolidColorBrush x:Key="DicLinkBrush" Color="#1D6FC2"/>
+                    <SolidColorBrush x:Key="LinkForegroundBrush" Color="#1D6FC2"/>
+                    <SolidColorBrush x:Key="HoshiUserBubbleBrush" Color="#DCE7FA"/>
+                    <SolidColorBrush x:Key="HoshiUserBubbleBorderBrush" Color="#9DB8E8"/>
+                    <SolidColorBrush x:Key="HoshiBubbleBrush" Color="#F1F1F4"/>
+                    <SolidColorBrush x:Key="HoshiBubbleBorderBrush" Color="#DCDCE2"/>
+                    <SolidColorBrush x:Key="SuccessForegroundBrush" Color="#15803D"/>
+                    <SolidColorBrush x:Key="WarningForegroundBrush" Color="#B45309"/>
                     <!-- Buttons: faint tint + visible outline so they stand out on white AND #F1F5F9 panels. -->
                     <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#F8FAFC"/>
                     <SolidColorBrush x:Key="ButtonBorderBrush" Color="#CBD5E1"/>
@@ -83,6 +92,15 @@
                     <SolidColorBrush x:Key="DefaultForegroundBrushSecondary" Color="#F4F4F5"/>
                     <SolidColorBrush x:Key="DefaultForegroundBrushTertiary" Color="#A1A1AA"/>
                     <SolidColorBrush x:Key="DefaultForegroundBrushDisabled" Color="#52525B"/>
+                    <SolidColorBrush x:Key="ErrorForegroundBrush" Color="#F87171"/>
+                    <SolidColorBrush x:Key="DicLinkBrush" Color="#4EA1F3"/>
+                    <SolidColorBrush x:Key="LinkForegroundBrush" Color="#60A5FA"/>
+                    <SolidColorBrush x:Key="HoshiUserBubbleBrush" Color="#2E3F63"/>
+                    <SolidColorBrush x:Key="HoshiUserBubbleBorderBrush" Color="#4A6BAE"/>
+                    <SolidColorBrush x:Key="HoshiBubbleBrush" Color="#2A2A32"/>
+                    <SolidColorBrush x:Key="HoshiBubbleBorderBrush" Color="#3A3A44"/>
+                    <SolidColorBrush x:Key="SuccessForegroundBrush" Color="#4ADE80"/>
+                    <SolidColorBrush x:Key="WarningForegroundBrush" Color="#FBBF24"/>
                     <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#252529"/>
                     <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent"/>
                     <SolidColorBrush x:Key="ControlForegroundBrush" Color="#F4F4F5"/>
@@ -294,6 +312,16 @@
             <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
             <Setter Property="CornerRadius" Value="{TemplateBinding CornerRadius}"/>
         </Style>
+        <!-- Toolbars: one filled main action (.accent); other buttons stay flat until hovered.
+             Every button and toggle in a toolbar gets the same minimum height. -->
+        <Style Selector="Border.toolbar Button:not(.accent)">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.toolbar Button, Border.toolbar ToggleButton, Border.toolbar SplitButton">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
         <Style Selector="ToggleButton">
             <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
@@ -318,6 +346,10 @@
                                       RecognizesAccessKey="True"/>
                 </ControlTemplate>
             </Setter>
+        </Style>
+        <Style Selector="Border.toolbar ToggleButton:not(:checked)">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
         </Style>
         <Style Selector="ToggleButton:checked">
             <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>

@@ -75,7 +75,7 @@ public partial class PixivisionView : UserControl
                 // if another section already has tabs open, surface the side panel here too so
                 // switching into Pixivision doesn't hide them.
                 if (VM != null && AppServices.Get<GalleryViewModel>().HasTabs)
-                    VM.ShowPreview = true;
+                    VM.ShowPreview = Pikura.Avalonia.Services.SidePanelSync.IsOpen;
             }
             catch { }
 

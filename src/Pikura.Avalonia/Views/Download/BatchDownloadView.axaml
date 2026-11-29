@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -34,7 +35,7 @@
                           FontSize="12"
                         ToolTip.Tip="{loc:Tr Queue_DownloadQueue}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="📋" FontSize="14" VerticalAlignment="Center"/>
+                        <ctl:AppIcon Icon="Copy" Size="16" VerticalAlignment="Center"/>
                         <TextBlock Text="{loc:Tr Batch_Queue}" FontSize="12" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
@@ -55,7 +56,7 @@
                                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                         <TextBlock Text="{loc:Tr DlArtist_SelectedArtists}" FontSize="15" FontWeight="SemiBold"
                                                    AutomationProperties.Name="Selected Artists Header"
-                                                   AutomationProperties.HelpText="List of artists selected for download"/>
+                                                   AutomationProperties.HelpText="{loc:Tr A11y_BatchArtistList}"/>
                                         <TextBlock Text="{Binding ArtistViewModel.SelectedArtists.Count, StringFormat='{}{0} artists'}"
                                                    FontSize="13" Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center"
                                                    AutomationProperties.Name="{Binding ArtistViewModel.SelectedArtists.Count, StringFormat='{}{0} artists selected'}"/>
@@ -68,11 +69,11 @@
                                                    AutomationProperties.Name="{Binding ArtistViewModel.EstimatedItemCount, StringFormat='Approximately {0} items to download'}"/>
                                     </StackPanel>
                                     <Button DockPanel.Dock="Right"
-                                            Content="{loc:Tr Batch_ClearAll}"
-                                            Command="{Binding ArtistViewModel.ClearArtistsCommand}"
-                                            IsVisible="{Binding ArtistViewModel.SelectedArtists.Count}"
-                                            ToolTip.Tip="{loc:Tr Batch_RemoveAllSelectedArtists}"
-                                             Padding="10,4" FontSize="12"/>
+                      
+                      Command="{Binding ArtistViewModel.ClearArtistsCommand}"
+                      IsVisible="{Binding ArtistViewModel.SelectedArtists.Count}"
+                      ToolTip.Tip="{loc:Tr Batch_RemoveAllSelectedArtists}"
+                       Padding="10,4" FontSize="12"><ctl:IconLabel Icon="Trash" Text="{loc:Tr Batch_ClearAll}"/></Button>
                                 </DockPanel>
 
                                 <Border Background="{DynamicResource Container3BackgroundBrush}"
@@ -120,10 +121,9 @@
                                             Command="{Binding ArtistViewModel.AddFollowedArtistsCommand}"
                                             ToolTip.Tip="{loc:Tr Batch_AddAllArtistsYouFollowOn}"
                                              />
-                                    <Button Content="{loc:Tr DlId_ImportFromFile}"
-                                            Command="{Binding ArtistViewModel.ImportArtistsFromFileAsync}"
-                                            ToolTip.Tip="{loc:Tr Batch_ImportAListOfArtistIDs}"
-                                             />
+                                    <Button 
+                      Command="{Binding ArtistViewModel.ImportArtistsFromFileAsync}"
+                      ToolTip.Tip="{loc:Tr Batch_ImportAListOfArtistIDs}"><ctl:IconLabel Icon="Folder" Text="{loc:Tr DlId_ImportFromFile}"/></Button>
                                 </StackPanel>
 
                                 <StackPanel Spacing="8">
@@ -139,27 +139,27 @@
                                              PlaceholderText="{loc:Tr Batch_EnterArtistIdsMulti}"
                                              CornerRadius="6" MinHeight="80"
                                              AutomationProperties.Name="Artist ID or URL Input"
-                                             AutomationProperties.HelpText="Enter Pixiv artist IDs or profile URLs. Multiple IDs can be entered separated by commas or new lines."
+                                             AutomationProperties.HelpText="{loc:Tr A11y_BatchArtistInput}"
                                              KeyboardNavigation.TabIndex="1"/>
 
                                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                                        <Button Content="{loc:Tr Hoshi_Paste}"
-                                                Command="{Binding ArtistViewModel.PasteFromClipboardCommand}"
-                                                ToolTip.Tip="{loc:Tr DlArtist_PasteLastCopiedID}"
-                                                 Padding="10,6"
-                                                IsVisible="{Binding ArtistViewModel.HasClipboardContent}"/>
-                                        <Button Content="{loc:Tr Batch_Clear}"
-                                                Command="{Binding ArtistViewModel.ClearInputCommand}"
-                                                ToolTip.Tip="{loc:Tr Batch_ClearTheInputBox}"
-                                                 Padding="10,6"
-                                                IsVisible="{Binding ArtistViewModel.ParsedArtistIds.Count}"/>
+                                        <Button 
+                        Command="{Binding ArtistViewModel.PasteFromClipboardCommand}"
+                        ToolTip.Tip="{loc:Tr DlArtist_PasteLastCopiedID}"
+                         Padding="10,6"
+                        IsVisible="{Binding ArtistViewModel.HasClipboardContent}"><ctl:IconLabel Icon="Copy" Text="{loc:Tr Hoshi_Paste}"/></Button>
+                                        <Button 
+                        Command="{Binding ArtistViewModel.ClearInputCommand}"
+                        ToolTip.Tip="{loc:Tr Batch_ClearTheInputBox}"
+                         Padding="10,6"
+                        IsVisible="{Binding ArtistViewModel.ParsedArtistIds.Count}"><ctl:IconLabel Icon="Close" Text="{loc:Tr Batch_Clear}"/></Button>
                                         <Button Content="{loc:Tr DlArtist_AddArtists}"
                                                 Command="{Binding ArtistViewModel.AddArtistByIdCommand}"
                                                 IsEnabled="{Binding ArtistViewModel.ParsedArtistIds.Count}"
                                                 ToolTip.Tip="{loc:Tr Batch_AddArtistsByIDOrPixiv}"
                                                  
                                                 AutomationProperties.Name="Add Artists Button"
-                                                AutomationProperties.HelpText="Click to add all valid artist IDs entered above"/>
+                                                AutomationProperties.HelpText="{loc:Tr A11y_BatchAddArtists}"/>
                                     </StackPanel>
                                 </StackPanel>
 
@@ -212,7 +212,7 @@
 
                                 <TextBlock IsVisible="{Binding ArtistViewModel.DefaultPageRangeInvalid}"
                                            Text="{loc:Tr Batch_InvalidFormatUse021}"
-                                           FontSize="12" Foreground="Orange"/>
+                                           FontSize="12" Foreground="{DynamicResource WarningForegroundBrush}"/>
 
                                 <CheckBox Content="{loc:Tr DlArtist_SetCustomPageRangesAndSettings}"
                                           IsChecked="{Binding ArtistViewModel.UsePerArtistPageRanges, Mode=TwoWay}"
@@ -401,7 +401,7 @@
                                                 ShowProgressText="False"
                                                 IsIndeterminate="{Binding ArtistViewModel.IsLoading}"
                                                 AutomationProperties.Name="Download Progress"
-                                                AutomationProperties.HelpText="Shows the current download progress"/>
+                                                AutomationProperties.HelpText="{loc:Tr A11y_BatchProgress}"/>
                                     <TextBlock Text="{Binding ArtistViewModel.ProgressPercent, StringFormat='{}{0:F0}%'}"
                                                FontSize="13" VerticalAlignment="Center"
                                                AutomationProperties.Name="{Binding ArtistViewModel.ProgressPercent, StringFormat='Download is {0:F0} percent complete'}"/>
@@ -428,27 +428,27 @@
                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                            VerticalAlignment="Center"
                                            AutomationProperties.Name="Download Preview"
-                                           AutomationProperties.HelpText="Shows what will be downloaded"/>
+                                           AutomationProperties.HelpText="{loc:Tr A11y_BatchPreview}"/>
                             </StackPanel>
                         </Border>
 
                         <!-- Action Bar -->
                         <DockPanel LastChildFill="False">
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
-                                <Button Content="{loc:Tr Batch_Save}"
-                                        Command="{Binding ArtistViewModel.SavePresetCommand}"
-                                        ToolTip.Tip="{loc:Tr Batch_SaveCurrentArtistListAndSettings}"
-                                         
-                                        AutomationProperties.Name="Save Preset Button"
-                                        AutomationProperties.HelpText="Save current configuration for later use"
-                                        KeyboardNavigation.TabIndex="10"/>
-                                <Button Content="{loc:Tr Batch_Load}"
-                                        Command="{Binding ArtistViewModel.LoadPresetCommand}"
-                                        ToolTip.Tip="{loc:Tr Batch_LoadAPreviouslySavedPresetWith}"
-                                         
-                                        AutomationProperties.Name="Load Preset Button"
-                                        AutomationProperties.HelpText="Load a previously saved configuration"
-                                        KeyboardNavigation.TabIndex="11"/>
+                                <Button 
+                    Command="{Binding ArtistViewModel.SavePresetCommand}"
+                    ToolTip.Tip="{loc:Tr Batch_SaveCurrentArtistListAndSettings}"
+                     
+                    AutomationProperties.Name="Save Preset Button"
+                    AutomationProperties.HelpText="{loc:Tr A11y_BatchSaveConfig}"
+                    KeyboardNavigation.TabIndex="10"><ctl:IconLabel Icon="Download" Text="{loc:Tr Batch_Save}"/></Button>
+                                <Button 
+                    Command="{Binding ArtistViewModel.LoadPresetCommand}"
+                    ToolTip.Tip="{loc:Tr Batch_LoadAPreviouslySavedPresetWith}"
+                     
+                    AutomationProperties.Name="Load Preset Button"
+                    AutomationProperties.HelpText="{loc:Tr A11y_BatchLoadConfig}"
+                    KeyboardNavigation.TabIndex="11"><ctl:IconLabel Icon="Folder" Text="{loc:Tr Batch_Load}"/></Button>
                             </StackPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
                                 <Button Content="{loc:Tr Batch_AddToQueue}"
@@ -457,15 +457,15 @@
                                           
                                         ToolTip.Tip="{loc:Tr Batch_AddToQueueWithoutStartingImmediately}"
                                         KeyboardNavigation.TabIndex="19"/>
-                                <Button Content="{loc:Tr DlId_StartDownload}"
-                                        Command="{Binding ArtistViewModel.StartDownloadCommand}"
-                                        IsEnabled="{Binding ArtistViewModel.SelectedArtists.Count}"
-                                        Classes="accent"
-                                         Padding="20,12" 
-                                        ToolTip.Tip="{loc:Tr Batch_BeginDownloadingArtworksFromAllSelected}"
-                                        AutomationProperties.Name="Start Download Button"
-                                        AutomationProperties.HelpText="Click to begin downloading from all selected artists"
-                                        KeyboardNavigation.TabIndex="20"/>
+                                <Button 
+                    Command="{Binding ArtistViewModel.StartDownloadCommand}"
+                    IsEnabled="{Binding ArtistViewModel.SelectedArtists.Count}"
+                    Classes="accent"
+                     Padding="20,12" 
+                    ToolTip.Tip="{loc:Tr Batch_BeginDownloadingArtworksFromAllSelected}"
+                    AutomationProperties.Name="Start Download Button"
+                    AutomationProperties.HelpText="{loc:Tr A11y_BatchStart}"
+                    KeyboardNavigation.TabIndex="20"><ctl:IconLabel Icon="Play" Text="{loc:Tr DlId_StartDownload}"/></Button>
                             </StackPanel>
                         </DockPanel>
                     </StackPanel>
@@ -495,9 +495,8 @@
                                          FontSize="13"/>
 
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Content="{loc:Tr DlId_ImportFromFile}"
-                                            Command="{Binding ImageIdViewModel.ImportFromFileAsync}"
-                                             />
+                                    <Button 
+                      Command="{Binding ImageIdViewModel.ImportFromFileAsync}"><ctl:IconLabel Icon="Folder" Text="{loc:Tr DlId_ImportFromFile}"/></Button>
                                     <Button Content="{loc:Tr Common_Clear}"
                                             Command="{Binding ImageIdViewModel.ClearInputCommand}"
                                              />
@@ -505,12 +504,12 @@
                             </StackPanel>
                         </Border>
 
-                        <Button Content="{loc:Tr Batch_StartImageIDDownload}"
-                                Command="{Binding ImageIdViewModel.StartDownloadCommand}"
-                                IsEnabled="{Binding ImageIdViewModel.ParsedIds.Count}"
-                                Classes="accent"
-                                HorizontalAlignment="Right"
-                                 Padding="20,12" />
+                        <Button 
+                Command="{Binding ImageIdViewModel.StartDownloadCommand}"
+                IsEnabled="{Binding ImageIdViewModel.ParsedIds.Count}"
+                Classes="accent"
+                HorizontalAlignment="Right"
+                 Padding="20,12"><ctl:IconLabel Icon="Play" Text="{loc:Tr Batch_StartImageIDDownload}"/></Button>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -556,12 +555,12 @@
                         <TextBlock Text="{Binding CollectionViewModel.StatusMessage}" FontSize="12"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
 
-                        <Button Content="{loc:Tr Batch_StartCollectionDownload}"
-                                Command="{Binding CollectionViewModel.StartDownloadCommand}"
-                                IsEnabled="{Binding CollectionViewModel.ParsedIds.Count}"
-                                Classes="accent"
-                                HorizontalAlignment="Right"
-                                 Padding="20,12" />
+                        <Button 
+                Command="{Binding CollectionViewModel.StartDownloadCommand}"
+                IsEnabled="{Binding CollectionViewModel.ParsedIds.Count}"
+                Classes="accent"
+                HorizontalAlignment="Right"
+                 Padding="20,12"><ctl:IconLabel Icon="Play" Text="{loc:Tr Batch_StartCollectionDownload}"/></Button>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -610,12 +609,12 @@
                             </StackPanel>
                         </Border>
 
-                        <Button Content="{loc:Tr Batch_StartRemoteBookmarkDownload}"
-                                Command="{Binding BookmarksViewModel.StartDownloadCommand}"
-                                Classes="accent"
-                                HorizontalAlignment="Right"
-                                 Padding="20,12" 
-                                ToolTip.Tip="{loc:Tr Batch_DownloadFromPixivBookmarksPublicPrivate}"/>
+                        <Button 
+                Command="{Binding BookmarksViewModel.StartDownloadCommand}"
+                Classes="accent"
+                HorizontalAlignment="Right"
+                 Padding="20,12" 
+                ToolTip.Tip="{loc:Tr Batch_DownloadFromPixivBookmarksPublicPrivate}"><ctl:IconLabel Icon="Play" Text="{loc:Tr Batch_StartRemoteBookmarkDownload}"/></Button>
 
                         <!-- Local Favorites Download Options -->
                         <Border Background="{DynamicResource Container2BackgroundBrush}"
@@ -624,10 +623,10 @@
                             <StackPanel Spacing="12">
                                 <TextBlock Text="{loc:Tr Batch_LocalFavorites}" FontSize="15" FontWeight="SemiBold"/>
                                 <StackPanel Spacing="8">
-                                    <Button Content="{loc:Tr Batch_DownloadAllFavorites}"
-                                            Command="{Binding BookmarksViewModel.DownloadAllFavoritesCommand}"
-                                              FontSize="12"
-                                            HorizontalAlignment="Stretch"/>
+                                    <Button 
+                      Command="{Binding BookmarksViewModel.DownloadAllFavoritesCommand}"
+                       FontSize="12"
+                      HorizontalAlignment="Stretch"><ctl:IconLabel Icon="Download" Text="{loc:Tr Batch_DownloadAllFavorites}"/></Button>
                                     
                                     <StackPanel Spacing="4" IsVisible="{Binding BookmarksViewModel.HasFolders}">
                                         <TextBlock Text="{loc:Tr Batch_DownloadFromFolder}" FontSize="12"
@@ -677,10 +676,10 @@
                                              PlaceholderText="{loc:Tr Batch_NoFileSelected}"
                                              IsReadOnly="True"
                                              CornerRadius="6" Padding="8,4" FontSize="12"/>
-                                    <Button Grid.Column="1" Content="{loc:Tr Batch_Browse}"
-                                            Command="{Binding FromListViewModel.SelectListFileCommand}"
-                                              FontSize="12"
-                                            Margin="8,0,0,0"/>
+                                    <Button Grid.Column="1" 
+                      Command="{Binding FromListViewModel.SelectListFileCommand}"
+                       FontSize="12"
+                      Margin="8,0,0,0"><ctl:IconLabel Icon="Folder" Text="{loc:Tr Batch_Browse}"/></Button>
                                 </Grid>
                                 
                                 <Border Background="{DynamicResource Container3BackgroundBrush}"
@@ -707,11 +706,11 @@
                                     <Button Content="{loc:Tr Common_Clear}" 
                                             Command="{Binding FromListViewModel.ClearListCommand}"
                                               FontSize="12"/>
-                                    <Button Content="{loc:Tr DlId_StartDownload}" 
-                                            Command="{Binding FromListViewModel.StartDownloadCommand}"
-                                            Classes="accent"
-                                            IsEnabled="{Binding FromListViewModel.HasItems}"
-                                              FontSize="12" />
+                                    <Button 
+                      Command="{Binding FromListViewModel.StartDownloadCommand}"
+                      Classes="accent"
+                      IsEnabled="{Binding FromListViewModel.HasItems}"
+                       FontSize="12"><ctl:IconLabel Icon="Play" Text="{loc:Tr DlId_StartDownload}"/></Button>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -770,11 +769,11 @@
                                     </StackPanel>
                                 </Grid>
                                 
-                                <Button Content="{loc:Tr Batch_Search}"
-                                        Command="{Binding SearchViewModel.SearchCommand}"
-                                        IsEnabled="{Binding !SearchViewModel.IsSearching}"
-                                          FontSize="12"
-                                        HorizontalAlignment="Stretch"/>
+                                <Button 
+                    Command="{Binding SearchViewModel.SearchCommand}"
+                    IsEnabled="{Binding !SearchViewModel.IsSearching}"
+                     FontSize="12"
+                    HorizontalAlignment="Stretch"><ctl:IconLabel Icon="Search" Text="{loc:Tr Batch_Search}"/></Button>
                             </StackPanel>
                         </Border>
                         
@@ -824,17 +823,17 @@
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                        TextTrimming="CharacterEllipsis"/>
                                                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                                                <TextBlock Text="{Binding PageCount, StringFormat='{}{0}p'}" FontSize="9"
+                                                                <TextBlock Text="{Binding PageCount, StringFormat='{}{0}p'}" FontSize="10"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                                 <TextBlock Text="•" FontSize="9"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                            IsVisible="{Binding IsR18}"/>
-                                                                <TextBlock Text="R-18" FontSize="9" Foreground="Red"
+                                                                <TextBlock Text="R-18" FontSize="10" Foreground="{DynamicResource ErrorForegroundBrush}"
                                                                            IsVisible="{Binding IsR18}"/>
                                                                 <TextBlock Text="•" FontSize="9"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                            IsVisible="{Binding IsAiGenerated}"/>
-                                                                <TextBlock Text="{loc:Tr Rankings_AI}" FontSize="9" Foreground="Orange"
+                                                                <TextBlock Text="{loc:Tr Rankings_AI}" FontSize="10" Foreground="{DynamicResource WarningForegroundBrush}"
                                                                            IsVisible="{Binding IsAiGenerated}"/>
                                                             </StackPanel>
                                                         </StackPanel>
@@ -849,10 +848,10 @@
                                     <Button Content="{loc:Tr Batch_ClearResults}" 
                                             Command="{Binding SearchViewModel.ClearResultsCommand}"
                                               FontSize="12"/>
-                                    <Button Content="{loc:Tr DlId_StartDownload}" 
-                                            Command="{Binding SearchViewModel.StartDownloadCommand}"
-                                            Classes="accent"
-                                              FontSize="12" />
+                                    <Button 
+                      Command="{Binding SearchViewModel.StartDownloadCommand}"
+                      Classes="accent"
+                       FontSize="12"><ctl:IconLabel Icon="Play" Text="{loc:Tr DlId_StartDownload}"/></Button>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -872,10 +871,10 @@
                                     <TextBox Grid.Column="0" Text="{Binding FanboxViewModel.PostId, Mode=TwoWay}"
                                              PlaceholderText="{loc:Tr Batch_EnterFANBOXPostID}"
                                              CornerRadius="6" Padding="8,4" FontSize="12"/>
-                                    <Button Grid.Column="1" Content="{loc:Tr Batch_Search}"
-                                            Command="{Binding FanboxViewModel.SearchByPostIdCommand}"
-                                            IsEnabled="{Binding !FanboxViewModel.IsSearching}"
-                                              FontSize="12" Margin="8,0,0,0"/>
+                                    <Button Grid.Column="1" 
+                      Command="{Binding FanboxViewModel.SearchByPostIdCommand}"
+                      IsEnabled="{Binding !FanboxViewModel.IsSearching}"
+                       FontSize="12" Margin="8,0,0,0"><ctl:IconLabel Icon="Search" Text="{loc:Tr Batch_Search}"/></Button>
                                 </Grid>
                                 <Separator/>
                                 <TextBlock Text="{loc:Tr Batch_SearchByCreatorID}" FontSize="14" FontWeight="SemiBold"/>
@@ -883,10 +882,10 @@
                                     <TextBox Grid.Column="0" Text="{Binding FanboxViewModel.CreatorId, Mode=TwoWay}"
                                              PlaceholderText="{loc:Tr Batch_EnterCreatorID}"
                                              CornerRadius="6" Padding="8,4" FontSize="12"/>
-                                    <Button Grid.Column="1" Content="{loc:Tr Batch_Search}"
-                                            Command="{Binding FanboxViewModel.SearchByCreatorIdCommand}"
-                                            IsEnabled="{Binding !FanboxViewModel.IsSearching}"
-                                              FontSize="12" Margin="8,0,0,0"/>
+                                    <Button Grid.Column="1" 
+                      Command="{Binding FanboxViewModel.SearchByCreatorIdCommand}"
+                      IsEnabled="{Binding !FanboxViewModel.IsSearching}"
+                       FontSize="12" Margin="8,0,0,0"><ctl:IconLabel Icon="Search" Text="{loc:Tr Batch_Search}"/></Button>
                                 </Grid>
                                 <TextBlock Text="{Binding FanboxViewModel.SearchResult}"
                                            FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
@@ -924,22 +923,22 @@
                                                             <TextBlock Text="{Binding Post.Images.Count, StringFormat='{}{0} images'}" FontSize="10"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                             <Separator Margin="0,4,0,4"/>
-                                                            <TextBlock Text="{loc:Tr Batch_CoverFilename}" FontSize="9" FontWeight="SemiBold"
+                                                            <TextBlock Text="{loc:Tr Batch_CoverFilename}" FontSize="10" FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                                            <TextBlock Text="{Binding CoverFilename}" FontSize="9"
+                                                            <TextBlock Text="{Binding CoverFilename}" FontSize="10"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                        TextWrapping="Wrap"/>
-                                                            <TextBlock Text="{loc:Tr Batch_InfoFilename}" FontSize="9" FontWeight="SemiBold"
+                                                            <TextBlock Text="{loc:Tr Batch_InfoFilename}" FontSize="10" FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                                            <TextBlock Text="{Binding InfoFilename}" FontSize="9"
+                                                            <TextBlock Text="{Binding InfoFilename}" FontSize="10"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                        TextWrapping="Wrap"/>
-                                                            <TextBlock Text="{loc:Tr Batch_ImageFilenames}" FontSize="9" FontWeight="SemiBold"
+                                                            <TextBlock Text="{loc:Tr Batch_ImageFilenames}" FontSize="10" FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                             <ItemsControl ItemsSource="{Binding ImageFilenames}">
                                                                 <ItemsControl.ItemTemplate>
                                                                     <DataTemplate>
-                                                                        <TextBlock Text="{Binding}" FontSize="9"
+                                                                        <TextBlock Text="{Binding}" FontSize="10"
                                                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                                    TextWrapping="Wrap"/>
                                                                     </DataTemplate>
@@ -957,10 +956,10 @@
                                     <Button Content="{loc:Tr Batch_ClearResults}" 
                                             Command="{Binding FanboxViewModel.ClearResultsCommand}"
                                               FontSize="12"/>
-                                    <Button Content="{loc:Tr Batch_Download}" 
-                                            Command="{Binding FanboxViewModel.DownloadSelectedCommand}"
-                                            Classes="accent"
-                                              FontSize="12" />
+                                    <Button 
+                      Command="{Binding FanboxViewModel.DownloadSelectedCommand}"
+                      Classes="accent"
+                       FontSize="12"><ctl:IconLabel Icon="Play" Text="{loc:Tr Batch_Download}"/></Button>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -997,9 +996,7 @@
                                             IsVisible="{Binding !SchedulesViewModel.IsEditing}"
                                              Padding="10,4" FontSize="12">
                                         <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14"
-                                                      VerticalAlignment="Center"
-                                                      Foreground="{Binding $parent[Button].Foreground}"/>
+                                            <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                                             <TextBlock Text="{loc:Tr Common_Refresh}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -1043,7 +1040,7 @@
                                                             </Border>
                                                             <Border Background="#1A7F37" CornerRadius="3" Padding="5,1"
                                                                     IsVisible="{Binding IsRunning}">
-                                                                <TextBlock Text="{loc:Tr Batch_Running}" FontSize="10" Foreground="#3FB950"/>
+                                                                <TextBlock Text="{loc:Tr Batch_Running}" FontSize="10" Foreground="{DynamicResource SuccessForegroundBrush}"/>
                                                             </Border>
                                                         </StackPanel>
                                                         <StackPanel Orientation="Horizontal" Spacing="12">
@@ -1065,17 +1062,17 @@
                                                                    TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
                                                     <!-- Edit -->
-                                                    <Button Grid.Column="2" Content="{loc:Tr Batch_Edit}"
-                                                            FontSize="11"   Margin="6,0,0,0"
-                                                            ToolTip.Tip="{loc:Tr Batch_EditThisSchedule}"
-                                                            Command="{Binding $parent[ItemsControl].DataContext.SchedulesViewModel.BeginEditCommand}"
-                                                            CommandParameter="{Binding}"/>
+                                                    <Button Grid.Column="2" 
+                              FontSize="11"  Margin="6,0,0,0"
+                              ToolTip.Tip="{loc:Tr Batch_EditThisSchedule}"
+                              Command="{Binding $parent[ItemsControl].DataContext.SchedulesViewModel.BeginEditCommand}"
+                              CommandParameter="{Binding}"><ctl:IconLabel Icon="Edit" Text="{loc:Tr Batch_Edit}"/></Button>
                                                     <!-- Run Now -->
-                                                    <Button Grid.Column="3" Content="{loc:Tr Batch_Run}"
-                                                            FontSize="11"   Margin="4,0,0,0"
-                                                            ToolTip.Tip="{loc:Tr Batch_RunThisScheduleImmediately}"
-                                                            Command="{Binding $parent[ItemsControl].DataContext.SchedulesViewModel.RunNowCommand}"
-                                                            CommandParameter="{Binding}"/>
+                                                    <Button Grid.Column="3" 
+                              FontSize="11"  Margin="4,0,0,0"
+                              ToolTip.Tip="{loc:Tr Batch_RunThisScheduleImmediately}"
+                              Command="{Binding $parent[ItemsControl].DataContext.SchedulesViewModel.RunNowCommand}"
+                              CommandParameter="{Binding}"><ctl:IconLabel Icon="Play" Text="{loc:Tr Batch_Run}"/></Button>
                                                     <!-- Delete -->
                                                     <Button Grid.Column="4" Content="🗑"
                                                             FontSize="11"   Margin="4,0,0,0"
@@ -1114,10 +1111,10 @@
                                                            FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                            VerticalAlignment="Center"/>
                                             </StackPanel>
-                                            <Button DockPanel.Dock="Right" Content="{loc:Tr Batch_ClearAll_2}"
-                                                    Command="{Binding SchedulesViewModel.ClearStagedArtistsCommand}"
-                                                    IsVisible="{Binding SchedulesViewModel.HasStagedArtists}"
-                                                      FontSize="11"/>
+                                            <Button DockPanel.Dock="Right" 
+                          Command="{Binding SchedulesViewModel.ClearStagedArtistsCommand}"
+                          IsVisible="{Binding SchedulesViewModel.HasStagedArtists}"
+                           FontSize="11"><ctl:IconLabel Icon="Close" Text="{loc:Tr Batch_ClearAll_2}"/></Button>
                                         </DockPanel>
                                         <Border Background="{DynamicResource Container3BackgroundBrush}"
                                                 BorderBrush="{DynamicResource Container3BorderBrush}"
@@ -1135,7 +1132,7 @@
                                                                     Padding="8,3" Margin="0,0,5,5">
                                                                 <DockPanel LastChildFill="False">
                                                                     <Button DockPanel.Dock="Right" Content="✕"
-                                                                            FontSize="9"  Padding="3,0" Margin="5,0,0,0"
+                                                                            FontSize="10"  Padding="3,0" Margin="5,0,0,0"
                                                                             Command="{Binding $parent[ItemsControl].DataContext.SchedulesViewModel.RemoveArtistFromStagingCommand}"
                                                                             CommandParameter="{Binding}"/>
                                                                     <TextBlock Text="{Binding DisplayLabel}" FontSize="11" VerticalAlignment="Center"/>

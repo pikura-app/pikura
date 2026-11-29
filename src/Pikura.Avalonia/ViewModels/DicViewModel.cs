@@ -91,6 +91,7 @@ public partial class DicViewModel : ObservableObject
     [ObservableProperty] private string _info = "";
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private string _status = "";
+    [ObservableProperty] private bool _loadFailed;
     [ObservableProperty] private bool _showMonthly;
     [ObservableProperty] private bool _isArticleOpen;
     [ObservableProperty] private string _articleTag = "";
@@ -413,6 +414,7 @@ public partial class DicViewModel : ObservableObject
         var id = ++_requestId;
         IsLoading = true;
         Status = "";
+        LoadFailed = false;
         _ = LoadSidebarAsync();
         try
         {
@@ -432,9 +434,12 @@ public partial class DicViewModel : ObservableObject
                 if (doc is null)
                 {
                     if (Articles.Count == 0)
+                    {
                         Status = status == 0
                             ? LocalizationService.Instance["Dic_Unavailable"]
                             : string.Format(LocalizationService.Instance["Dic_LoadFailed"], status);
+                        LoadFailed = true;
+                    }
                     more = false;
                     continue;
                 }
@@ -530,6 +535,7 @@ public partial class DicViewModel : ObservableObject
         if (!IsArticleOpen) _history.Clear();
         IsLoading = true;
         Status = "";
+        LoadFailed = false;
         _ = LoadSidebarAsync();
         try
         {
@@ -564,6 +570,7 @@ public partial class DicViewModel : ObservableObject
                     ? string.Format(LocalizationService.Instance["Dic_NoArticleFor"], tag)
                     : status == 0 ? LocalizationService.Instance["Dic_Unavailable"]
                     : string.Format(LocalizationService.Instance["Dic_LoadFailed"], status);
+                LoadFailed = status != 404;
                 return;
             }
             using (doc) Article = doc.RootElement.Clone();

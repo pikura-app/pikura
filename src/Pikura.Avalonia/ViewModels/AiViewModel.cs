@@ -1190,6 +1190,18 @@ public partial class AiViewModel : ViewModelBase
         return picked;
     }
     // ── Send message ─────────────────────────────────────────────────────────
+    private string? _lastPrompt;
+    [ObservableProperty] private bool _hasFailedPrompt;
+
+    [RelayCommand]
+    private async Task RetryLastAsync()
+    {
+        if (_lastPrompt is not { Length: > 0 } prompt || IsThinking) return;
+        HasFailedPrompt = false;
+        InputText = prompt;
+        await SendAsync();
+    }
+
     [RelayCommand(CanExecute = nameof(CanSend))]
     public async Task SendAsync()
     {
@@ -1202,6 +1214,8 @@ public partial class AiViewModel : ViewModelBase
         var text = InputText.Trim();
         if (string.IsNullOrEmpty(text)) return;
         InputText = string.Empty;
+        _lastPrompt = text;
+        HasFailedPrompt = false;
         await EnsureSessionForContextAsync();
         if (CurrentSession is { Archived: true } archivedSession)
             _ = _sessions.SetSessionArchivedAsync(archivedSession, false);
@@ -1338,6 +1352,7 @@ public partial class AiViewModel : ViewModelBase
         catch (Exception ex)
         {
             AddSystemMessage(Pikura.Avalonia.Localization.LocalizationService.F("Hoshi_Note_Error", ex.Message));
+            HasFailedPrompt = true;
         }
         finally
         {

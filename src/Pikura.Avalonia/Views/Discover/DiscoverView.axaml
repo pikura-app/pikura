@@ -1,4 +1,5 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
@@ -30,46 +31,46 @@
                 </Style>
             </ContextMenu.Styles>
             <MenuItem Header="{loc:Tr Discover_OpenInSidePanel}" Click="OnContextPreview">
-                <MenuItem.Icon><PathIcon Data="{StaticResource PanelIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Panel" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="{loc:Tr Discover_OpenFullScreen}" Click="OnContextOpenFullScreen">
-                <MenuItem.Icon><PathIcon Data="{StaticResource FullscreenIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Fullscreen" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="{loc:Tr Gallery_OpenInNewTab_2}" Click="OnContextOpenInNewTab">
-                <MenuItem.Icon><PathIcon Data="{StaticResource NewTabIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="{loc:Tr Viewer_OpenInPopupWindow}" Click="OnContextOpenPopup">
-                <MenuItem.Icon><PathIcon Data="{StaticResource PopupIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <Separator/>
             <MenuItem Header="{loc:Tr Common_Download}" Click="OnContextDownload">
-                <MenuItem.Icon><PathIcon Data="{StaticResource DownloadIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <Separator/>
             <MenuItem Header="{loc:Tr Discover_OpenArtistGallery}" Click="OnContextOpenArtistGallery">
-                <MenuItem.Icon><PathIcon Data="{StaticResource PersonIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv">
-                <MenuItem.Icon><PathIcon Data="{StaticResource GlobeIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="{loc:Tr Discover_OpenArtistOnPixiv}" Click="OnContextOpenArtist">
-                <MenuItem.Icon><PathIcon Data="{StaticResource GlobeIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <Separator/>
             <MenuItem Header="{loc:Tr Discover_AddToFavorites}" Click="OnContextToggleFavorite" IsVisible="{Binding !IsLocalFavorite}">
-                <MenuItem.Icon><PathIcon Data="{StaticResource StarIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="{loc:Tr Discover_RemoveFromFavorites}" Click="OnContextToggleFavorite" IsVisible="{Binding IsLocalFavorite}">
-                <MenuItem.Icon><PathIcon Data="{StaticResource StarIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <Separator/>
             <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
             <MenuItem Header="{loc:Tr Rankings_CopyArtworkURL}" Click="OnContextCopyUrl"/>
             <MenuItem Header="{loc:Tr Discover_CopyImage}" Click="OnContextCopyImage">
-                <MenuItem.Icon><PathIcon Data="{StaticResource CopyIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="{loc:Tr Discover_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}">
-                <MenuItem.Icon><PathIcon Data="{StaticResource ImageIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon>
             </MenuItem>
         </ContextMenu>
 
@@ -88,10 +89,10 @@
                 </Style>
             </ContextMenu.Styles>
             <MenuItem Header="{loc:Tr Discover_OpenArtistGallery}" Click="OnContextUserOpenGallery">
-                <MenuItem.Icon><PathIcon Data="{StaticResource PersonIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextUserOpenPixiv">
-                <MenuItem.Icon><PathIcon Data="{StaticResource GlobeIcon}" Width="14" Height="14"/></MenuItem.Icon>
+                <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <Separator/>
             <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextUserCopyId"/>
@@ -102,7 +103,7 @@
           Background="{DynamicResource Container3BackgroundBrush}">
 
         <!-- ── Toolbar ── -->
-        <Border Grid.Row="0"
+        <Border Classes="toolbar" Grid.Row="0"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1"
@@ -121,9 +122,7 @@
                             Command="{Binding RefreshCommand}"
                             ToolTip.Tip="{loc:Tr Common_Refresh}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14"
-                                      VerticalAlignment="Center"
-                                      Foreground="{Binding $parent[Button].Foreground}"/>
+                            <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Common_Refresh}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -132,7 +131,7 @@
                             IsVisible="{Binding IsUsersTab}"
                             ToolTip.Tip="{loc:Tr Gallery_ClickIndividualArtistIDsToQueue}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource CopyIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="Copy" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_CopyAll}" FontSize="12" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding QueuedArtistCount, StringFormat='({0})'}" FontSize="12"
                                        IsVisible="{Binding QueuedArtistCount, Converter={x:Static conv:GreaterThanZeroConverter.Instance}}"/>
@@ -142,11 +141,11 @@
                     <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsGridView}">
                         <Button CornerRadius="6" Padding="8,4" FontSize="11"
                                 Command="{Binding SetFixedHeightCommand}"
-                                IsEnabled="{Binding !IsFixedHeight}"
+                                Classes.accent="{Binding IsFixedHeight}"
                                 ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}"><TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="{Binding $parent[ContentControl].FontSize}"/></Button>
                         <Button CornerRadius="6" Padding="8,4" FontSize="11"
                                 Command="{Binding SetNaturalHeightCommand}"
-                                IsEnabled="{Binding !IsNaturalHeight}"
+                                Classes.accent="{Binding IsNaturalHeight}"
                                 ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}"><TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="{Binding $parent[ContentControl].FontSize}"/></Button>
                         <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
                     </StackPanel>
@@ -154,7 +153,7 @@
                                   CornerRadius="6" Padding="8,4" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Discover_ShowHideTagChips}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource TagIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+                            <ctl:AppIcon Icon="Tag" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_Tags}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
@@ -162,7 +161,7 @@
                                   CornerRadius="6" Padding="8,4" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Discover_ShowHideTitleArtist}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource InfoIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+                            <ctl:AppIcon Icon="Info" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_Info}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
@@ -178,13 +177,9 @@
                                   CornerRadius="6" Padding="8,4" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Discover_ToggleTheSidePanel}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Path Data="{StaticResource ShowPanelIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[ToggleButton].Foreground}" StrokeThickness="1.5"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"
+                            <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
                                   IsVisible="{Binding !ShowPreview}"/>
-                            <Path Data="{StaticResource HidePanelIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[ToggleButton].Foreground}" StrokeThickness="1.5"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"
+                            <ctl:AppIcon Icon="HidePanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
                                   IsVisible="{Binding ShowPreview}"/>
                             <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" IsVisible="{Binding !ShowPreview}"/>
                             <TextBlock Text="{loc:Tr Search_HidePanel}" FontSize="11" IsVisible="{Binding ShowPreview}"/>
@@ -216,7 +211,7 @@
                             </Style>
                         </ToggleButton.Styles>
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource WarningIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+                            <ctl:AppIcon Icon="Warning" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="R-18" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
@@ -227,18 +222,18 @@
                             ToolTip.Tip="{Binding CardSize, StringFormat='Card size: {0}px'}"/>
                     <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
                     <Button CornerRadius="6" Padding="8,4" FontSize="11"
-                            Command="{Binding SetGridViewCommand}" IsEnabled="{Binding !IsGridView}"
+                            Command="{Binding SetGridViewCommand}" Classes.accent="{Binding IsGridView}"
                             ToolTip.Tip="{loc:Tr Rankings_GridView}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource GridViewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_Grid}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button CornerRadius="6" Padding="8,4" FontSize="11"
-                            Command="{Binding SetListViewCommand}" IsEnabled="{Binding !IsListView}"
+                            Command="{Binding SetListViewCommand}" Classes.accent="{Binding IsListView}"
                             ToolTip.Tip="{loc:Tr Rankings_ListView}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource ListViewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="ListView" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_List}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -246,7 +241,7 @@
                     <Button CornerRadius="6" Padding="10,6" FontSize="11"
                             Command="{Binding SelectAllCommand}" ToolTip.Tip="{loc:Tr Rankings_SelectAllVisibleArtworks}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource CheckIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="Check" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_SelectAll}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -254,9 +249,7 @@
                             Command="{Binding ClearSelectionCommand}"
                             IsVisible="{Binding HasSelection}" ToolTip.Tip="{loc:Tr Gallery_ClearSelection}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Path Data="{StaticResource CloseIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                            <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                             <TextBlock Text="{loc:Tr Discover_DeselectAll}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -266,7 +259,7 @@
                             Command="{Binding DownloadSelectedCommand}"
                             ToolTip.Tip="{loc:Tr Rankings_DownloadSelectedArtworks}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <PathIcon Data="{StaticResource DownloadIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding SelectedCount, StringFormat='Download Selected ({0})'}" />
                         </StackPanel>
                     </Button>
@@ -275,7 +268,7 @@
                             IsVisible="{Binding CanViewSelectedAsCollage}"
                             ToolTip.Tip="{loc:Tr Search_ShowTheSelectedArtworksTiledTogether}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <TextBlock Text="⊞" FontSize="12"/>
+                            <ctl:AppIcon Icon="GridView" Size="14"/>
                             <TextBlock Text="{loc:Tr Search_Collage}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -284,7 +277,7 @@
                             IsVisible="{Binding CanAddSelectedAsCollage}"
                             ToolTip.Tip="{loc:Tr Search_AddTheSelectedArtworksToThe}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <TextBlock Text="⊞" FontSize="12"/>
+                            <ctl:AppIcon Icon="GridView" Size="14"/>
                             <TextBlock Text="{loc:Tr Collage_AddToCollage}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <SplitButton.Flyout>
@@ -299,7 +292,7 @@
                             IsVisible="{Binding CanViewSelectedInNewTabs}"
                             ToolTip.Tip="{loc:Tr Search_OpenEachSelectedArtworkInIts}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <PathIcon Data="{StaticResource NewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="New" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Search_ViewInNewTabs}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -307,7 +300,7 @@
                             Command="{Binding DownloadVisibleCommand}"
                             ToolTip.Tip="{loc:Tr Rankings_DownloadAllVisibleArtworks}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <PathIcon Data="{StaticResource DownloadIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Search_DownloadVisible}"/>
                         </StackPanel>
                     </Button>
@@ -316,7 +309,7 @@
                             IsEnabled="{Binding !IsLoading}"
                             ToolTip.Tip="{loc:Tr Search_DownloadWithImageProcessingPreset}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource PaletteIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="Palette" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_DownloadPreset}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -350,9 +343,7 @@
                             Command="{Binding LoadRecommendedWorksCommand}"
                             IsVisible="{Binding !IsWorksBusy}" CornerRadius="6" Padding="12,6">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14"
-                                      VerticalAlignment="Center"
-                                      Foreground="{Binding $parent[Button].Foreground}"/>
+                            <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Common_Retry}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -452,12 +443,17 @@
                                                         <TextBlock Text="{Binding PageCount, StringFormat='{}{0}'}" FontSize="9" Foreground="White"/>
                                                     </Border>
                                                     <!-- R-18 badge -->
-                                                    <Border VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                            Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
+                                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0" IsHitTestVisible="False"><Border
+                                                            Padding="5,2" CornerRadius="4"
+                                                            Background="#CC7C3AED" IsVisible="{Binding IsAi}"
+                                                            IsHitTestVisible="False">
+                                                        <TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                    </Border><Border
+                                                            Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}"
                                                             IsHitTestVisible="False">
-                                                        <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
-                                                    </Border>
+                                                        <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                    </Border></StackPanel>
                                                     <!-- Local favorite + liked heart + bookmarked badge.
                                                          Individually positioned (not a StackPanel) — a horizontal
                                                          StackPanel here only ever rendered its first child, inside
@@ -590,12 +586,17 @@
                                                         <TextBlock Text="{Binding PageCount, StringFormat='{}{0}'}" FontSize="9" Foreground="White"/>
                                                     </Border>
                                                     <!-- R-18 badge -->
-                                                    <Border VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                            Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
+                                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0" IsHitTestVisible="False"><Border
+                                                            Padding="5,2" CornerRadius="4"
+                                                            Background="#CC7C3AED" IsVisible="{Binding IsAi}"
+                                                            IsHitTestVisible="False">
+                                                        <TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                    </Border><Border
+                                                            Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}"
                                                             IsHitTestVisible="False">
-                                                        <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
-                                                    </Border>
+                                                        <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                    </Border></StackPanel>
                                                     <!-- Local favorite + liked heart + bookmarked badge.
                                                          Individually positioned (not a StackPanel) — a horizontal
                                                          StackPanel here only ever rendered its first child, inside
@@ -728,6 +729,8 @@
                                                                IsVisible="{Binding IsMultiPage}"/>
                                                     <Border Background="#CCDC2626" CornerRadius="3" Padding="4,1" IsVisible="{Binding IsR18}">
                                                         <TextBlock Text="R-18" FontSize="10" Foreground="White" FontWeight="Bold"/>
+                                                    </Border><Border Background="#CC7C3AED" CornerRadius="3" Padding="4,1" IsVisible="{Binding IsAi}">
+                                                        <TextBlock Text="AI" FontSize="10" Foreground="White" FontWeight="Bold"/>
                                                     </Border>
                                                 </StackPanel>
                                             </StackPanel>
@@ -761,9 +764,7 @@
                             Command="{Binding LoadRecommendedUsersCommand}"
                             IsVisible="{Binding !IsUsersBusy}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14"
-                                      VerticalAlignment="Center"
-                                      Foreground="{Binding $parent[Button].Foreground}"/>
+                            <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Common_Retry}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -823,7 +824,7 @@
                                                         CornerRadius="4" VerticalAlignment="Center"
                                                         ToolTip.Tip="{loc:Tr Discover_OpenInGallery}"
                                                         Click="OnUserOpenGalleryClicked">
-                                                    <PathIcon Data="{StaticResource ExternalLinkIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                    <ctl:AppIcon Icon="ExternalLink" Size="14" VerticalAlignment="Center"/>
                                                 </Button>
                                             </Grid>
                                         </Border>
@@ -840,7 +841,7 @@
                     <!-- Right: selected artist's works -->
                     <Grid Grid.Column="2" RowDefinitions="Auto,*">
                         <!-- Artist header bar -->
-                        <Border Grid.Row="0"
+                        <Border Classes="toolbar" Grid.Row="0"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
                                 BorderThickness="0,0,0,1"
                                 Padding="12,6"
@@ -860,7 +861,7 @@
                                                 IsEnabled="{Binding !IsBulkDownloading}"
                                                 ToolTip.Tip="{loc:Tr Discover_DownloadEveryArtworkFromThisArtist}">
                                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <PathIcon Data="{StaticResource DownloadIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{loc:Tr Gallery_DownloadAll}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
@@ -869,7 +870,7 @@
                                                 IsEnabled="{Binding !IsBulkDownloading}"
                                                 ToolTip.Tip="{loc:Tr Discover_DownloadOnlyTheArtworksCurrentlyShown}">
                                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <PathIcon Data="{StaticResource DownloadIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{loc:Tr Gallery_DownloadLoaded}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
@@ -879,7 +880,7 @@
                                                 IsVisible="{Binding SelectedCount}"
                                                 ToolTip.Tip="{loc:Tr Gallery_DownloadOnlyTheCheckedArtworks}">
                                             <StackPanel Orientation="Horizontal" Spacing="5">
-                                                <PathIcon Data="{StaticResource DownloadIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding SelectedCount, StringFormat='Download Selected ({0})'}" />
                                             </StackPanel>
                                         </Button>
@@ -889,7 +890,7 @@
                                                 IsEnabled="{Binding !IsBulkDownloading}"
                                                 ToolTip.Tip="{loc:Tr Search_DownloadWithImageProcessingPreset}">
                                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <PathIcon Data="{StaticResource PaletteIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                <ctl:AppIcon Icon="Palette" Size="14" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{loc:Tr Gallery_DownloadPreset}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Button>
@@ -899,7 +900,7 @@
                                         ToolTip.Tip="{loc:Tr Discover_OpenArtistSFullGallery}"
                                         Click="OnOpenSelectedUserGalleryClicked">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <PathIcon Data="{StaticResource ExternalLinkIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <ctl:AppIcon Icon="ExternalLink" Size="14" VerticalAlignment="Center"/>
                                         <TextBlock Text="{loc:Tr Discover_OpenGallery}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -1008,11 +1009,15 @@
                                                                         Background="#BB000000" IsVisible="{Binding IsMultiPage}">
                                                                     <TextBlock Text="{Binding PageCount, StringFormat='{}{0}'}" FontSize="9" Foreground="White"/>
                                                                 </Border>
-                                                                <Border VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                                        Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
+                                                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0"><Border
+                                                                        Padding="5,2" CornerRadius="4"
+                                                                        Background="#CC7C3AED" IsVisible="{Binding IsAi}">
+                                                                    <TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                                </Border><Border
+                                                                        Padding="5,2" CornerRadius="4"
                                                                         Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                                    <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
-                                                                </Border>
+                                                                    <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                                </Border></StackPanel>
                                                                 <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
                                                                         Padding="5,3" CornerRadius="4" Background="#CC8B5CF6" IsVisible="{Binding IsLocalFavorite}">
                                                                     <Border.Margin>
@@ -1121,11 +1126,15 @@
                                                                         Background="#BB000000" IsVisible="{Binding IsMultiPage}">
                                                                     <TextBlock Text="{Binding PageCount, StringFormat='{}{0}'}" FontSize="9" Foreground="White"/>
                                                                 </Border>
-                                                                <Border VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                                        Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
+                                                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0"><Border
+                                                                        Padding="5,2" CornerRadius="4"
+                                                                        Background="#CC7C3AED" IsVisible="{Binding IsAi}">
+                                                                    <TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                                </Border><Border
+                                                                        Padding="5,2" CornerRadius="4"
                                                                         Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                                    <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
-                                                                </Border>
+                                                                    <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                                </Border></StackPanel>
                                                                 <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
                                                                         Padding="5,3" CornerRadius="4" Background="#CC8B5CF6" IsVisible="{Binding IsLocalFavorite}">
                                                                     <Border.Margin>

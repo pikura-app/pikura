@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -35,8 +36,7 @@
                 
                 <Button Grid.Column="2" Command="{Binding RefreshDownloadsCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                        <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14"
-                                  VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                        <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                         <TextBlock Text="{loc:Tr Common_Refresh}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
@@ -55,7 +55,7 @@
                     Padding="32"
                     IsVisible="{Binding !IsLoading}">
                 <StackPanel Spacing="16" HorizontalAlignment="Center">
-                    <PathIcon Data="{StaticResource DownloadIcon}" Width="48" Height="48" HorizontalAlignment="Center"/>
+                    <ctl:AppIcon Icon="Download" Size="48" HorizontalAlignment="Center"/>
                     <TextBlock Text="{loc:Tr Jobs_Downloads}" 
                               FontWeight="SemiBold" 
                               FontSize="24" 
@@ -66,8 +66,7 @@
                     <Button Command="{Binding RefreshDownloadsCommand}"
                             HorizontalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14"
-                                      VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Jobs_RefreshDownloads}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>

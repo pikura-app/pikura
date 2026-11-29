@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
@@ -14,7 +15,7 @@
                 BorderThickness="0,0,0,1" Padding="16,10">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock Text="📋" FontSize="16" VerticalAlignment="Center"/>
+                    <ctl:AppIcon Icon="Copy" Size="18" VerticalAlignment="Center"/>
                     <TextBlock Text="{loc:Tr Queue_DownloadQueue}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
                     <TextBlock x:Name="JobCountLabel" FontSize="12"
                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
@@ -23,9 +24,7 @@
                 <Button Grid.Column="1"  Padding="10,6" FontSize="12"
                         Click="OnRefresh">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                        <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14"
-                                  VerticalAlignment="Center"
-                                  Foreground="{Binding $parent[Button].Foreground}"/>
+                        <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                         <TextBlock Text="{loc:Tr Common_Refresh}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>

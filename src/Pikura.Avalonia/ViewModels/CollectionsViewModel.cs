@@ -48,6 +48,7 @@ public partial class CollectionsViewModel : ViewModelBase
 
     [ObservableProperty] private string _collectionUrlOrId = string.Empty;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _isViewerExpanded;
     /// <summary>Side-panel width — shares the same persisted setting as Gallery/Bookmarks'
     /// resizable panels (rather than a fixed 420px) so the panel can be widened when the
@@ -248,6 +249,7 @@ public partial class CollectionsViewModel : ViewModelBase
         SettingsService settingsService,
         DialogService dialogService)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
         _coordinator = coordinator;
@@ -315,9 +317,20 @@ public partial class CollectionsViewModel : ViewModelBase
     /// capture of the landing page's data shape — see
     /// <see cref="PixivClient.GetFeaturedCollectionsAsync"/> for details and the diagnostic
     /// dump it writes if nothing comes back.</summary>
+    [ObservableProperty] private bool _loadFailed;
+    private Func<Task>? _retryLoad;
+
+    [RelayCommand]
+    private Task RetryLoad()
+    {
+        LoadFailed = false;
+        return _retryLoad?.Invoke() ?? Task.CompletedTask;
+    }
+
     [RelayCommand]
     private async Task LoadBrowseAsync()
     {
+        LoadFailed = false;
         IsBrowseLoading = true;
         try
         {
@@ -345,6 +358,8 @@ public partial class CollectionsViewModel : ViewModelBase
         catch (Exception ex)
         {
             SetStatus("Collections_Status_LoadFeaturedFailed", ex.Message);
+            _retryLoad = LoadBrowseAsync;
+            LoadFailed = true;
         }
         finally { IsBrowseLoading = false; }
     }
@@ -1106,6 +1121,7 @@ ShowPreview = true;
 
     private async Task LoadCollectionAsync(string id)
     {
+        LoadFailed = false;
         IsLoading = true;
         IsBrowsing = false;
         SetStatus("Collections_LoadingCollection");
@@ -1162,6 +1178,8 @@ ShowPreview = true;
             SetStatus("Collections_Status_LoadFailed", ex.Message);
             HasLoaded = false;
             _currentCollection = null;
+            _retryLoad = () => LoadCollectionAsync(id);
+            LoadFailed = true;
         }
         finally { IsLoading = false; }
     }

@@ -1352,9 +1352,24 @@ public partial class FullscreenViewerWindow : Window
             if (list.Count <= before) break;
             nextIdx = NextMatchingIndex(list, idx, direction);
         }
-        if (nextIdx < 0 || nextIdx >= list.Count) return;
+        if (nextIdx < 0 || nextIdx >= list.Count)
+        {
+            ShowEdgeNote(direction > 0 ? "Viewer_NoMoreWorks" : "Viewer_FirstWorkNote");
+            return;
+        }
 
         ShowCard(list[nextIdx], list[nextIdx].Thumbnail);
+    }
+
+    private int _edgeNoteToken;
+
+    private void ShowEdgeNote(string key)
+    {
+        if (EdgeNote == null || EdgeNoteText == null) return;
+        EdgeNoteText.Text = Pikura.Avalonia.Localization.LocalizationService.Instance[key];
+        EdgeNote.IsVisible = true;
+        var token = ++_edgeNoteToken;
+        DispatcherTimer.RunOnce(() => { if (token == _edgeNoteToken) EdgeNote.IsVisible = false; }, TimeSpan.FromSeconds(2));
     }
 
     /// <summary>Shows the pixiv effect for the artwork's effect tag, if it has one and effects are on.</summary>

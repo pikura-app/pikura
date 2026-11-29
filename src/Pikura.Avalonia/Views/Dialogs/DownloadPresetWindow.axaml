@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
         xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
@@ -75,7 +76,7 @@
                 </StackPanel>
 
                 <!-- Custom Button -->
-                <Button x:Name="CustomPresetButton" Content="{loc:Tr Preset_CustomEdit}" HorizontalAlignment="Stretch" Classes="accent" Click="OnCustomEditClick"/>
+                <Button x:Name="CustomPresetButton" HorizontalAlignment="Stretch" Classes="accent" Click="OnCustomEditClick"><ctl:IconLabel Icon="Edit" Text="{loc:Tr Preset_CustomEdit}"/></Button>
             </Grid>
         </Border>
 
@@ -365,8 +366,8 @@
                         <!-- Preset Actions -->
                         <StackPanel Spacing="4">
                             <TextBlock Text="{loc:Tr Preset_PresetActions}" FontWeight="SemiBold"/>
-                            <Button x:Name="SavePresetButton" Content="{loc:Tr Preset_SaveCurrentAsPreset}" HorizontalAlignment="Stretch" Click="OnSavePresetClick"/>
-                            <Button x:Name="DeletePresetButton" Content="{loc:Tr Preset_DeleteCustomPreset}" HorizontalAlignment="Stretch" IsEnabled="False" Click="OnDeletePresetClick"/>
+                            <Button x:Name="SavePresetButton" HorizontalAlignment="Stretch" Click="OnSavePresetClick"><ctl:IconLabel Icon="Download" Text="{loc:Tr Preset_SaveCurrentAsPreset}"/></Button>
+                            <Button x:Name="DeletePresetButton" HorizontalAlignment="Stretch" IsEnabled="False" Click="OnDeletePresetClick"><ctl:IconLabel Icon="Trash" Text="{loc:Tr Preset_DeleteCustomPreset}"/></Button>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>

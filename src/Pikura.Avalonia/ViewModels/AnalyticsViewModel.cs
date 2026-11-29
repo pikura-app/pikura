@@ -61,6 +61,9 @@ public partial class AnalyticsViewModel : ViewModelBase
     public ObservableCollection<AnalyticsNovel> RecentNovels { get; } = [];
     [ObservableProperty] private string _articlesLegend = "";
     [ObservableProperty] private string _novelsLegend = "";
+    [ObservableProperty] private string _mangaLegend = "";
+    [ObservableProperty] private string _ugoiraLegend = "";
+    [ObservableProperty] private bool _isLoading;
     private readonly NovelLibraryService _novelLibrary;
     private List<DateTime> _novelTimes = [];
     private bool _bulkPeriod;
@@ -247,6 +250,7 @@ public partial class AnalyticsViewModel : ViewModelBase
     {
         if (_loading) return;
         _loading = true;
+        IsLoading = true;
         try
         {
             List<ViewedHistoryRepository.ViewActivity> views;
@@ -282,7 +286,7 @@ public partial class AnalyticsViewModel : ViewModelBase
         }
         finally
         {
-            _loading = false;
+            _loading = false; IsLoading = false;
         }
     }
 
@@ -304,7 +308,7 @@ public partial class AnalyticsViewModel : ViewModelBase
         foreach (var t in articleTimes) if (t >= from) events.Add(new ActivityEvent(t, ActivityKind.Article));
         foreach (var t in novelTimes) if (t >= from) events.Add(new ActivityEvent(t, ActivityKind.Novel));
         foreach (var v in views)
-            events.Add(new ActivityEvent(v.ViewedAtUtc.ToLocalTime(), v.XRestrict >= 1 ? ActivityKind.ViewR18 : ActivityKind.View));
+            events.Add(new ActivityEvent(v.ViewedAtUtc.ToLocalTime(), v.IllustType == 1 ? ActivityKind.Manga : v.IllustType == 2 ? ActivityKind.Ugoira : v.XRestrict >= 1 ? ActivityKind.ViewR18 : ActivityKind.View));
         foreach (var x in targets)
         {
             // A novel job's items are chapters fetched for one exported file.
@@ -344,7 +348,7 @@ public partial class AnalyticsViewModel : ViewModelBase
                 Id = e.ArtworkId, Title = e.Title, UserId = e.UserId, UserName = e.UserName, ThumbnailUrl = e.ThumbnailUrl,
                 IllustType = e.IllustType, XRestrict = e.XRestrict, PageCount = e.PageCount, Tags = e.Tags,
             };
-            if (_settings.Current.IsArtworkHidden("Viewed", preview.UserId, preview.UserName, preview.Title, preview.Tags)) continue;
+            if (_settings.Current.IsArtworkHidden("Viewed", preview.UserId, preview.UserName, preview.Title, preview.Tags, preview.AiType == 2)) continue;
             var card = new ArtworkCardViewModel(preview) { IsBlurred = blur && e.XRestrict >= 1 };
             target.Add(new AnalyticsArtwork(card, caption));
             if (!string.IsNullOrEmpty(e.ThumbnailUrl)) _ = card.LoadThumbnailAsync(_imageLoader);
@@ -404,7 +408,7 @@ public partial class AnalyticsViewModel : ViewModelBase
     {
         Subtitle = s.FirstDay is { } f ? F("Analytics_CountingSince", f.ToString("MMM d, yyyy", CultureInfo.CurrentCulture), N(s.DaysTracked)) : L("Analytics_NoDataYet");
         TodayText = N(s.Today);
-        TodaySub = F("Analytics_TodaySub", N(s.TodayViews), N(s.TodayDownloads), N(s.TodayArticles), N(s.TodayNovels));
+        TodaySub = F("Analytics_TodaySub", N(s.TodayViews), N(s.TodayDownloads), N(s.TodayArticles), N(s.TodayNovels), N(s.TodayManga), N(s.TodayUgoira));
         Past7Text = N(s.Past7);
         Past7Sub = s.Prev7 == 0 ? L("Analytics_NoneBefore") : F("Analytics_Before", N(s.Prev7),
             (s.Past7 >= s.Prev7 ? "▲ " : "▼ ") + Pct(Math.Abs(s.Past7 - s.Prev7) * 100.0 / s.Prev7));
@@ -423,8 +427,10 @@ public partial class AnalyticsViewModel : ViewModelBase
         TotalText = N(s.Total);
         var weeks = Math.Max(1, s.DaysTracked / 7.0);
         TotalSub = s.Total == 0 ? "" : F("Analytics_PerWeek", N(Math.Round(s.Total / weeks)));
-        TotalSegments = [s.Views, s.ViewsR18, s.Downloads, s.Articles, s.Novels];
+        TotalSegments = [s.Views, s.ViewsR18, s.Downloads, s.Articles, s.Novels, s.Manga, s.Ugoira];
         NovelsLegend = $"{L("Analytics_NovelsRead")}  {N(s.Novels)}  {Pct(s.Novels * 100.0 / Math.Max(1, s.Total))}";
+        MangaLegend = $"{L("Analytics_MangaRead")}  {N(s.Manga)}  {Pct(s.Manga * 100.0 / Math.Max(1, s.Total))}";
+        UgoiraLegend = $"{L("Analytics_UgoiraViewed")}  {N(s.Ugoira)}  {Pct(s.Ugoira * 100.0 / Math.Max(1, s.Total))}";
         ArticlesLegend = $"{L("Analytics_ArticlesRead")}  {N(s.Articles)}  {Pct(s.Articles * 100.0 / Math.Max(1, s.Total))}";
         var total = Math.Max(1, s.Total);
         ViewsLegend = $"{L("Analytics_Views")}  {N(s.Views)}  {Pct(s.Views * 100.0 / total)}";

@@ -1031,7 +1031,7 @@ public partial class InlineArtworkViewer : UserControl
             System.Diagnostics.Debug.WriteLine(
                 $"[InlineArtworkViewer] LoadCardAsync({card.Id}) rate-limited (429)");
             if (_currentCard?.Id == card.Id)
-                SetError("Rate limited by Pixiv (HTTP 429).\nWait a moment then click Retry,\nor enable Safe Mode in Settings.");
+                SetError(LocalizationService.Instance["Viewer_RateLimited"]);
         }
         catch (Exception ex)
         {
@@ -1042,7 +1042,8 @@ public partial class InlineArtworkViewer : UserControl
                     // Not pixiv's fault: something on the network (captive portal, in-flight or hotel
                     // Wi-Fi, firewall) answered the secure connection with non-TLS data.
                     ? LocalizationService.Instance["Viewer_NetworkIntercepted"]
-                    : $"Failed to load image.\n{ex.Message}");
+                    : IsUnavailable(ex) ? LocalizationService.Instance["Viewer_WorkUnavailable"] : LocalizationService.F("Viewer_LoadFailed", ex.Message),
+                    IsUnavailable(ex));
         }
         finally
         {
@@ -1233,11 +1234,23 @@ public partial class InlineArtworkViewer : UserControl
         });
     }
 
-    private void SetError(string message)
+    private static bool IsUnavailable(Exception ex) =>
+        ex is System.Net.Http.HttpRequestException { StatusCode: System.Net.HttpStatusCode.NotFound }
+        || (ex is InvalidOperationException && ex.Message.StartsWith("Pixiv API error", StringComparison.Ordinal));
+
+    private void OnCloseErrorTab(object? sender, RoutedEventArgs e)
+    {
+        if (ErrorPanel != null) ErrorPanel.IsVisible = false;
+        VM?.CloseViewerTab(VM.SelectedViewerTab);
+    }
+
+    private void SetError(string message, bool unavailable = false)
     {
         Dispatcher.UIThread.InvokeAsync(() =>
         {
             if (LoadingPanel != null) LoadingPanel.IsVisible = false;
+            if (RetryBtn != null) RetryBtn.IsVisible = !unavailable;
+            if (CloseTabBtn != null) CloseTabBtn.IsVisible = unavailable;
             if (ErrorPanel != null)
             {
                 ErrorPanel.IsVisible = true;
@@ -2760,16 +2773,13 @@ if (result != null && presetWindow.DownloadClicked)
             body.Children.Add(BuildCommentTextWithEmoji(c.Comment));
         }
         var metaRow = new StackPanel { Orientation = global::Avalonia.Layout.Orientation.Horizontal, Spacing = 10 };
-        metaRow.Children.Add(new TextBlock
+        var dateText = new TextBlock
         {
             Text = c.CommentDate ?? string.Empty, FontSize = 10,
-            // ActiPro's theme resources aren't directly castable to IBrush via a plain
-            // Application.FindResource lookup from code-behind (that's what
-            // "actipro:ThemeResource" markup extension in XAML does) — a hardcoded gray is a
-            // perfectly fine, low-risk choice for this small piece of secondary metadata text.
-            Foreground = new SolidColorBrush(Color.Parse("#9CA3AF")),
             VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
-        });
+        };
+        dateText.Bind(TextBlock.ForegroundProperty, dateText.GetResourceObservable("DefaultForegroundBrushTertiary"));
+        metaRow.Children.Add(dateText);
         // Pixiv only supports one level of nesting — replying to a reply still targets that
         // reply's own root comment, not the reply itself, so this is available on every comment.
         var replyButton = new Button
@@ -2787,22 +2797,23 @@ if (result != null && presetWindow.DownloadClicked)
         {
             var deleteButton = new Button
             {
-                Content = "Delete", FontSize = 10, Padding = new Thickness(0),
+                Content = Pikura.Avalonia.Localization.LocalizationService.Instance["Common_Delete"], FontSize = 10, Padding = new Thickness(0),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
-                Foreground = new SolidColorBrush(Color.Parse("#F87171")),
                 Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand),
             };
             var confirmButton = new Button
             {
-                Content = "Confirm?", FontSize = 10, Padding = new Thickness(0),
+                Content = Pikura.Avalonia.Localization.LocalizationService.Instance["Common_Confirm"] + "?", FontSize = 10, Padding = new Thickness(0),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
-                Foreground = new SolidColorBrush(Color.Parse("#F87171")), FontWeight = FontWeight.SemiBold,
+                FontWeight = FontWeight.SemiBold,
                 Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand),
                 IsVisible = false,
             };
+            deleteButton.Bind(Button.ForegroundProperty, deleteButton.GetResourceObservable("ErrorForegroundBrush"));
+            confirmButton.Bind(Button.ForegroundProperty, confirmButton.GetResourceObservable("ErrorForegroundBrush"));
             var cancelButton = new Button
             {
-                Content = "Cancel", FontSize = 10, Padding = new Thickness(0),
+                Content = Pikura.Avalonia.Localization.LocalizationService.Instance["Common_Cancel"], FontSize = 10, Padding = new Thickness(0),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
                 Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand),
                 IsVisible = false,
@@ -2920,16 +2931,23 @@ if (result != null && presetWindow.DownloadClicked)
         {
             var toggle = new Button
             {
-                Content = "▾ View replies", FontSize = 10, Padding = new Thickness(0),
+                Content = Pikura.Avalonia.Localization.LocalizationService.Instance["Pikura_ViewReplies"], FontSize = 10, Padding = new Thickness(0),
                 Margin = new Thickness(38, 0, 0, 0),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
-                Foreground = new SolidColorBrush(Color.Parse("#60A5FA")),
                 Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand),
             };
+            toggle.Bind(Button.ForegroundProperty, toggle.GetResourceObservable("LinkForegroundBrush"));
             var loaded = false;
             toggle.Click += async (_, _) =>
             {
-                if (loaded) { repliesHost.IsVisible = !repliesHost.IsVisible; return; }
+                if (loaded)
+                {
+                    repliesHost.IsVisible = !repliesHost.IsVisible;
+                    if (repliesHost.Children.Count > 0)
+                        toggle.Content = Pikura.Avalonia.Localization.LocalizationService.Instance[
+                            repliesHost.IsVisible ? "Pikura_HideReplies" : "Pikura_ViewReplies"];
+                    return;
+                }
                 loaded = true;
                 repliesHost.IsVisible = true;
                 toggle.Content = Pikura.Avalonia.Localization.LocalizationService.Instance["Common_Loading_2"];
@@ -3460,7 +3478,7 @@ if (result != null && presetWindow.DownloadClicked)
 
         if (!hide)
         {
-            var openArtist = new MenuItem { Header = "\U0001F464 Open artist gallery" };
+            var openArtist = new MenuItem { Header = LocalizationService.Instance["Viewer_TagMenu_OpenArtist"], Icon = new Pikura.Avalonia.Controls.AppIcon { Icon = "Person", Size = 14 } };
             openArtist.Click += (_, _) =>
             {
                 if (_currentCard != null) NavigateToArtistGallery(_currentCard.UserId);
@@ -3469,7 +3487,7 @@ if (result != null && presetWindow.DownloadClicked)
             menu.Items.Add(new Separator());
         }
 
-        var searchGallery = new MenuItem { Header = "\U0001F50D Search tag in Gallery" };
+        var searchGallery = new MenuItem { Header = LocalizationService.Instance["Viewer_TagMenu_FilterGallery"], Icon = new Pikura.Avalonia.Controls.AppIcon { Icon = "Filter", Size = 14 } };
         searchGallery.Click += (_, _) =>
         {
             var vm = VM ?? AppServices.Get<GalleryViewModel>();
@@ -3482,7 +3500,7 @@ if (result != null && presetWindow.DownloadClicked)
         };
         menu.Items.Add(searchGallery);
 
-        var searchGlobal = new MenuItem { Header = "\U0001F310 Global tag search" };
+        var searchGlobal = new MenuItem { Header = LocalizationService.Instance["Viewer_TagMenu_GlobalSearch"], Icon = new Pikura.Avalonia.Controls.AppIcon { Icon = "Globe", Size = 14 } };
         searchGlobal.Click += (_, _) =>
         {
             var vm = VM ?? AppServices.Get<GalleryViewModel>();
@@ -3495,7 +3513,7 @@ if (result != null && presetWindow.DownloadClicked)
         };
         menu.Items.Add(searchGlobal);
 
-        var searchNewTab = new MenuItem { Header = "\U0001F50E " + Pikura.Avalonia.Localization.LocalizationService.Instance["Search_OpenInNewSearchTab"] };
+        var searchNewTab = new MenuItem { Header = Pikura.Avalonia.Localization.LocalizationService.Instance["Search_OpenInNewSearchTab"], Icon = new Pikura.Avalonia.Controls.AppIcon { Icon = "NewTab", Size = 14 } };
         searchNewTab.Click += (_, _) =>
         {
             if (VM is { } g) g.IsViewerExpanded = false;
@@ -3506,7 +3524,7 @@ if (result != null && presetWindow.DownloadClicked)
 
         menu.Items.Add(new Separator());
 
-        var openOnPixiv = new MenuItem { Header = "\U0001F517 Open tag on pixiv.net" };
+        var openOnPixiv = new MenuItem { Header = LocalizationService.Instance["Viewer_TagMenu_OpenOnPixiv"], Icon = new Pikura.Avalonia.Controls.AppIcon { Icon = "ExternalLink", Size = 14 } };
         openOnPixiv.Click += (_, _) =>
         {
             var url = $"https://www.pixiv.net/tags/{Uri.EscapeDataString(tag)}/artworks";

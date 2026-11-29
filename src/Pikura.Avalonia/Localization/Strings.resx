@@ -154,7 +154,7 @@
     <value>Check one or more collages to add these artworks to.</value>
   </data>
   <data name="CollagePicker_Empty" xml:space="preserve">
-    <value>No collages are open yet — use “＋ New collage” below.</value>
+    <value>No collages are open. Use “＋ New collage” below to start one.</value>
   </data>
   <data name="CollagePicker_NewCollage" xml:space="preserve">
     <value>＋ New collage</value>
@@ -225,7 +225,7 @@
     <value> is available</value>
   </data>
   <data name="Main_UpdateDownloaded" xml:space="preserve">
-    <value> downloaded — ready to install</value>
+    <value> is downloaded and ready to install</value>
   </data>
   <data name="Common_Download" xml:space="preserve">
     <value>Download</value>
@@ -309,7 +309,7 @@
     <value>Clear all</value>
   </data>
   <data name="Settings_OverlayPlaceholder" xml:space="preserve">
-    <value>One or more entries — artwork IDs (40594), pixiv.net links, image URLs or local paths. Separate with new lines or commas.</value>
+    <value>Artwork IDs (40594), pixiv.net links, image URLs or local paths. Separate entries with new lines or commas.</value>
   </data>
   <data name="Settings_OverlayTip" xml:space="preserve">
     <value>Mix and match Pixiv artwork IDs, pixiv.net/artworks/… links, direct image URLs and local image paths. Separate entries with new lines, commas or semicolons. You can also paste the path of a .txt/.csv file containing a list of entries.</value>
@@ -318,7 +318,7 @@
     <value>Browse images / list…</value>
   </data>
   <data name="Settings_BrowseImagesTip" xml:space="preserve">
-    <value>Pick image files, or a .txt/.csv/.list file containing artwork IDs and links — the list is read and each entry added.</value>
+    <value>Pick image files, or a .txt, .csv or .list file of artwork IDs and links. Pikura adds each entry in the list.</value>
   </data>
   <data name="Settings_ImageAdjustments" xml:space="preserve">
     <value>Image adjustments</value>
@@ -396,7 +396,7 @@
     <value>When downloading ugoira (animated illustrations), also create:</value>
   </data>
   <data name="Settings_Mp4Recommended" xml:space="preserve">
-    <value>MP4 (H.264) — Recommended</value>
+    <value>MP4 (H.264, recommended)</value>
   </data>
   <data name="Settings_WebmVp9" xml:space="preserve">
     <value>WebM (VP9)</value>
@@ -417,7 +417,7 @@
     <value>Overrides for </value>
   </data>
   <data name="Settings_OverridesBlank" xml:space="preserve">
-    <value> — leave blank to use global settings</value>
+    <value>. Leave a field blank to use the global setting.</value>
   </data>
   <data name="Settings_DownloadRoot" xml:space="preserve">
     <value>Download Root</value>
@@ -624,7 +624,7 @@
     <value>Filter AI-generated content</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>Skip downloading AI-generated artworks (aiType==2)</value>
+    <value>Hides AI-generated works on every screen, including Search, and skips them in downloads.</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>Advanced</value>
@@ -690,7 +690,7 @@
     <value>Download Behavior</value>
   </data>
   <data name="Settings_SafeMode" xml:space="preserve">
-    <value>Safe Mode — protect against Pixiv account suspension (recommended)</value>
+    <value>Safe Mode: paces requests to protect your pixiv account from suspension (recommended)</value>
   </data>
   <data name="Settings_SafeModeHint" xml:space="preserve">
     <value>Pixiv detects and temporarily suspends accounts (typically 24–72 hours) for "unauthorized access attempts" caused by mass downloaders. When Safe Mode is ON, Pikura: ① forces sequential downloads (concurrency 1), ② enforces a 2–4 second jittered delay between artworks even if your delay is 0, and ③ honors Retry-After headers on HTTP 429/503 with exponential backoff (5→10→20→60s, ±25% jitter) without consuming your retry budget. Disable only for small, occasional jobs.</value>
@@ -711,7 +711,7 @@
     <value>Max concurrent jobs</value>
   </data>
   <data name="Settings_MaxJobsHint" xml:space="preserve">
-    <value>Jobs running at once — extras queue as pending</value>
+    <value>Jobs that run at once. Extra jobs wait as pending.</value>
   </data>
   <data name="Settings_OverwriteBehavior" xml:space="preserve">
     <value>Overwrite behavior</value>
@@ -1071,16 +1071,16 @@
     <value>Quit</value>
   </data>
   <data name="Main_SignInFirst" xml:space="preserve">
-    <value>{0} — sign in first</value>
+    <value>{0}: sign in first</value>
   </data>
   <data name="Main_ErrorFormat" xml:space="preserve">
-    <value>{0} — error: {1}</value>
+    <value>{0}: error: {1}</value>
   </data>
   <data name="Main_ErrorSuffix" xml:space="preserve">
-    <value>{0} — {1}</value>
+    <value>{0}: {1}</value>
   </data>
   <data name="Main_ComingSoon" xml:space="preserve">
-    <value>{0} — coming soon</value>
+    <value>{0}: coming soon</value>
   </data>
   <data name="Tray_PauseSchedules" xml:space="preserve">
     <value>Pause schedules</value>
@@ -1116,7 +1116,7 @@
     <value>Hoshi runs on Ollama, a free local AI runtime that isn't installed yet. Download and run the Ollama installer from ollama.com now?</value>
   </data>
   <data name="Hoshi_OllamaNotInstalled" xml:space="preserve">
-    <value>Ollama isn't installed. Hoshi needs Ollama — install it from https://ollama.com</value>
+    <value>Hoshi needs Ollama, which isn't installed. Install it from https://ollama.com</value>
   </data>
   <data name="Nav_Viewed" xml:space="preserve">
     <value>Viewed</value>
@@ -1335,10 +1335,10 @@
     <value>⧉ Open in popup</value>
   </data>
   <data name="Bookmarks_Download" xml:space="preserve">
-    <value>↓ Download</value>
+    <value>Download</value>
   </data>
   <data name="Bookmarks_DownloadWithPreset_2" xml:space="preserve">
-    <value>🎨 Download with Preset</value>
+    <value>Download with Preset</value>
   </data>
   <data name="Bookmarks_OpenArtistGallery_2" xml:space="preserve">
     <value>👤 Open artist gallery</value>
@@ -1350,7 +1350,7 @@
     <value>★ Remove from favorites</value>
   </data>
   <data name="Bookmarks_SetFolder" xml:space="preserve">
-    <value>📁 Set folder…</value>
+    <value>Set folder…</value>
   </data>
   <data name="Bookmarks_CopyImage_2" xml:space="preserve">
     <value>📋 Copy image</value>
@@ -1527,10 +1527,10 @@
     <value>Deselect All</value>
   </data>
   <data name="Collections_DownloadSelected" xml:space="preserve">
-    <value>⊞ Download Selected</value>
+    <value>Download Selected</value>
   </data>
   <data name="Collections_DownloadSelectedWithPreset" xml:space="preserve">
-    <value>🎨 Download Selected with Preset</value>
+    <value>Download Selected with Preset</value>
   </data>
   <data name="Collections_ShowAllArtworksFromEachSelected" xml:space="preserve">
     <value>Show all artworks from each selected collection in a new collage tab (up to 100)</value>
@@ -1539,7 +1539,7 @@
     <value>Add all artworks from each selected collection to the active collage. Use the arrow to choose which collage.</value>
   </data>
   <data name="Collections_DownloadLoaded" xml:space="preserve">
-    <value>⊞ Download Loaded</value>
+    <value>Download Loaded</value>
   </data>
   <data name="Collections_DownloadEveryCollectionCurrentlyShownBel" xml:space="preserve">
     <value>Download every collection currently shown below</value>
@@ -1548,7 +1548,7 @@
     <value>One folder per collection</value>
   </data>
   <data name="Collections_Refresh" xml:space="preserve">
-    <value>↻ Refresh</value>
+    <value>Refresh</value>
   </data>
   <data name="Collections_ToggleTheSidePanelOnlyShows" xml:space="preserve">
     <value>Toggle the side panel (only shows content once a collection is open)</value>
@@ -1680,7 +1680,7 @@
     <value>All Collections</value>
   </data>
   <data name="Collections_NoCollectionsCouldBeLoadedYou" xml:space="preserve">
-    <value>No collections could be loaded — you can still paste a specific collection URL/ID above.</value>
+    <value>Pikura couldn't load any collections. You can still paste a collection URL or ID above.</value>
   </data>
   <data name="Collections_ToggleNumberedPagesOffLoadMore" xml:space="preserve">
     <value>Toggle numbered pages (off = Load more)</value>
@@ -1881,7 +1881,7 @@
     <value>Allow re-download</value>
   </data>
   <data name="Preview_PikuraBackgroundPreview" xml:space="preserve">
-    <value>Pikura — Background Preview</value>
+    <value>Pikura - Background Preview</value>
   </data>
   <data name="Preview_DragToRepositionScrollToZoom" xml:space="preserve">
     <value>Drag to reposition · Scroll to zoom</value>
@@ -1962,7 +1962,7 @@
     <value>Pick Range</value>
   </data>
   <data name="Preset_PikuraDownloadWithPreset" xml:space="preserve">
-    <value>Pikura — Download with Preset</value>
+    <value>Pikura - Download with Preset</value>
   </data>
   <data name="Preset_Presets" xml:space="preserve">
     <value>Presets</value>
@@ -1980,7 +1980,7 @@
     <value>Landscape</value>
   </data>
   <data name="Preset_CustomEdit" xml:space="preserve">
-    <value>✏️ Custom Edit...</value>
+    <value>Custom Edit...</value>
   </data>
   <data name="Preset_1ImageSelected" xml:space="preserve">
     <value>1 image selected</value>
@@ -2073,10 +2073,10 @@
     <value>Preset Actions</value>
   </data>
   <data name="Preset_SaveCurrentAsPreset" xml:space="preserve">
-    <value>💾 Save Current as Preset</value>
+    <value>Save Current as Preset</value>
   </data>
   <data name="Preset_DeleteCustomPreset" xml:space="preserve">
-    <value>🗑 Delete Custom Preset</value>
+    <value>Delete Custom Preset</value>
   </data>
   <data name="Preset_OriginalNoProcessing" xml:space="preserve">
     <value>Original (No Processing)</value>
@@ -2160,7 +2160,7 @@
     <value>Brief description of this preset...</value>
   </data>
   <data name="Editor_PikuraImageEditor" xml:space="preserve">
-    <value>Pikura — Image Editor</value>
+    <value>Pikura - Image Editor</value>
   </data>
   <data name="Editor_CropRatio" xml:space="preserve">
     <value>Crop Ratio:</value>
@@ -2301,7 +2301,7 @@
     <value>Ready</value>
   </data>
   <data name="Editor_ApplyClose" xml:space="preserve">
-    <value>✓ Apply &amp; Close</value>
+    <value>Apply &amp; Close</value>
   </data>
   <data name="Discover_OpenInSidePanel" xml:space="preserve">
     <value>Open in side panel</value>
@@ -2505,7 +2505,7 @@
     <value>Selected Artists</value>
   </data>
   <data name="Batch_ClearAll" xml:space="preserve">
-    <value>🗑 Clear all</value>
+    <value>Clear all</value>
   </data>
   <data name="Batch_RemoveAllSelectedArtists" xml:space="preserve">
     <value>Remove all selected artists</value>
@@ -2544,7 +2544,7 @@
     <value>Paste last copied ID</value>
   </data>
   <data name="Batch_Clear" xml:space="preserve">
-    <value>✕ Clear</value>
+    <value>Clear</value>
   </data>
   <data name="Batch_ClearTheInputBox" xml:space="preserve">
     <value>Clear the input box</value>
@@ -2661,13 +2661,13 @@
     <value>Retry Delay (sec)</value>
   </data>
   <data name="Batch_Save" xml:space="preserve">
-    <value>💾 Save</value>
+    <value>Save</value>
   </data>
   <data name="Batch_SaveCurrentArtistListAndSettings" xml:space="preserve">
     <value>Save current artist list and settings as a reusable preset</value>
   </data>
   <data name="Batch_Load" xml:space="preserve">
-    <value>📂 Load</value>
+    <value>Load</value>
   </data>
   <data name="Batch_LoadAPreviouslySavedPresetWith" xml:space="preserve">
     <value>Load a previously saved preset with artist list and settings</value>
@@ -2676,7 +2676,7 @@
     <value>+ Add to Queue</value>
   </data>
   <data name="Batch_AddToQueueWithoutStartingImmediately" xml:space="preserve">
-    <value>Add to queue without starting immediately — start from the Queue window</value>
+    <value>Add to the queue without starting. Start it from the Queue window.</value>
   </data>
   <data name="Batch_StartDownload" xml:space="preserve">
     <value>▶ Start Download</value>
@@ -2694,7 +2694,7 @@
     <value>Enter image IDs, URLs...</value>
   </data>
   <data name="Batch_StartImageIDDownload" xml:space="preserve">
-    <value>▶ Start Image ID Download</value>
+    <value>Start Image ID Download</value>
   </data>
   <data name="Batch_ByCollection" xml:space="preserve">
     <value>🗂️ By Collection</value>
@@ -2712,7 +2712,7 @@
     <value>On: each collection's works go into their own Collections\{title} folder. Off: still nests everything under a Collections\ folder, but keeps your normal per-artist/artwork folder structure beneath it.</value>
   </data>
   <data name="Batch_StartCollectionDownload" xml:space="preserve">
-    <value>▶ Start Collection Download</value>
+    <value>Start Collection Download</value>
   </data>
   <data name="Batch_Bookmarks" xml:space="preserve">
     <value>🔖 Bookmarks</value>
@@ -2751,7 +2751,7 @@
     <value>Include Manga</value>
   </data>
   <data name="Batch_StartRemoteBookmarkDownload" xml:space="preserve">
-    <value>▶ Start Remote Bookmark Download</value>
+    <value>Start Remote Bookmark Download</value>
   </data>
   <data name="Batch_DownloadFromPixivBookmarksPublicPrivate" xml:space="preserve">
     <value>Download from Pixiv bookmarks (Public/Private)</value>
@@ -2760,7 +2760,7 @@
     <value>Local Favorites</value>
   </data>
   <data name="Batch_DownloadAllFavorites" xml:space="preserve">
-    <value>↓ Download All Favorites</value>
+    <value>Download All Favorites</value>
   </data>
   <data name="Batch_DownloadFromFolder" xml:space="preserve">
     <value>Download from folder:</value>
@@ -2787,13 +2787,13 @@
     <value>No file selected...</value>
   </data>
   <data name="Batch_Browse" xml:space="preserve">
-    <value>📁 Browse</value>
+    <value>Browse</value>
   </data>
   <data name="Batch_Items" xml:space="preserve">
     <value>Items:</value>
   </data>
   <data name="Batch_Search" xml:space="preserve">
-    <value>🔍 Search</value>
+    <value>Search</value>
   </data>
   <data name="Batch_SearchKeyword" xml:space="preserve">
     <value>Search Keyword</value>
@@ -2862,7 +2862,7 @@
     <value>Image Filenames:</value>
   </data>
   <data name="Batch_Download" xml:space="preserve">
-    <value>▶ Download</value>
+    <value>Download</value>
   </data>
   <data name="Batch_Schedules" xml:space="preserve">
     <value>⏰ Schedules</value>
@@ -2877,13 +2877,13 @@
     <value>● Running</value>
   </data>
   <data name="Batch_Edit" xml:space="preserve">
-    <value>✏ Edit</value>
+    <value>Edit</value>
   </data>
   <data name="Batch_EditThisSchedule" xml:space="preserve">
     <value>Edit this schedule</value>
   </data>
   <data name="Batch_Run" xml:space="preserve">
-    <value>▶ Run</value>
+    <value>Run</value>
   </data>
   <data name="Batch_RunThisScheduleImmediately" xml:space="preserve">
     <value>Run this schedule immediately</value>
@@ -2898,7 +2898,7 @@
     <value>Schedule Name</value>
   </data>
   <data name="Batch_ClearAll_2" xml:space="preserve">
-    <value>✕ Clear all</value>
+    <value>Clear all</value>
   </data>
   <data name="Batch_ArtistIDOrPixivNetEn" xml:space="preserve">
     <value>Artist ID or pixiv.net/en/users/123…</value>
@@ -3147,10 +3147,10 @@
     <value>Enter image IDs, URLs, or paste from clipboard...</value>
   </data>
   <data name="DlId_PasteFromClipboard" xml:space="preserve">
-    <value>📋 Paste from Clipboard</value>
+    <value>Paste from Clipboard</value>
   </data>
   <data name="DlId_ImportFromFile" xml:space="preserve">
-    <value>📁 Import from File</value>
+    <value>Import from File</value>
   </data>
   <data name="DlId_SomeEntriesCouldNotBeParsed" xml:space="preserve">
     <value>⚠ Some entries could not be parsed:</value>
@@ -3177,10 +3177,10 @@
     <value>Use custom settings for this download</value>
   </data>
   <data name="DlId_SavePreset" xml:space="preserve">
-    <value>💾 Save Preset</value>
+    <value>Save Preset</value>
   </data>
   <data name="DlId_StartDownload" xml:space="preserve">
-    <value>▶ Start Download</value>
+    <value>Start Download</value>
   </data>
   <data name="Queue_DownloadQueue" xml:space="preserve">
     <value>Download Queue</value>
@@ -3249,16 +3249,16 @@
     <value>Pixiv Search</value>
   </data>
   <data name="Gallery_SearchArtworksByTag" xml:space="preserve">
-    <value> — search artworks by tag</value>
+    <value>: search artworks by tag</value>
   </data>
   <data name="Gallery_OpenArtworkByID" xml:space="preserve">
-    <value> — open artwork by ID</value>
+    <value>: open artwork by ID</value>
   </data>
   <data name="Gallery_OpenArtistByUserID" xml:space="preserve">
-    <value> — open artist by user ID</value>
+    <value>: open artist by user ID</value>
   </data>
   <data name="Gallery_SearchArtistByName" xml:space="preserve">
-    <value> — search artist by name</value>
+    <value>: search artist by name</value>
   </data>
   <data name="Gallery_PressEnterToSearchUseThe" xml:space="preserve">
     <value>Press Enter to search. Use the scope dropdown to search only the current artist or all followed artists.</value>
@@ -3417,7 +3417,7 @@
     <value>Show artworks up to this date</value>
   </data>
   <data name="Gallery_ClearFilters" xml:space="preserve">
-    <value>✕ Clear filters</value>
+    <value>Clear filters</value>
   </data>
   <data name="Gallery_ClearAllTagAndDateFilters" xml:space="preserve">
     <value>Clear all tag and date filters</value>
@@ -3507,7 +3507,7 @@
     <value>Save id, artist, link, size, upload date, views, bookmarks and tags to CSV/TSV/JSON/TXT</value>
   </data>
   <data name="Gallery_ExportMetadataOfSelected" xml:space="preserve">
-    <value>💾 Export metadata of selected…</value>
+    <value>Export metadata of selected…</value>
   </data>
   <data name="Gallery_OpenPopup" xml:space="preserve">
     <value>Open popup</value>
@@ -3753,7 +3753,7 @@
     <value>Download all collage artworks into a Collage_###### folder</value>
   </data>
   <data name="Viewer_ToggleHoshiAIAssistant" xml:space="preserve">
-    <value>Toggle Hoshi (星) — AI assistant</value>
+    <value>Show or hide Hoshi (星), the AI assistant</value>
   </data>
   <data name="Viewer_CloseTheCollageTab" xml:space="preserve">
     <value>Close the collage tab</value>
@@ -3765,7 +3765,7 @@
     <value>Click an image to preview it here</value>
   </data>
   <data name="Viewer_Retry" xml:space="preserve">
-    <value>↺ Retry</value>
+    <value>Retry</value>
   </data>
   <data name="Viewer_DownloadThisPage" xml:space="preserve">
     <value>↓ Download this page</value>
@@ -3777,19 +3777,19 @@
     <value>↓ Download page range…</value>
   </data>
   <data name="Viewer_FullscreenF11" xml:space="preserve">
-    <value>⛶ Fullscreen (F11)</value>
+    <value>Fullscreen (F11)</value>
   </data>
   <data name="Viewer_OpenInPopupWindow" xml:space="preserve">
     <value>Open in popup window</value>
   </data>
   <data name="Viewer_OpenArtworkOnPixiv" xml:space="preserve">
-    <value>🌐 Open artwork on Pixiv</value>
+    <value>Open artwork on Pixiv</value>
   </data>
   <data name="Viewer_GoToArtistSGallery" xml:space="preserve">
-    <value>👤 Go to artist's gallery</value>
+    <value>Go to artist's gallery</value>
   </data>
   <data name="Viewer_OpenArtistOnPixiv" xml:space="preserve">
-    <value>🌐 Open artist on Pixiv</value>
+    <value>Open artist on Pixiv</value>
   </data>
   <data name="Viewer_CopyArtworkID" xml:space="preserve">
     <value>Copy artwork ID</value>
@@ -3846,7 +3846,7 @@
     <value>Suggest tags</value>
   </data>
   <data name="Viewer_SimilarArt" xml:space="preserve">
-    <value>🖼 Similar Art</value>
+    <value>Similar Art</value>
   </data>
   <data name="Viewer_RecommendArtworksSimilarToThisImage" xml:space="preserve">
     <value>Recommend artworks similar to this image</value>
@@ -3870,7 +3870,7 @@
     <value>Download this artwork</value>
   </data>
   <data name="Viewer_Clear" xml:space="preserve">
-    <value>🗑 Clear</value>
+    <value>Clear</value>
   </data>
   <data name="Viewer_ClearChatHistory" xml:space="preserve">
     <value>Clear chat history</value>
@@ -3894,7 +3894,7 @@
     <value>Hoshi is thinking…</value>
   </data>
   <data name="Viewer_AskHoshiAnythingDescribeSuggestTags" xml:space="preserve">
-    <value>Ask Hoshi anything — describe, suggest tags, download, add to favorites, move to folder…</value>
+    <value>Ask Hoshi to describe, suggest tags, download, favorite or move to a folder…</value>
   </data>
   <data name="Viewer_Send" xml:space="preserve">
     <value>Send</value>
@@ -3966,7 +3966,7 @@
     <value>Remove</value>
   </data>
   <data name="History_ExportMetadata" xml:space="preserve">
-    <value>💾 Export metadata…</value>
+    <value>Export metadata…</value>
   </data>
   <data name="History_FetchAndSaveIdArtistLink" xml:space="preserve">
     <value>Fetch and save id, artist, link, size, upload date, views, bookmarks and tags for every artwork in this job</value>
@@ -4038,7 +4038,7 @@
     <value>🖼 Use as app background</value>
   </data>
   <data name="Viewed_RemoveFromHistory" xml:space="preserve">
-    <value>✕ Remove from history</value>
+    <value>Remove from history</value>
   </data>
   <data name="Viewed_IncognitoModeArtworksYouOpenWon" xml:space="preserve">
     <value>Incognito mode: artworks you open won't be added to this history while enabled.</value>
@@ -4080,13 +4080,13 @@
     <value>Back to all time</value>
   </data>
   <data name="Viewed_DefaultFlatChronologicalFeed" xml:space="preserve">
-    <value>Default — flat, chronological feed</value>
+    <value>Default: one feed, newest first</value>
   </data>
   <data name="Viewed_GroupedCollageThumbnailPerDay" xml:space="preserve">
-    <value>Grouped — collage thumbnail per day</value>
+    <value>Grouped: one collage thumbnail per day</value>
   </data>
   <data name="Viewed_ListDayByDayList" xml:space="preserve">
-    <value>List — day-by-day list</value>
+    <value>List: a list for each day</value>
   </data>
   <data name="Viewed_ShowPanel" xml:space="preserve">
     <value>Show Panel</value>
@@ -4173,31 +4173,31 @@
     <value>Drop an image here, paste with Ctrl+V, or click 📂 Open</value>
   </data>
   <data name="Hoshi_ViewArtwork" xml:space="preserve">
-    <value>🖼 View Artwork</value>
+    <value>View Artwork</value>
   </data>
   <data name="Hoshi_OpenThisArtworkInTheGallery" xml:space="preserve">
     <value>Open this artwork in the Gallery viewer</value>
   </data>
   <data name="Hoshi_Open" xml:space="preserve">
-    <value>📂 Open</value>
+    <value>Open</value>
   </data>
   <data name="Hoshi_AttachAnImageFromYourComputer" xml:space="preserve">
     <value>Attach an image from your computer</value>
   </data>
   <data name="Hoshi_Paste" xml:space="preserve">
-    <value>📋 Paste</value>
+    <value>Paste</value>
   </data>
   <data name="Hoshi_PasteImageFromClipboardCtrlV" xml:space="preserve">
     <value>Paste image from clipboard (Ctrl+V also works)</value>
   </data>
   <data name="Hoshi_URL" xml:space="preserve">
-    <value>🌐 URL</value>
+    <value>URL</value>
   </data>
   <data name="Hoshi_ClearChat" xml:space="preserve">
-    <value>🗑 Clear Chat</value>
+    <value>Clear Chat</value>
   </data>
   <data name="Hoshi_ClearsTheConversationOnlyTheAttached" xml:space="preserve">
-    <value>Clears the conversation only — the attached image stays put.</value>
+    <value>Clears the conversation. The attached image stays.</value>
   </data>
   <data name="Hoshi_You" xml:space="preserve">
     <value>You</value>
@@ -4206,13 +4206,13 @@
     <value>Open this artwork in a new viewer tab</value>
   </data>
   <data name="Hoshi_Gallery" xml:space="preserve">
-    <value>👤 Gallery</value>
+    <value>Gallery</value>
   </data>
   <data name="Hoshi_OpenThisArtistSGallery" xml:space="preserve">
     <value>Open this artist's gallery</value>
   </data>
   <data name="Hoshi_OpenURL" xml:space="preserve">
-    <value>🌐 Open URL</value>
+    <value>Open URL</value>
   </data>
   <data name="Hoshi_OpenThisPixivPageInYour" xml:space="preserve">
     <value>Open this Pixiv page in your browser</value>
@@ -4221,7 +4221,7 @@
     <value>Hoshi is thinking…</value>
   </data>
   <data name="Hoshi_Describe" xml:space="preserve">
-    <value>👁 Describe</value>
+    <value>Describe</value>
   </data>
   <data name="Hoshi_DescribeTheImageItsStyleAnd" xml:space="preserve">
     <value>Describe the image, its style, and the character(s)</value>
@@ -4230,16 +4230,16 @@
     <value>Describe the image, its style, and the character(s). Use the arrow to describe all pages.</value>
   </data>
   <data name="Hoshi_DescribeCurrentPage" xml:space="preserve">
-    <value>👁 Describe current page</value>
+    <value>Describe current page</value>
   </data>
   <data name="Hoshi_DescribeAllPages" xml:space="preserve">
-    <value>📚 Describe all pages</value>
+    <value>Describe all pages</value>
   </data>
   <data name="Hoshi_DescribesEveryPageOfAMulti" xml:space="preserve">
     <value>Describes every page of a multi-page submission, not just the one you're viewing</value>
   </data>
   <data name="Hoshi_Tags" xml:space="preserve">
-    <value>🏷 Tags</value>
+    <value>Tags</value>
   </data>
   <data name="Hoshi_SimilarArt" xml:space="preserve">
     <value>� Similar Art</value>
@@ -4254,13 +4254,13 @@
     <value>Recommend artists with a similar style</value>
   </data>
   <data name="Hoshi_Fav" xml:space="preserve">
-    <value>⭐ Fav</value>
+    <value>Fav</value>
   </data>
   <data name="Hoshi_DL" xml:space="preserve">
-    <value>↓ DL</value>
+    <value>DL</value>
   </data>
   <data name="Hoshi_AskHoshiAnythingDropAnImage" xml:space="preserve">
-    <value>Ask Hoshi anything — drop an image, paste, or type a question…</value>
+    <value>Ask Hoshi a question, or drop or paste an image…</value>
   </data>
   <data name="Hoshi_Sending" xml:space="preserve">
     <value>Sending…</value>
@@ -4347,13 +4347,13 @@
     <value>Ugoira options…</value>
   </data>
   <data name="Pixivision_SaveForLater" xml:space="preserve">
-    <value>🔖 Save for later</value>
+    <value>Save for later</value>
   </data>
   <data name="Pixivision_RemoveFromSaved" xml:space="preserve">
-    <value>🔖 Remove from saved</value>
+    <value>Remove from saved</value>
   </data>
   <data name="Pixivision_OpenOnPixivisionNet" xml:space="preserve">
-    <value>🌐 Open on pixivision.net</value>
+    <value>Open on pixivision.net</value>
   </data>
   <data name="Pixivision_ArticlesSavedForReadingLater" xml:space="preserve">
     <value>Articles saved for reading later</value>
@@ -4401,7 +4401,7 @@
     <value>Show or hide the Monthly Ranking / Featured sidebar</value>
   </data>
   <data name="Pixivision_SidebarSizeWidensTheMonthlyRanking" xml:space="preserve">
-    <value>Sidebar size — widens the Monthly Ranking / Featured panel and enlarges its thumbnails</value>
+    <value>Sidebar size: widens the Monthly Ranking and Featured panel and enlarges its thumbnails</value>
   </data>
   <data name="Pixivision_ToggleTheSidePanelBrowseArtworks" xml:space="preserve">
     <value>Toggle the side panel (browse artworks alongside the viewer)</value>
@@ -4512,7 +4512,7 @@
     <value>Open this artwork in a new viewer tab</value>
   </data>
   <data name="Rankings_OpenInPopupWindow" xml:space="preserve">
-    <value>⧉ Open in popup window</value>
+    <value>Open in popup window</value>
   </data>
   <data name="Rankings_OpenInAFloatingWindow" xml:space="preserve">
     <value>Open in a floating window</value>
@@ -4536,7 +4536,7 @@
     <value>🌐 Open on pixiv.net</value>
   </data>
   <data name="Rankings_OpenArtistOnPixiv" xml:space="preserve">
-    <value>🌐 Open artist on pixiv</value>
+    <value>Open artist on pixiv</value>
   </data>
   <data name="Rankings_AddToLocalFavorites" xml:space="preserve">
     <value>★ Add to local favorites</value>
@@ -4713,40 +4713,40 @@
     <value>Next ›</value>
   </data>
   <data name="Search_Select" xml:space="preserve">
-    <value>☑ Select</value>
+    <value>Select</value>
   </data>
   <data name="Search_Deselect" xml:space="preserve">
-    <value>☒ Deselect</value>
+    <value>Deselect</value>
   </data>
   <data name="Search_DownloadAll" xml:space="preserve">
-    <value>↓ Download all</value>
+    <value>Download all</value>
   </data>
   <data name="Search_FirstPageOnly" xml:space="preserve">
-    <value>↓ First page only</value>
+    <value>First page only</value>
   </data>
   <data name="Search_OpenInSidePanel" xml:space="preserve">
-    <value>👁 Open in side panel</value>
+    <value>Open in side panel</value>
   </data>
   <data name="Search_OpenFullScreen" xml:space="preserve">
-    <value>⛶ Open full screen</value>
+    <value>Open full screen</value>
   </data>
   <data name="Search_OpenInNewTab" xml:space="preserve">
-    <value>⊞ Open in new tab</value>
+    <value>Open in new tab</value>
   </data>
   <data name="Search_OpenInPopup" xml:space="preserve">
-    <value>⧉ Open in popup</value>
+    <value>Open in popup</value>
   </data>
   <data name="Search_OpenOnPixivNet" xml:space="preserve">
-    <value>🌐 Open on pixiv.net</value>
+    <value>Open on pixiv.net</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
     <value>👤 Open artist gallery</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
-    <value>★ Add to local favorites</value>
+    <value>Add to local favorites</value>
   </data>
   <data name="Search_RemoveFromFavorites" xml:space="preserve">
-    <value>★ Remove from favorites</value>
+    <value>Remove from favorites</value>
   </data>
   <data name="Search_CopyArtworkID" xml:space="preserve">
     <value>Copy artwork ID</value>
@@ -4755,10 +4755,10 @@
     <value>Copy artist ID</value>
   </data>
   <data name="Search_CopyImage" xml:space="preserve">
-    <value>📋 Copy image</value>
+    <value>Copy image</value>
   </data>
   <data name="Search_UseAsAppBackground" xml:space="preserve">
-    <value>🖼 Use as app background</value>
+    <value>Use as app background</value>
   </data>
   <data name="Search_SearchAllOfPixiv" xml:space="preserve">
     <value>Search all of Pixiv…</value>
@@ -4770,7 +4770,7 @@
     <value>No search history yet.</value>
   </data>
   <data name="Search_Reset" xml:space="preserve">
-    <value>✕ Reset</value>
+    <value>Reset</value>
   </data>
   <data name="Search_ClearResultsAndGoBackTo" xml:space="preserve">
     <value>Clear results and go back to the search start screen</value>
@@ -4929,10 +4929,10 @@
     <value>Download Visible</value>
   </data>
   <data name="Search_SelectAll" xml:space="preserve">
-    <value>☑ Select All</value>
+    <value>Select All</value>
   </data>
   <data name="Search_DownloadPreset" xml:space="preserve">
-    <value>🎨 Download Preset</value>
+    <value>Download Preset</value>
   </data>
   <data name="Search_DownloadWithImageProcessingPreset" xml:space="preserve">
     <value>Download with image processing preset</value>
@@ -5038,7 +5038,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Download completed (simulated)</value>
   </data>
   <data name="Artwork_DownloadFailedPleaseTryAgain" xml:space="preserve">
-    <value>Download failed. Please try again.</value>
+    <value>Download failed. Try again.</value>
   </data>
   <data name="Artwork_DownloadingAllPages" xml:space="preserve">
     <value>Downloading all pages...</value>
@@ -5068,7 +5068,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Add at least one artist to the list.</value>
   </data>
   <data name="Batch_CreateANewScheduleAddArtists" xml:space="preserve">
-    <value>Create a new schedule — add artists and configure settings, then click Save.</value>
+    <value>New schedule: add artists, choose settings, then click Save.</value>
   </data>
   <data name="Batch_PickADateAndTimeFor" xml:space="preserve">
     <value>Pick a date and time for the one-time run.</value>
@@ -5119,10 +5119,10 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Bookmarked this collection.</value>
   </data>
   <data name="Collections_CouldNotLoadThatCollectionIt" xml:space="preserve">
-    <value>Could not load that collection — it may be private, deleted, or the ID is wrong.</value>
+    <value>Couldn't load that collection. It may be private or deleted, or the ID may be wrong.</value>
   </data>
   <data name="Collections_CouldnTLoadCollectionsYouCan" xml:space="preserve">
-    <value>Couldn't load collections — you can still paste a specific collection URL/ID above.</value>
+    <value>Couldn't load collections. You can still paste a collection URL or ID above.</value>
   </data>
   <data name="Collections_DeleteComment" xml:space="preserve">
     <value>Delete Comment</value>
@@ -5191,7 +5191,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Loading recommended works…</value>
   </data>
   <data name="Discover_NoArtistIDsQueuedClickIndividual" xml:space="preserve">
-    <value>No artist IDs queued — click individual artist IDs first.</value>
+    <value>No artist IDs queued. Click an artist ID to queue it.</value>
   </data>
   <data name="Discover_NoArtworksAvailableToDownload" xml:space="preserve">
     <value>No artworks available to download.</value>
@@ -5200,7 +5200,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>No artworks found for this artist.</value>
   </data>
   <data name="Discover_NoMoreNewWorksRightNow" xml:space="preserve">
-    <value>No more new works right now — try refreshing.</value>
+    <value>No more new works for now. Refresh to check again.</value>
   </data>
   <data name="Discover_NoRecommendedUsersFound" xml:space="preserve">
     <value>No recommended users found.</value>
@@ -5245,10 +5245,10 @@ https://www.pixiv.net/en/artworks/12345678
     <value>No saved presets found. Create one first!</value>
   </data>
   <data name="DlArtist_PleaseAddAtLeastOneArtist" xml:space="preserve">
-    <value>Please add at least one artist to download.</value>
+    <value>Add at least one artist to download.</value>
   </data>
   <data name="DlArtist_PleaseAddAtLeastOneArtist_2" xml:space="preserve">
-    <value>Please add at least one artist before saving a preset.</value>
+    <value>Add at least one artist before saving a preset.</value>
   </data>
   <data name="DlBookmarks_NoBookmarkedArtistsFound" xml:space="preserve">
     <value>No bookmarked artists found.</value>
@@ -5263,10 +5263,10 @@ https://www.pixiv.net/en/artworks/12345678
     <value>No local favorites found.</value>
   </data>
   <data name="DlBookmarks_NotLoggedInPleaseSignIn" xml:space="preserve">
-    <value>Not logged in. Please sign in first.</value>
+    <value>You're signed out. Sign in first.</value>
   </data>
   <data name="DlBookmarks_PleaseSelectAFolderToDownload" xml:space="preserve">
-    <value>Please select a folder to download from.</value>
+    <value>Choose a folder to download from.</value>
   </data>
   <data name="DlBookmarks_StartingBookmarkDownload" xml:space="preserve">
     <value>Starting bookmark download...</value>
@@ -5284,16 +5284,16 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Pasted from clipboard</value>
   </data>
   <data name="DlId_PleaseEnterAtLeastOneImage" xml:space="preserve">
-    <value>Please enter at least one image ID or URL.</value>
+    <value>Enter at least one image ID or URL.</value>
   </data>
   <data name="DlId_PresetSaved" xml:space="preserve">
     <value>Preset Saved</value>
   </data>
   <data name="DlList_NoItemsToDownloadPleaseSelect" xml:space="preserve">
-    <value>No items to download. Please select a list file first.</value>
+    <value>Nothing to download. Choose a list file first.</value>
   </data>
   <data name="DlList_PleaseSelectAValidFile" xml:space="preserve">
-    <value>Please select a valid file.</value>
+    <value>Choose a valid file.</value>
   </data>
   <data name="DlList_SelectListFile" xml:space="preserve">
     <value>Select List File</value>
@@ -5347,7 +5347,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Loading recent works from followed artists…</value>
   </data>
   <data name="Gallery_NoArtistIDsQueuedClickIndividual" xml:space="preserve">
-    <value>No artist IDs queued — click individual artist IDs first to add them.</value>
+    <value>No artist IDs queued. Click an artist ID to queue it.</value>
   </data>
   <data name="Gallery_NoArtworksLoaded" xml:space="preserve">
     <value>No artworks loaded.</value>
@@ -5410,7 +5410,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Hoshi is off</value>
   </data>
   <data name="Hoshi_HoshiIsnTReadyYetEnable" xml:space="preserve">
-    <value>⚠ Hoshi isn't ready yet — enable it in Settings first.</value>
+    <value>⚠ Hoshi isn't ready. Turn it on in Settings first.</value>
   </data>
   <data name="Hoshi_HoshiReady" xml:space="preserve">
     <value>Hoshi 星 ready</value>
@@ -5428,7 +5428,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>New chat</value>
   </data>
   <data name="Hoshi_NoImageAttachedYetWaitFor" xml:space="preserve">
-    <value>⚠ No image attached yet — wait for the artwork to finish loading, or drag an image into the chat.</value>
+    <value>⚠ No image attached. Wait for the artwork to load, or drag an image into the chat.</value>
   </data>
   <data name="Hoshi_RunningAnimeTagger" xml:space="preserve">
     <value>Running anime tagger…</value>
@@ -5458,7 +5458,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Refreshing downloads...</value>
   </data>
   <data name="Main_CannotInstallUpdateInfoLostPlease" xml:space="preserve">
-    <value>Cannot install: update info lost. Please restart the app and try again.</value>
+    <value>Can't install: Pikura lost the update details. Restart Pikura and try again.</value>
   </data>
   <data name="Main_StartingDownload" xml:space="preserve">
     <value>Starting download...</value>
@@ -5572,7 +5572,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Hoshi 星</value>
   </data>
   <data name="Pikura_ImageURLCopiedPasteIntoA" xml:space="preserve">
-    <value>Image URL copied — paste into a download manager (browser will 403; Pixiv CDN requires Referer header).</value>
+    <value>Image URL copied. Paste it into a download manager; browsers get a 403 because pixiv's CDN requires a Referer header.</value>
   </data>
   <data name="Pikura_LikedOnPixiv" xml:space="preserve">
     <value>Liked on Pixiv</value>
@@ -5617,13 +5617,13 @@ https://www.pixiv.net/en/artworks/12345678
     <value>No artworks found for this search.</value>
   </data>
   <data name="Pikura_NoCommentsYetBeTheFirst" xml:space="preserve">
-    <value>No comments yet — be the first!</value>
+    <value>No comments yet. Write the first one.</value>
   </data>
   <data name="Pikura_NoPagesSelected" xml:space="preserve">
     <value>No pages selected.</value>
   </data>
   <data name="Pikura_NoPostsToDownloadPleaseSearch" xml:space="preserve">
-    <value>No posts to download. Please search first.</value>
+    <value>No posts to download. Search first.</value>
   </data>
   <data name="Pikura_NoRepliesFound" xml:space="preserve">
     <value>No replies found</value>
@@ -5632,7 +5632,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>No Results</value>
   </data>
   <data name="Pikura_NoSearchResultsToDownloadPlease" xml:space="preserve">
-    <value>No search results to download. Please search first.</value>
+    <value>No search results to download. Search first.</value>
   </data>
   <data name="Pikura_NoStickersCouldBeLoaded" xml:space="preserve">
     <value>No stickers could be loaded.</value>
@@ -5641,13 +5641,13 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Open image</value>
   </data>
   <data name="Pikura_PleaseEnterACreatorID" xml:space="preserve">
-    <value>Please enter a creator ID.</value>
+    <value>Enter a creator ID.</value>
   </data>
   <data name="Pikura_PleaseEnterAPostID" xml:space="preserve">
-    <value>Please enter a post ID.</value>
+    <value>Enter a post ID.</value>
   </data>
   <data name="Pikura_PleaseEnterASearchKeyword" xml:space="preserve">
-    <value>Please enter a search keyword.</value>
+    <value>Enter a search keyword.</value>
   </data>
   <data name="Pikura_PreviewError" xml:space="preserve">
     <value>Preview Error</value>
@@ -5677,7 +5677,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>)} selected</value>
   </data>
   <data name="Pikura_SessionDetectedButUserIDMissing" xml:space="preserve">
-    <value>Session detected but user ID missing — try again.</value>
+    <value>Pikura found a session but no user ID. Try again.</value>
   </data>
   <data name="Pikura_SetFolder" xml:space="preserve">
     <value>Set Folder</value>
@@ -5722,16 +5722,16 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Failed to load rankings</value>
   </data>
   <data name="Rankings_FailedToLoadRankingsPleaseTry" xml:space="preserve">
-    <value>Failed to load rankings. Please try again.</value>
+    <value>Couldn't load rankings. Try again.</value>
   </data>
   <data name="Rankings_NoArtworksSelected" xml:space="preserve">
     <value>No artworks selected.</value>
   </data>
   <data name="Rankings_NoResultsCheckYourSessionOr" xml:space="preserve">
-    <value>No results — check your session or try a different mode.</value>
+    <value>No results. Check that you're signed in, or pick a different mode.</value>
   </data>
   <data name="Rankings_NovelsCanTBeDownloadedFrom" xml:space="preserve">
-    <value>Novels can't be downloaded from Rankings — open them on pixiv.net instead.</value>
+    <value>Novels download from Download novels ▾. This button saves artworks.</value>
   </data>
   <data name="Rankings_RankingsLoadedSuccessfully" xml:space="preserve">
     <value>Rankings loaded successfully</value>
@@ -5929,7 +5929,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>{0} artist(s) started downloading</value>
   </data>
   <data name="DlArtist_ArtistsQueuedSlot" xml:space="preserve">
-    <value>{0} artist(s) queued — will start when a slot is free</value>
+    <value>{0} artist(s) queued. They start when a slot is free.</value>
   </data>
   <data name="History_DownloadsCount" xml:space="preserve">
     <value>{0} downloads</value>
@@ -5938,7 +5938,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>{0} jobs</value>
   </data>
   <data name="Jobs_JobItemCount" xml:space="preserve">
-    <value>{0} — {1} items</value>
+    <value>{0} · {1} items</value>
   </data>
   <data name="Jobs_DownloadedSoFar" xml:space="preserve">
     <value>{0}
@@ -5957,16 +5957,16 @@ Resuming from {1}/{2} artworks</value>
 {1} artworks downloaded</value>
   </data>
   <data name="Changelog_ReleaseCount" xml:space="preserve">
-    <value>{0} releases — newest first</value>
+    <value>{0} releases, newest first</value>
   </data>
   <data name="Preset_ArtworkListItem" xml:space="preserve">
     <value>{0}. {1}  ({2} pages)</value>
   </data>
   <data name="Jobs_WaitRateLimited" xml:space="preserve">
-    <value>Rate limited by pixiv — retrying in {0}</value>
+    <value>pixiv is limiting requests. Retrying in {0}</value>
   </data>
   <data name="Jobs_WaitRetry" xml:space="preserve">
-    <value>Attempt {1}/{2} failed ({3}) — retrying in {0}</value>
+    <value>Attempt {1}/{2} failed ({3}). Retrying in {0}</value>
   </data>
   <data name="Jobs_RetryNow" xml:space="preserve">
     <value>Retry now</value>
@@ -6062,7 +6062,7 @@ Resuming from {1}/{2} artworks</value>
     <value>Tagging</value>
   </data>
   <data name="Library_WorkProgress" xml:space="preserve">
-    <value>{0}: {1}/{2} — {3}</value>
+    <value>{0}: {1}/{2} · {3}</value>
   </data>
   <data name="Library_FindDuplicates" xml:space="preserve">
     <value>Find duplicates</value>
@@ -6136,7 +6136,7 @@ Resuming from {1}/{2} artworks</value>
   <data name="Settings_RestoreViewerTabsHint" xml:space="preserve">
     <value>When off, the viewer starts empty; your tabs are still saved so turning this back on restores them.</value>
   </data>
-  <data name="Library_Refingerprinting" xml:space="preserve"><value>{0} files still being re-fingerprinted — duplicate results are partial</value></data>
+  <data name="Library_Refingerprinting" xml:space="preserve"><value>Re-fingerprinting {0} files. Duplicate results are partial until it finishes.</value></data>
   <data name="Hoshi_JustNow" xml:space="preserve"><value>just now</value></data>
   <data name="Hoshi_MinutesAgo" xml:space="preserve"><value>{0}m ago</value></data>
   <data name="Hoshi_HoursAgo" xml:space="preserve"><value>{0}h ago</value></data>
@@ -6161,9 +6161,9 @@ Resuming from {1}/{2} artworks</value>
   <data name="Hoshi_RecommendedModels" xml:space="preserve"><value>Recommended models</value></data>
   <data name="Hoshi_DownloadAndUse" xml:space="preserve"><value>Download &amp; use</value></data>
   <data name="Hoshi_UseModel" xml:space="preserve"><value>Use</value></data>
-  <data name="Hoshi_RecoQwen4b" xml:space="preserve"><value>Recommended — fast, no thinking step (3.3 GB)</value></data>
+  <data name="Hoshi_RecoQwen4b" xml:space="preserve"><value>Recommended: fast, no thinking step (3.3 GB)</value></data>
   <data name="Hoshi_RecoQwen8b" xml:space="preserve"><value>Higher quality, still no thinking step (6.2 GB)</value></data>
-  <data name="Hoshi_RecoQwen2b" xml:space="preserve"><value>Low-end PCs — smallest, no thinking step (1.9 GB)</value></data>
+  <data name="Hoshi_RecoQwen2b" xml:space="preserve"><value>Low-end PCs: smallest, no thinking step (1.9 GB)</value></data>
   <data name="Pixivision_AllDates" xml:space="preserve">
     <value>All dates</value>
   </data>
@@ -6186,13 +6186,13 @@ Resuming from {1}/{2} artworks</value>
     <value>If you liked {0}, you will also love…</value>
   </data>
   <data name="Pixivision_CouldNotLoad" xml:space="preserve">
-    <value>Couldn't load pixivision articles — check your connection.</value>
+    <value>Couldn't load pixivision articles. Check your connection.</value>
   </data>
   <data name="Pixivision_ArticlesLoaded" xml:space="preserve">
     <value>{0} article(s) loaded</value>
   </data>
   <data name="Pixivision_ArticlesPage" xml:space="preserve">
-    <value>{0} article(s) — page {1}</value>
+    <value>{0} article(s) · page {1}</value>
   </data>
   <data name="Pixivision_LoadFailed" xml:space="preserve">
     <value>Failed to load pixivision: {0}</value>
@@ -6288,16 +6288,16 @@ Resuming from {1}/{2} artworks</value>
     <value>{0} followed artists (refreshed)</value>
   </data>
   <data name="Gallery_ArtistShown" xml:space="preserve">
-    <value>{0} — {1} shown ({2} loaded / {3} total)</value>
+    <value>{0} · {1} shown ({2} loaded of {3})</value>
   </data>
   <data name="Gallery_ArtistWorks" xml:space="preserve">
-    <value>{0} — {1} / {2} works</value>
+    <value>{0} · {1} / {2} works</value>
   </data>
   <data name="Gallery_LoadingArtist" xml:space="preserve">
     <value>Loading {0}…</value>
   </data>
   <data name="Gallery_ArtistNoArtworks" xml:space="preserve">
-    <value>{0} — no artworks</value>
+    <value>{0} · no artworks</value>
   </data>
   <data name="Gallery_RecentWorksLoaded" xml:space="preserve">
     <value>{0} recent works loaded</value>
@@ -6470,12 +6470,12 @@ Resuming from {1}/{2} artworks</value>
   <data name="Library_GoToArtist" xml:space="preserve"><value>Go to artist</value></data>
   <data name="Library_FindOriginal" xml:space="preserve"><value>Find original (reverse search)</value></data>
   <data name="Library_SearchInBrowser" xml:space="preserve"><value>Search in browser</value></data>
-  <data name="Library_MatchFound" xml:space="preserve"><value>Match found: pixiv #{0} ({1}% similar) — opened here, full results in your browser</value></data>
+  <data name="Library_MatchFound" xml:space="preserve"><value>Match found: pixiv #{0} ({1}% similar). It's open here, and the full results are in your browser.</value></data>
   <data name="Library_NoMatchSaucenao" xml:space="preserve"><value>No match found (SauceNAO)</value></data>
   <data name="Library_ReverseSearchFailed" xml:space="preserve"><value>Reverse search failed: {0}</value></data>
   <data name="Library_ReverseSearchUnavailable" xml:space="preserve"><value>Reverse search unavailable</value></data>
   <data name="Library_Searching" xml:space="preserve"><value>Searching…</value></data>
-  <data name="Library_ImageCopiedPaste" xml:space="preserve"><value>Image path copied — paste it on the page</value></data>
+  <data name="Library_ImageCopiedPaste" xml:space="preserve"><value>Image path copied. Paste it on the page.</value></data>
   <data name="Settings_WinState_Normal" xml:space="preserve">
     <value>Normal</value>
   </data>
@@ -6510,10 +6510,10 @@ Resuming from {1}/{2} artworks</value>
     <value>SauceNAO API key</value>
   </data>
   <data name="Library_NoSauceKey" xml:space="preserve">
-    <value>Image copied — paste it (Ctrl+V) on SauceNAO. Add a free SauceNAO API key in Settings → Advanced to search inside Pikura.</value>
+    <value>Image copied. Paste it (Ctrl+V) on SauceNAO. To search inside Pikura, add a free SauceNAO API key in Settings › Advanced.</value>
   </data>
   <data name="Library_SauceKeyRejected" xml:space="preserve">
-    <value>SauceNAO refused the API key (in-app search needs a premium SauceNAO plan). Image copied — paste it (Ctrl+V) on the page.</value>
+    <value>SauceNAO refused the API key; in-app search needs a premium SauceNAO plan. Image copied. Paste it (Ctrl+V) on the page.</value>
   </data>
   <data name="Library_SourceDownloaded" xml:space="preserve"><value>Downloaded {0}</value></data>
   <data name="Library_SourcePixiv" xml:space="preserve"><value>pixiv</value></data>
@@ -6546,9 +6546,9 @@ Open a browser to sign in to the Wi-Fi, or try again on another network.</value>
   <data name="Misc_Status_Nohidden" xml:space="preserve"><value>No {(hidden ? </value></data>
   <data name="Bookmarks_Status_LocalFavs" xml:space="preserve"><value>{0} local favorites</value></data>
   <data name="Bookmarks_Status_Collections" xml:space="preserve"><value>{0} bookmarked collections</value></data>
-  <data name="Bookmarks_Status_Queued" xml:space="preserve"><value>Queued {0} artworks — check History for progress.</value></data>
+  <data name="Bookmarks_Status_Queued" xml:space="preserve"><value>Queued {0} artworks. Follow the progress in History.</value></data>
   <data name="Collections_Status_LoadFeaturedFailed" xml:space="preserve"><value>Couldn't load featured collections: {0}</value></data>
-  <data name="Collections_Status_PageRateLimited" xml:space="preserve"><value>Couldn't load page {0} — Pixiv may be rate-limiting requests. Try again in a moment.</value></data>
+  <data name="Collections_Status_PageRateLimited" xml:space="preserve"><value>Couldn't load page {0}. pixiv may be limiting requests. Try again in a moment.</value></data>
   <data name="Collections_Status_PageFailed" xml:space="preserve"><value>Couldn't load page {0}: {1}</value></data>
   <data name="Collections_Status_MoreFailed" xml:space="preserve"><value>Couldn't load more collections: {0}</value></data>
   <data name="Collections_Status_LoadingCollage" xml:space="preserve"><value>Loading {0} collection(s) for collage…</value></data>
@@ -6573,12 +6573,12 @@ Open a browser to sign in to the Wi-Fi, or try again on another network.</value>
   <data name="Discover_Status_RecommendedUsers" xml:space="preserve"><value>{0} recommended users</value></data>
   <data name="Discover_Status_QueuedPreset" xml:space="preserve"><value>Queued {0} artworks for download with preset: {1}</value></data>
   <data name="DlBookmarks_Status_Queueing" xml:space="preserve"><value>Queueing {0} bookmarked artworks…</value></data>
-  <data name="DlBookmarks_Status_Queued" xml:space="preserve"><value>Job queued — {0} artworks</value></data>
+  <data name="DlBookmarks_Status_Queued" xml:space="preserve"><value>Job queued: {0} artworks</value></data>
   <data name="DlBookmarks_Status_CollectingArtists" xml:space="preserve"><value>Collecting bookmarked artists… {0}/{1}</value></data>
-  <data name="DlBookmarks_Status_QueuedArtists" xml:space="preserve"><value>Job queued — {0} artists</value></data>
+  <data name="DlBookmarks_Status_QueuedArtists" xml:space="preserve"><value>Job queued: {0} artists</value></data>
   <data name="DlBookmarks_Status_Collecting" xml:space="preserve"><value>Collecting bookmarks… {0}/{1}</value></data>
-  <data name="DlBookmarks_Status_QueuedFav" xml:space="preserve"><value>Job queued — {0} artworks from '{1}'</value></data>
-  <data name="DlBookmarks_Status_QueuedFavorites" xml:space="preserve"><value>Job queued — {0} favorites</value></data>
+  <data name="DlBookmarks_Status_QueuedFav" xml:space="preserve"><value>Job queued: {0} artworks from '{1}'</value></data>
+  <data name="DlBookmarks_Status_QueuedFavorites" xml:space="preserve"><value>Job queued: {0} favorites</value></data>
   <data name="Hoshi_BusyOtherChat" xml:space="preserve"><value>Hoshi is answering in another chat…</value></data>
   <data name="DlArtist_Status_AddedArtists" xml:space="preserve"><value>Added {0} artists to download list</value></data>
   <data name="DlArtist_Status_AddedSkipped" xml:space="preserve"><value>Added {0} artists, skipped {1} duplicates</value></data>
@@ -6615,7 +6615,7 @@ Open a browser to sign in to the Wi-Fi, or try again on another network.</value>
   <data name="Gallery_Status_LoadingMeta" xml:space="preserve"><value>Loading {0} metadata… {1}/{2}</value></data>
   <data name="Gallery_Status_NoArtworks" xml:space="preserve"><value>Could not load any artworks for {0}.</value></data>
   <data name="Gallery_Status_DlFrom" xml:space="preserve"><value>Downloading {0} artworks from {1}…</value></data>
-  <data name="Gallery_Status_DlProgress" xml:space="preserve"><value>Downloading {0} p{1}/{2} ({3}%) — {4}/{5}</value></data>
+  <data name="Gallery_Status_DlProgress" xml:space="preserve"><value>Downloading {0} p{1}/{2} ({3}%) · {4}/{5}</value></data>
   <data name="Gallery_Status_FetchMeta" xml:space="preserve"><value>Fetching metadata for {0} artworks…</value></data>
   <data name="Search_Status_LoadMoreFailed" xml:space="preserve"><value>Load more failed: {0}</value></data>
   <data name="Update_Status_Ready" xml:space="preserve"><value>v{0} ready to install</value></data>
@@ -6632,7 +6632,7 @@ Open a browser to sign in to the Wi-Fi, or try again on another network.</value>
   <data name="Schedules_Status_Added" xml:space="preserve"><value>Schedule '{0}' added ({1} artists).</value></data>
   <data name="Schedules_Status_Completed" xml:space="preserve"><value>'{0}' completed.</value></data>
   <data name="Schedules_Status_RunFailed" xml:space="preserve"><value>Run failed: {0}</value></data>
-  <data name="Schedules_Status_Editing" xml:space="preserve"><value>Editing '{0}' — make changes then click Save.</value></data>
+  <data name="Schedules_Status_Editing" xml:space="preserve"><value>Editing '{0}'. Make your changes, then click Save.</value></data>
   <data name="Schedules_Status_Removed" xml:space="preserve"><value>Removed '{0}'.</value></data>
   <data name="Settings_Status_CheckFailed" xml:space="preserve"><value>Check failed: {0}</value></data>
   <data name="Update_Status_DlUpdater" xml:space="preserve"><value>Downloading new updater... {0}%</value></data>
@@ -6650,7 +6650,7 @@ Open a browser to sign in to the Wi-Fi, or try again on another network.</value>
   <data name="Hoshi_StartArtworkChat" xml:space="preserve"><value>Start chat about this artwork</value></data>
   <data name="Hoshi_Stop" xml:space="preserve"><value>Stop</value></data>
   <data name="Hoshi_Stopped" xml:space="preserve"><value>Stopped.</value></data>
-  <data name="Hoshi_ThinkingModelWarning" xml:space="preserve"><value>This is a 'thinking' model — it reasons silently before answering and can be very slow without a GPU. Pick an -instruct model for faster answers.</value></data>
+  <data name="Hoshi_ThinkingModelWarning" xml:space="preserve"><value>This is a 'thinking' model. It reasons before answering, which takes a long time without a GPU. Pick an -instruct model for faster answers.</value></data>
   <data name="Hoshi_Filter_All" xml:space="preserve"><value>All</value></data>
   <data name="Hoshi_Filter_Pinned" xml:space="preserve"><value>Pinned</value></data>
   <data name="Hoshi_Filter_Archived" xml:space="preserve"><value>Archived</value></data>
@@ -6781,10 +6781,10 @@ Open a browser to sign in to the Wi-Fi, or try again on another network.</value>
     <value>Find artists with a similar style to this image</value>
   </data>
   <data name="Hoshi_Note_OpenArtworkSimilarArtists" xml:space="preserve">
-    <value>⚠ Open an artwork first — I need a starting point to find similar artists.</value>
+    <value>⚠ Open an artwork first. I need a starting point to find similar artists.</value>
   </data>
   <data name="Hoshi_Note_OpenArtworkSimilarArtworks" xml:space="preserve">
-    <value>⚠ Open an artwork first — I need a starting point to find similar artworks.</value>
+    <value>⚠ Open an artwork first. I need a starting point to find similar artworks.</value>
   </data>
   <data name="Hoshi_Note_FindingArtists" xml:space="preserve">
     <value>Finding artists with similar work…</value>
@@ -6808,7 +6808,7 @@ Open a browser to sign in to the Wi-Fi, or try again on another network.</value>
     <value>✗ Anime tagger failed: {0}</value>
   </data>
   <data name="Hoshi_Note_OpenArtworkPages" xml:space="preserve">
-    <value>⚠ Open an artwork first — I need to know which submission's pages to describe.</value>
+    <value>⚠ Open an artwork first. I need to know which work's pages to describe.</value>
   </data>
   <data name="Hoshi_Note_PagesLoadFailed" xml:space="preserve">
     <value>⚠ Could not load this submission's pages.</value>
@@ -6833,7 +6833,7 @@ Saved to: {3}</value>
     <value>✗ Download failed for {0}: {1}</value>
   </data>
   <data name="Hoshi_Note_NoImageToDownload" xml:space="preserve">
-    <value>⚠ No image available to download. Please fetch an image first using commands like 'show image by ID', 'random artwork', or 'random artist [name]'.</value>
+    <value>⚠ I have no image to download. Fetch one first with a command like 'show image by ID', 'random artwork' or 'random artist [name]'.</value>
   </data>
   <data name="Hoshi_Note_FetchingById" xml:space="preserve">
     <value>Fetching image by ID: {0}…</value>
@@ -6864,13 +6864,13 @@ Saved to: {3}</value>
 🔗 pixiv.net/users/{1}</value>
   </data>
   <data name="Hoshi_Note_NoArtistContext" xml:space="preserve">
-    <value>⚠ I don't have an artist in context yet — ask about an artwork's artist first, or open one in the viewer.</value>
+    <value>⚠ I don't have an artist yet. Ask about an artwork's artist first, or open one in the viewer.</value>
   </data>
   <data name="Hoshi_Note_NoArtworkToLink" xml:space="preserve">
     <value>⚠ No artwork loaded to link to.</value>
   </data>
   <data name="Hoshi_Note_ArtistUnknown" xml:space="preserve">
-    <value>⚠ I don't know which artist you mean yet — ask "who is the artist" first, or open an artwork.</value>
+    <value>⚠ I don't know which artist you mean. Ask "who is the artist" first, or open an artwork.</value>
   </data>
   <data name="Hoshi_Note_FetchingMoreWorks" xml:space="preserve">
     <value>Fetching more works by this artist…</value>
@@ -6882,7 +6882,7 @@ Saved to: {3}</value>
     <value>✗ Failed to fetch artist's works: {0}</value>
   </data>
   <data name="Hoshi_Note_OpenArtworkSimilarAll" xml:space="preserve">
-    <value>⚠ Open an artwork first — I need a starting point to find similar works or artists.</value>
+    <value>⚠ Open an artwork first. I need a starting point to find similar works or artists.</value>
   </data>
   <data name="Hoshi_Note_FetchingRandom" xml:space="preserve">
     <value>Fetching a random artwork…</value>
@@ -6918,13 +6918,13 @@ Saved to: {3}</value>
     <value>✗ Could not fetch image from URL: {0}</value>
   </data>
   <data name="Hoshi_Note_NoArtworkSelected" xml:space="preserve">
-    <value>⚠ No artwork selected — open an artwork in the viewer first.</value>
+    <value>⚠ No artwork selected. Open an artwork in the viewer first.</value>
   </data>
   <data name="Hoshi_Note_NoArtworkInSession" xml:space="preserve">
     <value>⚠ No Pixiv artwork is associated with this session.</value>
   </data>
   <data name="Hoshi_Note_ClipboardUnavailable" xml:space="preserve">
-    <value>Clipboard paste isn’t available yet — use 📂 Open, drag-and-drop, or 🌐 URL to attach an image.</value>
+    <value>Pasting from the clipboard isn’t available yet. Use 📂 Open, drag and drop, or 🌐 URL to attach an image.</value>
   </data>
   <data name="Hoshi_File" xml:space="preserve">
     <value>file</value>
@@ -6981,7 +6981,7 @@ Saved to: {3}</value>
     <value>Quick Setup</value>
   </data>
   <data name="Setup_Welcome" xml:space="preserve">
-    <value>Welcome to Pikura! Let's set up the essentials — it only takes a minute.</value>
+    <value>Welcome to Pikura! Let's set up the essentials. It takes about a minute.</value>
   </data>
   <data name="Setup_Language" xml:space="preserve">
     <value>Language</value>
@@ -7014,7 +7014,7 @@ Saved to: {3}</value>
     <value>Hoshi AI</value>
   </data>
   <data name="Setup_HoshiOptional" xml:space="preserve">
-    <value>Optional — you can set this up later in Settings.</value>
+    <value>Optional. You can set this up later in Settings.</value>
   </data>
   <data name="Setup_OllamaDetected" xml:space="preserve">
     <value>Ollama detected</value>
@@ -7260,7 +7260,7 @@ Saved to: {3}</value>
     <value>Search: “{0}”</value>
   </data>
   <data name="Pixivision_NoCategoryOnPage" xml:space="preserve">
-    <value>No {0} articles on this page — try the next page.</value>
+    <value>No {0} articles on this page. Try the next page.</value>
   </data>
   <data name="Pixivision_NoCategoryResults" xml:space="preserve">
     <value>No {0} articles in these results.</value>
@@ -7362,7 +7362,7 @@ Saved to: {3}</value>
     <value>Renamed {0} file(s); {1} couldn't be renamed ({2}).</value>
   </data>
   <data name="Library_RenameUndone" xml:space="preserve">
-    <value>Rename undone — {0} file(s) moved back.</value>
+    <value>Rename undone. Moved {0} file(s) back.</value>
   </data>
   <data name="Library_RenameTitle" xml:space="preserve">
     <value>Rename files</value>
@@ -7389,7 +7389,7 @@ Saved to: {3}</value>
     <value>Rename</value>
   </data>
   <data name="Library_RenameSkippedMissing" xml:space="preserve">
-    <value>Skipped — no {0}</value>
+    <value>Skipped: no {0}</value>
   </data>
   <data name="Library_RenameUnchanged" xml:space="preserve">
     <value>Already named this way</value>
@@ -7401,11 +7401,11 @@ Saved to: {3}</value>
     <value>{0} will be renamed · {1} skipped · {2} unchanged</value>
   </data>
   <data name="Library_RenameSkippedOutside" xml:space="preserve">
-    <value>Skipped — the folder template points outside the library folder</value>
+    <value>Skipped: the folder template points outside the library folder</value>
   </data>
   <data name="Viewer_StripThisSubmission" xml:space="preserve"><value>This submission</value></data>
   <data name="Viewer_StripEverything" xml:space="preserve"><value>Everything (incl. collages)</value></data>
-  <data name="Viewer_StripArtistAll" xml:space="preserve"><value>{0} — all in gallery</value></data>
+  <data name="Viewer_StripArtistAll" xml:space="preserve"><value>{0} · all in gallery</value></data>
   <data name="Viewer_StripHint" xml:space="preserve"><value>click to view, right-click to open in a new tab</value></data>
   <data name="Viewer_StripLoadAll" xml:space="preserve"><value>Load all</value></data>
   <data name="Viewer_StripLoadAllCount" xml:space="preserve"><value>Load all {0}</value></data>
@@ -8125,7 +8125,7 @@ Saved to: {3}</value>
     <value>Today</value>
   </data>
   <data name="Analytics_TodaySub" xml:space="preserve">
-    <value>{0} artworks viewed · {1} images downloaded · {2} articles read · {3} novels read</value>
+    <value>{0} artworks viewed ({4} manga, {5} Ugoira) · {1} images downloaded · {2} articles read · {3} novels read</value>
   </data>
   <data name="Analytics_Past7" xml:space="preserve">
     <value>Past 7 days</value>
@@ -8407,7 +8407,7 @@ Saved to: {3}</value>
     <value>{0} / {1} novels</value>
   </data>
   <data name="Jobs_WaitTranslatorLimited" xml:space="preserve">
-    <value>Translator is limiting requests — continuing in {0} (wait {1}/{2})</value>
+    <value>The translator is limiting requests. Continuing in {0} (wait {1}/{2})</value>
   </data>
   <data name="Settings_ColorMode" xml:space="preserve">
     <value>Color mode</value>
@@ -8429,5 +8429,193 @@ Saved to: {3}</value>
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>Settings &amp; data</value>
+  </data>
+  <data name="Setup_OverlayHint" xml:space="preserve">
+    <value>Add your own images, and set opacity and cycling, later in Settings › Appearance.</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Common_AlreadyAdded" xml:space="preserve">
+    <value>Already added</value>
+  </data>
+  <data name="A11y_FollowedArtists" xml:space="preserve">
+    <value>Artists you follow on pixiv</value>
+  </data>
+  <data name="A11y_RefreshFollowed" xml:space="preserve">
+    <value>Reload your followed artists from pixiv</value>
+  </data>
+  <data name="A11y_FollowedFeed" xml:space="preserve">
+    <value>Show new works from every artist you follow</value>
+  </data>
+  <data name="A11y_BatchArtistList" xml:space="preserve">
+    <value>Artists chosen for download</value>
+  </data>
+  <data name="A11y_BatchArtistInput" xml:space="preserve">
+    <value>pixiv artist IDs or profile URLs, separated by commas or new lines</value>
+  </data>
+  <data name="A11y_BatchAddArtists" xml:space="preserve">
+    <value>Add every valid artist ID entered above</value>
+  </data>
+  <data name="A11y_BatchProgress" xml:space="preserve">
+    <value>Download progress</value>
+  </data>
+  <data name="A11y_BatchPreview" xml:space="preserve">
+    <value>What will be downloaded</value>
+  </data>
+  <data name="A11y_BatchSaveConfig" xml:space="preserve">
+    <value>Save these settings to use again</value>
+  </data>
+  <data name="A11y_BatchLoadConfig" xml:space="preserve">
+    <value>Load saved settings</value>
+  </data>
+  <data name="A11y_BatchStart" xml:space="preserve">
+    <value>Start downloading from every chosen artist</value>
+  </data>
+  <data name="Common_Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Common_Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Pikura_ViewReplies" xml:space="preserve">
+    <value>▾ View replies</value>
+  </data>
+  <data name="Common_IdCopied" xml:space="preserve">
+    <value>ID {0} copied</value>
+  </data>
+  <data name="Search_AiHiddenBySettings" xml:space="preserve">
+    <value>Hidden by Settings › Content Filtering.</value>
+  </data>
+  <data name="Settings_Icons" xml:space="preserve">
+    <value>Icons</value>
+  </data>
+  <data name="Settings_IconsHint" xml:space="preserve">
+    <value>Standard uses the text colour. Coloured gives each icon its own colour; Tiles puts it on a coloured square.</value>
+  </data>
+  <data name="Settings_IconsStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Settings_IconsColored" xml:space="preserve">
+    <value>Coloured</value>
+  </data>
+  <data name="Settings_IconsTiles" xml:space="preserve">
+    <value>Coloured tiles</value>
+  </data>
+  <data name="Analytics_MangaRead" xml:space="preserve">
+    <value>Manga read</value>
+  </data>
+  <data name="Gallery_NoFollowedTitle" xml:space="preserve">
+    <value>No followed artists</value>
+  </data>
+  <data name="Gallery_NoFollowedBody" xml:space="preserve">
+    <value>Artists you follow on pixiv appear here. Find artists to follow in Search.</value>
+  </data>
+  <data name="Gallery_OpenSearch" xml:space="preserve">
+    <value>Open Search</value>
+  </data>
+  <data name="Gallery_ArtistsLoadFailed" xml:space="preserve">
+    <value>Couldn't load your followed artists.</value>
+  </data>
+  <data name="Gallery_ViewingNotFollowed" xml:space="preserve">
+    <value>Viewing {0} (not followed). {1} matches for "{2}"</value>
+  </data>
+  <data name="Viewer_RateLimited" xml:space="preserve">
+    <value>pixiv is limiting requests (HTTP 429). Wait a moment and click Retry, or turn on Safe Mode in Settings › Downloads.</value>
+  </data>
+  <data name="Viewer_LoadFailed" xml:space="preserve">
+    <value>Couldn't load this image.
+{0}</value>
+  </data>
+  <data name="Viewer_WorkUnavailable" xml:space="preserve">
+    <value>This work was deleted or made private.</value>
+  </data>
+  <data name="Viewer_CloseTab" xml:space="preserve">
+    <value>Close tab</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenArtist" xml:space="preserve">
+    <value>Open artist gallery</value>
+  </data>
+  <data name="Viewer_TagMenu_FilterGallery" xml:space="preserve">
+    <value>Filter Gallery by this tag</value>
+  </data>
+  <data name="Viewer_TagMenu_GlobalSearch" xml:space="preserve">
+    <value>Search this tag on pixiv</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenOnPixiv" xml:space="preserve">
+    <value>Open tag on pixiv.net</value>
+  </data>
+  <data name="Viewer_NoMoreWorks" xml:space="preserve">
+    <value>This is the last work.</value>
+  </data>
+  <data name="Viewer_FirstWorkNote" xml:space="preserve">
+    <value>This is the first work.</value>
+  </data>
+  <data name="Viewer_PageLoadFailed" xml:space="preserve">
+    <value>Couldn't load this page.</value>
+  </data>
+  <data name="Search_NoResultsFor" xml:space="preserve">
+    <value>No results for “{0}”. Try fewer or broader tags.</value>
+  </data>
+  <data name="Rankings_LoadFailed" xml:space="preserve">
+    <value>Couldn't load rankings: {0}</value>
+  </data>
+  <data name="Rankings_PreviousDayBtn" xml:space="preserve">
+    <value>Previous day</value>
+  </data>
+  <data name="Novel_Unavailable" xml:space="preserve">
+    <value>This novel was deleted or made private.</value>
+  </data>
+  <data name="Novel_NoComments" xml:space="preserve">
+    <value>No comments yet.</value>
+  </data>
+  <data name="Viewed_NoneOnDate" xml:space="preserve">
+    <value>No artworks viewed on {0}.</value>
+  </data>
+  <data name="Viewed_EmptyHistory" xml:space="preserve">
+    <value>No viewing history yet. Artworks you open show up here.</value>
+  </data>
+  <data name="Viewed_CountOfTotal" xml:space="preserve">
+    <value>{0} of {1:N0} viewed</value>
+  </data>
+  <data name="Viewed_CountOfTotalOnDate" xml:space="preserve">
+    <value>{0} of {1:N0} viewed on {2}</value>
+  </data>
+  <data name="Library_NoMatchesTitle" xml:space="preserve">
+    <value>No files match these filters</value>
+  </data>
+  <data name="Settings_FolderNotWritable" xml:space="preserve">
+    <value>Pikura can't save files in {0}. Pick another folder.</value>
+  </data>
+  <data name="Analytics_IncognitoNote" xml:space="preserve">
+    <value>Incognito views aren't counted.</value>
+  </data>
+  <data name="Settings_UpdateReady" xml:space="preserve">
+    <value>v{0} is downloaded. Click Install &amp; Restart in the banner at the top.</value>
+  </data>
+  <data name="Settings_UpdateDownloading" xml:space="preserve">
+    <value>Downloading v{0} ({1}%). Progress shows in the banner at the top.</value>
+  </data>
+  <data name="Settings_UpdateFound" xml:space="preserve">
+    <value>v{0} is available. See the banner at the top.</value>
+  </data>
+  <data name="Settings_UpToDate" xml:space="preserve">
+    <value>You're on the latest version.</value>
+  </data>
+  <data name="Settings_RemoveAllDataJobsWarning" xml:space="preserve">
+    <value>{0} download job(s) are running and will stop.</value>
+  </data>
+  <data name="Settings_SignInFailed" xml:space="preserve">
+    <value>Sign-in failed: {0}
+Click Sign in to try again.</value>
+  </data>
+  <data name="Settings_CloudflareFailed" xml:space="preserve">
+    <value>Couldn't get a Cloudflare clearance cookie. Some features, such as Collection thumbnails, may not load.</value>
+  </data>
+  <data name="Settings_CloudflareRefreshed" xml:space="preserve">
+    <value>Cloudflare session refreshed.</value>
+  </data>
+  <data name="Analytics_UgoiraViewed" xml:space="preserve">
+    <value>Ugoira viewed</value>
   </data>
 </root>

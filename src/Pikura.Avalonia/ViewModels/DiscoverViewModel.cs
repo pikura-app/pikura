@@ -102,7 +102,7 @@ public partial class DiscoverViewModel : ViewModelBase
             src = src.Where(a => a.Tags.Any(t => t.Contains(TagFilter, StringComparison.OrdinalIgnoreCase)));
         if (!ShowR18)
             src = src.Where(a => !a.Artwork.IsR18);
-        src = src.Where(a => !_settingsService.Current.IsArtworkHidden("Discover", a.UserId, a.UserName, a.Title, a.Tags));
+        src = src.Where(a => !_settingsService.Current.IsArtworkHidden("Discover", a.UserId, a.UserName, a.Title, a.Tags, a.IsAi));
         FilteredWorks.Clear();
         foreach (var a in src) FilteredWorks.Add(a);
 
@@ -110,7 +110,7 @@ public partial class DiscoverViewModel : ViewModelBase
         var artistSrc = ArtistWorks.AsEnumerable();
         if (!ShowR18)
             artistSrc = artistSrc.Where(a => !a.Artwork.IsR18);
-        artistSrc = artistSrc.Where(a => !_settingsService.Current.IsArtworkHidden("Discover", a.UserId, a.UserName, a.Title, a.Tags));
+        artistSrc = artistSrc.Where(a => !_settingsService.Current.IsArtworkHidden("Discover", a.UserId, a.UserName, a.Title, a.Tags, a.IsAi));
         FilteredArtistWorks.Clear();
         foreach (var a in artistSrc) FilteredArtistWorks.Add(a);
         OnPropertyChanged(nameof(HasArtistWorks));
@@ -210,6 +210,7 @@ public partial class DiscoverViewModel : ViewModelBase
     [ObservableProperty] private bool _showInfo = true;
     [ObservableProperty] private bool _showBadges = true;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _showR18 = true;
     [ObservableProperty] private double _browsePanelWidth = 390;
 
@@ -420,6 +421,7 @@ ShowPreview = true;
 
     public DiscoverViewModel(PixivClient pixivClient, PixivImageLoader imageLoader, SettingsService settingsService, GalleryViewModel galleryVm)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
         _settingsService = settingsService;

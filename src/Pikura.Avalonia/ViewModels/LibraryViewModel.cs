@@ -194,6 +194,7 @@ public partial class LibraryViewModel : ViewModelBase
     public bool HasTabs => GalleryVm.HasTabs;
     private readonly Pikura.Core.Services.ImageLookupService? _imageLookup;
     [ObservableProperty] private bool _showPreview;
+    private readonly IDisposable _sidePanelSync;
     [ObservableProperty] private bool _isViewerExpanded;
     [ObservableProperty] private double _browsePanelWidth;
     partial void OnBrowsePanelWidthChanged(double value)
@@ -307,6 +308,7 @@ public partial class LibraryViewModel : ViewModelBase
         LibraryAutoTagService autoTag, ILogger<LibraryViewModel>? logger = null)
         : base(logger ?? NullLogger<LibraryViewModel>.Instance)
     {
+        _sidePanelSync = Pikura.Avalonia.Services.SidePanelSync.Attach(this, () => ShowPreview, v => ShowPreview = v);
         _library = library; _settings = settings; _dialog = dialog;
         GalleryVm = galleryVm;
         _imageLookup = imageLookup;

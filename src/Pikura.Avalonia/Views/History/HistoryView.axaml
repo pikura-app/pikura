@@ -1,4 +1,5 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
@@ -90,7 +91,7 @@
                 Margin="0,32,0,0">
             <Grid ColumnDefinitions="*,Auto">
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <PathIcon Data="{StaticResource QueueIcon}" Width="24" Height="24" VerticalAlignment="Center"/>
+                    <ctl:AppIcon Icon="Queue" Size="24" VerticalAlignment="Center"/>
                     <StackPanel Orientation="Vertical" Spacing="2" VerticalAlignment="Center">
                         <TextBlock Text="{loc:Tr Nav_Jobs}" FontWeight="SemiBold" FontSize="18"/>
                         <TextBlock Text="{loc:Tr History_ActiveAndCompletedDownloads}"
@@ -101,7 +102,7 @@
                     <Button Command="{Binding RefreshCommand}"
                              Padding="10,6" FontSize="12">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Common_Refresh}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -109,7 +110,7 @@
                             IsVisible="{Binding FailedJobs.Count}"
                              Padding="10,6" FontSize="12" Classes="accent">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                            <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr History_RetryAllFailed}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -124,7 +125,7 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Data="{StaticResource ClockIcon}" Width="14" Height="14" VerticalAlignment="Center"/>
+                        <ctl:AppIcon Icon="Clock" Size="14" VerticalAlignment="Center"/>
                         <TextBlock Text="{loc:Tr Settings_Active}" FontSize="12" VerticalAlignment="Center"/>
                         <Border Background="{DynamicResource Container3BackgroundBrush}"
                                 CornerRadius="8" Padding="5,1"
@@ -146,12 +147,12 @@
                                     <Button CornerRadius="6,0,0,6" Padding="10,6" FontSize="12" ToolTip.Tip="{loc:Tr History_CardView}"
                                             Classes.accent="{Binding !ActiveListView}"
                                             Command="{Binding SetActiveListViewCommand}" CommandParameter="false">
-                                        <PathIcon Data="{StaticResource GridViewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
                                     </Button>
                                     <Button CornerRadius="0,6,6,0" Padding="10,6" FontSize="12" ToolTip.Tip="{loc:Tr Rankings_ListView}"
                                             Classes.accent="{Binding ActiveListView}"
                                             Command="{Binding SetActiveListViewCommand}" CommandParameter="true">
-                                        <PathIcon Data="{StaticResource ListViewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <ctl:AppIcon Icon="ListView" Size="14" VerticalAlignment="Center"/>
                                     </Button>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="6"
@@ -159,14 +160,14 @@
                                     <Button Command="{Binding PauseAllCommand}"
                                              Padding="10,6" FontSize="12">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <PathIcon Data="{StaticResource PauseIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                            <ctl:AppIcon Icon="Pause" Size="14" VerticalAlignment="Center"/>
                                             <TextBlock Text="{loc:Tr History_PauseAll}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
                                     <Button Command="{Binding ResumeAllCommand}"
                                              Padding="10,6" FontSize="12" Classes="accent">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <PathIcon Data="{StaticResource PlayIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                            <ctl:AppIcon Icon="Play" Size="14" VerticalAlignment="Center"/>
                                             <TextBlock Text="{loc:Tr History_ResumeAll}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
@@ -206,7 +207,7 @@
                                                     <MenuItem Command="{Binding PauseCommand}" IsVisible="{Binding IsPausable}">
                                                         <MenuItem.Header>
                                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                <PathIcon Data="{StaticResource PauseIcon}" Width="14" Height="14" VerticalAlignment="Center"/>
+                                                                <ctl:AppIcon Icon="Pause" Size="14" VerticalAlignment="Center"/>
                                                                 <TextBlock Text="{loc:Tr History_Pause}" VerticalAlignment="Center"/>
                                                             </StackPanel>
                                                         </MenuItem.Header>
@@ -214,7 +215,7 @@
                                                     <MenuItem Command="{Binding ResumeCommand}" IsVisible="{Binding IsResumable}">
                                                         <MenuItem.Header>
                                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                <PathIcon Data="{StaticResource PlayIcon}" Width="14" Height="14" VerticalAlignment="Center"/>
+                                                                <ctl:AppIcon Icon="Play" Size="14" VerticalAlignment="Center"/>
                                                                 <TextBlock Text="{loc:Tr History_Resume}" VerticalAlignment="Center"/>
                                                             </StackPanel>
                                                         </MenuItem.Header>
@@ -268,7 +269,7 @@
                                                         BorderBrush="{DynamicResource Container1BorderBrush}"
                                                         Background="{DynamicResource Container2BackgroundBrush}">
                                                     <Panel>
-                                                        <PathIcon Data="{StaticResource ImageIcon}" Width="42" Height="42" Opacity="0.35"
+                                                        <ctl:AppIcon Icon="Image" Size="42" Opacity="0.35"
                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                   IsVisible="{Binding !HasAnyThumbnail}"/>
                                                         <Image Source="{Binding CurrentFileThumbnail}" Stretch="UniformToFill"
@@ -347,23 +348,23 @@
                                                                 IsVisible="{Binding IsPausable}"
                                                                 Command="{Binding PauseCommand}"
                                                                 ToolTip.Tip="{loc:Tr History_Pause}">
-                                                            <PathIcon Data="{StaticResource PauseIcon}" Width="16" Height="16" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                            <ctl:AppIcon Icon="Pause" Size="16" VerticalAlignment="Center"/>
                                                         </Button>
                                                         <Button   FontSize="12"
                                                                 IsVisible="{Binding IsResumable}"
                                                                 Command="{Binding ResumeCommand}"
                                                                 ToolTip.Tip="{loc:Tr History_Resume}" Classes="accent">
-                                                            <PathIcon Data="{StaticResource PlayIcon}" Width="16" Height="16" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                            <ctl:AppIcon Icon="Play" Size="16" VerticalAlignment="Center"/>
                                                         </Button>
                                                         <Button   FontSize="14"
                                                                 ToolTip.Tip="{loc:Tr History_Actions}">
-                                                            <PathIcon Data="{StaticResource HamburgerIcon}" Width="16" Height="16" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                            <ctl:AppIcon Icon="Hamburger" Size="16" VerticalAlignment="Center"/>
                                                             <Button.Flyout>
                                                                 <MenuFlyout>
                                                                     <MenuItem Command="{Binding PauseCommand}" IsVisible="{Binding IsPausable}">
                                                                         <MenuItem.Header>
                                                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                                <PathIcon Data="{StaticResource PauseIcon}" Width="14" Height="14" VerticalAlignment="Center"/>
+                                                                                <ctl:AppIcon Icon="Pause" Size="14" VerticalAlignment="Center"/>
                                                                                 <TextBlock Text="{loc:Tr History_Pause}" VerticalAlignment="Center"/>
                                                                             </StackPanel>
                                                                         </MenuItem.Header>
@@ -371,7 +372,7 @@
                                                                     <MenuItem Command="{Binding ResumeCommand}" IsVisible="{Binding IsResumable}">
                                                                         <MenuItem.Header>
                                                                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                                <PathIcon Data="{StaticResource PlayIcon}" Width="14" Height="14" VerticalAlignment="Center"/>
+                                                                                <ctl:AppIcon Icon="Play" Size="14" VerticalAlignment="Center"/>
                                                                                 <TextBlock Text="{loc:Tr History_Resume}" VerticalAlignment="Center"/>
                                                                             </StackPanel>
                                                                         </MenuItem.Header>
@@ -437,11 +438,11 @@
                                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                                     <Button   FontSize="12"
                                                             IsVisible="{Binding IsPausable}" Command="{Binding PauseCommand}" ToolTip.Tip="{loc:Tr History_Pause}">
-                                                        <PathIcon Data="{StaticResource PauseIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                        <ctl:AppIcon Icon="Pause" Size="14" VerticalAlignment="Center"/>
                                                     </Button>
                                                     <Button   FontSize="12" Classes="accent"
                                                             IsVisible="{Binding IsResumable}" Command="{Binding ResumeCommand}" ToolTip.Tip="{loc:Tr History_Resume}">
-                                                        <PathIcon Data="{StaticResource PlayIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                        <ctl:AppIcon Icon="Play" Size="14" VerticalAlignment="Center"/>
                                                     </Button>
                                                 </StackPanel>
                                             </Grid>
@@ -452,7 +453,7 @@
                             <StackPanel IsVisible="{Binding !ActiveJobs.Count}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Spacing="8" Margin="0,-40,0,0">
-                                <PathIcon Data="{StaticResource QueueIcon}" Width="48" Height="48" Opacity="0.3" HorizontalAlignment="Center"/>
+                                <ctl:AppIcon Icon="Queue" Size="48" Opacity="0.3" HorizontalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr History_NoActiveDownloads}" FontSize="15" FontWeight="SemiBold"
                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                            HorizontalAlignment="Center"/>
@@ -470,7 +471,7 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Data="{StaticResource CheckIcon}" Width="14" Height="14" VerticalAlignment="Center"/><TextBlock Text="{loc:Tr History_Completed}" FontSize="12" VerticalAlignment="Center"/>
+                        <ctl:AppIcon Icon="Check" Size="14" VerticalAlignment="Center"/><TextBlock Text="{loc:Tr History_Completed}" FontSize="12" VerticalAlignment="Center"/>
                         <Border Background="{DynamicResource Container3BackgroundBrush}"
                                 CornerRadius="8" Padding="5,1"
                                 IsVisible="{Binding CompletedJobs.Count}">
@@ -488,21 +489,19 @@
                                     <Button CornerRadius="6,0,0,6" Padding="10,6" FontSize="12" ToolTip.Tip="{loc:Tr History_CardView}"
                                             Classes.accent="{Binding !CompletedListView}"
                                             Command="{Binding SetCompletedListViewCommand}" CommandParameter="false">
-                                        <PathIcon Data="{StaticResource GridViewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
                                     </Button>
                                     <Button CornerRadius="0,6,6,0" Padding="10,6" FontSize="12" ToolTip.Tip="{loc:Tr Rankings_ListView}"
                                             Classes.accent="{Binding CompletedListView}"
                                             Command="{Binding SetCompletedListViewCommand}" CommandParameter="true">
-                                        <PathIcon Data="{StaticResource ListViewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <ctl:AppIcon Icon="ListView" Size="14" VerticalAlignment="Center"/>
                                     </Button>
                                 </StackPanel>
                                 <Button Command="{Binding ClearCompletedCommand}"
                                         IsVisible="{Binding CompletedJobs.Count}"
                                          Padding="10,6" FontSize="12">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Data="{StaticResource TrashIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                        <ctl:AppIcon Icon="Trash" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                         <TextBlock Text="{loc:Tr Hoshi_ClearAll}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -539,14 +538,12 @@
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                                 <Button   FontSize="12"
                                                         IsVisible="{Binding HasOutputFolder}" Command="{Binding OpenFolderCommand}" ToolTip.Tip="{loc:Tr History_OpenFolder}">
-                                                    <PathIcon Data="{StaticResource FolderIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                    <ctl:AppIcon Icon="Folder" Size="12" VerticalAlignment="Center"/>
                                                 </Button>
                                                 <Button   FontSize="12"
                                                         Command="{Binding $parent[ListBox].DataContext.RemoveJobCommand}"
                                                         CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Common_Remove}">
-                                                    <Path Data="{StaticResource CloseIcon}" Width="12" Height="12"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                    <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                 </Button>
                                             </StackPanel>
                                         </Grid>
@@ -585,7 +582,7 @@
                                         <Border.ContextMenu>
                                             <ContextMenu>
                                                 <MenuItem Header="{loc:Tr History_ExportMetadata}" Click="OnExportJobMetadata"
-                                                          ToolTip.Tip="{loc:Tr History_FetchAndSaveIdArtistLink}"/>
+                                                          ToolTip.Tip="{loc:Tr History_FetchAndSaveIdArtistLink}"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon></MenuItem>
                                             </ContextMenu>
                                         </Border.ContextMenu>
                                         <Grid ColumnDefinitions="Auto,*,Auto">
@@ -649,7 +646,7 @@
                                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                                           FontSize="12">
                                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
-                                                        <PathIcon Data="{StaticResource FolderIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                        <ctl:AppIcon Icon="Folder" Size="14" VerticalAlignment="Center"/>
                                                         <TextBlock Text="{loc:Tr History_OpenFolder}" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
@@ -658,9 +655,7 @@
                                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                                           FontSize="12">
                                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
-                                                        <Path Data="{StaticResource CloseIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                        <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                         <TextBlock Text="{loc:Tr Common_Remove}" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
@@ -700,19 +695,19 @@
                                     <Button CornerRadius="6,0,0,6" Padding="10,6" FontSize="12" ToolTip.Tip="{loc:Tr History_CardView}"
                                             Classes.accent="{Binding !FailedListView}"
                                             Command="{Binding SetFailedListViewCommand}" CommandParameter="false">
-                                        <PathIcon Data="{StaticResource GridViewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
                                     </Button>
                                     <Button CornerRadius="0,6,6,0" Padding="10,6" FontSize="12" ToolTip.Tip="{loc:Tr Rankings_ListView}"
                                             Classes.accent="{Binding FailedListView}"
                                             Command="{Binding SetFailedListViewCommand}" CommandParameter="true">
-                                        <PathIcon Data="{StaticResource ListViewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <ctl:AppIcon Icon="ListView" Size="14" VerticalAlignment="Center"/>
                                     </Button>
                                 </StackPanel>
                                 <Button Command="{Binding RetryAllFailedCommand}"
                                         IsVisible="{Binding FailedJobs.Count}"
                                          Padding="10,6" FontSize="12" Classes="accent">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                                         <TextBlock Text="{loc:Tr History_RetryAll}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -720,9 +715,7 @@
                                         IsVisible="{Binding FailedJobs.Count}"
                                          Padding="10,6" FontSize="12">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Data="{StaticResource TrashIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                        <ctl:AppIcon Icon="Trash" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                         <TextBlock Text="{loc:Tr Hoshi_ClearAll}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -760,14 +753,12 @@
                                                 <Button   FontSize="12" Classes="accent"
                                                         Command="{Binding $parent[ListBox].DataContext.RetryJobCommand}"
                                                         CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Common_Retry}">
-                                                    <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                    <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                                                 </Button>
                                                 <Button   FontSize="12"
                                                         Command="{Binding $parent[ListBox].DataContext.RemoveJobCommand}"
                                                         CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Common_Remove}">
-                                                    <Path Data="{StaticResource CloseIcon}" Width="12" Height="12"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                    <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                 </Button>
                                             </StackPanel>
                                         </Grid>
@@ -806,7 +797,7 @@
                                         <Border.ContextMenu>
                                             <ContextMenu>
                                                 <MenuItem Header="{loc:Tr History_ExportMetadata}" Click="OnExportJobMetadata"
-                                                          ToolTip.Tip="{loc:Tr History_FetchAndSaveIdArtistLink}"/>
+                                                          ToolTip.Tip="{loc:Tr History_FetchAndSaveIdArtistLink}"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon></MenuItem>
                                             </ContextMenu>
                                         </Border.ContextMenu>
                                         <Grid ColumnDefinitions="Auto,*,Auto">
@@ -855,7 +846,7 @@
                                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                                           FontSize="12" Classes="accent">
                                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                                        <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                        <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                                                         <TextBlock Text="{loc:Tr Common_Retry}" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
@@ -864,9 +855,7 @@
                                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                                           FontSize="12">
                                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                                        <Path Data="{StaticResource CloseIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                        <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                         <TextBlock Text="{loc:Tr Common_Remove}" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
@@ -907,21 +896,19 @@
                                     <Button CornerRadius="6,0,0,6" Padding="10,6" FontSize="12" ToolTip.Tip="{loc:Tr History_CardView}"
                                             Classes.accent="{Binding !CancelledListView}"
                                             Command="{Binding SetCancelledListViewCommand}" CommandParameter="false">
-                                        <PathIcon Data="{StaticResource GridViewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
                                     </Button>
                                     <Button CornerRadius="0,6,6,0" Padding="10,6" FontSize="12" ToolTip.Tip="{loc:Tr Rankings_ListView}"
                                             Classes.accent="{Binding CancelledListView}"
                                             Command="{Binding SetCancelledListViewCommand}" CommandParameter="true">
-                                        <PathIcon Data="{StaticResource ListViewIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <ctl:AppIcon Icon="ListView" Size="14" VerticalAlignment="Center"/>
                                     </Button>
                                 </StackPanel>
                                 <Button Command="{Binding ClearCancelledCommand}"
                                         IsVisible="{Binding CancelledJobs.Count}"
                                          Padding="10,6" FontSize="12">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Data="{StaticResource TrashIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                        <ctl:AppIcon Icon="Trash" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                         <TextBlock Text="{loc:Tr Hoshi_ClearAll}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -960,14 +947,12 @@
                                                 <Button   FontSize="12" Classes="accent"
                                                         Command="{Binding $parent[ListBox].DataContext.RetryJobCommand}"
                                                         CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Common_Retry}">
-                                                    <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                    <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                                                 </Button>
                                                 <Button   FontSize="12"
                                                         Command="{Binding $parent[ListBox].DataContext.RemoveJobCommand}"
                                                         CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Common_Remove}">
-                                                    <Path Data="{StaticResource CloseIcon}" Width="12" Height="12"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                    <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                 </Button>
                                             </StackPanel>
                                         </Grid>
@@ -1006,7 +991,7 @@
                                         <Border.ContextMenu>
                                             <ContextMenu>
                                                 <MenuItem Header="{loc:Tr History_ExportMetadata}" Click="OnExportJobMetadata"
-                                                          ToolTip.Tip="{loc:Tr History_FetchAndSaveIdArtistLink}"/>
+                                                          ToolTip.Tip="{loc:Tr History_FetchAndSaveIdArtistLink}"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon></MenuItem>
                                             </ContextMenu>
                                         </Border.ContextMenu>
                                         <Grid ColumnDefinitions="Auto,*,Auto">
@@ -1057,7 +1042,7 @@
                                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                                           FontSize="12" Classes="accent">
                                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                                        <PathIcon Data="{StaticResource RefreshIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                                                        <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
                                                         <TextBlock Text="{loc:Tr Common_Retry}" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
@@ -1066,9 +1051,7 @@
                                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                                           FontSize="12">
                                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                                        <Path Data="{StaticResource CloseIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                        <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                         <TextBlock Text="{loc:Tr Common_Remove}" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>

@@ -731,8 +731,10 @@ public partial class GalleryView : UserControl
 
             // Visual feedback - change text temporarily
             var originalText = tb.Text;
-            tb.Text = $"ID {userId} ✓ copied!";
-            tb.Foreground = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.FromRgb(34, 197, 94)); // Green
+            var originalForeground = tb.Foreground;
+            tb.Text = string.Format(Pikura.Avalonia.Localization.LocalizationService.Instance["Common_IdCopied"], userId);
+            if (tb.TryFindResource("SuccessForegroundBrush", tb.ActualThemeVariant, out var ok) && ok is global::Avalonia.Media.IBrush okBrush)
+                tb.Foreground = okBrush;
 
             // Reset after 2 seconds
             System.Threading.Tasks.Task.Delay(2000).ContinueWith(_ =>
@@ -740,7 +742,7 @@ public partial class GalleryView : UserControl
                 global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                 {
                     tb.Text = originalText;
-                    tb.Foreground = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.Parse("#9CA3AF"));
+                    tb.Foreground = originalForeground;
                 });
             });
 
@@ -831,5 +833,10 @@ public partial class GalleryView : UserControl
         if (_tapPtr == PointerType.Mouse) return; // mouse already handled via PointerPressed
         if (sender is not Control c || c.DataContext is not ArtworkCardViewModel card) return;
         if (card.IsBlurred) card.IsBlurred = false; else { if (VM != null && !VM.ShowPreview) VM.ShowPreview = true; VM?.OpenInlineViewer(card); }
+    }
+
+    private void OnOpenSearchClicked(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is Pikura.Avalonia.Views.MainWindow main) main.ShowSearchView();
     }
 }

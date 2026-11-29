@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -58,12 +59,10 @@
                                  FontSize="13"/>
 
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="{loc:Tr DlId_PasteFromClipboard}"
-                                    Click="OnPasteClicked"
-                                     />
-                            <Button Content="{loc:Tr DlId_ImportFromFile}"
-                                    Command="{Binding ImportFromFileCommand}"
-                                     />
+                            <Button 
+                  Click="OnPasteClicked"><ctl:IconLabel Icon="Copy" Text="{loc:Tr DlId_PasteFromClipboard}"/></Button>
+                            <Button 
+                  Command="{Binding ImportFromFileCommand}"><ctl:IconLabel Icon="Folder" Text="{loc:Tr DlId_ImportFromFile}"/></Button>
                             <Button Content="{loc:Tr Common_Clear}"
                                     Command="{Binding ClearInputCommand}"
                                      />
@@ -169,21 +168,20 @@
                 BorderBrush="{DynamicResource Container2BorderBrush}"
                 BorderThickness="0,1,0,0" Padding="16">
             <Grid ColumnDefinitions="*,Auto,Auto">
-                <Button Grid.Column="0" Content="{loc:Tr DlId_SavePreset}"
-                        Command="{Binding SavePresetCommand}"
-                         />
+                <Button Grid.Column="0" 
+            Command="{Binding SavePresetCommand}"><ctl:IconLabel Icon="Download" Text="{loc:Tr DlId_SavePreset}"/></Button>
 
                 <Button Grid.Column="1" Content="{loc:Tr Common_Cancel}"
                         Command="{Binding CancelDownloadCommand}"
                         IsVisible="{Binding HasActiveJob}"
                          Padding="16,10" Margin="0,0,8,0"/>
 
-                <Button Grid.Column="2" Content="{loc:Tr DlId_StartDownload}"
-                        Command="{Binding StartDownloadCommand}"
-                        IsEnabled="{Binding ParsedIds.Count}"
-                        IsVisible="{Binding !HasActiveJob}"
-                        Classes="accent"
-                         Padding="20,12" />
+                <Button Grid.Column="2" 
+            Command="{Binding StartDownloadCommand}"
+            IsEnabled="{Binding ParsedIds.Count}"
+            IsVisible="{Binding !HasActiveJob}"
+            Classes="accent"
+             Padding="20,12"><ctl:IconLabel Icon="Play" Text="{loc:Tr DlId_StartDownload}"/></Button>
             </Grid>
         </Border>
 

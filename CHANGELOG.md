@@ -2,6 +2,30 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.7.6]
+
+### Added
+
+- Settings reorganized into 11 horizontal tabs; duplicate Ugoira and metadata options merged; Update preferences save on change. Color mode, Themes and Background overlay share one Appearance section.
+- Quick Setup Appearance step: Season/Holiday/Anime themes and Background overlay toggle.
+- `IconStyle` setting (Standard, Colored, Tiles) in Settings and Quick Setup; `AppIcon`/`IconLabel` replace text glyphs in buttons, menus and tabs; flat secondary toolbar buttons with a 30px minimum height; Download Selected hidden until something is ticked.
+- AI badge on artwork cards and viewer headers. `FilterAiGenerated` applies on every screen (`IsArtworkHidden(..., isAi)`), forces Search's `AiType`, and locks Search's local AI selector.
+- `ActivityKind.Manga` and `ActivityKind.Ugoira`: separate totals, Today counts, bar segments and legends in Analytics.
+- `SidePanelSync`: one persisted side-panel state (`ViewerBrowsePanelHidden`) shared by every screen.
+- Per-monitor DPI V2 manifest; scaling-aware window restore; `WindowFit` for fixed-size dialogs.
+- Flow specs 01-22 and `SCREENS.md` under `design/flow-specs/`.
+
+### Fixed
+
+- Retry on load failures: Gallery followed artists (`ArtistsLoadError`), inline viewer, fullscreen pages (`PageError`, `RetryPage`), Search (`SearchFailed`), Rankings (`LoadFailed`, Previous day), novel reader, History, Pixivision, Dic, Collections and Hoshi (`RetryLast`).
+- Unavailable (404) artworks and novels show an unavailable message; the inline viewer offers Close.
+- Fullscreen full-resolution loading indicator and first/last work note.
+- Download folder write check (`CanWriteTo`); sign-in errors shown in Settings › Accounts; Remove all data warns about running jobs.
+- Analytics loading bar and Incognito note; localized Check Now status and Cloudflare messages.
+- Novel jobs: per-chapter progress, translator rate-limit countdown, cached translated batches.
+- Theme-aware status colors, Hoshi bubbles and Dic/comment links; 8-9px text raised to 9-10px; more strings localized; English copy pass.
+- `AppIcon` keeps XAML `IsVisible` bindings (Show/Hide Panel showed both icons); Library header text vertically centred.
+
 ## [2.7.5]
 
 ### Fixed
@@ -233,7 +257,7 @@ All notable changes to Pikura are documented in this file.
 
 ### New
 
-- Library — indexes downloads and existing download folders; full-text search (incl. Japanese/Chinese), folders, Character/Series filters, exact and similar duplicate finder, metadata backfill, reverse search.
+- Library: indexes downloads and existing download folders; full-text search (incl. Japanese/Chinese), folders, Character/Series filters, exact and similar duplicate finder, metadata backfill, reverse search.
 - Background AI tagging of the Library (pauses while Hoshi answers).
 - Hoshi chat history in a local database with search, pinning, folders, archive, filters, grouping and cleanup; existing chats migrate automatically.
 - Hoshi conversation memory, artwork awareness and actions (search, similar art/artists, open, download, favourite, suggest tags).
@@ -275,16 +299,16 @@ All notable changes to Pikura are documented in this file.
 
 ### New
 
-- Collections — full support for Pixiv's collection-curation feature: browse Featured and All collections, open details, download selected/entire collections, bookmark collections, and post/read collection comments.
-- Collage — open selected artworks as a single, unique collage tab; add or remove individual images; download the whole collage.
-- Pixiv-connected actions — likes, public/private bookmarks, follows/unfollows, views, comments, replies, stickers, and Pixiv emoji now operate on your real Pixiv account.
+- Collections: full support for Pixiv's collection-curation feature: browse Featured and All collections, open details, download selected/entire collections, bookmark collections, and post/read collection comments.
+- Collage: open selected artworks as a single, unique collage tab; add or remove individual images; download the whole collage.
+- Pixiv-connected actions: likes, public/private bookmarks, follows/unfollows, views, comments, replies, stickers, and Pixiv emoji now operate on your real Pixiv account.
 
 ### Improved
 
 - Chrome-style drag-to-reorder for inline viewer tabs — tabs now lift and neighboring tabs slide aside smoothly as you drag.
 - "View in new tabs" support across Gallery, Discover, Rankings, Pixivision, Bookmarks, Search, and Collections.
 - Bookmarks now includes every artwork you've liked on Pixiv (even ones that aren't bookmarked) alongside your public/private bookmarks and bookmarked collections.
-- Search now has a History dropdown so you can jump back to a previous search (your last 25 queries, with the filters used at the time) — click outside it to close.
+- Search now has a History dropdown so you can jump back to a previous search (your last 25 queries, with the filters used at the time). Click outside it to close.
 - Search now surfaces Popular Tags as clickable chips so you can search by tag with one click.
 - Synchronization updates immediately across the gallery, Discover, Rankings, Search, Pixivision, bookmarks, and the inline viewer.
 - Public artwork statistics reflect Pixiv's public like, bookmark, and view counts.
