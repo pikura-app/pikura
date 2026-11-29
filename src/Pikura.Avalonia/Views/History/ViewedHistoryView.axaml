@@ -482,7 +482,7 @@
                                                         <DataTemplate x:DataType="x:String">
                                                             <Border Background="{DynamicResource Container2BackgroundBrush}"
                                                                     CornerRadius="3" Padding="4,1" Margin="0,2,3,0">
-                                                                <TextBlock Text="{Binding}" FontSize="9"
+                                                                <TextBlock Text="{Binding}" FontSize="10"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                             </Border>
                                                         </DataTemplate>

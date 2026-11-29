@@ -8478,4 +8478,10 @@ Saved to: {3}</value>
   <data name="Common_Disabled" xml:space="preserve">
     <value>Disabled</value>
   </data>
+  <data name="Pikura_ViewReplies" xml:space="preserve">
+    <value>▾ View replies</value>
+  </data>
+  <data name="Common_IdCopied" xml:space="preserve">
+    <value>ID {0} copied</value>
+  </data>
 </root>

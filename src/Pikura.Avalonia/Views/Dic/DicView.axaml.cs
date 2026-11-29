@@ -117,7 +117,7 @@ public partial class DicView : UserControl
 
     // ── Article rendering ────────────────────────────────────────────────
 
-    private IBrush Accent => this.TryFindResource("DicLinkBrush", out var b) && b is IBrush br ? br : Brushes.DodgerBlue;
+    private IBrush Accent => this.TryFindResource("DicLinkBrush", ActualThemeVariant, out var b) && b is IBrush br ? br : Brushes.DodgerBlue;
     private IBrush Muted => this.TryFindResource("DefaultForegroundBrushTertiary", ActualThemeVariant, out var b) && b is IBrush br ? br : Brushes.Gray;
     private IBrush Panel2 => this.TryFindResource("Container2BackgroundBrush", ActualThemeVariant, out var b) && b is IBrush br ? br : Brushes.Transparent;
     private IBrush Border2 => this.TryFindResource("Container2BorderBrush", ActualThemeVariant, out var b) && b is IBrush br ? br : Brushes.Gray;

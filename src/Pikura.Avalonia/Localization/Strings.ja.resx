@@ -8414,4 +8414,10 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Common_Disabled" xml:space="preserve">
     <value>無効</value>
   </data>
+  <data name="Pikura_ViewReplies" xml:space="preserve">
+    <value>▾ 返信を表示</value>
+  </data>
+  <data name="Common_IdCopied" xml:space="preserve">
+    <value>ID {0} をコピーしました</value>
+  </data>
 </root>

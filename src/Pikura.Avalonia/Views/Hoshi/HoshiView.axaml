@@ -287,9 +287,18 @@
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </Border>
                                     <Border Grid.Column="1" Padding="10,8" CornerRadius="8"
-                                            Background="{Binding IsUser, Converter={x:Static conv:BoolToBubbleBrushConverter.Background}}"
-                                            BorderBrush="{Binding IsUser, Converter={x:Static conv:BoolToBubbleBrushConverter.Border}}"
+                                            Classes="bubble" Classes.user="{Binding IsUser}"
                                             BorderThickness="1">
+                                        <Border.Styles>
+                                            <Style Selector="Border.bubble">
+                                                <Setter Property="Background" Value="{DynamicResource HoshiBubbleBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource HoshiBubbleBorderBrush}"/>
+                                            </Style>
+                                            <Style Selector="Border.bubble.user">
+                                                <Setter Property="Background" Value="{DynamicResource HoshiUserBubbleBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource HoshiUserBubbleBorderBrush}"/>
+                                            </Style>
+                                        </Border.Styles>
                                         <StackPanel Spacing="8">
                                             <TextBlock Text="{loc:Tr Hoshi_You}" FontSize="10" FontWeight="SemiBold"
                                                        IsVisible="{Binding IsUser}"

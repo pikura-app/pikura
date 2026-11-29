@@ -2760,16 +2760,13 @@ if (result != null && presetWindow.DownloadClicked)
             body.Children.Add(BuildCommentTextWithEmoji(c.Comment));
         }
         var metaRow = new StackPanel { Orientation = global::Avalonia.Layout.Orientation.Horizontal, Spacing = 10 };
-        metaRow.Children.Add(new TextBlock
+        var dateText = new TextBlock
         {
             Text = c.CommentDate ?? string.Empty, FontSize = 10,
-            // ActiPro's theme resources aren't directly castable to IBrush via a plain
-            // Application.FindResource lookup from code-behind (that's what
-            // "actipro:ThemeResource" markup extension in XAML does) — a hardcoded gray is a
-            // perfectly fine, low-risk choice for this small piece of secondary metadata text.
-            Foreground = new SolidColorBrush(Color.Parse("#9CA3AF")),
             VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
-        });
+        };
+        dateText.Bind(TextBlock.ForegroundProperty, dateText.GetResourceObservable("DefaultForegroundBrushTertiary"));
+        metaRow.Children.Add(dateText);
         // Pixiv only supports one level of nesting — replying to a reply still targets that
         // reply's own root comment, not the reply itself, so this is available on every comment.
         var replyButton = new Button
@@ -2921,16 +2918,23 @@ if (result != null && presetWindow.DownloadClicked)
         {
             var toggle = new Button
             {
-                Content = "▾ View replies", FontSize = 10, Padding = new Thickness(0),
+                Content = Pikura.Avalonia.Localization.LocalizationService.Instance["Pikura_ViewReplies"], FontSize = 10, Padding = new Thickness(0),
                 Margin = new Thickness(38, 0, 0, 0),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
-                Foreground = new SolidColorBrush(Color.Parse("#60A5FA")),
                 Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand),
             };
+            toggle.Bind(Button.ForegroundProperty, toggle.GetResourceObservable("LinkForegroundBrush"));
             var loaded = false;
             toggle.Click += async (_, _) =>
             {
-                if (loaded) { repliesHost.IsVisible = !repliesHost.IsVisible; return; }
+                if (loaded)
+                {
+                    repliesHost.IsVisible = !repliesHost.IsVisible;
+                    if (repliesHost.Children.Count > 0)
+                        toggle.Content = Pikura.Avalonia.Localization.LocalizationService.Instance[
+                            repliesHost.IsVisible ? "Pikura_HideReplies" : "Pikura_ViewReplies"];
+                    return;
+                }
                 loaded = true;
                 repliesHost.IsVisible = true;
                 toggle.Content = Pikura.Avalonia.Localization.LocalizationService.Instance["Common_Loading_2"];

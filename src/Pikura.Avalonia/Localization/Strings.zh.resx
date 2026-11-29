@@ -8414,4 +8414,10 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Common_Disabled" xml:space="preserve">
     <value>已禁用</value>
   </data>
+  <data name="Pikura_ViewReplies" xml:space="preserve">
+    <value>▾ 查看回复</value>
+  </data>
+  <data name="Common_IdCopied" xml:space="preserve">
+    <value>已复制 ID {0}</value>
+  </data>
 </root>
