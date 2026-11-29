@@ -146,6 +146,11 @@ public partial class NovelReaderViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<IReadOnlyList<NovelBlock>> _pages = [];
     [ObservableProperty] private int _pageIndex;
     [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private bool _loadFailed;
+    [ObservableProperty] private bool _commentsLoaded;
+    private string? _novelId;
+    public bool HasNoComments => CommentsLoaded && Comments.Count == 0;
+    partial void OnCommentsLoadedChanged(bool value) => OnPropertyChanged(nameof(HasNoComments));
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private Bitmap? _cover;
     [ObservableProperty] private double _fontSize = s_fontSize;
@@ -334,6 +339,8 @@ public partial class NovelReaderViewModel : ObservableObject
         var cts = _cts = new CancellationTokenSource();
         _url = $"https://www.pixiv.net/novel/show.php?id={novelId}";
         IsLoading = true;
+        LoadFailed = false;
+        _novelId = novelId;
         Status = "";
         Cover = null;
         try
@@ -344,7 +351,7 @@ public partial class NovelReaderViewModel : ObservableObject
             {
                 Novel = null;
                 Pages = [];
-                Status = LocalizationService.Instance["Novel_LoadFailed"];
+                Status = LocalizationService.Instance["Novel_Unavailable"];
                 return;
             }
             if (novel.XRestrict > 0 && _settings.Current.R18Mode == R18Mode.Off)
@@ -362,6 +369,7 @@ public partial class NovelReaderViewModel : ObservableObject
             Pages = NovelMarkup.Parse(novel.Content);
             PageIndex = 0;
             Comments.Clear();
+            CommentsLoaded = false;
             CanLoadMoreComments = false;
             if (ShowComments) _ = LoadCommentsAsync(false);
             foreach (var item in SeriesItems) item.IsCurrent = item.Entry.Id == novel.Id;
@@ -374,13 +382,15 @@ public partial class NovelReaderViewModel : ObservableObject
         catch (OperationCanceledException) { }
         catch
         {
-            if (!cts.IsCancellationRequested) Status = LocalizationService.Instance["Novel_LoadFailed"];
+            if (!cts.IsCancellationRequested) { Status = LocalizationService.Instance["Novel_LoadFailed"]; LoadFailed = true; }
         }
         finally
         {
             if (!cts.IsCancellationRequested) IsLoading = false;
         }
     }
+
+    [RelayCommand] private Task RetryLoad() => _novelId is { } id ? LoadAsync(id) : Task.CompletedTask;
 
     [RelayCommand] private void PrevPage() { if (CanPrevPage) PageIndex--; }
     [RelayCommand] private void NextPage() { if (CanNextPage) PageIndex++; }
@@ -415,6 +425,8 @@ public partial class NovelReaderViewModel : ObservableObject
             if (!more) Comments.Clear();
             foreach (var c in r.Comments) Comments.Add(c);
             CanLoadMoreComments = r.HasNext;
+            CommentsLoaded = true;
+            OnPropertyChanged(nameof(HasNoComments));
         }
         catch { }
     }

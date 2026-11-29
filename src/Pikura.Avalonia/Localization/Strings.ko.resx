@@ -8490,4 +8490,19 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Viewer_PageLoadFailed" xml:space="preserve">
     <value>이 페이지를 불러오지 못했습니다.</value>
   </data>
+  <data name="Search_NoResultsFor" xml:space="preserve">
+    <value>“{0}”에 대한 결과가 없습니다. 태그를 줄이거나 더 넓은 태그로 시도해 보세요.</value>
+  </data>
+  <data name="Rankings_LoadFailed" xml:space="preserve">
+    <value>랭킹을 불러오지 못했습니다: {0}</value>
+  </data>
+  <data name="Rankings_PreviousDayBtn" xml:space="preserve">
+    <value>전날</value>
+  </data>
+  <data name="Novel_Unavailable" xml:space="preserve">
+    <value>이 소설은 삭제되었거나 비공개로 전환되었습니다.</value>
+  </data>
+  <data name="Novel_NoComments" xml:space="preserve">
+    <value>아직 댓글이 없습니다.</value>
+  </data>
 </root>

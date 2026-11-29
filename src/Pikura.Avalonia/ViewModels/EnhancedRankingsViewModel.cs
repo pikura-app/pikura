@@ -21,6 +21,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
     private readonly LocalFavoritesService _favoritesService;
 
     [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private bool _loadFailed;
     [ObservableProperty] private string _statusMessage = "Loading daily rankings…";
     [ObservableProperty] private string _selectedMode = "daily";
     [ObservableProperty] private string _selectedContent = "all";
@@ -419,6 +420,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
         CurrentPage = 1;
         CanLoadMore = false;
         IsLoading = true;
+        LoadFailed = false;
         SetStatus("Rankings_Status_LoadingMode", SelectedMode);
 
         // Determine effective mode based on R-18 toggle and selected mode
@@ -544,7 +546,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
             SetStatus("Rankings_Status_Range", Items[0].Rank, Items[^1].Rank, TotalItems, effectiveMode, RankingDate);
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { StatusMessage = $"Failed: {ex.Message}"; }
+        catch (Exception ex) { SetStatus("Rankings_LoadFailed", ex.Message); LoadFailed = true; }
         finally { IsLoading = false; }
     }
 
@@ -651,7 +653,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
             SetStatus("Rankings_Status_Range", Items[0].Rank, Items[^1].Rank, TotalItems, effectiveMode, RankingDate);
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { StatusMessage = $"Failed: {ex.Message}"; }
+        catch (Exception ex) { SetStatus("Rankings_LoadFailed", ex.Message); }
         finally { IsLoading = false; }
     }
 

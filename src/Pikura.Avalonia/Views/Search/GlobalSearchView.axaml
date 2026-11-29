@@ -550,6 +550,15 @@
                                    IsVisible="{Binding HasSearched}"
                                    FontSize="13" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                    HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="400"/>
+                        <Button Content="{loc:Tr Viewer_Retry}" Command="{Binding SearchCommand}"
+                                HorizontalAlignment="Center" CornerRadius="6" Padding="16,6">
+                            <Button.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="SearchFailed"/>
+                                    <Binding Path="!IsLoading"/>
+                                </MultiBinding>
+                            </Button.IsVisible>
+                        </Button>
                         <!-- Popular tags — a proxy for "trending right now" built from whatever's
                              currently loaded in Rankings (see GlobalSearchViewModel.PopularTags for
                              why there's no direct "global trending tags" endpoint to call instead).

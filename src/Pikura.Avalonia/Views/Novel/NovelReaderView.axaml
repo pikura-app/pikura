@@ -38,6 +38,8 @@
                                 <TextBlock Text="{Binding CommentsLabel}" FontWeight="SemiBold" FontSize="13" Margin="12,10,12,6"/>
                                 <ScrollViewer Grid.Row="1" MaxHeight="460" HorizontalScrollBarVisibility="Disabled">
                                     <StackPanel Margin="12,0,12,10" Spacing="8">
+                    <TextBlock Text="{loc:Tr Novel_NoComments}" IsVisible="{Binding HasNoComments}" FontSize="12"
+                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                     <ItemsControl ItemsSource="{Binding Comments}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="models:PixivComment">
@@ -237,7 +239,11 @@
                     </ItemsControl>
                 </ScrollViewer>
             </Grid>
-            <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" Margin="18" VerticalAlignment="Top"/>
+            <StackPanel IsVisible="{Binding HasStatus}" Margin="18" Spacing="10" VerticalAlignment="Top">
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+                <Button Content="{loc:Tr Viewer_Retry}" Command="{Binding RetryLoadCommand}" IsVisible="{Binding LoadFailed}"
+                        CornerRadius="6" Padding="16,6"/>
+            </StackPanel>
             <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" VerticalAlignment="Top" Height="3"/>
         </Grid>
 

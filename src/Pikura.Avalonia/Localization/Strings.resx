@@ -8554,4 +8554,19 @@ Saved to: {3}</value>
   <data name="Viewer_PageLoadFailed" xml:space="preserve">
     <value>Couldn't load this page.</value>
   </data>
+  <data name="Search_NoResultsFor" xml:space="preserve">
+    <value>No results for “{0}”. Try fewer or broader tags.</value>
+  </data>
+  <data name="Rankings_LoadFailed" xml:space="preserve">
+    <value>Couldn't load rankings: {0}</value>
+  </data>
+  <data name="Rankings_PreviousDayBtn" xml:space="preserve">
+    <value>Previous day</value>
+  </data>
+  <data name="Novel_Unavailable" xml:space="preserve">
+    <value>This novel was deleted or made private.</value>
+  </data>
+  <data name="Novel_NoComments" xml:space="preserve">
+    <value>No comments yet.</value>
+  </data>
 </root>

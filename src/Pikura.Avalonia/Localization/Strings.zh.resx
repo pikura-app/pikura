@@ -8490,4 +8490,19 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Viewer_PageLoadFailed" xml:space="preserve">
     <value>无法加载此页面。</value>
   </data>
+  <data name="Search_NoResultsFor" xml:space="preserve">
+    <value>没有“{0}”的结果。请减少标签或使用更宽泛的标签。</value>
+  </data>
+  <data name="Rankings_LoadFailed" xml:space="preserve">
+    <value>无法加载排行榜：{0}</value>
+  </data>
+  <data name="Rankings_PreviousDayBtn" xml:space="preserve">
+    <value>前一天</value>
+  </data>
+  <data name="Novel_Unavailable" xml:space="preserve">
+    <value>该小说已被删除或设为非公开。</value>
+  </data>
+  <data name="Novel_NoComments" xml:space="preserve">
+    <value>还没有评论。</value>
+  </data>
 </root>

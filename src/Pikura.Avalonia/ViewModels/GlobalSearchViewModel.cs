@@ -44,6 +44,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
     [ObservableProperty] private string _searchMode = "safe";  // safe, r18, all
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _hasSearched;
+    [ObservableProperty] private bool _searchFailed;
     [ObservableProperty] private string _statusMessage = "Search all of Pixiv";
     [ObservableProperty] private bool _canLoadMore;
 
@@ -608,6 +609,7 @@ ShowPreview = true;
         _knownTotal = null;
         SelectedCount = 0;
         HasSearched = true;
+        SearchFailed = false;
         IsLoading = true;
         _currentPage = 1;
         SetStatus("Search_Searching");
@@ -627,7 +629,7 @@ ShowPreview = true;
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { SetStatus("Gallery_Status_SearchFailed", ex.Message); }
+        catch (Exception ex) { SetStatus("Gallery_Status_SearchFailed", ex.Message); SearchFailed = true; }
         finally
         {
             IsLoading = false;
@@ -679,7 +681,7 @@ ShowPreview = true;
         }
         var section = result?.IllustManga;
         var data = section?.Data;
-        if (data is null || data.Count == 0) { SetStatus("Search_NoResultsFound"); CanLoadMore = false; return; }
+        if (data is null || data.Count == 0) { SetStatus("Search_NoResultsFor", TabQuery); CanLoadMore = false; return; }
 
         AddResults(FilterByCategory(data));
         UpdateKnownTotalAndCanLoadMore(section, data.Count);

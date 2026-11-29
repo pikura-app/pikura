@@ -8490,4 +8490,19 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Viewer_PageLoadFailed" xml:space="preserve">
     <value>このページを読み込めませんでした。</value>
   </data>
+  <data name="Search_NoResultsFor" xml:space="preserve">
+    <value>「{0}」の検索結果はありません。タグを減らすか、より広いタグで試してください。</value>
+  </data>
+  <data name="Rankings_LoadFailed" xml:space="preserve">
+    <value>ランキングを読み込めませんでした: {0}</value>
+  </data>
+  <data name="Rankings_PreviousDayBtn" xml:space="preserve">
+    <value>前日</value>
+  </data>
+  <data name="Novel_Unavailable" xml:space="preserve">
+    <value>この小説は削除されたか非公開になっています。</value>
+  </data>
+  <data name="Novel_NoComments" xml:space="preserve">
+    <value>まだコメントはありません。</value>
+  </data>
 </root>

@@ -534,7 +534,18 @@
                     <TextBlock Text="{Binding StatusMessage}"
                                IsVisible="{Binding !IsLoading}"
                                FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
-                               HorizontalAlignment="Center"/>
+                               HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                        <StackPanel.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="LoadFailed"/>
+                                <Binding Path="!IsLoading"/>
+                            </MultiBinding>
+                        </StackPanel.IsVisible>
+                        <Button Content="{loc:Tr Viewer_Retry}" Command="{Binding ReloadCommand}" CornerRadius="6" Padding="16,6"/>
+                        <Button Content="{loc:Tr Rankings_PreviousDayBtn}" Command="{Binding GoToPrevDateCommand}"
+                                IsVisible="{Binding PrevDate, Converter={x:Static ObjectConverters.IsNotNull}}" CornerRadius="6" Padding="16,6"/>
+                    </StackPanel>
                 </StackPanel>
 
                 <!-- ── GRID views ── -->
