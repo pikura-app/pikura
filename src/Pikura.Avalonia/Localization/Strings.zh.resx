@@ -8348,4 +8348,25 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_ColorMode" xml:space="preserve">
     <value>颜色模式</value>
   </data>
+  <data name="Settings_General" xml:space="preserve">
+    <value>常规</value>
+  </data>
+  <data name="Settings_Downloads" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="Settings_FilesNaming" xml:space="preserve">
+    <value>文件与命名</value>
+  </data>
+  <data name="Settings_ImageAnimation" xml:space="preserve">
+    <value>图像与动画</value>
+  </data>
+  <data name="Settings_HoshiTranslation" xml:space="preserve">
+    <value>Hoshi AI 与翻译</value>
+  </data>
+  <data name="Settings_UpdatesAbout" xml:space="preserve">
+    <value>更新与关于</value>
+  </data>
+  <data name="Settings_DataSection" xml:space="preserve">
+    <value>设置与数据</value>
+  </data>
 </root>

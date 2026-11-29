@@ -45,12 +45,239 @@
         <TabControl Grid.Row="2" TabStripPlacement="Top" Margin="16,0,16,16"
                     VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
 
+            <!-- ====================== GENERAL ====================== -->
+            <TabItem Header="{loc:Tr Settings_General}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalAlignment="Stretch">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+
+                        <Grid ColumnDefinitions="*,12,*">
+                            <!-- Languages -->
+                            <Border Grid.Column="0" Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="24">
+                                <StackPanel Spacing="20">
+                                    <TextBlock Text="{loc:Tr Settings_Language}" FontWeight="SemiBold" FontSize="13"/>
+                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_AppLanguage}" FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <ComboBox Grid.Row="0" Grid.Column="1"
+                                                  ItemsSource="{Binding AvailableAppLanguages}"
+                                                  SelectedItem="{Binding AppLanguage, Mode=TwoWay}"
+                                                  SelectionChanged="OnAppLanguageChanged"
+                                                  CornerRadius="5" FontSize="12"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr Settings_ApiLanguage}" FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   VerticalAlignment="Center" Margin="0,8,10,0"/>
+                                        <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0"
+                                                  ItemsSource="{Binding AvailableLocales}"
+                                                  SelectedItem="{Binding PixivLocale, Mode=TwoWay}"
+                                                  SelectionChanged="OnPixivLocaleChanged"
+                                                  CornerRadius="5" FontSize="12"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Startup -->
+                            <Border Grid.Column="2" Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="24">
+                                <StackPanel Spacing="20">
+                                    <TextBlock Text="{loc:Tr Settings_Startup}" FontWeight="SemiBold" FontSize="13"/>
+                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_WindowState}" FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <ComboBox Grid.Row="0" Grid.Column="1"
+                                                  SelectedItem="{Binding StartupWindowState, Mode=TwoWay}"
+                                                  ItemsSource="{Binding StartupWindowStates}"
+                                                  CornerRadius="5" FontSize="12">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock FontSize="12">
+                                                        <TextBlock.Text>
+                                                            <MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_WinState_">
+                                                                <ReflectionBinding/>
+                                                                <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                                            </MultiBinding>
+                                                        </TextBlock.Text>
+                                                    </TextBlock>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr Settings_SystemTray}" FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   VerticalAlignment="Center" Margin="0,8,10,0"/>
+                                        <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0"
+                                                  CornerRadius="5" FontSize="12"
+                                                  SelectedIndex="{Binding TrayBehavior, Mode=TwoWay}">
+                                            <ComboBoxItem Content="{loc:Tr Settings_TrayDisabled}"/>
+                                            <ComboBoxItem Content="{loc:Tr Settings_TrayMinimize}"/>
+                                            <ComboBoxItem Content="{loc:Tr Settings_TrayClose}"/>
+                                        </ComboBox>
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Tr Settings_StartupTab}" FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   VerticalAlignment="Center" Margin="0,8,10,0"/>
+                                        <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,8,0,0"
+                                                  ItemsSource="{Binding AvailableStartupTabs}"
+                                                  SelectedItem="{Binding SelectedStartupTab, Mode=TwoWay}"
+                                                  CornerRadius="5" FontSize="12">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:StartupTabOption">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Text="{Binding Emoji}" FontSize="12"/>
+                                                        <TextBlock FontSize="12">
+                                                            <TextBlock.Text>
+                                                                <MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="">
+                                                                    <Binding Path="LocKey"/>
+                                                                    <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
+                                                                </MultiBinding>
+                                                            </TextBlock.Text>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </Grid>
+                                    <CheckBox Content="{loc:Tr Settings_Splash}"
+                                              IsChecked="{Binding ShowSplashScreen, Mode=TwoWay}"
+                                              FontSize="12"
+                                              ToolTip.Tip="{loc:Tr Settings_SplashTip}"/>
+                                    <CheckBox Content="{loc:Tr Settings_WhatsNew}"
+                                              IsChecked="{Binding ShowFeatureHighlights, Mode=TwoWay}"
+                                              FontSize="12"
+                                              ToolTip.Tip="{loc:Tr Settings_WhatsNewTip}"/>
+                                    <CheckBox Content="{loc:Tr Settings_StartWithWindows}"
+                                              IsChecked="{Binding StartWithWindows, Mode=TwoWay}" FontSize="12"/>
+                                    <CheckBox Content="{loc:Tr Settings_RestoreViewerTabs}"
+                                              IsChecked="{Binding RestoreViewerTabs, Mode=TwoWay}" FontSize="12"/>
+                                    <TextBlock Text="{loc:Tr Settings_RestoreViewerTabsHint}" FontSize="11"
+                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Gallery Viewer Keyboard Navigation -->
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28">
+                            <StackPanel Spacing="16">
+                                <TextBlock Text="{loc:Tr Settings_GalleryViewer}" FontWeight="SemiBold" FontSize="14"/>
+                                <TextBlock FontSize="12" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                           Text="{loc:Tr Settings_GalleryViewerHint}"/>
+                                <CheckBox Content="{loc:Tr Settings_KeyNavGallery}"
+                                          IsChecked="{Binding GalleryKeyboardNavEnabled, Mode=TwoWay}"
+                                          FontSize="13"
+                                          ToolTip.Tip="{loc:Tr Settings_KeyNavGalleryTip}"/>
+                                <CheckBox Content="{loc:Tr Settings_KeyNavFullscreen}"
+                                          IsChecked="{Binding FullscreenKeyboardNavEnabled, Mode=TwoWay}"
+                                          FontSize="13"
+                                          ToolTip.Tip="{loc:Tr Settings_KeyNavFullscreenTip}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Download Notifications -->
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="20">
+                            <StackPanel Spacing="14">
+                                <TextBlock Text="{loc:Tr Settings_DownloadNotifications}" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock FontSize="11" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
+                                           Text="{loc:Tr Settings_NotificationsHint}"/>
+
+                                <CheckBox IsChecked="{Binding NotifyOnDownloadStarted, Mode=TwoWay}" FontSize="12">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Text="{loc:Tr Settings_NotifyStarted}" FontSize="12"/>
+                                        <TextBlock Text="{loc:Tr Settings_NotifyStartedHint}" FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
+                                    </StackPanel>
+                                </CheckBox>
+
+                                <CheckBox IsChecked="{Binding NotifyOnDownloadComplete, Mode=TwoWay}" FontSize="12">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Text="{loc:Tr Settings_NotifyCompleted}" FontSize="12"/>
+                                        <TextBlock Text="{loc:Tr Settings_NotifyCompletedHint}" FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
+                                    </StackPanel>
+                                </CheckBox>
+
+                                <CheckBox IsChecked="{Binding NotifyOnDownloadFailed, Mode=TwoWay}" FontSize="12">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Text="{loc:Tr Settings_NotifyFailed}" FontSize="12"/>
+                                        <TextBlock Text="{loc:Tr Settings_NotifyFailedHint}" FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
+                                    </StackPanel>
+                                </CheckBox>
+
+                                <CheckBox IsChecked="{Binding NotifyOnDownloadPaused, Mode=TwoWay}" FontSize="12">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Text="{loc:Tr Settings_NotifyPaused}" FontSize="12"/>
+                                        <TextBlock Text="{loc:Tr Settings_NotifyPausedHint}" FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,16,*">
+                            <Border Grid.Column="0" Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
+                                <StackPanel Spacing="16">
+                                    <TextBlock Text="{loc:Tr Settings_ViewedHistory}" FontWeight="SemiBold" FontSize="14"/>
+                                    <CheckBox Content="{loc:Tr Settings_IncognitoMode}"
+                                              IsChecked="{Binding IncognitoModeEnabled, Mode=TwoWay}"
+                                              FontSize="12"
+                                              ToolTip.Tip="{loc:Tr Settings_IncognitoTip}"/>
+                                    <Separator Margin="0,4"/>
+                                    <CheckBox Content="{loc:Tr Settings_AutoClearStart}"
+                                              IsChecked="{Binding AutoClearViewedHistoryEnabled, Mode=TwoWay}"
+                                              FontSize="12"
+                                              ToolTip.Tip="{loc:Tr Settings_AutoClearStartTip}"/>
+                                    <CheckBox Content="{loc:Tr Settings_AutoClearRunning}"
+                                              IsChecked="{Binding AutoClearViewedHistoryWhileRunning, Mode=TwoWay}"
+                                              FontSize="12"
+                                              ToolTip.Tip="{loc:Tr Settings_AutoClearRunningTip}"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding AutoClearHistoryAnyEnabled}">
+                                        <TextBlock Text="{loc:Tr Settings_KeepHistoryFor}" FontSize="12" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                        <NumericUpDown Value="{Binding AutoClearViewedHistoryValue, Mode=TwoWay}"
+                                                       Minimum="1" Maximum="999" Increment="1" FormatString="0"
+                                                       Width="100" FontSize="12" CornerRadius="6"/>
+                                        <ComboBox ItemsSource="{Binding AutoClearHistoryUnits}"
+                                                  SelectedItem="{Binding AutoClearViewedHistoryUnit, Mode=TwoWay}"
+                                                  FontSize="12" CornerRadius="6" MinWidth="110"/>
+                                    </StackPanel>
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
+                                               Text="{loc:Tr Settings_KeepHistoryHint}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{loc:Tr Nav_Analytics}" FontWeight="SemiBold" FontSize="14"/>
+                                    <TextBlock Text="{loc:Tr Settings_AnalyticsDefaultPeriod}" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding AnalyticsPeriodOptions}" SelectedIndex="{Binding AnalyticsDefaultPeriodIndex}" MinWidth="180"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- ====================== APPEARANCE ====================== -->
             <TabItem Header="{loc:Tr Settings_Appearance}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="24" Margin="24" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="28">
@@ -516,8 +743,8 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- ====================== STORAGE & NAMING ====================== -->
-            <TabItem Header="{loc:Tr Settings_StorageNaming}">
+            <!-- ====================== DOWNLOADS ====================== -->
+            <TabItem Header="{loc:Tr Settings_Downloads}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
@@ -538,6 +765,159 @@
                                 </Grid>
                             </StackPanel>
                         </Border>
+
+                        <!-- Download Behavior -->
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28">
+                            <StackPanel Spacing="24">
+                                <TextBlock Text="{loc:Tr Settings_DownloadBehavior}" FontWeight="SemiBold" FontSize="14"/>
+
+                                <!-- Safe Mode (anti-suspension) -->
+                                <Border Background="{DynamicResource Container2BackgroundBrush}"
+                                        BorderBrush="{DynamicResource Container2BorderBrush}"
+                                        BorderThickness="1" CornerRadius="6" Padding="14,12">
+                                    <StackPanel Spacing="6">
+                                        <CheckBox IsChecked="{Binding SafeMode, Mode=TwoWay}"
+                                                  FontSize="13" FontWeight="SemiBold"
+                                                  Content="{loc:Tr Settings_SafeMode}"/>
+                                        <TextBlock FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   Text="{loc:Tr Settings_SafeModeHint}"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Artist profile images -->
+                                <CheckBox IsChecked="{Binding DownloadAvatarAndBanner, Mode=TwoWay}"
+                                          FontSize="13"
+                                          Content="{loc:Tr Settings_ArtistAvatar}"/>
+
+                                <Grid ColumnDefinitions="*,20,*,20,*">
+
+                                    <!-- Concurrency + Overwrite -->
+                                    <StackPanel Grid.Column="0" Spacing="24">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Settings_MaxConcurrentDl}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <NumericUpDown Minimum="1" Maximum="99" Increment="1" FormatString="0"
+                                                           IsEnabled="{Binding !SafeMode}"
+                                                           Value="{Binding MaxConcurrentDownloads, Mode=TwoWay}"
+                                                           Width="100" HorizontalAlignment="Left"/>
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
+                                                       Text="{loc:Tr Settings_MaxConcurrentDlHint}"
+                                                       IsVisible="{Binding !SafeMode}"/>
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
+                                                       Text="{loc:Tr Settings_SafeModeOverride}"
+                                                       IsVisible="{Binding SafeMode}"/>
+                                        </StackPanel>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Settings_MaxConcurrentJobs}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <NumericUpDown Minimum="1" Maximum="99" Increment="1" FormatString="0"
+                                                           IsEnabled="{Binding !SafeMode}"
+                                                           Value="{Binding MaxConcurrentJobs, Mode=TwoWay}"
+                                                           Width="100" HorizontalAlignment="Left"/>
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
+                                                       Text="{loc:Tr Settings_MaxJobsHint}"
+                                                       IsVisible="{Binding !SafeMode}"/>
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
+                                                       Text="{loc:Tr Settings_SafeModeOverride}"
+                                                       IsVisible="{Binding SafeMode}"/>
+                                        </StackPanel>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Settings_OverwriteBehavior}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Button Content="{loc:Tr Settings_Skip}"   FontSize="12"
+                                                        Classes.accent="{Binding OverwriteMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=0}"
+                                                        Click="OnOverwriteModeButtonClick" Tag="0"/>
+                                                <Button Content="{loc:Tr Settings_Overwrite}"   FontSize="12"
+                                                        Classes.accent="{Binding OverwriteMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=1}"
+                                                        Click="OnOverwriteModeButtonClick" Tag="1"/>
+                                                <Button Content="{loc:Tr Settings_Backup}"   FontSize="12"
+                                                        Classes.accent="{Binding OverwriteMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=2}"
+                                                        Click="OnOverwriteModeButtonClick" Tag="2"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- File size limits -->
+                                    <StackPanel Grid.Column="2" Spacing="24">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Settings_MinFileSize}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <NumericUpDown Value="{Binding MinFileSizeKB, Mode=TwoWay}"
+                                                           Minimum="0" Maximum="102400" Increment="100"
+                                                           CornerRadius="6" FontSize="13"/>
+                                        </StackPanel>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Settings_MaxFileSize}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <NumericUpDown Value="{Binding MaxFileSizeKB, Mode=TwoWay}"
+                                                           Minimum="0" Maximum="102400" Increment="1000"
+                                                           CornerRadius="6" FontSize="13"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{loc:Tr Settings_NoLimit}" FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
+                                    </StackPanel>
+
+                                    <!-- Timing -->
+                                    <StackPanel Grid.Column="4" Spacing="24">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Settings_Timeout}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <NumericUpDown Value="{Binding DownloadTimeout, Mode=TwoWay}"
+                                                           Minimum="10" Maximum="300" Increment="5"
+                                                           CornerRadius="6" FontSize="13"/>
+                                        </StackPanel>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Settings_RetryCount}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <NumericUpDown Value="{Binding RetryCount, Mode=TwoWay}"
+                                                           Minimum="0" Maximum="10" Increment="1"
+                                                           CornerRadius="6" FontSize="13"/>
+                                        </StackPanel>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Settings_RetryDelay}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <NumericUpDown Value="{Binding RetryDelaySeconds, Mode=TwoWay}"
+                                                           Minimum="0" Maximum="60" Increment="1"
+                                                           CornerRadius="6" FontSize="13"/>
+                                        </StackPanel>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Settings_DownloadDelay}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <NumericUpDown Value="{Binding DownloadDelaySeconds, Mode=TwoWay}"
+                                                           Minimum="0" Maximum="30" Increment="1"
+                                                           CornerRadius="6" FontSize="13"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28">
+                            <StackPanel Spacing="16">
+                                <TextBlock Text="FANBOX" FontWeight="SemiBold" FontSize="13"/>
+                                <CheckBox Content="{loc:Tr Settings_FanboxCover}"
+                                          IsChecked="{Binding DownloadFanboxCoverWhenRestricted, Mode=TwoWay}" FontSize="12"/>
+                                <CheckBox Content="{loc:Tr Settings_FanboxHtml}"
+                                          IsChecked="{Binding WriteFanboxHtml, Mode=TwoWay}" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ====================== FILES & NAMING ====================== -->
+            <TabItem Header="{loc:Tr Settings_FilesNaming}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalAlignment="Stretch">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
 
                         <!-- Naming Templates -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -691,60 +1071,57 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- FFmpeg & Ugoira (Animated) Settings -->
+                        <!-- Metadata Export -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28" Margin="0,0,0,8">
+                                BorderThickness="1" CornerRadius="8" Padding="28">
                             <StackPanel Spacing="20">
-                                <TextBlock Text="{loc:Tr Settings_FfmpegUgoira}" FontWeight="SemiBold" FontSize="14"/>
-
-                                <!-- FFmpeg status row -->
-                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="10">
-                                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
-                                        <TextBlock FontSize="12">
-                                            <Run Text="{loc:Tr Settings_Status}" FontWeight="SemiBold"/>
-                                            <Run Text="{Binding FfmpegStatusText}"/>
-                                        </TextBlock>
-                                        <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                                   Text="{Binding FfmpegVersionText}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                                        <Button Content="{loc:Tr Settings_InstallFfmpeg}" Command="{Binding InstallFfmpegCommand}"
-                                                IsVisible="{Binding !IsFfmpegInstalled}"
-                                                 FontSize="12" />
-                                        <Button Content="{loc:Tr Settings_CheckAgain}" Command="{Binding CheckFfmpegCommand}"
-                                                 FontSize="12" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <Separator Background="{DynamicResource Container1BorderBrush}"/>
-
-                                <!-- Ugoira format toggles -->
-                                <TextBlock Text="{loc:Tr Settings_UgoiraAlsoCreate}"
-                                           FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                <TextBlock Text="{loc:Tr Settings_MetadataExport}" FontWeight="SemiBold" FontSize="14"/>
                                 <WrapPanel>
-                                    <CheckBox Content="{loc:Tr Settings_Mp4Recommended}" IsChecked="{Binding CreateUgoiraMp4, Mode=TwoWay}"
+                                    <CheckBox Content="{loc:Tr Settings_JsonMetadata}" IsChecked="{Binding WriteImageJSON, Mode=TwoWay}"
                                               FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_WebmVp9}" IsChecked="{Binding CreateUgoiraWebm, Mode=TwoWay}"
+                                    <CheckBox Content="{loc:Tr Settings_InfoTextFile}" IsChecked="{Binding WriteImageInfo, Mode=TwoWay}"
                                               FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="GIF" IsChecked="{Binding CreateUgoiraGif, Mode=TwoWay}"
+                                    <CheckBox Content="{loc:Tr Settings_RawJson}" IsChecked="{Binding WriteRawJSON, Mode=TwoWay}"
                                               FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="WebP" IsChecked="{Binding CreateUgoiraWebp, Mode=TwoWay}"
+                                    <CheckBox Content="{loc:Tr Settings_SeriesMetadata}" IsChecked="{Binding IncludeSeriesJSON, Mode=TwoWay}"
                                               FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="APNG" IsChecked="{Binding CreateUgoiraApng, Mode=TwoWay}"
+                                    <CheckBox Content="{loc:Tr Settings_EmbedXmp}" IsChecked="{Binding WriteImageXMP, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="{loc:Tr Settings_XmpPerPage}" IsChecked="{Binding WriteImageXMPPerImage, Mode=TwoWay}"
+                                              IsEnabled="{Binding WriteImageXMP}" FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="{loc:Tr Settings_VerifyImages}" IsChecked="{Binding VerifyImage, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="{loc:Tr Settings_PreserveTimestamps}" IsChecked="{Binding SetLastModified, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="{loc:Tr Settings_LocalTimezone}" IsChecked="{Binding UseLocalTimezone, Mode=TwoWay}"
                                               FontSize="13" Margin="0,0,24,8"/>
                                 </WrapPanel>
-                                <CheckBox Content="{loc:Tr Settings_KeepFrameZip}"
-                                          IsChecked="{Binding KeepUgoiraZip, Mode=TwoWay}"
-                                          FontSize="13" Margin="0,4,0,0"/>
-                                <Separator Background="{DynamicResource Container1BorderBrush}" Margin="0,8"/>
-                                <CheckBox Content="{loc:Tr Settings_SaveFramesPng}"
-                                          IsChecked="{Binding SaveUgoiraFrames, Mode=TwoWay}"
-                                          FontSize="13" Margin="0,4,0,0"/>
-                                <CheckBox Content="{loc:Tr Settings_FramesOnly}"
-                                          IsChecked="{Binding UgoiraFramesOnly, Mode=TwoWay}"
-                                          FontSize="13" Margin="0,4,0,0"
-                                          IsEnabled="{Binding SaveUgoiraFrames}"/>
+                                <Separator/>
+                                <CheckBox Content="{loc:Tr Settings_ExportMetadata}"
+                                          IsChecked="{Binding ExportMetadataWithDownloads, Mode=TwoWay}"
+                                          FontSize="14" FontWeight="SemiBold"/>
+                                <TextBlock FontSize="11" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                           Text="{loc:Tr Settings_ExportMetadataHint}"/>
+                                <Grid ColumnDefinitions="120,*" IsVisible="{Binding ExportMetadataWithDownloads}">
+                                    <TextBlock Grid.Column="0" Text="{loc:Tr Settings_FileFormat}" FontSize="12"
+                                               VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Column="1" HorizontalAlignment="Left" MinWidth="220"
+                                              ItemsSource="{Binding MetadataExportFormatOptions}"
+                                              SelectedIndex="{Binding MetadataExportFormatIndex, Mode=TwoWay}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Library -->
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28">
+                            <StackPanel Spacing="20">
+                                <TextBlock Text="{loc:Tr Settings_LibrarySection}" FontWeight="SemiBold" FontSize="14"/>
+                                <CheckBox Content="{loc:Tr Settings_LibraryAutoIndex}" IsChecked="{Binding LibraryAutoIndexDownloads}"
+                                          FontSize="13"/>
                             </StackPanel>
                         </Border>
 
@@ -834,52 +1211,12 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Metadata Export -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28">
-                            <StackPanel Spacing="20">
-                                <TextBlock Text="{loc:Tr Settings_MetadataExport}" FontWeight="SemiBold" FontSize="14"/>
-                                <WrapPanel>
-                                    <CheckBox Content="{loc:Tr Settings_JsonMetadata}" IsChecked="{Binding WriteImageJSON, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_InfoTextFile}" IsChecked="{Binding WriteImageInfo, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_RawJson}" IsChecked="{Binding WriteRawJSON, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_SeriesMetadata}" IsChecked="{Binding IncludeSeriesJSON, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_EmbedXmp}" IsChecked="{Binding WriteImageXMP, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_XmpPerPage}" IsChecked="{Binding WriteImageXMPPerImage, Mode=TwoWay}"
-                                              IsEnabled="{Binding WriteImageXMP}" FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_VerifyImages}" IsChecked="{Binding VerifyImage, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_PreserveTimestamps}" IsChecked="{Binding SetLastModified, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                    <CheckBox Content="{loc:Tr Settings_LocalTimezone}" IsChecked="{Binding UseLocalTimezone, Mode=TwoWay}"
-                                              FontSize="13" Margin="0,0,24,8"/>
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Library -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28">
-                            <StackPanel Spacing="20">
-                                <TextBlock Text="{loc:Tr Settings_LibrarySection}" FontWeight="SemiBold" FontSize="14"/>
-                                <CheckBox Content="{loc:Tr Settings_LibraryAutoIndex}" IsChecked="{Binding LibraryAutoIndexDownloads}"
-                                          FontSize="13"/>
-                            </StackPanel>
-                        </Border>
-
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <!-- ====================== IMAGE PROCESSING ====================== -->
-            <TabItem Header="{loc:Tr Settings_ImageProcessing}">
+            <!-- ====================== IMAGE & ANIMATION ====================== -->
+            <TabItem Header="{loc:Tr Settings_ImageAnimation}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
@@ -897,21 +1234,6 @@
                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                            Text="{loc:Tr Settings_ProcessingHint}"/>
 
-                                <Separator/>
-
-                                <CheckBox Content="{loc:Tr Settings_ExportMetadata}"
-                                          IsChecked="{Binding ExportMetadataWithDownloads, Mode=TwoWay}"
-                                          FontSize="14" FontWeight="SemiBold"/>
-                                <TextBlock FontSize="11" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                           Text="{loc:Tr Settings_ExportMetadataHint}"/>
-                                <Grid ColumnDefinitions="120,*" IsVisible="{Binding ExportMetadataWithDownloads}">
-                                    <TextBlock Grid.Column="0" Text="{loc:Tr Settings_FileFormat}" FontSize="12"
-                                               VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Column="1" HorizontalAlignment="Left" MinWidth="220"
-                                              ItemsSource="{Binding MetadataExportFormatOptions}"
-                                              SelectedIndex="{Binding MetadataExportFormatIndex, Mode=TwoWay}"/>
-                                </Grid>
                             </StackPanel>
                         </Border>
 
@@ -1063,6 +1385,77 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- FFmpeg & Ugoira (Animated) Settings -->
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28" Margin="0,0,0,8">
+                            <StackPanel Spacing="20">
+                                <TextBlock Text="{loc:Tr Settings_FfmpegUgoira}" FontWeight="SemiBold" FontSize="14"/>
+
+                                <!-- FFmpeg status row -->
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="10">
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                                        <TextBlock FontSize="12">
+                                            <Run Text="{loc:Tr Settings_Status}" FontWeight="SemiBold"/>
+                                            <Run Text="{Binding FfmpegStatusText}"/>
+                                        </TextBlock>
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   Text="{Binding FfmpegVersionText}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                        <Button Content="{loc:Tr Settings_InstallFfmpeg}" Command="{Binding InstallFfmpegCommand}"
+                                                IsVisible="{Binding !IsFfmpegInstalled}"
+                                                 FontSize="12" />
+                                        <Button Content="{loc:Tr Settings_CheckAgain}" Command="{Binding CheckFfmpegCommand}"
+                                                 FontSize="12" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Separator Background="{DynamicResource Container1BorderBrush}"/>
+
+                                <!-- Ugoira format toggles -->
+                                <TextBlock Text="{loc:Tr Settings_UgoiraAlsoCreate}"
+                                           FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                <WrapPanel>
+                                    <CheckBox Content="{loc:Tr Settings_Mp4Recommended}" IsChecked="{Binding CreateUgoiraMp4, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="{loc:Tr Settings_WebmVp9}" IsChecked="{Binding CreateUgoiraWebm, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="GIF" IsChecked="{Binding CreateUgoiraGif, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="WebP" IsChecked="{Binding CreateUgoiraWebp, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                    <CheckBox Content="APNG" IsChecked="{Binding CreateUgoiraApng, Mode=TwoWay}"
+                                              FontSize="13" Margin="0,0,24,8"/>
+                                </WrapPanel>
+                                <CheckBox Content="{loc:Tr Settings_KeepFrameZip}"
+                                          IsChecked="{Binding KeepUgoiraZip, Mode=TwoWay}"
+                                          FontSize="13" Margin="0,4,0,0"/>
+                                <Separator Background="{DynamicResource Container1BorderBrush}" Margin="0,8"/>
+                                <CheckBox Content="{loc:Tr Settings_SaveFramesPng}"
+                                          IsChecked="{Binding SaveUgoiraFrames, Mode=TwoWay}"
+                                          FontSize="13" Margin="0,4,0,0"/>
+                                <CheckBox Content="{loc:Tr Settings_FramesOnly}"
+                                          IsChecked="{Binding UgoiraFramesOnly, Mode=TwoWay}"
+                                          FontSize="13" Margin="0,4,0,0"
+                                          IsEnabled="{Binding SaveUgoiraFrames}"/>
+                                <Grid ColumnDefinitions="Auto,*" Margin="0,4,0,0">
+                                    <TextBlock Text="{loc:Tr Settings_Codec}" VerticalAlignment="Center" FontSize="12"
+                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}" Margin="0,0,8,0"/>
+                                    <ComboBox Grid.Column="1" CornerRadius="5" FontSize="12"
+                                              SelectedItem="{Binding FfMpegCodec, Mode=TwoWay}">
+                                        <ComboBoxItem>libvpx-vp9</ComboBoxItem>
+                                        <ComboBoxItem>libx264</ComboBoxItem>
+                                        <ComboBoxItem>libvpx</ComboBoxItem>
+                                    </ComboBox>
+                                </Grid>
+                                <TextBlock Text="{Binding FfMpegCRF, StringFormat='Quality (CRF): {0} - lower = better'}"
+                                           FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                <Slider Minimum="0" Maximum="35" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        Value="{Binding FfMpegCRF, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Border>
+
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -1072,7 +1465,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="24" Margin="24" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
 
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
@@ -1199,314 +1592,12 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- ====================== ADVANCED ====================== -->
-            <TabItem Header="{loc:Tr Settings_Advanced}">
+            <!-- ====================== HOSHI AI & TRANSLATION ====================== -->
+            <TabItem Header="{loc:Tr Settings_HoshiTranslation}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="24" Margin="24,24,24,48">
-                        <Grid ColumnDefinitions="*,12,*" VerticalAlignment="Top">
-                            <StackPanel Grid.Column="0" Spacing="20">
-                                <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                        BorderBrush="{DynamicResource Container1BorderBrush}"
-                                        BorderThickness="1" CornerRadius="8" Padding="24">
-                                    <StackPanel Spacing="16">
-                                        <TextBlock Text="{loc:Tr Settings_Network}" FontWeight="SemiBold" FontSize="13"/>
-                                        <CheckBox Content="{loc:Tr Settings_UseProxy}" IsChecked="{Binding UseProxy, Mode=TwoWay}" FontSize="12"/>
-                                        <TextBox Text="{Binding ProxyAddress, Mode=TwoWay}" CornerRadius="5" FontSize="12"
-                                                 PlaceholderText="http://127.0.0.1:8080" IsEnabled="{Binding UseProxy}"/>
-                                        <CheckBox Content="{loc:Tr Settings_VerifySsl}" IsChecked="{Binding EnableSSLVerification, Mode=TwoWay}" FontSize="12"/>
-                                        <CheckBox Content="{loc:Tr Settings_RespectRobots}" IsChecked="{Binding UseRobots, Mode=TwoWay}" FontSize="12"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                        BorderBrush="{DynamicResource Container1BorderBrush}"
-                                        BorderThickness="1" CornerRadius="8" Padding="24">
-                                    <StackPanel Spacing="8">
-                                        <TextBlock Text="{loc:Tr Nav_Analytics}" FontWeight="SemiBold" FontSize="13"/>
-                                        <TextBlock Text="{loc:Tr Settings_AnalyticsDefaultPeriod}" FontSize="12"/>
-                                        <ComboBox ItemsSource="{Binding AnalyticsPeriodOptions}" SelectedIndex="{Binding AnalyticsDefaultPeriodIndex}" MinWidth="180"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                        BorderBrush="{DynamicResource Container1BorderBrush}"
-                                        BorderThickness="1" CornerRadius="8" Padding="24">
-                                    <StackPanel Spacing="12">
-                                        <TextBlock Text="{loc:Tr Settings_ReverseSearch}" FontWeight="SemiBold" FontSize="13"/>
-                                        <TextBlock Text="{loc:Tr Settings_SauceNaoKeyHint}" FontSize="11" TextWrapping="Wrap"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                        <TextBox Text="{Binding SauceNaoApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12"
-                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_SauceNaoKey}"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                        BorderBrush="{DynamicResource Container1BorderBrush}"
-                                        BorderThickness="1" CornerRadius="8" Padding="24">
-                                    <StackPanel Spacing="16">
-                                        <TextBlock Text="FANBOX" FontWeight="SemiBold" FontSize="13"/>
-                                        <CheckBox Content="{loc:Tr Settings_FanboxCover}"
-                                                  IsChecked="{Binding DownloadFanboxCoverWhenRestricted, Mode=TwoWay}" FontSize="12"/>
-                                        <CheckBox Content="{loc:Tr Settings_FanboxHtml}"
-                                                  IsChecked="{Binding WriteFanboxHtml, Mode=TwoWay}" FontSize="12"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                        BorderBrush="{DynamicResource Container1BorderBrush}"
-                                        BorderThickness="1" CornerRadius="8" Padding="24">
-                                    <StackPanel Spacing="16">
-                                        <TextBlock Text="{loc:Tr Settings_ViewedHistory}" FontWeight="SemiBold" FontSize="13"/>
-                                        <CheckBox Content="{loc:Tr Settings_IncognitoMode}"
-                                                  IsChecked="{Binding IncognitoModeEnabled, Mode=TwoWay}"
-                                                  FontSize="12"
-                                                  ToolTip.Tip="{loc:Tr Settings_IncognitoTip}"/>
-                                        <Separator Margin="0,4"/>
-                                        <CheckBox Content="{loc:Tr Settings_AutoClearStart}"
-                                                  IsChecked="{Binding AutoClearViewedHistoryEnabled, Mode=TwoWay}"
-                                                  FontSize="12"
-                                                  ToolTip.Tip="{loc:Tr Settings_AutoClearStartTip}"/>
-                                        <CheckBox Content="{loc:Tr Settings_AutoClearRunning}"
-                                                  IsChecked="{Binding AutoClearViewedHistoryWhileRunning, Mode=TwoWay}"
-                                                  FontSize="12"
-                                                  ToolTip.Tip="{loc:Tr Settings_AutoClearRunningTip}"/>
-                                        <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding AutoClearHistoryAnyEnabled}">
-                                            <TextBlock Text="{loc:Tr Settings_KeepHistoryFor}" FontSize="12" VerticalAlignment="Center"
-                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                            <NumericUpDown Value="{Binding AutoClearViewedHistoryValue, Mode=TwoWay}"
-                                                           Minimum="1" Maximum="999" Increment="1" FormatString="0"
-                                                           Width="100" FontSize="12" CornerRadius="6"/>
-                                            <ComboBox ItemsSource="{Binding AutoClearHistoryUnits}"
-                                                      SelectedItem="{Binding AutoClearViewedHistoryUnit, Mode=TwoWay}"
-                                                      FontSize="12" CornerRadius="6" MinWidth="110"/>
-                                        </StackPanel>
-                                        <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
-                                                   Text="{loc:Tr Settings_KeepHistoryHint}" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-
-                            <Border Grid.Column="2" Background="{DynamicResource Container1BackgroundBrush}"
-                                    BorderBrush="{DynamicResource Container1BorderBrush}"
-                                    BorderThickness="1" CornerRadius="8" Padding="24">
-                                <StackPanel Spacing="16">
-                                    <TextBlock Text="{loc:Tr Settings_UgoiraSection}" FontWeight="SemiBold" FontSize="13"/>
-                                    <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
-                                               Text="{loc:Tr Settings_UgoiraFfmpeg}" TextWrapping="Wrap"/>
-                                    <WrapPanel>
-                                        <CheckBox Content="WebM" IsChecked="{Binding CreateUgoiraWebm, Mode=TwoWay}" FontSize="12" Margin="0,0,12,4"/>
-                                        <CheckBox Content="GIF"  IsChecked="{Binding CreateUgoiraGif,  Mode=TwoWay}" FontSize="12" Margin="0,0,12,4"/>
-                                        <CheckBox Content="WebP" IsChecked="{Binding CreateUgoiraWebp, Mode=TwoWay}" FontSize="12" Margin="0,0,12,4"/>
-                                        <CheckBox Content="APNG" IsChecked="{Binding CreateUgoiraApng, Mode=TwoWay}" FontSize="12" Margin="0,0,12,4"/>
-                                    </WrapPanel>
-                                    <CheckBox Content="{loc:Tr Settings_KeepZip}"
-                                              IsChecked="{Binding KeepUgoiraZip, Mode=TwoWay}" FontSize="12"/>
-                                    <Grid ColumnDefinitions="Auto,*" Margin="0,4,0,0">
-                                        <TextBlock Text="{loc:Tr Settings_Codec}" VerticalAlignment="Center" FontSize="12"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}" Margin="0,0,8,0"/>
-                                        <ComboBox Grid.Column="1" CornerRadius="5" FontSize="12"
-                                                  SelectedItem="{Binding FfMpegCodec, Mode=TwoWay}">
-                                            <ComboBoxItem>libvpx-vp9</ComboBoxItem>
-                                            <ComboBoxItem>libx264</ComboBoxItem>
-                                            <ComboBoxItem>libvpx</ComboBoxItem>
-                                        </ComboBox>
-                                    </Grid>
-                                    <TextBlock Text="{Binding FfMpegCRF, StringFormat='Quality (CRF): {0} - lower = better'}"
-                                               FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                    <Slider Minimum="0" Maximum="35" TickFrequency="1" IsSnapToTickEnabled="True"
-                                            Value="{Binding FfMpegCRF, Mode=TwoWay}"/>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-
-                    <!-- Download Behavior -->
-                    <Border Background="{DynamicResource Container1BackgroundBrush}"
-                            BorderBrush="{DynamicResource Container1BorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="20" Margin="4,10,4,4">
-                        <StackPanel Spacing="24">
-                            <TextBlock Text="{loc:Tr Settings_DownloadBehavior}" FontWeight="SemiBold" FontSize="14"/>
-
-                            <!-- Safe Mode (anti-suspension) -->
-                            <Border Background="{DynamicResource Container2BackgroundBrush}"
-                                    BorderBrush="{DynamicResource Container2BorderBrush}"
-                                    BorderThickness="1" CornerRadius="6" Padding="14,12">
-                                <StackPanel Spacing="6">
-                                    <CheckBox IsChecked="{Binding SafeMode, Mode=TwoWay}"
-                                              FontSize="13" FontWeight="SemiBold"
-                                              Content="{loc:Tr Settings_SafeMode}"/>
-                                    <TextBlock FontSize="12" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                               Text="{loc:Tr Settings_SafeModeHint}"/>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Artist profile images -->
-                            <CheckBox IsChecked="{Binding DownloadAvatarAndBanner, Mode=TwoWay}"
-                                      FontSize="13"
-                                      Content="{loc:Tr Settings_ArtistAvatar}"/>
-
-                            <Grid ColumnDefinitions="*,20,*,20,*">
-
-                                <!-- Concurrency + Overwrite -->
-                                <StackPanel Grid.Column="0" Spacing="24">
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Settings_MaxConcurrentDl}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <NumericUpDown Minimum="1" Maximum="99" Increment="1" FormatString="0"
-                                                       IsEnabled="{Binding !SafeMode}"
-                                                       Value="{Binding MaxConcurrentDownloads, Mode=TwoWay}"
-                                                       Width="100" HorizontalAlignment="Left"/>
-                                        <TextBlock FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
-                                                   Text="{loc:Tr Settings_MaxConcurrentDlHint}"
-                                                   IsVisible="{Binding !SafeMode}"/>
-                                        <TextBlock FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
-                                                   Text="{loc:Tr Settings_SafeModeOverride}"
-                                                   IsVisible="{Binding SafeMode}"/>
-                                    </StackPanel>
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Settings_MaxConcurrentJobs}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <NumericUpDown Minimum="1" Maximum="99" Increment="1" FormatString="0"
-                                                       IsEnabled="{Binding !SafeMode}"
-                                                       Value="{Binding MaxConcurrentJobs, Mode=TwoWay}"
-                                                       Width="100" HorizontalAlignment="Left"/>
-                                        <TextBlock FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
-                                                   Text="{loc:Tr Settings_MaxJobsHint}"
-                                                   IsVisible="{Binding !SafeMode}"/>
-                                        <TextBlock FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
-                                                   Text="{loc:Tr Settings_SafeModeOverride}"
-                                                   IsVisible="{Binding SafeMode}"/>
-                                    </StackPanel>
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Settings_OverwriteBehavior}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Button Content="{loc:Tr Settings_Skip}"   FontSize="12"
-                                                    Classes.accent="{Binding OverwriteMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=0}"
-                                                    Click="OnOverwriteModeButtonClick" Tag="0"/>
-                                            <Button Content="{loc:Tr Settings_Overwrite}"   FontSize="12"
-                                                    Classes.accent="{Binding OverwriteMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=1}"
-                                                    Click="OnOverwriteModeButtonClick" Tag="1"/>
-                                            <Button Content="{loc:Tr Settings_Backup}"   FontSize="12"
-                                                    Classes.accent="{Binding OverwriteMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=2}"
-                                                    Click="OnOverwriteModeButtonClick" Tag="2"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <!-- File size limits -->
-                                <StackPanel Grid.Column="2" Spacing="24">
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Settings_MinFileSize}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <NumericUpDown Value="{Binding MinFileSizeKB, Mode=TwoWay}"
-                                                       Minimum="0" Maximum="102400" Increment="100"
-                                                       CornerRadius="6" FontSize="13"/>
-                                    </StackPanel>
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Settings_MaxFileSize}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <NumericUpDown Value="{Binding MaxFileSizeKB, Mode=TwoWay}"
-                                                       Minimum="0" Maximum="102400" Increment="1000"
-                                                       CornerRadius="6" FontSize="13"/>
-                                    </StackPanel>
-                                    <TextBlock Text="{loc:Tr Settings_NoLimit}" FontSize="12"
-                                               Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
-                                </StackPanel>
-
-                                <!-- Timing -->
-                                <StackPanel Grid.Column="4" Spacing="24">
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Settings_Timeout}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <NumericUpDown Value="{Binding DownloadTimeout, Mode=TwoWay}"
-                                                       Minimum="10" Maximum="300" Increment="5"
-                                                       CornerRadius="6" FontSize="13"/>
-                                    </StackPanel>
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Settings_RetryCount}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <NumericUpDown Value="{Binding RetryCount, Mode=TwoWay}"
-                                                       Minimum="0" Maximum="10" Increment="1"
-                                                       CornerRadius="6" FontSize="13"/>
-                                    </StackPanel>
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Settings_RetryDelay}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <NumericUpDown Value="{Binding RetryDelaySeconds, Mode=TwoWay}"
-                                                       Minimum="0" Maximum="60" Increment="1"
-                                                       CornerRadius="6" FontSize="13"/>
-                                    </StackPanel>
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Settings_DownloadDelay}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <NumericUpDown Value="{Binding DownloadDelaySeconds, Mode=TwoWay}"
-                                                       Minimum="0" Maximum="30" Increment="1"
-                                                       CornerRadius="6" FontSize="13"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Diagnostics & Logging -->
-                    <Border Background="{DynamicResource Container1BackgroundBrush}"
-                            BorderBrush="{DynamicResource Container1BorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="20" Margin="4,10,4,24">
-                        <StackPanel Spacing="16">
-                            <TextBlock Text="{loc:Tr Settings_Diagnostics}" FontWeight="SemiBold" FontSize="14"/>
-
-                            <CheckBox Content="{loc:Tr Settings_VerboseLogging}"
-                                      IsChecked="{Binding VerboseLogging, Mode=TwoWay}"/>
-                            <StackPanel Orientation="Horizontal" Spacing="6"
-                                        IsVisible="{Binding VerboseLogging}">
-                                <PathIcon Data="{StaticResource WarningIcon}" Width="14" Height="14" VerticalAlignment="Center"
-                                          Foreground="Orange"/>
-                                <TextBlock Text="{loc:Tr Settings_VerboseHint}"
-                                           FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
-                                           Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
-                            </StackPanel>
-
-                            <Separator Background="{DynamicResource Container1BorderBrush}" Margin="0,4"/>
-
-                            <!-- App log -->
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="{loc:Tr Settings_AppLog}" FontSize="13"
-                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                <Grid ColumnDefinitions="*,Auto,Auto">
-                                    <TextBox Grid.Column="0" IsReadOnly="True" FontSize="13" CornerRadius="5"
-                                             Text="{Binding AppLogPath, Mode=OneWay}"
-                                             FontFamily="Consolas,Menlo,monospace"/>
-                                    <Button Grid.Column="1" Content="{loc:Tr Common_Copy}" FontSize="12" Margin="6,0,0,0"
-                                             Padding="10,5" Click="OnCopyAppLogPath"/>
-                                    <Button Grid.Column="2" Content="{loc:Tr Settings_OpenFolder}" FontSize="12" Margin="6,0,0,0"
-                                             Padding="10,5" Click="OnOpenLogFolder"/>
-                                </Grid>
-                            </StackPanel>
-
-                            <!-- Crash log -->
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="{loc:Tr Settings_CrashLog}" FontSize="13"
-                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBox Grid.Column="0" IsReadOnly="True" FontSize="13" CornerRadius="5"
-                                             Text="{Binding CrashLogPath, Mode=OneWay}"
-                                             FontFamily="Consolas,Menlo,monospace"/>
-                                    <Button Grid.Column="1" Content="{loc:Tr Common_Copy}" FontSize="12" Margin="6,0,0,0"
-                                             Padding="10,5" Click="OnCopyCrashLogPath"/>
-                                </Grid>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
-            <!-- ====================== HOSHI AI ====================== -->
-            <TabItem Header="{loc:Tr Settings_HoshiAI}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled"
-                              VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,24" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
 
                         <!-- Active models -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -1996,212 +2087,12 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- ====================== CONFIG ====================== -->
-            <TabItem Header="{loc:Tr Settings_Config}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled"
-                              VerticalAlignment="Stretch">
-                    <StackPanel Spacing="24" Margin="24" VerticalAlignment="Top">
-
-                        <Grid ColumnDefinitions="*,12,*">
-                            <!-- Languages -->
-                            <Border Grid.Column="0" Background="{DynamicResource Container1BackgroundBrush}"
-                                    BorderBrush="{DynamicResource Container1BorderBrush}"
-                                    BorderThickness="1" CornerRadius="8" Padding="24">
-                                <StackPanel Spacing="20">
-                                    <TextBlock Text="{loc:Tr Settings_Language}" FontWeight="SemiBold" FontSize="13"/>
-                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
-                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_AppLanguage}" FontSize="12"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                        <ComboBox Grid.Row="0" Grid.Column="1"
-                                                  ItemsSource="{Binding AvailableAppLanguages}"
-                                                  SelectedItem="{Binding AppLanguage, Mode=TwoWay}"
-                                                  SelectionChanged="OnAppLanguageChanged"
-                                                  CornerRadius="5" FontSize="12"/>
-                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr Settings_ApiLanguage}" FontSize="12"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                                   VerticalAlignment="Center" Margin="0,8,10,0"/>
-                                        <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0"
-                                                  ItemsSource="{Binding AvailableLocales}"
-                                                  SelectedItem="{Binding PixivLocale, Mode=TwoWay}"
-                                                  SelectionChanged="OnPixivLocaleChanged"
-                                                  CornerRadius="5" FontSize="12"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Startup -->
-                            <Border Grid.Column="2" Background="{DynamicResource Container1BackgroundBrush}"
-                                    BorderBrush="{DynamicResource Container1BorderBrush}"
-                                    BorderThickness="1" CornerRadius="8" Padding="24">
-                                <StackPanel Spacing="20">
-                                    <TextBlock Text="{loc:Tr Settings_Startup}" FontWeight="SemiBold" FontSize="13"/>
-                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
-                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_WindowState}" FontSize="12"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                        <ComboBox Grid.Row="0" Grid.Column="1"
-                                                  SelectedItem="{Binding StartupWindowState, Mode=TwoWay}"
-                                                  ItemsSource="{Binding StartupWindowStates}"
-                                                  CornerRadius="5" FontSize="12">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock FontSize="12">
-                                                        <TextBlock.Text>
-                                                            <MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_WinState_">
-                                                                <ReflectionBinding/>
-                                                                <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
-                                                            </MultiBinding>
-                                                        </TextBlock.Text>
-                                                    </TextBlock>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr Settings_SystemTray}" FontSize="12"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                                   VerticalAlignment="Center" Margin="0,8,10,0"/>
-                                        <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0"
-                                                  CornerRadius="5" FontSize="12"
-                                                  SelectedIndex="{Binding TrayBehavior, Mode=TwoWay}">
-                                            <ComboBoxItem Content="{loc:Tr Settings_TrayDisabled}"/>
-                                            <ComboBoxItem Content="{loc:Tr Settings_TrayMinimize}"/>
-                                            <ComboBoxItem Content="{loc:Tr Settings_TrayClose}"/>
-                                        </ComboBox>
-                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Tr Settings_StartupTab}" FontSize="12"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                                   VerticalAlignment="Center" Margin="0,8,10,0"/>
-                                        <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,8,0,0"
-                                                  ItemsSource="{Binding AvailableStartupTabs}"
-                                                  SelectedItem="{Binding SelectedStartupTab, Mode=TwoWay}"
-                                                  CornerRadius="5" FontSize="12">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:StartupTabOption">
-                                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <TextBlock Text="{Binding Emoji}" FontSize="12"/>
-                                                        <TextBlock FontSize="12">
-                                                            <TextBlock.Text>
-                                                                <MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="">
-                                                                    <Binding Path="LocKey"/>
-                                                                    <ReflectionBinding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
-                                                                </MultiBinding>
-                                                            </TextBlock.Text>
-                                                        </TextBlock>
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                    </Grid>
-                                    <CheckBox Content="{loc:Tr Settings_Splash}"
-                                              IsChecked="{Binding ShowSplashScreen, Mode=TwoWay}"
-                                              FontSize="12"
-                                              ToolTip.Tip="{loc:Tr Settings_SplashTip}"/>
-                                    <CheckBox Content="{loc:Tr Settings_WhatsNew}"
-                                              IsChecked="{Binding ShowFeatureHighlights, Mode=TwoWay}"
-                                              FontSize="12"
-                                              ToolTip.Tip="{loc:Tr Settings_WhatsNewTip}"/>
-                                    <CheckBox Content="{loc:Tr Settings_StartWithWindows}"
-                                              IsChecked="{Binding StartWithWindows, Mode=TwoWay}" FontSize="12"/>
-                                    <CheckBox Content="{loc:Tr Settings_RestoreViewerTabs}"
-                                              IsChecked="{Binding RestoreViewerTabs, Mode=TwoWay}" FontSize="12"/>
-                                    <TextBlock Text="{loc:Tr Settings_RestoreViewerTabsHint}" FontSize="11"
-                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-
-                        <!-- Gallery Viewer Keyboard Navigation -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28">
-                            <StackPanel Spacing="16">
-                                <TextBlock Text="{loc:Tr Settings_GalleryViewer}" FontWeight="SemiBold" FontSize="14"/>
-                                <TextBlock FontSize="12" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                           Text="{loc:Tr Settings_GalleryViewerHint}"/>
-                                <CheckBox Content="{loc:Tr Settings_KeyNavGallery}"
-                                          IsChecked="{Binding GalleryKeyboardNavEnabled, Mode=TwoWay}"
-                                          FontSize="13"
-                                          ToolTip.Tip="{loc:Tr Settings_KeyNavGalleryTip}"/>
-                                <CheckBox Content="{loc:Tr Settings_KeyNavFullscreen}"
-                                          IsChecked="{Binding FullscreenKeyboardNavEnabled, Mode=TwoWay}"
-                                          FontSize="13"
-                                          ToolTip.Tip="{loc:Tr Settings_KeyNavFullscreenTip}"/>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Download Notifications -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="20">
-                            <StackPanel Spacing="14">
-                                <TextBlock Text="{loc:Tr Settings_DownloadNotifications}" FontWeight="SemiBold" FontSize="13"/>
-                                <TextBlock FontSize="11" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
-                                           Text="{loc:Tr Settings_NotificationsHint}"/>
-
-                                <CheckBox IsChecked="{Binding NotifyOnDownloadStarted, Mode=TwoWay}" FontSize="12">
-                                    <StackPanel Spacing="1">
-                                        <TextBlock Text="{loc:Tr Settings_NotifyStarted}" FontSize="12"/>
-                                        <TextBlock Text="{loc:Tr Settings_NotifyStartedHint}" FontSize="11"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
-                                    </StackPanel>
-                                </CheckBox>
-
-                                <CheckBox IsChecked="{Binding NotifyOnDownloadComplete, Mode=TwoWay}" FontSize="12">
-                                    <StackPanel Spacing="1">
-                                        <TextBlock Text="{loc:Tr Settings_NotifyCompleted}" FontSize="12"/>
-                                        <TextBlock Text="{loc:Tr Settings_NotifyCompletedHint}" FontSize="11"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
-                                    </StackPanel>
-                                </CheckBox>
-
-                                <CheckBox IsChecked="{Binding NotifyOnDownloadFailed, Mode=TwoWay}" FontSize="12">
-                                    <StackPanel Spacing="1">
-                                        <TextBlock Text="{loc:Tr Settings_NotifyFailed}" FontSize="12"/>
-                                        <TextBlock Text="{loc:Tr Settings_NotifyFailedHint}" FontSize="11"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
-                                    </StackPanel>
-                                </CheckBox>
-
-                                <CheckBox IsChecked="{Binding NotifyOnDownloadPaused, Mode=TwoWay}" FontSize="12">
-                                    <StackPanel Spacing="1">
-                                        <TextBlock Text="{loc:Tr Settings_NotifyPaused}" FontSize="12"/>
-                                        <TextBlock Text="{loc:Tr Settings_NotifyPausedHint}" FontSize="11"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
-                                    </StackPanel>
-                                </CheckBox>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Settings.json -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="20">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Grid.Column="0" Text="{Binding SettingsPathHint}" FontSize="11"
-                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                           VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
-                                    <Button Content="{loc:Tr Settings_ResetDefaults}" Command="{Binding ResetSettingsCommand}"
-                                             FontSize="12"/>
-                                    <TextBlock Text="Pikura &#xB7; Avalonia UI 12" FontSize="11"
-                                               Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
             <!-- ====================== ACCOUNTS ====================== -->
             <TabItem Header="{loc:Tr Settings_Accounts}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="24" Margin="24" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
 
                         <!-- Accounts list (always visible) -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -2322,12 +2213,12 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- ====================== UPDATES ====================== -->
-            <TabItem Header="{loc:Tr Settings_Updates}">
+            <!-- ====================== UPDATES & ABOUT ====================== -->
+            <TabItem Header="{loc:Tr Settings_UpdatesAbout}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="24" Margin="24" HorizontalAlignment="Center" MaxWidth="620" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="640">
 
                         <!-- Current version + check now -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -2424,33 +2315,11 @@
                                                  OnContent="On" OffContent="Off" VerticalAlignment="Center"/>
                                 </Grid>
 
-                                <!-- Save -->
-                                <Button Content="{loc:Tr Settings_SaveUpdates}"
-                                        Command="{Binding SaveUpdateSettingsCommand}"
-                                        Classes="accent"  
-                                        HorizontalAlignment="Right"/>
+                                <TextBlock FontSize="12" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                           Text="{loc:Tr Settings_UpdateBannerHint}"/>
                             </StackPanel>
                         </Border>
-
-                        <!-- Note: download progress and install banners appear at the top of the main window -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="16">
-                            <TextBlock FontSize="12" TextWrapping="Wrap"
-                                       Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                                       Text="{loc:Tr Settings_UpdateBannerHint}"/>
-                        </Border>
-
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
-            <!-- ====================== ABOUT ====================== -->
-            <TabItem Header="{loc:Tr Settings_About}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled"
-                              VerticalAlignment="Stretch">
-                    <StackPanel Spacing="24" Margin="24" HorizontalAlignment="Center" MaxWidth="560" VerticalAlignment="Top">
 
                         <!-- Logo / App Identity -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -2547,16 +2416,124 @@
                             </StackPanel>
                         </Border>
 
-                        <StackPanel Spacing="12" Margin="0,24,0,0">
-                            <Button Content="{loc:Tr Settings_SwitchUpdater}" Command="{Binding SwitchToNewUpdaterCommand}"
-                                    IsVisible="{Binding CanMigrateToVelopack}" IsEnabled="{Binding !IsMigrating}"/>
-                            <TextBlock Text="{loc:Tr Settings_SwitchUpdaterDesc}" FontSize="12"
-                                       IsVisible="{Binding CanMigrateToVelopack}"
-                                       Foreground="{DynamicResource DefaultForegroundBrushSecondary}" TextWrapping="Wrap"/>
-                            <Button Content="{loc:Tr Settings_RemoveAllData}" Command="{Binding RemoveAllDataCommand}"/>
-                        </StackPanel>
                     </StackPanel>
-                            </ScrollViewer>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ====================== ADVANCED ====================== -->
+            <TabItem Header="{loc:Tr Settings_Advanced}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalAlignment="Stretch">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+
+                        <Grid ColumnDefinitions="*,16,*">
+                            <Border Grid.Column="0" Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
+                                <StackPanel Spacing="16">
+                                    <TextBlock Text="{loc:Tr Settings_Network}" FontWeight="SemiBold" FontSize="14"/>
+                                    <CheckBox Content="{loc:Tr Settings_UseProxy}" IsChecked="{Binding UseProxy, Mode=TwoWay}" FontSize="12"/>
+                                    <TextBox Text="{Binding ProxyAddress, Mode=TwoWay}" CornerRadius="5" FontSize="12"
+                                             PlaceholderText="http://127.0.0.1:8080" IsEnabled="{Binding UseProxy}"/>
+                                    <CheckBox Content="{loc:Tr Settings_VerifySsl}" IsChecked="{Binding EnableSSLVerification, Mode=TwoWay}" FontSize="12"/>
+                                    <CheckBox Content="{loc:Tr Settings_RespectRobots}" IsChecked="{Binding UseRobots, Mode=TwoWay}" FontSize="12"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
+                                <StackPanel Spacing="12">
+                                    <TextBlock Text="{loc:Tr Settings_ReverseSearch}" FontWeight="SemiBold" FontSize="14"/>
+                                    <TextBlock Text="{loc:Tr Settings_SauceNaoKeyHint}" FontSize="11" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                    <TextBox Text="{Binding SauceNaoApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12"
+                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_SauceNaoKey}"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Diagnostics & Logging -->
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28">
+                            <StackPanel Spacing="16">
+                                <TextBlock Text="{loc:Tr Settings_Diagnostics}" FontWeight="SemiBold" FontSize="14"/>
+
+                                <CheckBox Content="{loc:Tr Settings_VerboseLogging}"
+                                          IsChecked="{Binding VerboseLogging, Mode=TwoWay}"/>
+                                <StackPanel Orientation="Horizontal" Spacing="6"
+                                            IsVisible="{Binding VerboseLogging}">
+                                    <PathIcon Data="{StaticResource WarningIcon}" Width="14" Height="14" VerticalAlignment="Center"
+                                              Foreground="Orange"/>
+                                    <TextBlock Text="{loc:Tr Settings_VerboseHint}"
+                                               FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
+                                </StackPanel>
+
+                                <Separator Background="{DynamicResource Container1BorderBrush}" Margin="0,4"/>
+
+                                <!-- App log -->
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Tr Settings_AppLog}" FontSize="13"
+                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <TextBox Grid.Column="0" IsReadOnly="True" FontSize="13" CornerRadius="5"
+                                                 Text="{Binding AppLogPath, Mode=OneWay}"
+                                                 FontFamily="Consolas,Menlo,monospace"/>
+                                        <Button Grid.Column="1" Content="{loc:Tr Common_Copy}" FontSize="12" Margin="6,0,0,0"
+                                                 Padding="10,5" Click="OnCopyAppLogPath"/>
+                                        <Button Grid.Column="2" Content="{loc:Tr Settings_OpenFolder}" FontSize="12" Margin="6,0,0,0"
+                                                 Padding="10,5" Click="OnOpenLogFolder"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Crash log -->
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Tr Settings_CrashLog}" FontSize="13"
+                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBox Grid.Column="0" IsReadOnly="True" FontSize="13" CornerRadius="5"
+                                                 Text="{Binding CrashLogPath, Mode=OneWay}"
+                                                 FontFamily="Consolas,Menlo,monospace"/>
+                                        <Button Grid.Column="1" Content="{loc:Tr Common_Copy}" FontSize="12" Margin="6,0,0,0"
+                                                 Padding="10,5" Click="OnCopyCrashLogPath"/>
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Settings file and app data -->
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28">
+                            <StackPanel Spacing="16">
+                                <TextBlock Text="{loc:Tr Settings_DataSection}" FontWeight="SemiBold" FontSize="14"/>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="{Binding SettingsPathHint}" FontSize="11"
+                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                               VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+                                        <Button Content="{loc:Tr Settings_ResetDefaults}" Command="{Binding ResetSettingsCommand}"
+                                                 FontSize="12"/>
+                                        <TextBlock Text="Pikura &#xB7; Avalonia UI 12" FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+                            <StackPanel Spacing="12">
+                                <Button Content="{loc:Tr Settings_SwitchUpdater}" Command="{Binding SwitchToNewUpdaterCommand}"
+                                        IsVisible="{Binding CanMigrateToVelopack}" IsEnabled="{Binding !IsMigrating}"/>
+                                <TextBlock Text="{loc:Tr Settings_SwitchUpdaterDesc}" FontSize="12"
+                                           IsVisible="{Binding CanMigrateToVelopack}"
+                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}" TextWrapping="Wrap"/>
+                                <Button Content="{loc:Tr Settings_RemoveAllData}" Command="{Binding RemoveAllDataCommand}"/>
+                            </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
 
         </TabControl>

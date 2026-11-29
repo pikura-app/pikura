@@ -8412,4 +8412,25 @@ Saved to: {3}</value>
   <data name="Settings_ColorMode" xml:space="preserve">
     <value>Color mode</value>
   </data>
+  <data name="Settings_General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Settings_Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="Settings_FilesNaming" xml:space="preserve">
+    <value>Files &amp; Naming</value>
+  </data>
+  <data name="Settings_ImageAnimation" xml:space="preserve">
+    <value>Image &amp; Animation</value>
+  </data>
+  <data name="Settings_HoshiTranslation" xml:space="preserve">
+    <value>Hoshi AI &amp; Translation</value>
+  </data>
+  <data name="Settings_UpdatesAbout" xml:space="preserve">
+    <value>Updates &amp; About</value>
+  </data>
+  <data name="Settings_DataSection" xml:space="preserve">
+    <value>Settings &amp; data</value>
+  </data>
 </root>
