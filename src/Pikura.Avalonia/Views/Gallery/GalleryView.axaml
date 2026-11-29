@@ -143,9 +143,7 @@
                                 Command="{Binding ClearSearchAndReturnCommand}"
                                 IsVisible="{Binding IdSearchQuery, Converter={x:Static conv:StringNotEmptyConverter.Instance}}"
                                 ToolTip.Tip="{loc:Tr Gallery_ClearSearchAndReturnToGallery}">
-                            <Path Data="{StaticResource CloseIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                            <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                         </Button>
                     </Grid>
                 </Border>
@@ -220,9 +218,7 @@
                                 IsVisible="{Binding SelectedCount}"
                                 ToolTip.Tip="{loc:Tr Gallery_ClearSelection}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Data="{StaticResource CloseIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                 <TextBlock>
                                     <Run Text="{loc:Tr Gallery_DeselectAll}"/><Run Text="{Binding SelectedCount}"/><Run Text=")"/>
                                 </TextBlock>
@@ -267,13 +263,9 @@
                                   CornerRadius="8" Padding="10,6" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Rankings_ToggleTheSidePanelBrowseArtworks}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Path Data="{StaticResource ShowPanelIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[ToggleButton].Foreground}" StrokeThickness="1.5"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"
+                            <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
                                   IsVisible="{Binding !ShowPreview}"/>
-                            <Path Data="{StaticResource HidePanelIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[ToggleButton].Foreground}" StrokeThickness="1.5"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"
+                            <ctl:AppIcon Icon="HidePanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
                                   IsVisible="{Binding ShowPreview}"/>
                             <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding !ShowPreview}"/>
                             <TextBlock Text="{loc:Tr Search_HidePanel}" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding ShowPreview}"/>

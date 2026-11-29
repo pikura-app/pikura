@@ -90,10 +90,7 @@
                             Click="OnCloseAllClicked"
                             ToolTip.Tip="{loc:Tr Viewer_CloseAllTabs}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <Path Data="{StaticResource CloseIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round"
-                                  VerticalAlignment="Center" UseLayoutRounding="False"/>
+                            <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                             <TextBlock Text="{loc:Tr Viewer_CloseAll}" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -144,10 +141,7 @@
                                                 CornerRadius="3" VerticalAlignment="Center"
                                                 Click="OnTabCloseClick"
                                                 ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
-                                            <Path Data="{StaticResource CloseIcon}" Width="10" Height="10"
-                                              Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                              StrokeLineCap="Round"
-                                              VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                            <ctl:AppIcon Icon="Close" Size="10" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                         </Button>
                                     </StackPanel>
                                 </Border>

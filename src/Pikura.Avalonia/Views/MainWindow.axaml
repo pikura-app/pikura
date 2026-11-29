@@ -464,9 +464,7 @@
                 <!-- Close -->
                 <Button x:Name="CloseBtn" Classes="caption"
                         ToolTip.Tip="{loc:Tr Common_Close}" Click="CloseBtn_Click">
-                    <Path Data="{StaticResource CloseIcon}" Width="12" Height="12"
-                          Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                          VerticalAlignment="Center" HorizontalAlignment="Center" UseLayoutRounding="False"/>
+                    <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center" UseLayoutRounding="False"/>
                 </Button>
             </StackPanel>
 

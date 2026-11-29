@@ -33,8 +33,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,8,0">
                     <Button Classes="tb" Command="{Binding TogglePanelCommand}" IsVisible="{Binding CanExpand}" ToolTip.Tip="{loc:Tr Viewer_HideOrShowTheSidePanel}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <Path Data="{StaticResource HidePanelIcon}" Width="14" Height="14" Stretch="Uniform" StrokeThickness="1.5" StrokeLineCap="Round"
-                                  Stroke="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="HidePanel" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Search_HidePanel}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -53,8 +52,7 @@
                     </Button>
                     <Button Classes="tb" Command="{Binding CloseAllCommand}" ToolTip.Tip="{loc:Tr Viewer_CloseAllTabs}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <Path Data="{StaticResource CloseIcon}" Width="14" Height="14" Stretch="Uniform" StrokeThickness="2" StrokeLineCap="Round"
-                                  Stroke="{Binding $parent[Button].Foreground}" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Viewer_CloseAll}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -73,8 +71,7 @@
                                         <Button FontSize="9" Padding="4,2" Margin="0,3,4,3" CornerRadius="3" VerticalAlignment="Center"
                                                 ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}"
                                                 Command="{Binding $parent[UserControl].((vm:NovelReaderHostViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}">
-                                            <Path Data="{StaticResource CloseIcon}" Width="10" Height="10" Stretch="Uniform" StrokeThickness="2" StrokeLineCap="Round"
-                                                  Stroke="{Binding $parent[Button].Foreground}"/>
+                                            <ctl:AppIcon Icon="Close" Size="10"/>
                                         </Button>
                                     </StackPanel>
                                 </Border>

@@ -616,8 +616,8 @@
                                                             Margin="0,-8,-8,0"
                                                             Tag="{Binding Path}"
                                                             Click="OnRemoveOverlayImageClick">
-                                                        <Path Data="{StaticResource CloseIcon}" Width="10" Height="10" Margin="1"
-                                                              Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
+                                                        <ctl:AppIcon Icon="Close" Size="10" Margin="1"
+                                                             
                                                               VerticalAlignment="Center" HorizontalAlignment="Center" UseLayoutRounding="False"/>
                                                     </Button>
                                                 </Grid>

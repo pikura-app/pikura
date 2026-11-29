@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
         xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
@@ -59,9 +60,7 @@
                             Foreground="{DynamicResource DefaultForegroundBrush}"
                             IsVisible="{Binding CanGoPrevious}"
                             ToolTip.Tip="{loc:Tr Common_Previous}">
-                        <Path Data="{StaticResource ChevronLeftIcon}" Width="18" Height="18"
-                              Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2" Fill="Transparent"
-                              Stretch="Uniform"/>
+                        <ctl:AppIcon Icon="ChevronLeft" Size="18"/>
                     </Button>
 
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center"

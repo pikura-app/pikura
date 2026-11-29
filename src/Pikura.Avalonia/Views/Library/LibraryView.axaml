@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
         xmlns:vm="using:Pikura.Avalonia.ViewModels"
@@ -56,13 +57,9 @@
                         Width="90" VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Gallery_Size}"/>
                 <ToggleButton IsChecked="{Binding ShowPreview, Mode=TwoWay}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                        <Path Data="{StaticResource ShowPanelIcon}" Width="14" Height="14"
-                              Stretch="Uniform" Stroke="{Binding $parent[ToggleButton].Foreground}" StrokeThickness="1.5"
-                              StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"
+                        <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
                               IsVisible="{Binding !ShowPreview}"/>
-                        <Path Data="{StaticResource HidePanelIcon}" Width="14" Height="14"
-                              Stretch="Uniform" Stroke="{Binding $parent[ToggleButton].Foreground}" StrokeThickness="1.5"
-                              StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"
+                        <ctl:AppIcon Icon="HidePanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
                               IsVisible="{Binding ShowPreview}"/>
                         <TextBlock Text="{loc:Tr Search_ShowPanel}" IsVisible="{Binding !ShowPreview}"/>
                         <TextBlock Text="{loc:Tr Search_HidePanel}" IsVisible="{Binding ShowPreview}"/>

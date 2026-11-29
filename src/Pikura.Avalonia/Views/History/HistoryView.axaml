@@ -501,9 +501,7 @@
                                         IsVisible="{Binding CompletedJobs.Count}"
                                          Padding="10,6" FontSize="12">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Data="{StaticResource TrashIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                        <ctl:AppIcon Icon="Trash" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                         <TextBlock Text="{loc:Tr Hoshi_ClearAll}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -545,9 +543,7 @@
                                                 <Button   FontSize="12"
                                                         Command="{Binding $parent[ListBox].DataContext.RemoveJobCommand}"
                                                         CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Common_Remove}">
-                                                    <Path Data="{StaticResource CloseIcon}" Width="12" Height="12"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                    <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                 </Button>
                                             </StackPanel>
                                         </Grid>
@@ -659,9 +655,7 @@
                                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                                           FontSize="12">
                                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
-                                                        <Path Data="{StaticResource CloseIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                        <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                         <TextBlock Text="{loc:Tr Common_Remove}" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
@@ -721,9 +715,7 @@
                                         IsVisible="{Binding FailedJobs.Count}"
                                          Padding="10,6" FontSize="12">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Data="{StaticResource TrashIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                        <ctl:AppIcon Icon="Trash" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                         <TextBlock Text="{loc:Tr Hoshi_ClearAll}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -766,9 +758,7 @@
                                                 <Button   FontSize="12"
                                                         Command="{Binding $parent[ListBox].DataContext.RemoveJobCommand}"
                                                         CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Common_Remove}">
-                                                    <Path Data="{StaticResource CloseIcon}" Width="12" Height="12"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                    <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                 </Button>
                                             </StackPanel>
                                         </Grid>
@@ -865,9 +855,7 @@
                                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                                           FontSize="12">
                                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                                        <Path Data="{StaticResource CloseIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                        <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                         <TextBlock Text="{loc:Tr Common_Remove}" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
@@ -920,9 +908,7 @@
                                         IsVisible="{Binding CancelledJobs.Count}"
                                          Padding="10,6" FontSize="12">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Data="{StaticResource TrashIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                        <ctl:AppIcon Icon="Trash" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                         <TextBlock Text="{loc:Tr Hoshi_ClearAll}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -966,9 +952,7 @@
                                                 <Button   FontSize="12"
                                                         Command="{Binding $parent[ListBox].DataContext.RemoveJobCommand}"
                                                         CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Common_Remove}">
-                                                    <Path Data="{StaticResource CloseIcon}" Width="12" Height="12"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                    <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                 </Button>
                                             </StackPanel>
                                         </Grid>
@@ -1067,9 +1051,7 @@
                                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                                           FontSize="12">
                                                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                                        <Path Data="{StaticResource CloseIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
-                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                        <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                         <TextBlock Text="{loc:Tr Common_Remove}" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
