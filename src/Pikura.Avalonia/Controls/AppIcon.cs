@@ -91,7 +91,12 @@ public class AppIcon : Border
         ["Gray"] = (Color.Parse("#A1A1AA"), Color.Parse("#52525B")),
     };
 
-    private readonly Path _path = new() { Stretch = Stretch.Uniform };
+    private readonly Path _path = new()
+    {
+        Stretch = Stretch.Uniform,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+    };
 
     public AppIcon()
     {
@@ -146,8 +151,8 @@ public class AppIcon : Border
         {
             glyph = fg;
             Background = null; Padding = default; CornerRadius = default;
-            _path.Width = _path.Height = Size;
-            Width = Height = double.NaN;
+            Width = Height = Size;
+            _path.MaxWidth = _path.MaxHeight = Size;
         }
         else
         {
@@ -158,8 +163,8 @@ public class AppIcon : Border
             {
                 glyph = new SolidColorBrush(color);
                 Background = null; Padding = default; CornerRadius = default;
-                _path.Width = _path.Height = Size;
-                Width = Height = double.NaN;
+                Width = Height = Size;
+                _path.MaxWidth = _path.MaxHeight = Size;
             }
             else
             {
@@ -168,7 +173,7 @@ public class AppIcon : Border
                 var box = Math.Round(Size * 1.3);
                 Width = Height = box;
                 CornerRadius = new CornerRadius(Math.Round(box * 0.26));
-                _path.Width = _path.Height = Math.Round(Size * 0.78);
+                _path.MaxWidth = _path.MaxHeight = Math.Round(Size * 0.78);
             }
         }
 
