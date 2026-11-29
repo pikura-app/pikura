@@ -8303,4 +8303,37 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_TranslateLimited" xml:space="preserve">
     <value>Google 翻译限制了请求次数。请过几分钟再试，或改用 Hoshi。</value>
   </data>
+  <data name="Novel_BatchDownload" xml:space="preserve">
+    <value>下载小说</value>
+  </data>
+  <data name="Novel_BatchDownloadTip" xml:space="preserve">
+    <value>勾选小说即可一起下载，每部小说保存为单独的文件。</value>
+  </data>
+  <data name="Novel_BatchDownloadSelected" xml:space="preserve">
+    <value>下载勾选的小说</value>
+  </data>
+  <data name="Novel_BatchDownloadVisible" xml:space="preserve">
+    <value>下载显示的全部小说</value>
+  </data>
+  <data name="Novel_BatchQueued" xml:space="preserve">
+    <value>已将 {0} 部小说添加到任务</value>
+  </data>
+  <data name="Novel_BatchNoneSelected" xml:space="preserve">
+    <value>请先勾选要下载的小说。</value>
+  </data>
+  <data name="Novel_BatchJobName" xml:space="preserve">
+    <value>{0} 部小说</value>
+  </data>
+  <data name="Search_NewTab" xml:space="preserve">
+    <value>新搜索</value>
+  </data>
+  <data name="Search_NewTabTip" xml:space="preserve">
+    <value>新建搜索标签页。按住 Ctrl 点击或中键点击标签可在新标签页中打开。</value>
+  </data>
+  <data name="Search_OpenInNewSearchTab" xml:space="preserve">
+    <value>在新的搜索标签页中搜索</value>
+  </data>
+  <data name="Search_TabLimit" xml:space="preserve">
+    <value>最多可打开 {0} 个搜索标签页。</value>
+  </data>
 </root>

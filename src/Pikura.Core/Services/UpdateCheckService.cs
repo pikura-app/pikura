@@ -22,7 +22,12 @@ public sealed class UpdateCheckService
     private const string Repo            = "pikura";
     private const string ReleasesApiUrl  = $"https://api.github.com/repos/{Owner}/{Repo}/releases/latest";
     private const string PreReleaseApiUrl = $"https://api.github.com/repos/{Owner}/{Repo}/releases";
-    private const string ReleasesPageUrl = $"https://github.com/{Owner}/{Repo}/releases/latest";
+
+    /// <summary>The GitHub page of this exact release (not "latest", which moves when a newer stable ships).</summary>
+    public static string ReleasePageFor(GitHubRelease release) =>
+        !string.IsNullOrWhiteSpace(release.HtmlUrl)
+            ? release.HtmlUrl
+            : $"https://github.com/{Owner}/{Repo}/releases/tag/{Uri.EscapeDataString(release.TagName ?? string.Empty)}";
 
     private readonly ILogger<UpdateCheckService> _logger;
     private readonly SettingsService _settings;
@@ -93,7 +98,7 @@ public sealed class UpdateCheckService
                 latestTag,
                 release.Name ?? $"Pikura v{latestTag}",
                 release.Body ?? string.Empty,
-                ReleasesPageUrl,
+                ReleasePageFor(release),
                 asset?.BrowserDownloadUrl,
                 asset?.Size > 0 ? asset.Size : null,
                 ParseSha256(asset?.Digest));
@@ -236,7 +241,7 @@ public sealed class UpdateCheckService
                 version,
                 release.Name ?? $"Pikura v{version}",
                 release.Body ?? string.Empty,
-                ReleasesPageUrl,
+                ReleasePageFor(release),
                 null);
         }
         catch { return null; }
@@ -269,7 +274,7 @@ public sealed class UpdateCheckService
                         version,
                         r.Name ?? $"Pikura v{version}",
                         r.Body ?? string.Empty,
-                        ReleasesPageUrl,
+                        ReleasePageFor(r),
                         null));
                     if (result.Count >= maxReleases) break;
                 }
@@ -454,10 +459,22 @@ public sealed class UpdateCheckService
     /// replaces the executable, then relaunches it. Then exits the app.
     /// </summary>
     /// <summary>When running under Velopack, check+download+apply via the backend and restart.</summary>
-    public async Task<bool> InstallViaBackendAsync(IProgress<int>? progress, CancellationToken ct)
+    /// <summary>Downloads the update through the managed backend without applying it.</summary>
+    public async Task<bool> DownloadViaBackendAsync(IProgress<int>? progress, CancellationToken ct)
     {
         if (UpdateBackend is not { IsInstalled: true } b) return false;
-        return await b.DownloadAndApplyAsync(progress, ct).ConfigureAwait(false);
+        return await b.DownloadAsync(progress, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Version of an update the managed backend has downloaded but not applied, if any.</summary>
+    public string? PendingBackendVersion => IsManagedInstall ? UpdateBackend?.PendingUpdateVersion : null;
+
+    /// <summary>Applies the managed backend's downloaded update and restarts. False when nothing is downloaded.</summary>
+    public bool ApplyViaBackend()
+    {
+        if (UpdateBackend is not { IsInstalled: true, PendingUpdateVersion: not null } b) return false;
+        b.ApplyAndRestart();
+        return true;
     }
 
     public async Task InstallAndRestartAsync(string downloadedPath)
@@ -658,6 +675,7 @@ public sealed class UpdateCheckService
         [JsonPropertyName("body")]       public string?        Body       { get; init; }
         [JsonPropertyName("assets")]     public GitHubAsset[]? Assets     { get; init; }
         [JsonPropertyName("prerelease")] public bool           Prerelease { get; init; }
+        [JsonPropertyName("html_url")]   public string?        HtmlUrl    { get; init; }
     }
 
     public sealed class GitHubAsset

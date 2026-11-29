@@ -517,6 +517,13 @@ public partial class App : Application
 
     // Highlights describe a feature release, so patch updates (2.5.0 -> 2.5.1) don't re-show them.
     private const string HighlightsRelease = "2.7";
+    // 2.7.0 and 2.7.1 shipped the old 2.6 pages, so their "shown" marker doesn't count.
+    private const string HighlightsFirstBuild = "2.7.2";
+
+    /// <summary>True when the HighlightsRelease pages should be shown to a user whose last shown marker is <paramref name="lastShown"/>.</summary>
+    public static bool ShouldShowHighlights(string currentVersion, string? lastShown) =>
+        MajorMinor(currentVersion) == HighlightsRelease &&
+        (string.IsNullOrWhiteSpace(lastShown) || UpdateCheckService.CompareSemVer(lastShown, HighlightsFirstBuild) < 0);
 
     private static string? MajorMinor(string? version) =>
         Version.TryParse(version, out var v) ? $"{v.Major}.{v.Minor}" : version;
@@ -529,10 +536,8 @@ public partial class App : Application
     {
         // The pages describe HighlightsRelease only, and are shown once when moving up to it, so running
         // an older build after a newer one (or any later release) never shows them.
-        var current = MajorMinor(GetCurrentVersionString());
-        var last = MajorMinor(settings.Current.LastOnboardingVersionShown);
-        if (!settings.Current.ShowFeatureHighlights || current != HighlightsRelease ||
-            (last is not null && UpdateCheckService.CompareSemVer(current + ".0", last + ".0") <= 0))
+        if (!settings.Current.ShowFeatureHighlights ||
+            !ShouldShowHighlights(GetCurrentVersionString(), settings.Current.LastOnboardingVersionShown))
             return Task.FromResult<List<OnboardingPage>?>(null);
 
         var pages = BuildOnboardingPages();

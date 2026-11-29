@@ -22,6 +22,8 @@ public partial class NovelReaderView : UserControl
     public NovelReaderView()
     {
         InitializeComponent();
+        AddHandler(PointerPressedEvent, (_, e) => _tagNewTab = e.KeyModifiers.HasFlag(KeyModifiers.Control),
+            global::Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         DataContextChanged += (_, _) =>
         {
             if (_vm is not null) _vm.PropertyChanged -= OnVmChanged;
@@ -163,6 +165,18 @@ public partial class NovelReaderView : UserControl
         var main = top as Pikura.Avalonia.Views.MainWindow ?? top?.Owner as Pikura.Avalonia.Views.MainWindow;
         if (main is null) return;
         if (!ReferenceEquals(top, main)) top?.Close();
-        main.OpenSearch(tag, "novels");
+        main.OpenSearch(tag, "novels", newTab: _tagNewTab);
+        _tagNewTab = false;
+    }
+
+    private bool _tagNewTab;
+
+    /// <summary>Ctrl+click or middle-click on a tag opens the search in a new Search tab.</summary>
+    private void OnTagPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsMiddleButtonPressed) return;
+        _tagNewTab = true;
+        e.Handled = true;
+        OnTagClicked(sender, e);
     }
 }

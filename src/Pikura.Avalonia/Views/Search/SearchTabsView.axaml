@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Pikura.Avalonia.Localization"
+             xmlns:vm="using:Pikura.Avalonia.ViewModels"
+             x:Class="Pikura.Avalonia.Views.Search.SearchTabsView"
+             x:DataType="vm:SearchTabsViewModel">
+    <Grid RowDefinitions="Auto,*">
+        <Border Grid.Row="0" Margin="0,32,0,0" Padding="16,4"
+                Background="{DynamicResource Container1BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <ItemsControl ItemsSource="{Binding Tabs}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="4"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SearchTab">
+                                <Border CornerRadius="6" Padding="4,2" MinWidth="80" MaxWidth="200" Cursor="Hand"
+                                        Background="{DynamicResource Container2BackgroundBrush}"
+                                        BorderBrush="Transparent" BorderThickness="0,0,0,2"
+                                        Classes.selected="{Binding IsSelected}"
+                                        ToolTip.Tip="{Binding Header}"
+                                        PointerPressed="OnTabPressed">
+                                    <Border.Styles>
+                                        <Style Selector="Border">
+                                            <Setter Property="Opacity" Value="0.6"/>
+                                        </Style>
+                                        <Style Selector="Border:pointerover">
+                                            <Setter Property="Opacity" Value="0.85"/>
+                                        </Style>
+                                        <Style Selector="Border.selected">
+                                            <Setter Property="Opacity" Value="1"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
+                                        </Style>
+                                    </Border.Styles>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Header}" FontSize="12" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="8,4,6,4"/>
+                                        <Button FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
+                                                VerticalAlignment="Center" Click="OnTabCloseClick"
+                                                ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
+                                            <Path Data="{StaticResource CloseIcon}" Width="9" Height="9"
+                                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
+                                                  StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="+" FontSize="14" Padding="10,2" CornerRadius="6" VerticalAlignment="Center"
+                            Command="{Binding NewTabCommand}" IsEnabled="{Binding CanAddTab}"
+                            ToolTip.Tip="{Binding AddTabTip}" ToolTip.ShowOnDisabled="True"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+        <ContentControl Grid.Row="1" x:Name="TabContent"/>
+    </Grid>
+</UserControl>

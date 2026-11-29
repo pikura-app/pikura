@@ -8303,4 +8303,37 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_TranslateLimited" xml:space="preserve">
     <value>Google 翻訳のリクエスト制限に達しました。数分後にもう一度試すか、Hoshi を使ってください。</value>
   </data>
+  <data name="Novel_BatchDownload" xml:space="preserve">
+    <value>小説をダウンロード</value>
+  </data>
+  <data name="Novel_BatchDownloadTip" xml:space="preserve">
+    <value>チェックした小説をまとめてダウンロードします。小説ごとに別のファイルとして保存されます。</value>
+  </data>
+  <data name="Novel_BatchDownloadSelected" xml:space="preserve">
+    <value>チェックした小説をダウンロード</value>
+  </data>
+  <data name="Novel_BatchDownloadVisible" xml:space="preserve">
+    <value>表示中の小説をすべてダウンロード</value>
+  </data>
+  <data name="Novel_BatchQueued" xml:space="preserve">
+    <value>{0} 件の小説をジョブに追加しました</value>
+  </data>
+  <data name="Novel_BatchNoneSelected" xml:space="preserve">
+    <value>先にダウンロードする小説にチェックを入れてください。</value>
+  </data>
+  <data name="Novel_BatchJobName" xml:space="preserve">
+    <value>小説 {0} 件</value>
+  </data>
+  <data name="Search_NewTab" xml:space="preserve">
+    <value>新しい検索</value>
+  </data>
+  <data name="Search_NewTabTip" xml:space="preserve">
+    <value>新しい検索タブ。タグをCtrl+クリックまたは中クリックすると新しいタブで開きます。</value>
+  </data>
+  <data name="Search_OpenInNewSearchTab" xml:space="preserve">
+    <value>新しい検索タブで検索</value>
+  </data>
+  <data name="Search_TabLimit" xml:space="preserve">
+    <value>検索タブは最大 {0} 個まで開けます。</value>
+  </data>
 </root>

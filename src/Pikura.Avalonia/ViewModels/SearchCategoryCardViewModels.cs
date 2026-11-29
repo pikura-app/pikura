@@ -21,6 +21,9 @@ namespace Pikura.Avalonia.ViewModels;
 public partial class NovelCardViewModel : ObservableObject
 {
     [ObservableProperty] private Bitmap? _thumbnail;
+    [ObservableProperty] private bool _isSelected;
+    public Action? SelectionChanged { get; set; }
+    partial void OnIsSelectedChanged(bool value) => SelectionChanged?.Invoke();
 
     public string Id { get; }
     public string Title { get; }

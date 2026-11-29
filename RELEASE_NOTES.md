@@ -1,3 +1,20 @@
+## Pikura 2.7.4
+
+### New
+
+- **Download several novels at once** — in Rankings (Novels) and Search (Novels), tick novels and use **Download novels ▾** to save them together, or download every novel shown. Pick TXT, EPUB, PDF and/or DOCX, and optionally "Translated text". Each novel is saved as its own file in `Novels/<author>/`, and the downloads appear in Jobs.
+- **Search tabs** — Search now has tabs, like a browser. Click **+** for a new search, or Ctrl+click or middle-click a tag to open it in a new tab. "Search in a new Search tab" is also on artwork tag menus. Each tab keeps its own query, filters, results and scroll position. Right-click a tab to close it, the other tabs or the tabs to its right. Open tabs come back after a restart and search again when you open them. Up to 10 tabs; tabs hidden for 2 minutes free their thumbnails until you return.
+
+### Fixes
+
+- **What's New after updating from 2.7.0 or 2.7.1** — the 2.7 highlights now appear once, since those versions still showed the old pages.
+- **Release Notes button** — opens the notes for the version in the banner (including pre-releases), not whatever the latest stable release is.
+- **Failed auto-download** — the banner with Download and Release Notes comes back instead of disappearing.
+- **Check Now while downloading** — reports the download in progress instead of "You're up to date", and no longer restarts it.
+- **Installed (Setup) builds** — with auto-download on, Pikura now waits for **Install & Restart** instead of restarting as soon as the download finishes.
+
+---
+
 ## Pikura 2.7.3
 
 ### New

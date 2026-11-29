@@ -3495,6 +3495,15 @@ if (result != null && presetWindow.DownloadClicked)
         };
         menu.Items.Add(searchGlobal);
 
+        var searchNewTab = new MenuItem { Header = "\U0001F50E " + Pikura.Avalonia.Localization.LocalizationService.Instance["Search_OpenInNewSearchTab"] };
+        searchNewTab.Click += (_, _) =>
+        {
+            if (VM is { } g) g.IsViewerExpanded = false;
+            if (TopLevel.GetTopLevel(this) is Pikura.Avalonia.Views.MainWindow main)
+                main.OpenSearch(tag, newTab: true);
+        };
+        menu.Items.Add(searchNewTab);
+
         menu.Items.Add(new Separator());
 
         var openOnPixiv = new MenuItem { Header = "\U0001F517 Open tag on pixiv.net" };

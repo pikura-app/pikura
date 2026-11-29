@@ -1,3 +1,5 @@
+using Avalonia.VisualTree;
+using Avalonia;
 ﻿using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.Input;
@@ -6,6 +8,7 @@ using Avalonia.Interactivity;
 using Pikura.Avalonia.Localization;
 using Pikura.Avalonia.Services;
 using Pikura.Avalonia.ViewModels;
+using Pikura.Avalonia.Views;
 using Pikura.Avalonia.Views.Artwork;
 using Pikura.Avalonia.Views.Dialogs;
 using Pikura.Core.Services;
@@ -42,12 +45,17 @@ public partial class GlobalSearchView : UserControl
         // PointerPressed Handled during the tunnel pass, so a plain XAML-attached handler on it
         // never actually fires — handledEventsToo:true is required to still see the click and
         // reopen the search-history dropdown after light-dismiss has closed it.
+        AddHandler(PointerPressedEvent, OnTunnelPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         SearchBox.AddHandler(PointerPressedEvent, OnSearchBoxPointerPressed,
             RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
 
         AttachedToVisualTree += (_, _) =>
         {
-            HookShowPreview();
+            // Each Search tab's view is re-attached on every tab switch; subscribe only once.
+            var firstAttach = !_hooked;
+            _hooked = true;
+            if (firstAttach) HookShowPreview();
+            else if (VM is { } shown) ApplyShowPreview(shown.ShowPreview);
             try
             {
                 if (VM != null && AppServices.Get<GalleryViewModel>().HasTabs)
@@ -56,14 +64,14 @@ public partial class GlobalSearchView : UserControl
             catch { }
 
             var inlineViewer = this.FindControl<Pikura.Avalonia.Views.Gallery.InlineArtworkViewer>("SearchInlineViewer");
-            if (inlineViewer != null)
+            if (inlineViewer != null && firstAttach)
             {
                 inlineViewer.ToggleBrowse += OnViewerToggleBrowse;
                 inlineViewer.ExpandViewer += OnExpandViewer;
                 inlineViewer.ViewerClosed += OnViewerClosed;
             }
             var overlayViewer = this.FindControl<Pikura.Avalonia.Views.Gallery.InlineArtworkViewer>("SearchOverlayViewer");
-            if (overlayViewer != null)
+            if (overlayViewer != null && firstAttach)
             {
                 overlayViewer.ToggleBrowse += OnViewerToggleBrowse;
                 overlayViewer.ExpandViewer += OnExpandViewer;
@@ -245,6 +253,8 @@ public partial class GlobalSearchView : UserControl
     }
 
     private void OnCardCheckboxClicked(object? sender, RoutedEventArgs e) => VM?.NotifySelectionChanged();
+
+    private void OnNovelDownloadOpening(object? sender, EventArgs e) => VM?.NovelDownload.RefreshTranslator();
 
     // ── Category tabs (mutually exclusive) ──────────────────────────────────
 
@@ -487,7 +497,29 @@ public partial class GlobalSearchView : UserControl
             _ => null,
         };
         if (string.IsNullOrWhiteSpace(tag)) return;
+        if (_pressModifiers.HasFlag(KeyModifiers.Control)) { OpenTagInNewTab(tag); return; }
         _ = VM?.SearchRelatedTagCommand.ExecuteAsync(tag);
+    }
+
+    private KeyModifiers _pressModifiers;
+    private bool _hooked;
+
+    /// <summary>Ctrl+click or middle-click on a tag chip opens it in a new Search tab.</summary>
+    private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _pressModifiers = e.KeyModifiers;
+        if (!e.GetCurrentPoint(this).Properties.IsMiddleButtonPressed) return;
+        if ((e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is not { } b || !b.Classes.Contains("searchtag")) return;
+        var tag = b.DataContext switch { PopularTagInfo p => p.Tag, string s => s, _ => null };
+        if (string.IsNullOrWhiteSpace(tag)) return;
+        e.Handled = true;
+        OpenTagInNewTab(tag);
+    }
+
+    private void OpenTagInNewTab(string tag)
+    {
+        if (TopLevel.GetTopLevel(this) is MainWindow main)
+            main.OpenSearch(tag, VM?.SearchCategory, newTab: true);
     }
 
     private async void OnContextUseAsBackground(object? sender, RoutedEventArgs e)
@@ -525,6 +557,7 @@ public partial class GlobalSearchView : UserControl
     private void OnNovelCardClickedTapped(object? sender, TappedEventArgs e)
     {
         if (_tapPtr == PointerType.Mouse) return; // mouse already handled via PointerPressed
+        if (e.Source is Visual v && v.FindAncestorOfType<CheckBox>(includeSelf: true) != null) return;
         if (sender is not Control c || c.DataContext is not NovelCardViewModel card) return;
         VM?.OpenNovel(card);
     }

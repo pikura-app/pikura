@@ -225,12 +225,19 @@ public partial class MainWindowViewModel : ViewModelBase
         if (string.Equals(settings.Current.DismissedUpdateVersion, info.Version, StringComparison.OrdinalIgnoreCase))
             return;
 
+        // A download of this version is already running (e.g. Check Now pressed meanwhile) — keep it.
+        if (UpdateDownloading && string.Equals(_pendingUpdate?.Version, info.Version, StringComparison.OrdinalIgnoreCase))
+            return;
+
         var shouldToast = settings.Current.NotifyOnUpdate
                           && _lastNotifiedVersion != info.Version;
 
+        var managed = _updateCheck.IsManagedInstall;
         var expectedPath = UpdateCheckService.GetDownloadPath(info);
-        var alreadyDownloaded = await Task.Run(() => UpdateCheckService.IsVerifiedDownload(expectedPath, info.Sha256));
-        if (!alreadyDownloaded) UpdateCheckService.DeleteDownload(expectedPath);
+        var alreadyDownloaded = managed
+            ? string.Equals(_updateCheck.PendingBackendVersion, info.Version, StringComparison.OrdinalIgnoreCase)
+            : await Task.Run(() => UpdateCheckService.IsVerifiedDownload(expectedPath, info.Sha256));
+        if (!alreadyDownloaded && !managed) UpdateCheckService.DeleteDownload(expectedPath);
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -250,7 +257,7 @@ public partial class MainWindowViewModel : ViewModelBase
             // Restore a previously downloaded, verified file if it still exists in temp
             if (alreadyDownloaded)
             {
-                _downloadedPath      = expectedPath;
+                if (!managed) _downloadedPath = expectedPath;
                 UpdateReadyToInstall = true;
                 UpdateAvailable      = false;
                 SetUpdateStatus("Update_Status_Ready", info.Version);
@@ -332,12 +339,22 @@ public partial class MainWindowViewModel : ViewModelBase
             SetUpdateStatus("Main_StartingDownload");
         });
 
-        // Velopack-managed install: the backend downloads and applies the update itself.
+        // Velopack-managed install: the backend downloads the update; Install & Restart applies it.
         if (_updateCheck.IsManagedInstall)
         {
             try
             {
-                await _updateCheck.InstallViaBackendAsync(progress, _downloadCts.Token).ConfigureAwait(false);
+                var downloaded = await _updateCheck.DownloadViaBackendAsync(progress, _downloadCts.Token).ConfigureAwait(false);
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    UpdateDownloading = false;
+                    if (downloaded)
+                    {
+                        UpdateReadyToInstall = true;
+                        SetUpdateStatus("Update_Status_Ready", _pendingUpdate.Version);
+                    }
+                    else ShowAvailableAfterFailedDownload();
+                });
             }
             catch (OperationCanceledException)
             {
@@ -352,6 +369,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     UpdateDownloading = false;
+                    ShowAvailableAfterFailedDownload();
                     SetUpdateStatus("Update_Status_Failed", ex.Message);
                 });
             }
@@ -384,9 +402,17 @@ public partial class MainWindowViewModel : ViewModelBase
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 UpdateDownloading = false;
+                ShowAvailableAfterFailedDownload();
                 SetUpdateStatus("Update_Status_DownloadFailed", ex.Message);
             });
         }
+    }
+
+    /// <summary>A failed download falls back to the "available" banner (Download / Release Notes) when notifications are on.</summary>
+    private void ShowAvailableAfterFailedDownload()
+    {
+        if (_pendingUpdate is not null && AppServices.Get<SettingsService>().Current.NotifyOnUpdate)
+            UpdateAvailable = true;
     }
 
     [RelayCommand]
@@ -397,6 +423,16 @@ public partial class MainWindowViewModel : ViewModelBase
         try
         {
             await Dispatcher.UIThread.InvokeAsync(() => SetUpdateStatus("Main_StartingInstaller"));
+
+            if (_updateCheck.IsManagedInstall)
+            {
+                if (!_updateCheck.ApplyViaBackend())
+                {
+                    await StartDownloadAsync();
+                    if (UpdateReadyToInstall) _updateCheck.ApplyViaBackend();
+                }
+                return;
+            }
 
             // Try to recover _downloadedPath from temp using the version shown in the banner.
             // UpdateVersion may or may not have a leading 'v' — strip it for the filename match.

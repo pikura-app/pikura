@@ -21,6 +21,8 @@ public partial class EnhancedRankingsView : UserControl
 {
     private EnhancedRankingsViewModel? VM => DataContext as EnhancedRankingsViewModel;
 
+    private void OnNovelDownloadOpening(object? sender, EventArgs e) => VM?.NovelDownload.RefreshTranslator();
+
     private double _lastSidePanelWidth = 520; // remembered between toggles
 
     private string RankingViewerSource => VM?.ViewerSourceKey ?? "Rankings";

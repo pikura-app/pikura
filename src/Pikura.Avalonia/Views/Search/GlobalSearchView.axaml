@@ -48,8 +48,7 @@
         <Border Grid.Row="0"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="20,10"
-                Margin="0,32,0,0">
+                BorderThickness="0,0,0,1" Padding="20,10">
             <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <TextBlock Text="{loc:Tr Nav_Search}" FontWeight="Bold" FontSize="20" VerticalAlignment="Center"/>
@@ -277,7 +276,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
                                     <Button Content="{Binding}" FontSize="11" CornerRadius="10" Padding="10,3"
-                                            Cursor="Hand" Click="OnTagChipClicked"/>
+                                            Cursor="Hand" Classes="searchtag" Click="OnTagChipClicked"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -380,6 +379,53 @@
                     </ToggleButton>
                 </StackPanel>
 
+            </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ══ Row 2: Action buttons (novels) ══ -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource Container1BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1" Padding="20,6"
+                IsVisible="{Binding IsNovelsCategory}">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button CornerRadius="6" Padding="12,6" FontSize="11"
+                        Classes.accent="{Binding HasNovelSelection}"
+                        ToolTip.Tip="{loc:Tr Novel_BatchDownloadTip}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="↓" FontSize="12"/>
+                        <TextBlock Text="{loc:Tr Novel_BatchDownload}"/>
+                        <TextBlock Text="▾" FontSize="10" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedLeft" Opening="OnNovelDownloadOpening">
+                            <StackPanel Spacing="6" Width="240">
+                                <TextBlock Text="{loc:Tr Novel_Formats}" FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                <WrapPanel>
+                                    <CheckBox Content="TXT" IsChecked="{Binding NovelDownload.ExportTxt}" Margin="0,0,10,0"/>
+                                    <CheckBox Content="EPUB" IsChecked="{Binding NovelDownload.ExportEpub}" Margin="0,0,10,0"/>
+                                    <CheckBox Content="PDF" IsChecked="{Binding NovelDownload.ExportPdf}" Margin="0,0,10,0"/>
+                                    <CheckBox Content="DOCX" IsChecked="{Binding NovelDownload.ExportDocx}"/>
+                                </WrapPanel>
+                                <CheckBox Content="{Binding NovelDownload.ExportTranslatedLabel}" IsChecked="{Binding NovelDownload.ExportTranslated}"
+                                          ToolTip.Tip="{loc:Tr Novel_ExportTranslatedTip}"/>
+                                <Button Content="{loc:Tr Novel_BatchDownloadSelected}" HorizontalAlignment="Stretch"
+                                        IsEnabled="{Binding HasNovelSelection}" Command="{Binding DownloadSelectedNovelsCommand}"/>
+                                <Button Content="{loc:Tr Novel_BatchDownloadVisible}" HorizontalAlignment="Stretch" Command="{Binding DownloadVisibleNovelsCommand}"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Button Content="{loc:Tr Search_SelectAll}" CornerRadius="6" Padding="12,6" FontSize="11"
+                        Command="{Binding SelectAllNovelsCommand}"/>
+                <Button Content="{Binding NovelSelectedCount, StringFormat='☒ Deselect All ({0})'}"
+                        CornerRadius="6" Padding="12,6" FontSize="11"
+                        IsVisible="{Binding HasNovelSelection}"
+                        Command="{Binding ClearNovelSelectionCommand}"/>
+                <TextBlock Text="{Binding NovelDownloadStatus}" VerticalAlignment="Center" FontSize="11"
+                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
             </StackPanel>
             </ScrollViewer>
         </Border>
@@ -515,7 +561,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:PopularTagInfo">
-                                        <Button CornerRadius="12" Padding="8" Margin="5" Cursor="Hand"
+                                        <Button CornerRadius="12" Padding="8" Margin="5" Cursor="Hand" Classes="searchtag"
                                                 Click="OnTagChipClicked">
                                             <StackPanel Spacing="6" Width="150">
                                                 <Border Width="140" Height="140" CornerRadius="10" ClipToBounds="True"
@@ -830,6 +876,9 @@
                                                         Background="#CCDC2626" IsVisible="{Binding IsR18}">
                                                     <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
                                                 </Border>
+                                                <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                          Margin="6,4,0,0" MinWidth="0" MinHeight="0" Cursor="Arrow"
+                                                          ToolTip.Tip="{loc:Tr Novel_BatchDownloadTip}"/>
                                             </Panel>
                                             <StackPanel Margin="8,6,8,8" Spacing="3">
                                                 <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
