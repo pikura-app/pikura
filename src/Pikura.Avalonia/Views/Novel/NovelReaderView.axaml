@@ -176,7 +176,7 @@
                         <DataTemplate x:DataType="x:String">
                             <Button Margin="0,1,4,1" Padding="6,1" MinHeight="0" CornerRadius="4" FontSize="10" BorderThickness="0"
                                     Background="{DynamicResource Container2BackgroundBrush}" Cursor="Hand"
-                                    Tag="{Binding}" Click="OnTagClicked" ToolTip.Tip="{loc:Tr Novel_SearchTag}">
+                                    Tag="{Binding}" Click="OnTagClicked" PointerPressed="OnTagPointerPressed" ToolTip.Tip="{loc:Tr Novel_SearchTag}">
                                 <TextBlock Text="{Binding}" FontSize="10"/>
                             </Button>
                         </DataTemplate>

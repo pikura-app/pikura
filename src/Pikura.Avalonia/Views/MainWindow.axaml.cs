@@ -394,7 +394,7 @@ public partial class MainWindow : Window
     private Pikura.Avalonia.Views.Rankings.EnhancedRankingsView? _rankingsView;
     private Pikura.Avalonia.Views.Discover.DiscoverView? _discoverView;
     private Pikura.Avalonia.Views.Settings.SettingsView? _settingsView;
-    private Pikura.Avalonia.Views.Search.GlobalSearchView? _searchView;
+    private Pikura.Avalonia.Views.Search.SearchTabsView? _searchView;
     private Pikura.Avalonia.Views.Bookmarks.BookmarksView? _bookmarksView;
     private Pikura.Avalonia.Views.Hoshi.HoshiView? _hoshiView;
     private Pikura.Avalonia.Views.Analytics.AnalyticsView? _analyticsView;
@@ -483,10 +483,12 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Switches to Search and runs <paramref name="query"/> there.</summary>
-    public void OpenSearch(string query, string? category = null)
+    public void OpenSearch(string query, string? category = null, bool newTab = false)
     {
         SearchButton_Click(null, new RoutedEventArgs());
-        var vm = AppServices.Get<Pikura.Avalonia.ViewModels.GlobalSearchViewModel>();
+        var tabs = AppServices.Get<Pikura.Avalonia.ViewModels.SearchTabsViewModel>();
+        if (newTab) tabs.AddTab();
+        var vm = tabs.Active;
         if (category is not null) vm.SearchCategory = category;
         vm.SearchQuery = query;
         _ = vm.SearchAsync();
@@ -496,9 +498,11 @@ public partial class MainWindow : Window
     {
         try
         {
-            var vm = AppServices.Get<Pikura.Avalonia.ViewModels.GlobalSearchViewModel>();
-            _searchView ??= new Pikura.Avalonia.Views.Search.GlobalSearchView { DataContext = vm };
+            var tabs = AppServices.Get<Pikura.Avalonia.ViewModels.SearchTabsViewModel>();
+            var vm = tabs.Active;
+            _searchView ??= new Pikura.Avalonia.Views.Search.SearchTabsView { DataContext = tabs };
             MainContentControl.Content = _searchView;
+            tabs.EnsureLoaded();
             SetSectionTitle(Pikura.Avalonia.Localization.LocalizationService.Instance["Nav_Search"]);
             vm.RefreshPopularTags();
         }

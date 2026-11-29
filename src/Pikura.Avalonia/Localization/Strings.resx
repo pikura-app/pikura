@@ -8388,4 +8388,16 @@ Saved to: {3}</value>
   <data name="Novel_BatchJobName" xml:space="preserve">
     <value>{0} novels</value>
   </data>
+  <data name="Search_NewTab" xml:space="preserve">
+    <value>New search</value>
+  </data>
+  <data name="Search_NewTabTip" xml:space="preserve">
+    <value>New search tab. Ctrl+click or middle-click a tag to open it in a new tab.</value>
+  </data>
+  <data name="Search_OpenInNewSearchTab" xml:space="preserve">
+    <value>Search in a new Search tab</value>
+  </data>
+  <data name="Search_TabLimit" xml:space="preserve">
+    <value>Up to {0} Search tabs can be open.</value>
+  </data>
 </root>

@@ -8324,4 +8324,16 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_BatchJobName" xml:space="preserve">
     <value>小説 {0} 件</value>
   </data>
+  <data name="Search_NewTab" xml:space="preserve">
+    <value>新しい検索</value>
+  </data>
+  <data name="Search_NewTabTip" xml:space="preserve">
+    <value>新しい検索タブ。タグをCtrl+クリックまたは中クリックすると新しいタブで開きます。</value>
+  </data>
+  <data name="Search_OpenInNewSearchTab" xml:space="preserve">
+    <value>新しい検索タブで検索</value>
+  </data>
+  <data name="Search_TabLimit" xml:space="preserve">
+    <value>検索タブは最大 {0} 個まで開けます。</value>
+  </data>
 </root>

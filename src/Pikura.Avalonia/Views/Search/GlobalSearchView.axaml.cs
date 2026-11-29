@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Pikura.Avalonia.Localization;
 using Pikura.Avalonia.Services;
 using Pikura.Avalonia.ViewModels;
+using Pikura.Avalonia.Views;
 using Pikura.Avalonia.Views.Artwork;
 using Pikura.Avalonia.Views.Dialogs;
 using Pikura.Core.Services;
@@ -44,6 +45,7 @@ public partial class GlobalSearchView : UserControl
         // PointerPressed Handled during the tunnel pass, so a plain XAML-attached handler on it
         // never actually fires — handledEventsToo:true is required to still see the click and
         // reopen the search-history dropdown after light-dismiss has closed it.
+        AddHandler(PointerPressedEvent, OnTunnelPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         SearchBox.AddHandler(PointerPressedEvent, OnSearchBoxPointerPressed,
             RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
 
@@ -491,7 +493,28 @@ public partial class GlobalSearchView : UserControl
             _ => null,
         };
         if (string.IsNullOrWhiteSpace(tag)) return;
+        if (_pressModifiers.HasFlag(KeyModifiers.Control)) { OpenTagInNewTab(tag); return; }
         _ = VM?.SearchRelatedTagCommand.ExecuteAsync(tag);
+    }
+
+    private KeyModifiers _pressModifiers;
+
+    /// <summary>Ctrl+click or middle-click on a tag chip opens it in a new Search tab.</summary>
+    private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _pressModifiers = e.KeyModifiers;
+        if (!e.GetCurrentPoint(this).Properties.IsMiddleButtonPressed) return;
+        if ((e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is not { } b || !b.Classes.Contains("searchtag")) return;
+        var tag = b.DataContext switch { PopularTagInfo p => p.Tag, string s => s, _ => null };
+        if (string.IsNullOrWhiteSpace(tag)) return;
+        e.Handled = true;
+        OpenTagInNewTab(tag);
+    }
+
+    private void OpenTagInNewTab(string tag)
+    {
+        if (TopLevel.GetTopLevel(this) is MainWindow main)
+            main.OpenSearch(tag, VM?.SearchCategory, newTab: true);
     }
 
     private async void OnContextUseAsBackground(object? sender, RoutedEventArgs e)

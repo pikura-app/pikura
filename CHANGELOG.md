@@ -7,6 +7,7 @@ All notable changes to Pikura are documented in this file.
 ### Added
 
 - Bulk novel downloads from Rankings and Search: `NovelBatchDownloadViewModel` queues one job per format with one `TargetType.Novel` target (one file) per novel, with optional translation. Search novel cards gain a selection checkbox, Select all and Deselect all.
+- Search tabs: `SearchTabsViewModel` holds one `GlobalSearchViewModel` per tab (max 10), and `AppServices.Get<GlobalSearchViewModel>()` returns the selected tab. `SearchTabsView` keeps one `GlobalSearchView` per tab. Tabs persist as `AppSettings.SearchTabs` / `SelectedSearchTab`, and search history is shared. `MainWindow.OpenSearch(..., newTab)`; closed tabs `Detach()` their event handlers; hidden tabs release thumbnails after 2 minutes.
 
 ## [2.7.3]
 

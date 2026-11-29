@@ -48,8 +48,7 @@
         <Border Grid.Row="0"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="20,10"
-                Margin="0,32,0,0">
+                BorderThickness="0,0,0,1" Padding="20,10">
             <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <TextBlock Text="{loc:Tr Nav_Search}" FontWeight="Bold" FontSize="20" VerticalAlignment="Center"/>
@@ -277,7 +276,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
                                     <Button Content="{Binding}" FontSize="11" CornerRadius="10" Padding="10,3"
-                                            Cursor="Hand" Click="OnTagChipClicked"/>
+                                            Cursor="Hand" Classes="searchtag" Click="OnTagChipClicked"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -562,7 +561,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:PopularTagInfo">
-                                        <Button CornerRadius="12" Padding="8" Margin="5" Cursor="Hand"
+                                        <Button CornerRadius="12" Padding="8" Margin="5" Cursor="Hand" Classes="searchtag"
                                                 Click="OnTagChipClicked">
                                             <StackPanel Spacing="6" Width="150">
                                                 <Border Width="140" Height="140" CornerRadius="10" ClipToBounds="True"

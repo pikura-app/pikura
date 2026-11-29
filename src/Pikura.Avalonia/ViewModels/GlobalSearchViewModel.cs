@@ -289,7 +289,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
     public bool HasResults => Results.Count > 0;
 
     public GalleryViewModel GalleryVm => AppServices.Get<GalleryViewModel>();
-    public string ViewerSourceKey => $"Search:{BuildSearchWord()}:{SortOrder}:{SearchMode}";
+    public string ViewerSourceKey => $"Search{_tabId}:{BuildSearchWord()}:{SortOrder}:{SearchMode}";
     public SettingsService SettingsService => _settingsService;
     public bool ShowR18Buttons => _settingsService.Current.R18Mode != R18Mode.Off;
 
@@ -445,13 +445,15 @@ public partial class GlobalSearchViewModel : ViewModelBase
         _pixivClient = pixivClient;
         _imageLoader = imageLoader;
         _settingsService = settingsService;
+        _onRankingsChanged = (_, _) => RefreshPopularTags();
+        _onHistoryChanged = (_, _) => OnPropertyChanged(nameof(HasSearchHistory));
 
         _cardSize = _settingsService.Current.CardSize;
         _usePagination = _settingsService.Current.SearchUsePagination;
         _itemsPerPage = _settingsService.Current.SearchItemsPerPage;
         _showBadges = _settingsService.Current.ShowBadges;
 
-        _settingsService.Changed += (_, _) =>
+        _onSettingsChanged = (_, _) =>
         {
             OnPropertyChanged(nameof(ShowR18Buttons));
             OnPropertyChanged(nameof(IsPremiumAccount));
@@ -461,12 +463,14 @@ public partial class GlobalSearchViewModel : ViewModelBase
             if (!IsPremiumAccount && SortOrder == "popular_d") SortOrder = "date_d";
         };
 
+        _settingsService.Changed += _onSettingsChanged;
+
         // Guard against a stale/leftover selection from a previous session or a non-Premium
         // account whose SortOrder somehow ended up "popular_d" — don't wait for a settings
         // Changed event, correct it immediately so the ComboBox can't display/keep it selected.
         if (!IsPremiumAccount && SortOrder == "popular_d") SortOrder = "date_d";
 
-        GalleryVm.PropertyChanged += (_, e) =>
+        _onGalleryChanged = (_, e) =>
         {
             if (e.PropertyName == nameof(GalleryViewModel.HasTabs) && !GalleryVm.HasTabs)
             { ShowPreview = false; IsViewerExpanded = false; }
@@ -484,7 +488,10 @@ public partial class GlobalSearchViewModel : ViewModelBase
             }
         };
 
-        foreach (var e in _settingsService.Current.SearchHistory) SearchHistory.Add(e);
+        GalleryVm.PropertyChanged += _onGalleryChanged;
+
+        SearchHistory = s_searchHistory ??= new ObservableCollection<SearchHistoryEntry>(_settingsService.Current.SearchHistory);
+        SearchHistory.CollectionChanged += _onHistoryChanged;
 
         // Popular tags come from Rankings' loaded items, but Rankings only loads once the user
         // actually visits that tab — previously PopularTags only ever got (re)built when the
@@ -493,7 +500,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
         // appear as soon as that data exists, with no dependency on revisiting Search at all.
         try
         {
-            AppServices.Get<EnhancedRankingsViewModel>().Items.CollectionChanged += (_, _) => RefreshPopularTags();
+            AppServices.Get<EnhancedRankingsViewModel>().Items.CollectionChanged += _onRankingsChanged;
         }
         catch { /* Rankings view not constructed yet — fine, RefreshPopularTags() is still called on navigation */ }
     }
@@ -600,6 +607,9 @@ ShowPreview = true;
         SetStatus("Search_Searching");
 
         RecordSearchHistory();
+        TabQuery = SearchQuery.Trim();
+        PendingSearch = false;
+        Searched?.Invoke();
 
         try
         {
@@ -672,7 +682,9 @@ ShowPreview = true;
     }
 
     // ── Search history — mirrors Pixiv's own search-history dropdown ────────────
-    public ObservableCollection<SearchHistoryEntry> SearchHistory { get; } = [];
+    private static ObservableCollection<SearchHistoryEntry>? s_searchHistory;
+    /// <summary>Shared by every Search tab.</summary>
+    public ObservableCollection<SearchHistoryEntry> SearchHistory { get; }
     public bool HasSearchHistory => SearchHistory.Count > 0;
     private const int MaxSearchHistoryEntries = 25;
 
@@ -1072,6 +1084,67 @@ ShowPreview = true;
     }
 
     public void NotifySelectionChanged() => SelectedCount = Results.Count(c => c.IsSelected);
+
+    // ── Search tabs ─────────────────────────────────────────────────────────
+    private static int s_nextTabId;
+    private readonly int _tabId = Interlocked.Increment(ref s_nextTabId);
+    private readonly EventHandler _onSettingsChanged;
+    private readonly System.ComponentModel.PropertyChangedEventHandler _onGalleryChanged;
+    private readonly System.Collections.Specialized.NotifyCollectionChangedEventHandler _onRankingsChanged;
+    private readonly System.Collections.Specialized.NotifyCollectionChangedEventHandler _onHistoryChanged;
+
+    /// <summary>The query this tab last searched for; shown as the tab's title.</summary>
+    [ObservableProperty] private string _tabQuery = string.Empty;
+    /// <summary>Raised when a search starts, so the open tabs are saved.</summary>
+    public event Action? Searched;
+    /// <summary>A tab restored after a restart searches again when it's first shown.</summary>
+    public bool PendingSearch { get; set; }
+
+    public SearchHistoryEntry ToTabEntry() => new()
+    {
+        Query = TabQuery,
+        Category = SearchCategory,
+        SortOrder = SortOrder,
+        SearchMode = SearchMode,
+        IncludeAnyKeywords = IncludeAnyKeywords,
+        ExcludeKeywords = ExcludeKeywords,
+    };
+
+    public void RestoreTab(SearchHistoryEntry entry)
+    {
+        SearchCategory = entry.Category;
+        SortOrder = !IsPremiumAccount && entry.SortOrder == "popular_d" ? "date_d" : entry.SortOrder;
+        SearchMode = entry.SearchMode;
+        IncludeAnyKeywords = entry.IncludeAnyKeywords;
+        ExcludeKeywords = entry.ExcludeKeywords;
+        SearchQuery = entry.Query;
+        TabQuery = entry.Query;
+        PendingSearch = !string.IsNullOrWhiteSpace(entry.Query);
+    }
+
+    /// <summary>Drops this hidden tab's thumbnails to save memory; cards the viewer still shows keep theirs.</summary>
+    public void ReleaseThumbnails()
+    {
+        var inViewer = GalleryVm.ViewerTabs.SelectMany(t => t.NavList.Append(t.Card)).ToHashSet();
+        foreach (var c in Results) if (!inViewer.Contains(c)) c.Thumbnail = null;
+        foreach (var c in NovelResults) c.Thumbnail = null;
+    }
+
+    public void ReloadThumbnails()
+    {
+        foreach (var c in Results) _ = c.LoadThumbnailAsync(_imageLoader);
+        foreach (var c in NovelResults) _ = c.LoadThumbnailAsync(_imageLoader);
+    }
+
+    /// <summary>Stops a closed tab's work and unhooks it from shared services.</summary>
+    public void Detach()
+    {
+        _cts?.Cancel();
+        _settingsService.Changed -= _onSettingsChanged;
+        GalleryVm.PropertyChanged -= _onGalleryChanged;
+        SearchHistory.CollectionChanged -= _onHistoryChanged;
+        try { AppServices.Get<EnhancedRankingsViewModel>().Items.CollectionChanged -= _onRankingsChanged; } catch { }
+    }
 
     // ── Novel selection / bulk download ─────────────────────────────────────
     public NovelBatchDownloadViewModel NovelDownload { get; } = new();

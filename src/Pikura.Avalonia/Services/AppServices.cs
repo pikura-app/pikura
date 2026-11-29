@@ -255,11 +255,14 @@ public static class AppServices
                 services.AddTransient<ArtworkDetailViewModel>();
                 services.AddTransient<RankingsViewModel>();
                 services.AddSingleton<EnhancedRankingsViewModel>();
-                services.AddSingleton<GlobalSearchViewModel>(provider =>
-                    new GlobalSearchViewModel(
+                services.AddSingleton<SearchTabsViewModel>(provider =>
+                    new SearchTabsViewModel(
                         provider.GetRequiredService<PixivClient>(),
                         provider.GetRequiredService<PixivImageLoader>(),
                         provider.GetRequiredService<SettingsService>()));
+                // The selected Search tab.
+                services.AddTransient<GlobalSearchViewModel>(provider =>
+                    provider.GetRequiredService<SearchTabsViewModel>().Active);
                 services.AddSingleton<ViewedHistoryViewModel>(provider =>
                     new ViewedHistoryViewModel(
                         provider.GetRequiredService<ViewedHistoryRepository>(),

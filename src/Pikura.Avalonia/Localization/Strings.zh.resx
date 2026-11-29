@@ -8324,4 +8324,16 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_BatchJobName" xml:space="preserve">
     <value>{0} 部小说</value>
   </data>
+  <data name="Search_NewTab" xml:space="preserve">
+    <value>新搜索</value>
+  </data>
+  <data name="Search_NewTabTip" xml:space="preserve">
+    <value>新建搜索标签页。按住 Ctrl 点击或中键点击标签可在新标签页中打开。</value>
+  </data>
+  <data name="Search_OpenInNewSearchTab" xml:space="preserve">
+    <value>在新的搜索标签页中搜索</value>
+  </data>
+  <data name="Search_TabLimit" xml:space="preserve">
+    <value>最多可打开 {0} 个搜索标签页。</value>
+  </data>
 </root>

@@ -70,6 +70,10 @@ public sealed class AppSettings
     /// newest first — mirrors Pixiv's own search-history dropdown.</summary>
     public List<SearchHistoryEntry> SearchHistory { get; set; } = new();
 
+    /// <summary>Open Search tabs (query + filters), restored on startup.</summary>
+    public List<SearchHistoryEntry> SearchTabs { get; set; } = new();
+    public int SelectedSearchTab { get; set; }
+
     /// <summary>Absolute path to the download root folder.</summary>
     public string DownloadRoot { get; set; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "PixivDownloads");
