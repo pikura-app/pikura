@@ -28,7 +28,7 @@
                 </StackPanel>
             </Grid>
 
-            <TextBlock x:Name="ErrorText" FontSize="11" Foreground="#F87171" TextWrapping="Wrap" IsVisible="False"/>
+            <TextBlock x:Name="ErrorText" FontSize="11" Foreground="{DynamicResource ErrorForegroundBrush}" TextWrapping="Wrap" IsVisible="False"/>
 
             <!-- Calendars are an optional convenience — picking a date fills in the text box
                  above, but typing directly (e.g. "10-14-2015") works without ever touching them. -->

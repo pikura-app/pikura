@@ -212,7 +212,7 @@
 
                                 <TextBlock IsVisible="{Binding ArtistViewModel.DefaultPageRangeInvalid}"
                                            Text="{loc:Tr Batch_InvalidFormatUse021}"
-                                           FontSize="12" Foreground="Orange"/>
+                                           FontSize="12" Foreground="{DynamicResource WarningForegroundBrush}"/>
 
                                 <CheckBox Content="{loc:Tr DlArtist_SetCustomPageRangesAndSettings}"
                                           IsChecked="{Binding ArtistViewModel.UsePerArtistPageRanges, Mode=TwoWay}"
@@ -824,17 +824,17 @@
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                        TextTrimming="CharacterEllipsis"/>
                                                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                                                <TextBlock Text="{Binding PageCount, StringFormat='{}{0}p'}" FontSize="9"
+                                                                <TextBlock Text="{Binding PageCount, StringFormat='{}{0}p'}" FontSize="10"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                                 <TextBlock Text="•" FontSize="9"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                            IsVisible="{Binding IsR18}"/>
-                                                                <TextBlock Text="R-18" FontSize="9" Foreground="Red"
+                                                                <TextBlock Text="R-18" FontSize="10" Foreground="{DynamicResource ErrorForegroundBrush}"
                                                                            IsVisible="{Binding IsR18}"/>
                                                                 <TextBlock Text="•" FontSize="9"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                            IsVisible="{Binding IsAiGenerated}"/>
-                                                                <TextBlock Text="{loc:Tr Rankings_AI}" FontSize="9" Foreground="Orange"
+                                                                <TextBlock Text="{loc:Tr Rankings_AI}" FontSize="10" Foreground="{DynamicResource WarningForegroundBrush}"
                                                                            IsVisible="{Binding IsAiGenerated}"/>
                                                             </StackPanel>
                                                         </StackPanel>
@@ -924,22 +924,22 @@
                                                             <TextBlock Text="{Binding Post.Images.Count, StringFormat='{}{0} images'}" FontSize="10"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                             <Separator Margin="0,4,0,4"/>
-                                                            <TextBlock Text="{loc:Tr Batch_CoverFilename}" FontSize="9" FontWeight="SemiBold"
+                                                            <TextBlock Text="{loc:Tr Batch_CoverFilename}" FontSize="10" FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                                            <TextBlock Text="{Binding CoverFilename}" FontSize="9"
+                                                            <TextBlock Text="{Binding CoverFilename}" FontSize="10"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                        TextWrapping="Wrap"/>
-                                                            <TextBlock Text="{loc:Tr Batch_InfoFilename}" FontSize="9" FontWeight="SemiBold"
+                                                            <TextBlock Text="{loc:Tr Batch_InfoFilename}" FontSize="10" FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                                            <TextBlock Text="{Binding InfoFilename}" FontSize="9"
+                                                            <TextBlock Text="{Binding InfoFilename}" FontSize="10"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                        TextWrapping="Wrap"/>
-                                                            <TextBlock Text="{loc:Tr Batch_ImageFilenames}" FontSize="9" FontWeight="SemiBold"
+                                                            <TextBlock Text="{loc:Tr Batch_ImageFilenames}" FontSize="10" FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                             <ItemsControl ItemsSource="{Binding ImageFilenames}">
                                                                 <ItemsControl.ItemTemplate>
                                                                     <DataTemplate>
-                                                                        <TextBlock Text="{Binding}" FontSize="9"
+                                                                        <TextBlock Text="{Binding}" FontSize="10"
                                                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                                    TextWrapping="Wrap"/>
                                                                     </DataTemplate>
@@ -1043,7 +1043,7 @@
                                                             </Border>
                                                             <Border Background="#1A7F37" CornerRadius="3" Padding="5,1"
                                                                     IsVisible="{Binding IsRunning}">
-                                                                <TextBlock Text="{loc:Tr Batch_Running}" FontSize="10" Foreground="#3FB950"/>
+                                                                <TextBlock Text="{loc:Tr Batch_Running}" FontSize="10" Foreground="{DynamicResource SuccessForegroundBrush}"/>
                                                             </Border>
                                                         </StackPanel>
                                                         <StackPanel Orientation="Horizontal" Spacing="12">
@@ -1135,7 +1135,7 @@
                                                                     Padding="8,3" Margin="0,0,5,5">
                                                                 <DockPanel LastChildFill="False">
                                                                     <Button DockPanel.Dock="Right" Content="✕"
-                                                                            FontSize="9"  Padding="3,0" Margin="5,0,0,0"
+                                                                            FontSize="10"  Padding="3,0" Margin="5,0,0,0"
                                                                             Command="{Binding $parent[ItemsControl].DataContext.SchedulesViewModel.RemoveArtistFromStagingCommand}"
                                                                             CommandParameter="{Binding}"/>
                                                                     <TextBlock Text="{Binding DisplayLabel}" FontSize="11" VerticalAlignment="Center"/>

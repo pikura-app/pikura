@@ -428,7 +428,7 @@
 
                 <!-- Tag include -->
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_INCLUDETAGS}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="{loc:Tr Gallery_INCLUDETAGS}" FontSize="10" FontWeight="SemiBold"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                LetterSpacing="1"/>
                     <TextBox Text="{Binding TagIncludeFilter}" Width="160"
@@ -439,7 +439,7 @@
 
                 <!-- Tag exclude -->
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_EXCLUDETAGS}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="{loc:Tr Gallery_EXCLUDETAGS}" FontSize="10" FontWeight="SemiBold"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                LetterSpacing="1"/>
                     <TextBox Text="{Binding TagExcludeFilter}" Width="160"
@@ -452,7 +452,7 @@
 
                 <!-- Date range -->
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_DATERANGE}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="{loc:Tr Gallery_DATERANGE}" FontSize="10" FontWeight="SemiBold"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                LetterSpacing="1"/>
                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -873,7 +873,7 @@
                                                     <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                             Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                        <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                        <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                     </Border>
                                                     <Border Background="#AA000000" IsVisible="{Binding IsDownloading}" IsHitTestVisible="True">
                                                         <ProgressBar IsIndeterminate="True" Width="60" Height="3"
@@ -1067,7 +1067,7 @@
                                                     <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                             Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                        <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                        <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                     </Border>
                                                     <Border Background="#AA000000" IsVisible="{Binding IsDownloading}" IsHitTestVisible="True">
                                                         <ProgressBar IsIndeterminate="True" Width="60" Height="3"
@@ -1279,7 +1279,7 @@
                                                     <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                             Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                        <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                        <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                     </Border>
                                                     <Border Background="#AA000000" IsVisible="{Binding IsDownloading}" IsHitTestVisible="True">
                                                         <ProgressBar IsIndeterminate="True" Width="60" Height="3"

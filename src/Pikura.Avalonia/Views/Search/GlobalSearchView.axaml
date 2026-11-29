@@ -216,7 +216,7 @@
                                             <TextBlock Text="–" Grid.Column="1" VerticalAlignment="Center" Margin="4,0"/>
                                             <NumericUpDown Value="{Binding AdvancedFilterEdit.MaxBookmarks}" Grid.Column="2" FontSize="10" Minimum="0" FormatString="0"/>
                                         </Grid>
-                                        <TextBlock Text="{loc:Tr Search_PixivPremiumRequired}" FontSize="9"
+                                        <TextBlock Text="{loc:Tr Search_PixivPremiumRequired}" FontSize="10"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>
 
@@ -644,7 +644,7 @@
                                                     <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                             Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                        <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                        <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                     </Border>
                                                     <Border VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                                             Margin="6,0,0,6" Padding="5,2" CornerRadius="4"
@@ -752,7 +752,7 @@
                                                     <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                             Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                        <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                        <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                     </Border>
                                                     <Panel IsVisible="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).ShowBadges}">
                                                         <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
@@ -874,7 +874,7 @@
                                                 <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                         Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                         Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                    <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                    <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                 </Border>
                                                 <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,4,0,0" MinWidth="0" MinHeight="0" Cursor="Arrow"
@@ -894,7 +894,7 @@
                                                         <DataTemplate x:DataType="x:String">
                                                             <Border Margin="0,0,3,3" Padding="5,2" CornerRadius="3"
                                                                     Background="{DynamicResource Container2BackgroundBrush}">
-                                                                <TextBlock Text="{Binding}" FontSize="9"
+                                                                <TextBlock Text="{Binding}" FontSize="10"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                             </Border>
                                                         </DataTemplate>

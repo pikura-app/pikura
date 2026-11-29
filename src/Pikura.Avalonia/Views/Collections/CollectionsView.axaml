@@ -496,7 +496,7 @@
                                                         <Border VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0"
                                                                 Padding="5,2" CornerRadius="4" Background="#CCDC2626"
                                                                 IsVisible="{Binding IsR18}" IsHitTestVisible="False">
-                                                            <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                            <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                         </Border>
                                                     </Panel>
                                                 </Border>
@@ -614,7 +614,7 @@
                                                         <Border VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0"
                                                                 Padding="5,2" CornerRadius="4" Background="#CCDC2626"
                                                                 IsVisible="{Binding IsR18}" IsHitTestVisible="False">
-                                                            <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                            <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                         </Border>
                                                     </Panel>
                                                 </Border>
@@ -796,7 +796,7 @@
                                                     <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                             Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                        <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                        <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                     </Border>
                                                     <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
                                                             Padding="5,3" CornerRadius="4" Background="#CC8B5CF6" IsVisible="{Binding IsLocalFavorite}">
@@ -843,7 +843,7 @@
                                                     <DataTemplate x:DataType="x:String">
                                                         <Border Background="{DynamicResource Container2BackgroundBrush}"
                                                                 CornerRadius="8" Padding="6,1" Margin="0,0,4,3">
-                                                            <TextBlock Text="{Binding}" FontSize="9"
+                                                            <TextBlock Text="{Binding}" FontSize="10"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                         </Border>
                                                     </DataTemplate>

@@ -205,9 +205,9 @@
                         </StackPanel>
                     </Button>
                     </Panel>
-                    <Border Background="#7F374151" CornerRadius="4" Padding="6,2"
+                    <Border Background="#CCDC2626" CornerRadius="4" Padding="6,2"
                             IsVisible="{Binding InlineViewerCard.IsR18}">
-                        <TextBlock Text="R-18" FontSize="10" Foreground="#FC8181" FontWeight="Bold"/>
+                        <TextBlock Text="R-18" FontSize="10" Foreground="White" FontWeight="Bold"/>
                     </Border>
 
                     <Panel IsVisible="{Binding !IsLibraryTab}"><Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"

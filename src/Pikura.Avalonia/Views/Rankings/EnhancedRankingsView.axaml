@@ -591,7 +591,7 @@
                                                 <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                         Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                         Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                    <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                    <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                 </Border>
                                                 <!-- Liked/bookmarked/favorite badges — top-right, individually
                                                      positioned (not a StackPanel, which only renders its first
@@ -632,7 +632,7 @@
                                                 <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
                                                         Margin="0,0,6,6" Padding="5,2" CornerRadius="4"
                                                         Background="#BB000000">
-                                                    <TextBlock Text="{Binding RankChangeDisplay}" FontSize="9"
+                                                    <TextBlock Text="{Binding RankChangeDisplay}" FontSize="10"
                                                                FontWeight="SemiBold" Foreground="{Binding RankChangeForeground}"/>
                                                 </Border>
                                                 <!-- Rank + page-count stacked bottom-left -->
@@ -672,7 +672,7 @@
                                                 <TextBlock Text="{Binding UserName}" FontSize="10"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                <TextBlock Text="{Binding StatsLabel}" FontSize="9"
+                                                <TextBlock Text="{Binding StatsLabel}" FontSize="10"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                            IsVisible="{Binding IsNovel}"/>
                                                 <!-- tags -->
@@ -764,7 +764,7 @@
                                                 <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                         Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                         Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                    <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                    <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                 </Border>
                                                 <Panel IsVisible="{Binding $parent[UserControl].((vm:EnhancedRankingsViewModel)DataContext).ShowBadges}">
                                                     <Border VerticalAlignment="Top" HorizontalAlignment="Right"
@@ -801,7 +801,7 @@
                                                 <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
                                                         Margin="0,0,6,6" Padding="5,2" CornerRadius="4"
                                                         Background="#BB000000">
-                                                    <TextBlock Text="{Binding RankChangeDisplay}" FontSize="9"
+                                                    <TextBlock Text="{Binding RankChangeDisplay}" FontSize="10"
                                                                FontWeight="SemiBold" Foreground="{Binding RankChangeForeground}"/>
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left"
@@ -838,7 +838,7 @@
                                                 <TextBlock Text="{Binding UserName}" FontSize="10"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                <TextBlock Text="{Binding StatsLabel}" FontSize="9"
+                                                <TextBlock Text="{Binding StatsLabel}" FontSize="10"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                            IsVisible="{Binding IsNovel}"/>
                                                 <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,1,0,0"

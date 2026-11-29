@@ -29,7 +29,7 @@
         <Style Selector="TextBlock.error">
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Foreground" Value="#FC8181"/>
+            <Setter Property="Foreground" Value="{DynamicResource ErrorForegroundBrush}"/>
         </Style>
     </Window.Styles>
 
@@ -556,7 +556,7 @@
                                             <TextBlock Text="{Binding Name}" FontSize="12"/>
                                             <TextBlock Text="{Binding SizeText}" FontSize="11"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                            <TextBlock Text="{loc:Tr Setup_InstalledMark}" FontSize="11" Foreground="#68D391"
+                                            <TextBlock Text="{loc:Tr Setup_InstalledMark}" FontSize="11" Foreground="{DynamicResource SuccessForegroundBrush}"
                                                        IsVisible="{Binding IsInstalled}"/>
                                         </StackPanel>
                                     </DataTemplate>
@@ -618,7 +618,7 @@
                                         Content="{loc:Tr Setup_InstallVision}"/>
                                 <TextBlock Classes="hint" VerticalAlignment="Center" Text="{loc:Tr Setup_InstallVisionHint}"/>
                             </StackPanel>
-                            <TextBlock Classes="label" Foreground="#68D391" IsVisible="{Binding UsingRecommendedVision}"
+                            <TextBlock Classes="label" Foreground="{DynamicResource SuccessForegroundBrush}" IsVisible="{Binding UsingRecommendedVision}"
                                        Text="{loc:Tr Setup_UsingRecommendedVision}"/>
                             <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding CanSwitchToRecommendedVision}">
                                 <Button FontSize="12" Padding="12,6" Classes="accent"

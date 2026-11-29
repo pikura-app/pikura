@@ -153,7 +153,7 @@
                                             <TextBlock Text="{Binding Subtitle}" FontSize="10"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                         </StackPanel>
-                                        <TextBlock Grid.Column="3" Text="{Binding RelativeTime}" FontSize="9"
+                                        <TextBlock Grid.Column="3" Text="{Binding RelativeTime}" FontSize="10"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                    VerticalAlignment="Top" Margin="0,6,8,0"/>
                                     </Grid>
@@ -185,7 +185,7 @@
                                     <StackPanel Spacing="2">
                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12"
                                                    Foreground="{DynamicResource DefaultForegroundBrush}"/>
-                                        <TextBlock Text="{loc:Tr Hoshi_ArchivedBadge}" FontSize="9" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                        <TextBlock Text="{loc:Tr Hoshi_ArchivedBadge}" FontSize="10" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                    IsVisible="{Binding Archived}"/>
                                         <TextBlock Text="{Binding SearchSnippet}" FontSize="10" TextWrapping="Wrap" MaxLines="2"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>

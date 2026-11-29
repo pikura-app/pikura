@@ -455,7 +455,7 @@
                                             <Border Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Right"
                                                     Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                     Background="#CCDC2626" IsVisible="{Binding IsR18}" IsHitTestVisible="False">
-                                                <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                             </Border>
                                             <CheckBox Grid.Row="0" ZIndex="6"
                                                       IsChecked="{Binding IsSelected}"
@@ -469,7 +469,7 @@
                                                 <TextBlock Text="{Binding UserName}" FontSize="10"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                <TextBlock Text="{Binding ViewedAtLabel}" FontSize="9"
+                                                <TextBlock Text="{Binding ViewedAtLabel}" FontSize="10"
                                                            Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
                                                            IsVisible="{Binding HasViewedAt}"
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
@@ -482,7 +482,7 @@
                                                         <DataTemplate x:DataType="x:String">
                                                             <Border Background="{DynamicResource Container2BackgroundBrush}"
                                                                     CornerRadius="3" Padding="4,1" Margin="0,2,3,0">
-                                                                <TextBlock Text="{Binding}" FontSize="8"
+                                                                <TextBlock Text="{Binding}" FontSize="9"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                             </Border>
                                                         </DataTemplate>
@@ -532,7 +532,7 @@
                                             <Border Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Right"
                                                     Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                     Background="#CCDC2626" IsVisible="{Binding IsR18}" IsHitTestVisible="False">
-                                                <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                             </Border>
                                             <CheckBox Grid.Row="0" ZIndex="6"
                                                       IsChecked="{Binding IsSelected}"
@@ -546,7 +546,7 @@
                                                 <TextBlock Text="{Binding UserName}" FontSize="10"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                <TextBlock Text="{Binding ViewedAtLabel}" FontSize="9"
+                                                <TextBlock Text="{Binding ViewedAtLabel}" FontSize="10"
                                                            Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
                                                            IsVisible="{Binding HasViewedAt}"
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
@@ -559,7 +559,7 @@
                                                         <DataTemplate x:DataType="x:String">
                                                             <Border Background="{DynamicResource Container2BackgroundBrush}"
                                                                     CornerRadius="3" Padding="4,1" Margin="0,2,3,0">
-                                                                <TextBlock Text="{Binding}" FontSize="8"
+                                                                <TextBlock Text="{Binding}" FontSize="9"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                             </Border>
                                                         </DataTemplate>
@@ -617,7 +617,7 @@
                                                         <DataTemplate x:DataType="x:String">
                                                             <Border Background="{DynamicResource Container2BackgroundBrush}"
                                                                     CornerRadius="3" Padding="5,1" Margin="0,2,4,0">
-                                                                <TextBlock Text="{Binding}" FontSize="9"
+                                                                <TextBlock Text="{Binding}" FontSize="10"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                             </Border>
                                                         </DataTemplate>

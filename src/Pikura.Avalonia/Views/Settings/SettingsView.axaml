@@ -32,7 +32,7 @@
             <StackPanel Orientation="Horizontal" Spacing="20">
                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <PathIcon Data="{StaticResource WarningIcon}" Width="14" Height="14" VerticalAlignment="Center"
-                              Foreground="Orange"/>
+                              Foreground="{DynamicResource WarningForegroundBrush}"/>
                     <TextBlock Text="{loc:Tr Settings_RestartRequired}" FontSize="12" VerticalAlignment="Center"/>
                 </StackPanel>
                 <Button Content="{loc:Tr Settings_RestartNow}"   FontSize="11"
@@ -1757,8 +1757,8 @@
                                                                     <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
                                                                                 IsVisible="{Binding IsInstalled}">
                                                                         <PathIcon Data="{StaticResource CheckIcon}" Width="10" Height="10" VerticalAlignment="Center"
-                                                                                  Foreground="#4ADE80"/>
-                                                                        <TextBlock Text="{loc:Tr Settings_Installed}" FontSize="11" Foreground="#4ADE80" VerticalAlignment="Center"/>
+                                                                                  Foreground="{DynamicResource SuccessForegroundBrush}"/>
+                                                                        <TextBlock Text="{loc:Tr Settings_Installed}" FontSize="11" Foreground="{DynamicResource SuccessForegroundBrush}" VerticalAlignment="Center"/>
                                                                     </StackPanel>
                                                                     <Button Content="{loc:Tr Common_Install}" FontSize="11"  
                                                                             Classes="accent"
@@ -1781,10 +1781,10 @@
                                                 </StackPanel>
 
                                                 <TextBlock Text="{Binding TaggerInstallError}" FontSize="11"
-                                                           Foreground="#F87171" TextWrapping="Wrap"
+                                                           Foreground="{DynamicResource ErrorForegroundBrush}" TextWrapping="Wrap"
                                                            IsVisible="{Binding TaggerInstallError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
-                                                <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="#F87171"
+                                                <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource ErrorForegroundBrush}"
                                                            IsVisible="{Binding !IsSelectedTaggerModelInstalled}"
                                                            Text="{loc:Tr Settings_ModelNotInstalled}"/>
                                             </StackPanel>
@@ -1951,7 +1951,7 @@
                                     </StackPanel>
 
                                     <TextBlock Text="{Binding ModelManagementError}" FontSize="11"
-                                               Foreground="#F87171" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource ErrorForegroundBrush}" TextWrapping="Wrap"
                                                IsVisible="{Binding ModelManagementError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                                 </StackPanel>
 
@@ -2132,7 +2132,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="6"
                                             IsVisible="{Binding VerboseLogging}">
                                     <PathIcon Data="{StaticResource WarningIcon}" Width="14" Height="14" VerticalAlignment="Center"
-                                              Foreground="Orange"/>
+                                              Foreground="{DynamicResource WarningForegroundBrush}"/>
                                     <TextBlock Text="{loc:Tr Settings_VerboseHint}"
                                                FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
                                                Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>

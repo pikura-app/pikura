@@ -58,7 +58,7 @@
                     <DataTemplate x:DataType="models:PixivisionTagRef">
                         <Button Classes="tagChip" Click="OnTagClicked" Tag="{Binding}"
                                 ToolTip.Tip="{loc:Tr Pixivision_ShowArticlesWithThisTag}">
-                            <TextBlock Text="{Binding Name}" FontSize="9"
+                            <TextBlock Text="{Binding Name}" FontSize="10"
                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                         </Button>
                     </DataTemplate>
@@ -242,7 +242,7 @@
                                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Width="360" Margin="10,8">
                                     <PathIcon Grid.Row="0" Grid.RowSpan="2" Data="{StaticResource WarningIcon}" Width="22" Height="22"
                                               VerticalAlignment="Top" Margin="0,2,14,0"
-                                              Foreground="#F59E0B"/>
+                                              Foreground="{DynamicResource WarningForegroundBrush}"/>
                                     <TextBlock Grid.Column="1" Grid.Row="0" Text="{loc:Tr Pixivision_ClearHistoryTitle}"
                                                FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap"/>
                                     <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding ClearHistoryMessage}"
@@ -1011,7 +1011,7 @@
                                                         <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                                 Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                                 Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                            <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                            <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                         </Border>
                                                         <Border VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                                                 Margin="6,0,0,6" Padding="5,2" CornerRadius="4"
@@ -1123,7 +1123,7 @@
                                                         <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                                 Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                                 Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                            <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                            <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                         </Border>
                                                         <Panel IsVisible="{Binding $parent[UserControl].((vm:PixivisionViewModel)DataContext).ShowBadges}">
                                                             <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
@@ -1253,7 +1253,7 @@
                                                     <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                             Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                        <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                        <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                     </Border>
                                                     <Border VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                                             Margin="6,0,0,6" Padding="5,2" CornerRadius="4"
@@ -1365,7 +1365,7 @@
                                                     <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                             Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}">
-                                                        <TextBlock Text="R-18" FontSize="8" Foreground="White" FontWeight="Bold"/>
+                                                        <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
                                                     </Border>
                                                     <Panel IsVisible="{Binding $parent[UserControl].((vm:PixivisionViewModel)DataContext).ShowBadges}">
                                                         <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"

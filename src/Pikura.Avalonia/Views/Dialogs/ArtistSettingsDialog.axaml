@@ -102,7 +102,7 @@
                                      FontSize="11" CornerRadius="5"/>
                         </StackPanel>
                         <TextBlock Text="%artist% %member_id% %image_id% %title% %page_index% %tags% %date%"
-                                   FontSize="9"
+                                   FontSize="10"
                                    Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
                                    TextWrapping="Wrap"/>
                     </StackPanel>
