@@ -381,7 +381,7 @@
                     <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
                     <Button CornerRadius="8" Padding="10,6" FontSize="11"
                             Command="{Binding SetGridViewCommand}"
-                            IsEnabled="{Binding !IsGridView}"
+                            Classes.accent="{Binding IsGridView}"
                             ToolTip.Tip="{loc:Tr Rankings_GridView}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
@@ -390,7 +390,7 @@
                     </Button>
                     <Button CornerRadius="8" Padding="10,6" FontSize="11"
                             Command="{Binding SetListViewCommand}"
-                            IsEnabled="{Binding !IsListView}"
+                            Classes.accent="{Binding IsListView}"
                             ToolTip.Tip="{loc:Tr Rankings_ListView}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ctl:AppIcon Icon="ListView" Size="14" VerticalAlignment="Center"/>

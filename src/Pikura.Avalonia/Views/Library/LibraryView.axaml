@@ -40,16 +40,16 @@
                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                            IsVisible="{Binding LastScanText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 <Button Content="{loc:Tr Gallery_Grid}"
-                        Command="{Binding SetGridViewCommand}" IsEnabled="{Binding !IsGridView}"
+                        Command="{Binding SetGridViewCommand}" Classes.accent="{Binding IsGridView}"
                         ToolTip.Tip="{loc:Tr Gallery_GridView}"/>
                 <Button Content="{loc:Tr Gallery_List}"
-                        Command="{Binding SetListViewCommand}" IsEnabled="{Binding !IsListView}"
+                        Command="{Binding SetListViewCommand}" Classes.accent="{Binding IsListView}"
                         ToolTip.Tip="{loc:Tr Gallery_ListView}"/>
                 <Button Content="{loc:Tr Gallery_Fixed}"
-                        Command="{Binding SetFixedHeightCommand}" IsEnabled="{Binding !IsFixedHeight}"
+                        Command="{Binding SetFixedHeightCommand}" Classes.accent="{Binding IsFixedHeight}"
                         ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}"/>
                 <Button Content="{loc:Tr Gallery_Natural}"
-                        Command="{Binding SetNaturalHeightCommand}" IsEnabled="{Binding !IsNaturalHeight}"
+                        Command="{Binding SetNaturalHeightCommand}" Classes.accent="{Binding IsNaturalHeight}"
                         ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}"/>
                 <CheckBox Content="{loc:Tr Gallery_Info}" IsChecked="{Binding ShowInfo}" VerticalAlignment="Center"/>
                 <CheckBox Content="{loc:Tr Gallery_Tags}" IsChecked="{Binding ShowTags}" VerticalAlignment="Center"/>

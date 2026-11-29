@@ -35,6 +35,7 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         AppServices.Initialize();
+        Services.WindowFit.Register();
 
         // Apply persisted theme before any window is created
         ApplyTheme();

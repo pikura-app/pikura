@@ -78,44 +78,39 @@ public partial class MainWindow : Window
             var settings = AppServices.Get<SettingsService>();
             var s = settings.Current;
 
-            // Get screen size for bounds checking
-            var screens = Screens;
-            var primaryScreen = screens.Primary;
-            var screenBounds = primaryScreen?.Bounds ?? new PixelRect(0, 0, 1920, 1080);
+            // Screen bounds are in physical pixels; Width/Height are in DIPs (pixels / scaling).
+            var saved = s.WindowX >= 0 && s.WindowY >= 0 ? new PixelPoint((int)s.WindowX, (int)s.WindowY) : (PixelPoint?)null;
+            var screen = (saved is { } sp ? Screens.ScreenFromPoint(sp) : null) ?? Screens.Primary;
+            var area = screen?.WorkingArea ?? new PixelRect(0, 0, 1920, 1040);
+            var scaling = screen?.Scaling ?? 1.0;
+            var areaW = area.Width / scaling;
+            var areaH = area.Height / scaling;
 
-            // Restore size with minimums
-            var targetWidth = s.WindowWidth >= 1000 ? s.WindowWidth : 1200;
-            var targetHeight = s.WindowHeight >= 600 ? s.WindowHeight : 800;
+            // Small or highly scaled displays: never require a window larger than the screen.
+            MinWidth = Math.Min(MinWidth, Math.Floor(areaW));
+            MinHeight = Math.Min(MinHeight, Math.Floor(areaH));
 
-            // Cap size to screen size
-            targetWidth = Math.Min(targetWidth, screenBounds.Width * 0.9);
-            targetHeight = Math.Min(targetHeight, screenBounds.Height * 0.9);
+            var targetWidth = s.WindowWidth >= MinWidth ? s.WindowWidth : Math.Min(1200, areaW * 0.9);
+            var targetHeight = s.WindowHeight >= MinHeight ? s.WindowHeight : Math.Min(800, areaH * 0.9);
+            targetWidth = Math.Min(targetWidth, areaW);
+            targetHeight = Math.Min(targetHeight, areaH);
 
             Width = targetWidth;
             Height = targetHeight;
 
-            // Restore position with bounds checking
-            if (s.WindowX >= 0 && s.WindowY >= 0)
+            var pxW = (int)(targetWidth * scaling);
+            var pxH = (int)(targetHeight * scaling);
+            if (saved is { } pos)
             {
-                var targetX = (int)s.WindowX;
-                var targetY = (int)s.WindowY;
-
-                // Ensure window is at least partially visible on screen
-                // Allow 100px margin so user can grab the edge
-                var minVisible = 100;
-                if (targetX + targetWidth < minVisible) targetX = minVisible; // Too far left
-                if (targetX > screenBounds.Width - minVisible) targetX = screenBounds.Width - minVisible; // Too far right
-                if (targetY + targetHeight < minVisible) targetY = minVisible; // Too far up
-                if (targetY > screenBounds.Height - minVisible) targetY = 50; // Too far down, reset to top
-
-                Position = new PixelPoint(targetX, targetY);
+                // Keep at least 100 DIPs of the window on the screen it was on.
+                var margin = (int)(100 * scaling);
+                var x = Math.Clamp(pos.X, area.X - pxW + margin, area.Right - margin);
+                var y = Math.Clamp(pos.Y, area.Y, area.Bottom - margin);
+                Position = new PixelPoint(x, y);
             }
             else
             {
-                // Center on screen if no saved position
-                var centerX = (screenBounds.Width - (int)targetWidth) / 2;
-                var centerY = (screenBounds.Height - (int)targetHeight) / 2;
-                Position = new PixelPoint(screenBounds.X + Math.Max(0, centerX), screenBounds.Y + Math.Max(0, centerY));
+                Position = new PixelPoint(area.X + Math.Max(0, (area.Width - pxW) / 2), area.Y + Math.Max(0, (area.Height - pxH) / 2));
             }
 
             // Initialize normal bounds from saved settings (before any maximize)
