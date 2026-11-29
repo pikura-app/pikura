@@ -42,7 +42,7 @@
             </StackPanel>
         </Border>
 
-        <TabControl Grid.Row="2" TabStripPlacement="Top" Margin="16,0,16,16"
+        <TabControl Grid.Row="2" TabStripPlacement="Left" Margin="16,0,16,16"
                     VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
 
             <!-- ====================== GENERAL ====================== -->
@@ -50,15 +50,15 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <Grid ColumnDefinitions="*,12,*">
                             <!-- Languages -->
                             <Border Grid.Column="0" Background="{DynamicResource Container1BackgroundBrush}"
                                     BorderBrush="{DynamicResource Container1BorderBrush}"
-                                    BorderThickness="1" CornerRadius="8" Padding="24">
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
                                 <StackPanel Spacing="20">
-                                    <TextBlock Text="{loc:Tr Settings_Language}" FontWeight="SemiBold" FontSize="13"/>
+                                    <TextBlock Text="{loc:Tr Settings_Language}" FontWeight="SemiBold" FontSize="14"/>
                                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
                                         <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_AppLanguage}" FontSize="12"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
@@ -83,9 +83,9 @@
                             <!-- Startup -->
                             <Border Grid.Column="2" Background="{DynamicResource Container1BackgroundBrush}"
                                     BorderBrush="{DynamicResource Container1BorderBrush}"
-                                    BorderThickness="1" CornerRadius="8" Padding="24">
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
                                 <StackPanel Spacing="20">
-                                    <TextBlock Text="{loc:Tr Settings_Startup}" FontWeight="SemiBold" FontSize="13"/>
+                                    <TextBlock Text="{loc:Tr Settings_Startup}" FontWeight="SemiBold" FontSize="14"/>
                                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
                                         <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_WindowState}" FontSize="12"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
@@ -182,9 +182,9 @@
                         <!-- Download Notifications -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="20">
+                                BorderThickness="1" CornerRadius="8" Padding="28">
                             <StackPanel Spacing="14">
-                                <TextBlock Text="{loc:Tr Settings_DownloadNotifications}" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock Text="{loc:Tr Settings_DownloadNotifications}" FontWeight="SemiBold" FontSize="14"/>
                                 <TextBlock FontSize="11" TextWrapping="Wrap"
                                            Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
                                            Text="{loc:Tr Settings_NotificationsHint}"/>
@@ -276,7 +276,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
@@ -748,7 +748,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <!-- Download Folder -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -917,7 +917,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <!-- Naming Templates -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -1128,7 +1128,7 @@
                         <!-- Per-Account Download Settings (only when multiple accounts) -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="24"
+                                BorderThickness="1" CornerRadius="8" Padding="28"
                                 Margin="0,0,0,8"
                                 IsVisible="{Binding HasMultipleAccounts}">
                             <StackPanel Spacing="18">
@@ -1220,7 +1220,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <!-- Enable Image Processing -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -1465,13 +1465,13 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="24">
+                                BorderThickness="1" CornerRadius="8" Padding="28">
                             <StackPanel Spacing="16">
-                                <TextBlock Text="{loc:Tr Settings_Blocklist}" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock Text="{loc:Tr Settings_Blocklist}" FontWeight="SemiBold" FontSize="14"/>
                                 <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
                                            Text="{loc:Tr Settings_BlocklistHint}"/>
 
@@ -1597,7 +1597,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <!-- Active models -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -2087,124 +2087,12 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- ====================== UPDATES ====================== -->
-            <TabItem Header="{loc:Tr Settings_Updates}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled"
-                              VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="640">
-
-                        <!-- Current version + check now -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="24">
-                            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="14">
-
-                                <!-- Version row -->
-                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                                    <StackPanel Grid.Column="0" Spacing="3">
-                                        <TextBlock Text="Pikura" FontWeight="SemiBold" FontSize="14"/>
-                                        <TextBlock FontSize="12"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
-                                            <Run Text="{loc:Tr Settings_CurrentVersion}"/>
-                                            <Run Text="{Binding AppVersion}" FontWeight="SemiBold"/>
-                                        </TextBlock>
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Content="{loc:Tr Settings_CheckNow}"
-                                            Command="{Binding CheckForUpdatesNowCommand}"
-                                            Classes="accent"  
-                                            IsEnabled="{Binding !CheckingForUpdates}"/>
-                                </Grid>
-
-                                <!-- Progress / status -->
-                                <ProgressBar Grid.Row="1"
-                                             IsVisible="{Binding CheckingForUpdates}"
-                                             IsIndeterminate="True" Height="4" CornerRadius="2"/>
-
-                                <TextBlock Grid.Row="2"
-                                           Text="{Binding UpdateStatusMessage}"
-                                           FontSize="12" IsVisible="{Binding UpdateStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                            </Grid>
-                        </Border>
-
-                        <!-- Update preferences -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="24">
-                            <StackPanel Spacing="18">
-
-                                <TextBlock Text="{loc:Tr Settings_UpdatePrefs}" FontWeight="SemiBold" FontSize="14"/>
-                                <Separator Background="{DynamicResource Container1BorderBrush}"/>
-
-                                <!-- Check frequency -->
-                                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                                    <StackPanel Grid.Column="0" Spacing="2">
-                                        <TextBlock Text="{loc:Tr Settings_CheckUpdates}" FontSize="12" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{loc:Tr Settings_CheckUpdatesHint}"
-                                                   FontSize="11"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                    </StackPanel>
-                                    <ComboBox Grid.Column="1"
-                                              ItemsSource="{Binding UpdateFrequencyOptions}"
-                                              SelectedItem="{Binding UpdateCheckFrequency}"
-                                              Width="130" FontSize="12" CornerRadius="6"/>
-                                </Grid>
-
-                                <!-- Release channel -->
-                                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                                    <StackPanel Grid.Column="0" Spacing="2">
-                                        <TextBlock Text="{loc:Tr Settings_ReleaseChannel}" FontSize="12" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{loc:Tr Settings_ReleaseChannelHint}"
-                                                   FontSize="11"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                    </StackPanel>
-                                    <ComboBox Grid.Column="1"
-                                              ItemsSource="{Binding UpdateChannelOptions}"
-                                              SelectedItem="{Binding UpdateChannel}"
-                                              Width="130" FontSize="12" CornerRadius="6"/>
-                                </Grid>
-
-                                <!-- Notify toggle -->
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <StackPanel Grid.Column="0" Spacing="2">
-                                        <TextBlock Text="{loc:Tr Settings_NotifyUpdate}" FontSize="12" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{loc:Tr Settings_NotifyUpdateHint}"
-                                                   FontSize="11"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                    </StackPanel>
-                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyOnUpdate}"
-                                                 OnContent="On" OffContent="Off" VerticalAlignment="Center"/>
-                                </Grid>
-
-                                <!-- Auto-download toggle -->
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <StackPanel Grid.Column="0" Spacing="2">
-                                        <TextBlock Text="{loc:Tr Settings_AutoDownload}" FontSize="12" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{loc:Tr Settings_AutoDownloadHint}"
-                                                   FontSize="11"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                    </StackPanel>
-                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoDownloadUpdates}"
-                                                 OnContent="On" OffContent="Off" VerticalAlignment="Center"/>
-                                </Grid>
-
-                                <TextBlock FontSize="12" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                           Text="{loc:Tr Settings_UpdateBannerHint}"/>
-                            </StackPanel>
-                        </Border>
-
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
             <!-- ====================== ADVANCED ====================== -->
             <TabItem Header="{loc:Tr Settings_Advanced}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <Grid ColumnDefinitions="*,16,*">
                             <Border Grid.Column="0" Background="{DynamicResource Container1BackgroundBrush}"
@@ -2320,18 +2208,18 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <!-- Accounts list (always visible) -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="24">
+                                BorderThickness="1" CornerRadius="8" Padding="28">
                             <StackPanel Spacing="20">
 
                                 <!-- Accounts header row -->
                                 <Grid ColumnDefinitions="*,Auto,Auto">
                                     <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock Text="{loc:Tr Settings_Accounts}" FontWeight="SemiBold" FontSize="15"/>
+                                        <TextBlock Text="{loc:Tr Settings_Accounts}" FontWeight="SemiBold" FontSize="14"/>
                                         <TextBlock Text="{loc:Tr Settings_AccountsHint}" FontSize="11"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>
@@ -2434,6 +2322,118 @@
                                         </ItemsControl.Styles>
                                     </ItemsControl>
                                 </Border>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ====================== UPDATES ====================== -->
+            <TabItem Header="{loc:Tr Settings_Updates}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalAlignment="Stretch">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="640">
+
+                        <!-- Current version + check now -->
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28">
+                            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="14">
+
+                                <!-- Version row -->
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0" Spacing="3">
+                                        <TextBlock Text="Pikura" FontWeight="SemiBold" FontSize="14"/>
+                                        <TextBlock FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
+                                            <Run Text="{loc:Tr Settings_CurrentVersion}"/>
+                                            <Run Text="{Binding AppVersion}" FontWeight="SemiBold"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="{loc:Tr Settings_CheckNow}"
+                                            Command="{Binding CheckForUpdatesNowCommand}"
+                                            Classes="accent"  
+                                            IsEnabled="{Binding !CheckingForUpdates}"/>
+                                </Grid>
+
+                                <!-- Progress / status -->
+                                <ProgressBar Grid.Row="1"
+                                             IsVisible="{Binding CheckingForUpdates}"
+                                             IsIndeterminate="True" Height="4" CornerRadius="2"/>
+
+                                <TextBlock Grid.Row="2"
+                                           Text="{Binding UpdateStatusMessage}"
+                                           FontSize="12" IsVisible="{Binding UpdateStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Update preferences -->
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28">
+                            <StackPanel Spacing="18">
+
+                                <TextBlock Text="{loc:Tr Settings_UpdatePrefs}" FontWeight="SemiBold" FontSize="14"/>
+                                <Separator Background="{DynamicResource Container1BorderBrush}"/>
+
+                                <!-- Check frequency -->
+                                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="{loc:Tr Settings_CheckUpdates}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_CheckUpdatesHint}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1"
+                                              ItemsSource="{Binding UpdateFrequencyOptions}"
+                                              SelectedItem="{Binding UpdateCheckFrequency}"
+                                              Width="130" FontSize="12" CornerRadius="6"/>
+                                </Grid>
+
+                                <!-- Release channel -->
+                                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="{loc:Tr Settings_ReleaseChannel}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_ReleaseChannelHint}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1"
+                                              ItemsSource="{Binding UpdateChannelOptions}"
+                                              SelectedItem="{Binding UpdateChannel}"
+                                              Width="130" FontSize="12" CornerRadius="6"/>
+                                </Grid>
+
+                                <!-- Notify toggle -->
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="{loc:Tr Settings_NotifyUpdate}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_NotifyUpdateHint}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyOnUpdate}"
+                                                 OnContent="On" OffContent="Off" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <!-- Auto-download toggle -->
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="{loc:Tr Settings_AutoDownload}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_AutoDownloadHint}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoDownloadUpdates}"
+                                                 OnContent="On" OffContent="Off" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <TextBlock FontSize="12" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                           Text="{loc:Tr Settings_UpdateBannerHint}"/>
                             </StackPanel>
                         </Border>
 
