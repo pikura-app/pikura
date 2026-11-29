@@ -481,7 +481,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
                     // ContentType.Sexual flag — that's a mild content-warning, not an age rating,
                     // so plenty of R-18 rankings entries (e.g. R-18G violence/grotesque) have it
                     // false and would otherwise slip through unblurred while others get blurred.
-                    var card = new RankingCardViewModel(entry, isR18Source);
+                    var card = new RankingCardViewModel(entry, isR18Source) { IsAi = entry.IsAi || SelectedMode.EndsWith("_ai", StringComparison.Ordinal) };
                     card.IsBlurred = _settingsService.Current.BlurR18Content && card.IsR18;
                     card.PropertyChanged += OnCardPropertyChanged;
                     Items.Add(card);
@@ -526,7 +526,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
                 if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                     continue;
 
-                var card = new RankingCardViewModel(entry, isR18Source);
+                var card = new RankingCardViewModel(entry, isR18Source) { IsAi = entry.IsAi || SelectedMode.EndsWith("_ai", StringComparison.Ordinal) };
                 card.IsBlurred = _settingsService.Current.BlurR18Content && card.IsR18;
                 card.PropertyChanged += OnCardPropertyChanged;
                 Items.Add(card);
@@ -597,7 +597,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
                     if (ct.IsCancellationRequested) break;
                     if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                         continue;
-                    var card = new RankingCardViewModel(entry, isR18Source);
+                    var card = new RankingCardViewModel(entry, isR18Source) { IsAi = entry.IsAi || SelectedMode.EndsWith("_ai", StringComparison.Ordinal) };
                     card.IsBlurred = _settingsService.Current.BlurR18Content && card.IsR18;
                     card.PropertyChanged += OnCardPropertyChanged;
                     Items.Add(card);
@@ -624,7 +624,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
                 if (ct.IsCancellationRequested) break;
                 if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                     continue;
-                var card = new RankingCardViewModel(entry, isR18Source);
+                var card = new RankingCardViewModel(entry, isR18Source) { IsAi = entry.IsAi || SelectedMode.EndsWith("_ai", StringComparison.Ordinal) };
                 card.IsBlurred = _settingsService.Current.BlurR18Content && card.IsR18;
                 card.PropertyChanged += OnCardPropertyChanged;
                 Items.Add(card);

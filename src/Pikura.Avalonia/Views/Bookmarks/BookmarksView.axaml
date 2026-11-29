@@ -128,7 +128,7 @@
                     </Border>
                     <!-- Badges -->
                     <Border VerticalAlignment="Bottom" HorizontalAlignment="Left"  Margin="6,0,0,6" Padding="5,2" CornerRadius="4" Background="#BB000000" IsVisible="{Binding IsMultiPage}"    IsHitTestVisible="False"><TextBlock Text="{Binding PageCount, StringFormat='{}{0}'}" FontSize="9" Foreground="White"/></Border>
-                    <Border VerticalAlignment="Top"    HorizontalAlignment="Right" Margin="0,6,6,0"  Padding="5,2" CornerRadius="4" Background="#CCDC2626" IsVisible="{Binding IsR18}"          IsHitTestVisible="False"><TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/></Border>
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0" IsHitTestVisible="False"><Border     Padding="5,2" CornerRadius="4" Background="#CC7C3AED" IsVisible="{Binding IsAi}"          IsHitTestVisible="False"><TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/></Border><Border     Padding="5,2" CornerRadius="4" Background="#CCDC2626" IsVisible="{Binding IsR18}"          IsHitTestVisible="False"><TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/></Border></StackPanel>
                     <!-- Liked heart + bookmarked badge + local favorite star — all bound to
                          ShowBadges so they can be hidden as a group. Individually positioned
                          (not a StackPanel) — a horizontal StackPanel here only renders its first
@@ -249,7 +249,7 @@
                                 <Image.Effect><BlurEffect Radius="{Binding IsBlurred, Converter={StaticResource BoolToBlurRadiusConverter}}"/></Image.Effect>
                             </Image>
                             <Border VerticalAlignment="Bottom" HorizontalAlignment="Left"  Margin="6,0,0,6" Padding="5,2" CornerRadius="4" Background="#BB000000" IsVisible="{Binding IsMultiPage}"     IsHitTestVisible="False"><TextBlock Text="{Binding PageCount, StringFormat='{}{0}'}" FontSize="9" Foreground="White"/></Border>
-                            <Border VerticalAlignment="Top"    HorizontalAlignment="Left"  Margin="42,6,0,0" Padding="5,2" CornerRadius="4" Background="#CCDC2626" IsVisible="{Binding IsR18}"           IsHitTestVisible="False"><TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/></Border>
+                            <Border VerticalAlignment="Top"    HorizontalAlignment="Left"  Margin="42,6,0,0" Padding="5,2" CornerRadius="4" Background="#CCDC2626" IsVisible="{Binding IsR18}"           IsHitTestVisible="False"><TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/></Border><Border VerticalAlignment="Top"    HorizontalAlignment="Left"  Margin="42,6,0,0" Padding="5,2" CornerRadius="4" Background="#CC7C3AED" IsVisible="{Binding IsAi}"           IsHitTestVisible="False"><TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/></Border>
                             <Panel IsVisible="{Binding $parent[UserControl].((vm:BookmarksViewModel)DataContext).ShowBadges}" IsHitTestVisible="False">
                                 <Border VerticalAlignment="Top"    HorizontalAlignment="Right" Margin="0,6,6,0" Padding="5,3" CornerRadius="4" Background="#CC8B5CF6" IsVisible="{Binding IsLocalFavorite}"><Path Data="{StaticResource FavoriteStarGeometry}" Width="9" Height="9" Stretch="Uniform" Fill="White"/></Border>
                                 <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
@@ -464,7 +464,7 @@
                     </Border>
                     <!-- Badges -->
                     <Border VerticalAlignment="Bottom" HorizontalAlignment="Left"  Margin="6,0,0,6"  Padding="5,2" CornerRadius="4" Background="#BB000000" IsVisible="{Binding IsMultiPage}" IsHitTestVisible="False"><TextBlock Text="{Binding PageCount, StringFormat='{}{0}'}" FontSize="9" Foreground="White"/></Border>
-                    <Border VerticalAlignment="Top"    HorizontalAlignment="Right" Margin="0,6,6,0" Padding="5,2" CornerRadius="4" Background="#CCDC2626" IsVisible="{Binding IsR18}"          IsHitTestVisible="False"><TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/></Border>
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0" IsHitTestVisible="False"><Border    Padding="5,2" CornerRadius="4" Background="#CC7C3AED" IsVisible="{Binding IsAi}"          IsHitTestVisible="False"><TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/></Border><Border    Padding="5,2" CornerRadius="4" Background="#CCDC2626" IsVisible="{Binding IsR18}"          IsHitTestVisible="False"><TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/></Border></StackPanel>
                     <Panel IsVisible="{Binding $parent[UserControl].((vm:BookmarksViewModel)DataContext).ShowBadges}" IsHitTestVisible="False">
                         <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
                                 Padding="5,3" CornerRadius="4" Background="#CC2563EB" IsVisible="{Binding IsPixivBookmarked}">
@@ -564,11 +564,15 @@
                                 <Binding Path="ClampedAspectRatio"/>
                             </MultiBinding>
                         </Panel.Height>
-                        <Border VerticalAlignment="Top" HorizontalAlignment="Right"
-                                Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0"><Border
+                                Padding="5,2" CornerRadius="4"
+                                Background="#CC7C3AED" IsVisible="{Binding IsAi}">
+                            <TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                        </Border><Border
+                                Padding="5,2" CornerRadius="4"
                                 Background="#CCDC2626" IsVisible="{Binding IsR18}">
                             <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
-                        </Border>
+                        </Border></StackPanel>
                         <Border VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                 Margin="6,0,0,6" Padding="5,2" CornerRadius="4"
                                 Background="#BB000000" IsVisible="{Binding IsMultiPage}">
@@ -1104,11 +1108,11 @@
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
-                                                    <Border VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0"
+                                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0" IsHitTestVisible="False"><Border
                                                             Padding="5,2" CornerRadius="4" Background="#CCDC2626"
                                                             IsVisible="{Binding IsR18}" IsHitTestVisible="False">
                                                         <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
-                                                    </Border>
+                                                    </Border></StackPanel>
                                                 </Panel>
                                             </Button>
                                             <TextBlock Text="{Binding Title}" FontSize="12" Margin="8,6,8,0"

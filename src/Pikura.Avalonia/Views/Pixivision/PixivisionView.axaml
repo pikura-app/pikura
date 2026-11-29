@@ -1009,11 +1009,15 @@
                                                         </Panel>
                                                     </Border>
                                                     <Panel Grid.Row="0" ZIndex="5" IsHitTestVisible="False">
-                                                        <Border VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                                Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
+                                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0"><Border
+                                                                Padding="5,2" CornerRadius="4"
+                                                                Background="#CC7C3AED" IsVisible="{Binding IsAi}">
+                                                            <TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                        </Border><Border
+                                                                Padding="5,2" CornerRadius="4"
                                                                 Background="#CCDC2626" IsVisible="{Binding IsR18}">
                                                             <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
-                                                        </Border>
+                                                        </Border></StackPanel>
                                                         <Border VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                                                 Margin="6,0,0,6" Padding="5,2" CornerRadius="4"
                                                                 Background="#BB000000" IsVisible="{Binding IsMultiPage}">
@@ -1121,11 +1125,15 @@
                                                                 <Binding Path="ClampedAspectRatio"/>
                                                             </MultiBinding>
                                                         </Panel.Height>
-                                                        <Border VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                                Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
+                                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0"><Border
+                                                                Padding="5,2" CornerRadius="4"
+                                                                Background="#CC7C3AED" IsVisible="{Binding IsAi}">
+                                                            <TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                        </Border><Border
+                                                                Padding="5,2" CornerRadius="4"
                                                                 Background="#CCDC2626" IsVisible="{Binding IsR18}">
                                                             <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
-                                                        </Border>
+                                                        </Border></StackPanel>
                                                         <Panel IsVisible="{Binding $parent[UserControl].((vm:PixivisionViewModel)DataContext).ShowBadges}">
                                                             <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
                                                                     Padding="5,3" CornerRadius="4" Background="#CC8B5CF6" IsVisible="{Binding IsLocalFavorite}">
@@ -1251,11 +1259,15 @@
                                                     </Panel>
                                                 </Border>
                                                 <Panel Grid.Row="0" ZIndex="5" IsHitTestVisible="False">
-                                                    <Border VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                            Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
+                                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0"><Border
+                                                            Padding="5,2" CornerRadius="4"
+                                                            Background="#CC7C3AED" IsVisible="{Binding IsAi}">
+                                                        <TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                    </Border><Border
+                                                            Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}">
                                                         <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
-                                                    </Border>
+                                                    </Border></StackPanel>
                                                     <Border VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                                             Margin="6,0,0,6" Padding="5,2" CornerRadius="4"
                                                             Background="#BB000000" IsVisible="{Binding IsMultiPage}">
@@ -1363,11 +1375,15 @@
                                                             <Binding Path="ClampedAspectRatio"/>
                                                         </MultiBinding>
                                                     </Panel.Height>
-                                                    <Border VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                            Margin="0,6,6,0" Padding="5,2" CornerRadius="4"
+                                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,6,6,0"><Border
+                                                            Padding="5,2" CornerRadius="4"
+                                                            Background="#CC7C3AED" IsVisible="{Binding IsAi}">
+                                                        <TextBlock Text="AI" FontSize="9" Foreground="White" FontWeight="Bold"/>
+                                                    </Border><Border
+                                                            Padding="5,2" CornerRadius="4"
                                                             Background="#CCDC2626" IsVisible="{Binding IsR18}">
                                                         <TextBlock Text="R-18" FontSize="9" Foreground="White" FontWeight="Bold"/>
-                                                    </Border>
+                                                    </Border></StackPanel>
                                                     <Panel IsVisible="{Binding $parent[UserControl].((vm:PixivisionViewModel)DataContext).ShowBadges}">
                                                         <Border VerticalAlignment="Bottom" HorizontalAlignment="Right"
                                                                 Padding="5,3" CornerRadius="4" Background="#CC8B5CF6" IsVisible="{Binding IsLocalFavorite}">

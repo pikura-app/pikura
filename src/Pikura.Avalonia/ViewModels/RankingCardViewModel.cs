@@ -43,7 +43,7 @@ public partial class RankingCardViewModel : ObservableObject
     public int PageCount { get; }
     public bool IsMultiPage => PageCount > 1;
     public bool IsR18 { get; }
-    public bool IsAi { get; }
+    public bool IsAi { get; init; }
     public bool IsR18G { get; }
     public int YesterdayRank { get; }
     public int RatingCount { get; }
