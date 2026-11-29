@@ -1,7 +1,7 @@
 <div align="center">
   <img src="src/Pikura.Avalonia/Assets/pikura-logo.png" width="96" height="96" alt="Pikura logo"/>
   <h1>Pikura · ピクラ</h1>
-  <p>A modern desktop manager for Pixiv artwork — browse, download, schedule, and organise your collection.</p>
+  <p>A modern desktop client for Pixiv artwork — browse, download, schedule, and organise your collection.</p>
 
   [![Release](https://img.shields.io/github/v/release/pikura-app/pikura?style=flat-square)](https://github.com/pikura-app/pikura/releases/latest)
   [![License](https://img.shields.io/badge/license-GPLv3-blue?style=flat-square)](LICENSE)
