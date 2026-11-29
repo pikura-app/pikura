@@ -8605,4 +8605,14 @@ Saved to: {3}</value>
   <data name="Settings_RemoveAllDataJobsWarning" xml:space="preserve">
     <value>{0} download job(s) are running and will stop.</value>
   </data>
+  <data name="Settings_SignInFailed" xml:space="preserve">
+    <value>Sign-in failed: {0}
+Click Sign in to try again.</value>
+  </data>
+  <data name="Settings_CloudflareFailed" xml:space="preserve">
+    <value>Couldn't get a Cloudflare clearance cookie. Some features, such as Collection thumbnails, may not load.</value>
+  </data>
+  <data name="Settings_CloudflareRefreshed" xml:space="preserve">
+    <value>Cloudflare session refreshed.</value>
+  </data>
 </root>

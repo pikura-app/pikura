@@ -8541,4 +8541,14 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_RemoveAllDataJobsWarning" xml:space="preserve">
     <value>다운로드 작업 {0}개가 실행 중이며 중지됩니다.</value>
   </data>
+  <data name="Settings_SignInFailed" xml:space="preserve">
+    <value>로그인 실패: {0}
+로그인을 다시 클릭하세요.</value>
+  </data>
+  <data name="Settings_CloudflareFailed" xml:space="preserve">
+    <value>Cloudflare 클리어런스 쿠키를 받지 못했습니다. 컬렉션 썸네일 등 일부 기능이 로드되지 않을 수 있습니다.</value>
+  </data>
+  <data name="Settings_CloudflareRefreshed" xml:space="preserve">
+    <value>Cloudflare 세션을 갱신했습니다.</value>
+  </data>
 </root>

@@ -8541,4 +8541,14 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_RemoveAllDataJobsWarning" xml:space="preserve">
     <value>{0} 个下载任务正在运行，将被停止。</value>
   </data>
+  <data name="Settings_SignInFailed" xml:space="preserve">
+    <value>登录失败：{0}
+请再次点击登录。</value>
+  </data>
+  <data name="Settings_CloudflareFailed" xml:space="preserve">
+    <value>无法获取 Cloudflare 许可 Cookie。部分功能（如收藏集缩略图）可能无法加载。</value>
+  </data>
+  <data name="Settings_CloudflareRefreshed" xml:space="preserve">
+    <value>Cloudflare 会话已刷新。</value>
+  </data>
 </root>

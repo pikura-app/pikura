@@ -1158,6 +1158,9 @@ public partial class SettingsViewModel : ViewModelBase
     {
         var login = AppServices.Get<Services.PixivLoginService>();
         var result = await login.LoginAsync(owner, clearCookies);
+        if (!result.Success && !string.IsNullOrWhiteSpace(result.ErrorMessage))
+            await _dialogService.ShowMessageAsync(Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_Error"],
+                Pikura.Avalonia.Localization.LocalizationService.F("Settings_SignInFailed", result.ErrorMessage));
         return result.Success;
     }
 
@@ -1180,8 +1183,8 @@ public partial class SettingsViewModel : ViewModelBase
             await login.RefreshCloudflareSessionAsync();
             await _dialogService.ShowMessageAsync(Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_CloudflareSession"],
                 string.IsNullOrWhiteSpace(_settingsService.Current.CfClearance)
-                    ? "Couldn't obtain a Cloudflare clearance cookie. Some features (like Collection thumbnails) may not load."
-                    : "Cloudflare session refreshed.");
+                    ? Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_CloudflareFailed"]
+                    : Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_CloudflareRefreshed"]);
         }
         catch (Exception ex)
         {

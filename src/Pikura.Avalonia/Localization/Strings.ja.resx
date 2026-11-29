@@ -8541,4 +8541,14 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_RemoveAllDataJobsWarning" xml:space="preserve">
     <value>{0} 件のダウンロードジョブが実行中で、停止されます。</value>
   </data>
+  <data name="Settings_SignInFailed" xml:space="preserve">
+    <value>サインインに失敗しました: {0}
+もう一度サインインをクリックしてください。</value>
+  </data>
+  <data name="Settings_CloudflareFailed" xml:space="preserve">
+    <value>Cloudflare のクリアランス Cookie を取得できませんでした。コレクションのサムネイルなど一部の機能が読み込めない場合があります。</value>
+  </data>
+  <data name="Settings_CloudflareRefreshed" xml:space="preserve">
+    <value>Cloudflare セッションを更新しました。</value>
+  </data>
 </root>
