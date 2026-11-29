@@ -8336,4 +8336,13 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Search_TabLimit" xml:space="preserve">
     <value>검색 탭은 최대 {0}개까지 열 수 있습니다.</value>
   </data>
+  <data name="Jobs_NovelChapter" xml:space="preserve">
+    <value>{1}화 중 {0}화</value>
+  </data>
+  <data name="Jobs_NovelsProgress" xml:space="preserve">
+    <value>소설 {0} / {1}</value>
+  </data>
+  <data name="Jobs_WaitTranslatorLimited" xml:space="preserve">
+    <value>번역 서비스 요청 제한 — {0} 후 계속 ({1}/{2})</value>
+  </data>
 </root>

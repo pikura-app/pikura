@@ -113,16 +113,10 @@
                                         </TextBlock></DataTemplate></ComboBox.ItemTemplate>
                                     </ComboBox>
                                 </StackPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28">
-                            <StackPanel Spacing="20">
+                                <Border Height="1" Background="{DynamicResource Container1BorderBrush}"/>
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel Spacing="4">
-                                        <TextBlock Text="{loc:Tr Settings_SeasonalSection}" FontWeight="SemiBold" FontSize="14"/>
+                                        <TextBlock Text="{loc:Tr Settings_SeasonalSection}" FontWeight="SemiBold" FontSize="13"/>
                                         <TextBlock Text="{loc:Tr Settings_SeasonalSectionHint}" FontSize="12" TextWrapping="Wrap"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>

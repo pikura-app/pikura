@@ -8336,4 +8336,13 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Search_TabLimit" xml:space="preserve">
     <value>最多可打开 {0} 个搜索标签页。</value>
   </data>
+  <data name="Jobs_NovelChapter" xml:space="preserve">
+    <value>第 {0} 章 / 共 {1} 章</value>
+  </data>
+  <data name="Jobs_NovelsProgress" xml:space="preserve">
+    <value>{0} / {1} 部小说</value>
+  </data>
+  <data name="Jobs_WaitTranslatorLimited" xml:space="preserve">
+    <value>翻译服务正在限流 — {0} 后继续 ({1}/{2})</value>
+  </data>
 </root>

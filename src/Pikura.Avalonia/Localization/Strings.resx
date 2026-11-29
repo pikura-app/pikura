@@ -8400,4 +8400,13 @@ Saved to: {3}</value>
   <data name="Search_TabLimit" xml:space="preserve">
     <value>Up to {0} Search tabs can be open.</value>
   </data>
+  <data name="Jobs_NovelChapter" xml:space="preserve">
+    <value>Chapter {0} of {1}</value>
+  </data>
+  <data name="Jobs_NovelsProgress" xml:space="preserve">
+    <value>{0} / {1} novels</value>
+  </data>
+  <data name="Jobs_WaitTranslatorLimited" xml:space="preserve">
+    <value>Translator is limiting requests — continuing in {0} (wait {1}/{2})</value>
+  </data>
 </root>
