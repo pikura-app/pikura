@@ -189,6 +189,7 @@ public partial class GalleryViewModel : ViewModelBase
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _isLoadingArtists;
+    [ObservableProperty] private string? _artistsLoadError;
     [ObservableProperty] private bool _isBulkDownloading;
     [ObservableProperty] private string _statusMessage = Pikura.Avalonia.Localization.LocalizationService.Instance["Editor_Ready"];
     
@@ -1173,6 +1174,7 @@ ShowPreview = true;
 
     private void RebuildFilteredArtists()
     {
+        OnPropertyChanged(nameof(HasArtists));
         var q = ArtistFilter.Trim();
         var saved = SelectedArtist;
 
@@ -1557,7 +1559,7 @@ ShowPreview = true;
                 });
                 SelectedArtist = transient;
                 ShowSearchInfo = true;
-                SearchInfoText = $"Viewing: {transient.Name} (not followed) • {users.Count} matches for '{artistName}'";
+                SearchInfoText = Pikura.Avalonia.Localization.LocalizationService.F("Gallery_ViewingNotFollowed", transient.Name, users.Count, artistName);
             }
 
             SetStatus("Gallery_Status_ArtistsFound", users.Count, artistName);
@@ -1887,6 +1889,7 @@ ShowPreview = true;
         var isInitialLoad = Artists.Count == 0;
         if (isInitialLoad) LoadFollowedArtistsCache();
         IsLoadingArtists = true;
+        ArtistsLoadError = null;
         if (isInitialLoad)
             SetStatus("Gallery_LoadingFollowedArtists_2");
 
@@ -1982,6 +1985,7 @@ ShowPreview = true;
         catch (Exception ex)
         {
             Logger.LogError(ex, "Failed to load followed artists");
+            if (Artists.Count == 0) ArtistsLoadError = ex.Message;
             StatusMessage = Pikura.Avalonia.Localization.LocalizationService.Instance["Gallery_FailedToLoadFollowedArtists"] + ex.Message;
         }
         finally
@@ -2042,6 +2046,7 @@ ShowPreview = true;
         if (Interlocked.Exchange(ref _loadingArtistsGuard, 1) == 1) return;
 
         IsLoadingArtists = true;
+        ArtistsLoadError = null;
         SetStatus("Gallery_RefreshingFollowedArtists");
 
         // Preserve the currently-selected artist so clearing the list (which
@@ -2146,6 +2151,7 @@ ShowPreview = true;
         }
         catch (Exception ex)
         {
+            if (Artists.Count == 0) ArtistsLoadError = ex.Message;
             Logger.LogError(ex, "Failed to refresh followed artists");
             StatusMessage = Pikura.Avalonia.Localization.LocalizationService.Instance["Gallery_FailedToRefresh"] + ex.Message;
         }
@@ -4127,6 +4133,7 @@ ShowPreview = true;
     }
 
     public bool HasArtists => Artists.Count > 0;
+    partial void OnIsLoadingArtistsChanged(bool value) => OnPropertyChanged(nameof(HasArtists));
 }
 
 public partial class ArtistCardViewModel : ObservableObject, ILanguageAware

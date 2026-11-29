@@ -698,6 +698,8 @@
                                HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="300"/>
                     <Button Name="RetryBtn" Content="{loc:Tr Viewer_Retry}" HorizontalAlignment="Center"
                             CornerRadius="6" Padding="16,6" Click="OnRetryLoad"/>
+                    <Button Name="CloseTabBtn" Content="{loc:Tr Viewer_CloseTab}" HorizontalAlignment="Center"
+                            CornerRadius="6" Padding="16,6" Click="OnCloseErrorTab" IsVisible="False"/>
                 </StackPanel>
 
                 <!-- The actual image, transformed by code-behind -->

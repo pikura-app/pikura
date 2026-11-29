@@ -3765,7 +3765,7 @@
     <value>Click an image to preview it here</value>
   </data>
   <data name="Viewer_Retry" xml:space="preserve">
-    <value>↺ Retry</value>
+    <value>Retry</value>
   </data>
   <data name="Viewer_DownloadThisPage" xml:space="preserve">
     <value>↓ Download this page</value>
@@ -8504,5 +8504,45 @@ Saved to: {3}</value>
   </data>
   <data name="Analytics_MangaRead" xml:space="preserve">
     <value>Manga read</value>
+  </data>
+  <data name="Gallery_NoFollowedTitle" xml:space="preserve">
+    <value>No followed artists</value>
+  </data>
+  <data name="Gallery_NoFollowedBody" xml:space="preserve">
+    <value>Artists you follow on pixiv appear here. Find artists to follow in Search.</value>
+  </data>
+  <data name="Gallery_OpenSearch" xml:space="preserve">
+    <value>Open Search</value>
+  </data>
+  <data name="Gallery_ArtistsLoadFailed" xml:space="preserve">
+    <value>Couldn't load your followed artists.</value>
+  </data>
+  <data name="Gallery_ViewingNotFollowed" xml:space="preserve">
+    <value>Viewing {0} (not followed). {1} matches for "{2}"</value>
+  </data>
+  <data name="Viewer_RateLimited" xml:space="preserve">
+    <value>pixiv is limiting requests (HTTP 429). Wait a moment and click Retry, or turn on Safe Mode in Settings › Downloads.</value>
+  </data>
+  <data name="Viewer_LoadFailed" xml:space="preserve">
+    <value>Couldn't load this image.
+{0}</value>
+  </data>
+  <data name="Viewer_WorkUnavailable" xml:space="preserve">
+    <value>This work was deleted or made private.</value>
+  </data>
+  <data name="Viewer_CloseTab" xml:space="preserve">
+    <value>Close tab</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenArtist" xml:space="preserve">
+    <value>Open artist gallery</value>
+  </data>
+  <data name="Viewer_TagMenu_FilterGallery" xml:space="preserve">
+    <value>Filter Gallery by this tag</value>
+  </data>
+  <data name="Viewer_TagMenu_GlobalSearch" xml:space="preserve">
+    <value>Search this tag on pixiv</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenOnPixiv" xml:space="preserve">
+    <value>Open tag on pixiv.net</value>
   </data>
 </root>

@@ -3701,7 +3701,7 @@
     <value>点击图片在此预览</value>
   </data>
   <data name="Viewer_Retry" xml:space="preserve">
-    <value>↺ 重试</value>
+    <value>重试</value>
   </data>
   <data name="Viewer_DownloadThisPage" xml:space="preserve">
     <value>↓ 下载此页</value>
@@ -8440,5 +8440,45 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Analytics_MangaRead" xml:space="preserve">
     <value>阅读的漫画</value>
+  </data>
+  <data name="Gallery_NoFollowedTitle" xml:space="preserve">
+    <value>没有关注的画师</value>
+  </data>
+  <data name="Gallery_NoFollowedBody" xml:space="preserve">
+    <value>你在 pixiv 关注的画师会显示在这里。可以在搜索中查找画师。</value>
+  </data>
+  <data name="Gallery_OpenSearch" xml:space="preserve">
+    <value>打开搜索</value>
+  </data>
+  <data name="Gallery_ArtistsLoadFailed" xml:space="preserve">
+    <value>无法加载关注的画师。</value>
+  </data>
+  <data name="Gallery_ViewingNotFollowed" xml:space="preserve">
+    <value>正在查看 {0}（未关注）。“{2}”匹配 {1} 个</value>
+  </data>
+  <data name="Viewer_RateLimited" xml:space="preserve">
+    <value>pixiv 正在限制请求 (HTTP 429)。请稍候再点重试，或在设置 › 下载中开启安全模式。</value>
+  </data>
+  <data name="Viewer_LoadFailed" xml:space="preserve">
+    <value>无法加载此图片。
+{0}</value>
+  </data>
+  <data name="Viewer_WorkUnavailable" xml:space="preserve">
+    <value>该作品已被删除或设为非公开。</value>
+  </data>
+  <data name="Viewer_CloseTab" xml:space="preserve">
+    <value>关闭标签页</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenArtist" xml:space="preserve">
+    <value>打开画师作品集</value>
+  </data>
+  <data name="Viewer_TagMenu_FilterGallery" xml:space="preserve">
+    <value>用此标签筛选图库</value>
+  </data>
+  <data name="Viewer_TagMenu_GlobalSearch" xml:space="preserve">
+    <value>在 pixiv 搜索此标签</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenOnPixiv" xml:space="preserve">
+    <value>在 pixiv.net 打开标签</value>
   </data>
 </root>

@@ -3701,7 +3701,7 @@
     <value>画像をクリックしてここにプレビュー</value>
   </data>
   <data name="Viewer_Retry" xml:space="preserve">
-    <value>↺ 再試行</value>
+    <value>再試行</value>
   </data>
   <data name="Viewer_DownloadThisPage" xml:space="preserve">
     <value>↓ このページをダウンロード</value>
@@ -8440,5 +8440,45 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Analytics_MangaRead" xml:space="preserve">
     <value>読んだマンガ</value>
+  </data>
+  <data name="Gallery_NoFollowedTitle" xml:space="preserve">
+    <value>フォロー中のユーザーはいません</value>
+  </data>
+  <data name="Gallery_NoFollowedBody" xml:space="preserve">
+    <value>pixivでフォローしたユーザーがここに表示されます。検索でユーザーを探せます。</value>
+  </data>
+  <data name="Gallery_OpenSearch" xml:space="preserve">
+    <value>検索を開く</value>
+  </data>
+  <data name="Gallery_ArtistsLoadFailed" xml:space="preserve">
+    <value>フォロー中のユーザーを読み込めませんでした。</value>
+  </data>
+  <data name="Gallery_ViewingNotFollowed" xml:space="preserve">
+    <value>{0} を表示中（未フォロー）。「{2}」に {1} 件一致</value>
+  </data>
+  <data name="Viewer_RateLimited" xml:space="preserve">
+    <value>pixivがリクエストを制限しています (HTTP 429)。しばらく待ってから再試行するか、設定 › ダウンロードでセーフモードをオンにしてください。</value>
+  </data>
+  <data name="Viewer_LoadFailed" xml:space="preserve">
+    <value>画像を読み込めませんでした。
+{0}</value>
+  </data>
+  <data name="Viewer_WorkUnavailable" xml:space="preserve">
+    <value>この作品は削除されたか非公開になっています。</value>
+  </data>
+  <data name="Viewer_CloseTab" xml:space="preserve">
+    <value>タブを閉じる</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenArtist" xml:space="preserve">
+    <value>作者のギャラリーを開く</value>
+  </data>
+  <data name="Viewer_TagMenu_FilterGallery" xml:space="preserve">
+    <value>このタグでギャラリーを絞り込む</value>
+  </data>
+  <data name="Viewer_TagMenu_GlobalSearch" xml:space="preserve">
+    <value>このタグをpixivで検索</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenOnPixiv" xml:space="preserve">
+    <value>pixiv.netでタグを開く</value>
   </data>
 </root>

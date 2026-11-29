@@ -1031,7 +1031,7 @@ public partial class InlineArtworkViewer : UserControl
             System.Diagnostics.Debug.WriteLine(
                 $"[InlineArtworkViewer] LoadCardAsync({card.Id}) rate-limited (429)");
             if (_currentCard?.Id == card.Id)
-                SetError("Rate limited by Pixiv (HTTP 429).\nWait a moment then click Retry,\nor enable Safe Mode in Settings.");
+                SetError(LocalizationService.Instance["Viewer_RateLimited"]);
         }
         catch (Exception ex)
         {
@@ -1042,7 +1042,8 @@ public partial class InlineArtworkViewer : UserControl
                     // Not pixiv's fault: something on the network (captive portal, in-flight or hotel
                     // Wi-Fi, firewall) answered the secure connection with non-TLS data.
                     ? LocalizationService.Instance["Viewer_NetworkIntercepted"]
-                    : $"Failed to load image.\n{ex.Message}");
+                    : IsUnavailable(ex) ? LocalizationService.Instance["Viewer_WorkUnavailable"] : LocalizationService.F("Viewer_LoadFailed", ex.Message),
+                    IsUnavailable(ex));
         }
         finally
         {
@@ -1233,11 +1234,23 @@ public partial class InlineArtworkViewer : UserControl
         });
     }
 
-    private void SetError(string message)
+    private static bool IsUnavailable(Exception ex) =>
+        ex is System.Net.Http.HttpRequestException { StatusCode: System.Net.HttpStatusCode.NotFound }
+        || (ex is InvalidOperationException && ex.Message.StartsWith("Pixiv API error", StringComparison.Ordinal));
+
+    private void OnCloseErrorTab(object? sender, RoutedEventArgs e)
+    {
+        if (ErrorPanel != null) ErrorPanel.IsVisible = false;
+        VM?.CloseViewerTab(VM.SelectedViewerTab);
+    }
+
+    private void SetError(string message, bool unavailable = false)
     {
         Dispatcher.UIThread.InvokeAsync(() =>
         {
             if (LoadingPanel != null) LoadingPanel.IsVisible = false;
+            if (RetryBtn != null) RetryBtn.IsVisible = !unavailable;
+            if (CloseTabBtn != null) CloseTabBtn.IsVisible = unavailable;
             if (ErrorPanel != null)
             {
                 ErrorPanel.IsVisible = true;
@@ -3465,7 +3478,7 @@ if (result != null && presetWindow.DownloadClicked)
 
         if (!hide)
         {
-            var openArtist = new MenuItem { Header = "\U0001F464 Open artist gallery" };
+            var openArtist = new MenuItem { Header = LocalizationService.Instance["Viewer_TagMenu_OpenArtist"], Icon = new Pikura.Avalonia.Controls.AppIcon { Icon = "Person", Size = 14 } };
             openArtist.Click += (_, _) =>
             {
                 if (_currentCard != null) NavigateToArtistGallery(_currentCard.UserId);
@@ -3474,7 +3487,7 @@ if (result != null && presetWindow.DownloadClicked)
             menu.Items.Add(new Separator());
         }
 
-        var searchGallery = new MenuItem { Header = "\U0001F50D Search tag in Gallery" };
+        var searchGallery = new MenuItem { Header = LocalizationService.Instance["Viewer_TagMenu_FilterGallery"], Icon = new Pikura.Avalonia.Controls.AppIcon { Icon = "Filter", Size = 14 } };
         searchGallery.Click += (_, _) =>
         {
             var vm = VM ?? AppServices.Get<GalleryViewModel>();
@@ -3487,7 +3500,7 @@ if (result != null && presetWindow.DownloadClicked)
         };
         menu.Items.Add(searchGallery);
 
-        var searchGlobal = new MenuItem { Header = "\U0001F310 Global tag search" };
+        var searchGlobal = new MenuItem { Header = LocalizationService.Instance["Viewer_TagMenu_GlobalSearch"], Icon = new Pikura.Avalonia.Controls.AppIcon { Icon = "Globe", Size = 14 } };
         searchGlobal.Click += (_, _) =>
         {
             var vm = VM ?? AppServices.Get<GalleryViewModel>();
@@ -3500,7 +3513,7 @@ if (result != null && presetWindow.DownloadClicked)
         };
         menu.Items.Add(searchGlobal);
 
-        var searchNewTab = new MenuItem { Header = "\U0001F50E " + Pikura.Avalonia.Localization.LocalizationService.Instance["Search_OpenInNewSearchTab"] };
+        var searchNewTab = new MenuItem { Header = Pikura.Avalonia.Localization.LocalizationService.Instance["Search_OpenInNewSearchTab"], Icon = new Pikura.Avalonia.Controls.AppIcon { Icon = "NewTab", Size = 14 } };
         searchNewTab.Click += (_, _) =>
         {
             if (VM is { } g) g.IsViewerExpanded = false;
@@ -3511,7 +3524,7 @@ if (result != null && presetWindow.DownloadClicked)
 
         menu.Items.Add(new Separator());
 
-        var openOnPixiv = new MenuItem { Header = "\U0001F517 Open tag on pixiv.net" };
+        var openOnPixiv = new MenuItem { Header = LocalizationService.Instance["Viewer_TagMenu_OpenOnPixiv"], Icon = new Pikura.Avalonia.Controls.AppIcon { Icon = "ExternalLink", Size = 14 } };
         openOnPixiv.Click += (_, _) =>
         {
             var url = $"https://www.pixiv.net/tags/{Uri.EscapeDataString(tag)}/artworks";

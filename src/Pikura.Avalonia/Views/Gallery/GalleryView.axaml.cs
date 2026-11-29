@@ -834,4 +834,9 @@ public partial class GalleryView : UserControl
         if (sender is not Control c || c.DataContext is not ArtworkCardViewModel card) return;
         if (card.IsBlurred) card.IsBlurred = false; else { if (VM != null && !VM.ShowPreview) VM.ShowPreview = true; VM?.OpenInlineViewer(card); }
     }
+
+    private void OnOpenSearchClicked(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is Pikura.Avalonia.Views.MainWindow main) main.ShowSearchView();
+    }
 }

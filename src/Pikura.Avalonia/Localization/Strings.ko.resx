@@ -3701,7 +3701,7 @@
     <value>이미지를 클릭해 여기에 미리보기</value>
   </data>
   <data name="Viewer_Retry" xml:space="preserve">
-    <value>↺ 다시 시도</value>
+    <value>다시 시도</value>
   </data>
   <data name="Viewer_DownloadThisPage" xml:space="preserve">
     <value>↓ 이 페이지 다운로드</value>
@@ -8440,5 +8440,45 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Analytics_MangaRead" xml:space="preserve">
     <value>읽은 만화</value>
+  </data>
+  <data name="Gallery_NoFollowedTitle" xml:space="preserve">
+    <value>팔로우한 작가가 없습니다</value>
+  </data>
+  <data name="Gallery_NoFollowedBody" xml:space="preserve">
+    <value>pixiv에서 팔로우한 작가가 여기에 표시됩니다. 검색에서 작가를 찾아보세요.</value>
+  </data>
+  <data name="Gallery_OpenSearch" xml:space="preserve">
+    <value>검색 열기</value>
+  </data>
+  <data name="Gallery_ArtistsLoadFailed" xml:space="preserve">
+    <value>팔로우한 작가를 불러오지 못했습니다.</value>
+  </data>
+  <data name="Gallery_ViewingNotFollowed" xml:space="preserve">
+    <value>{0} 보는 중 (팔로우 안 함). "{2}" 일치 {1}개</value>
+  </data>
+  <data name="Viewer_RateLimited" xml:space="preserve">
+    <value>pixiv가 요청을 제한하고 있습니다 (HTTP 429). 잠시 후 다시 시도하거나 설정 › 다운로드에서 안전 모드를 켜세요.</value>
+  </data>
+  <data name="Viewer_LoadFailed" xml:space="preserve">
+    <value>이미지를 불러오지 못했습니다.
+{0}</value>
+  </data>
+  <data name="Viewer_WorkUnavailable" xml:space="preserve">
+    <value>이 작품은 삭제되었거나 비공개로 전환되었습니다.</value>
+  </data>
+  <data name="Viewer_CloseTab" xml:space="preserve">
+    <value>탭 닫기</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenArtist" xml:space="preserve">
+    <value>작가 갤러리 열기</value>
+  </data>
+  <data name="Viewer_TagMenu_FilterGallery" xml:space="preserve">
+    <value>이 태그로 갤러리 필터</value>
+  </data>
+  <data name="Viewer_TagMenu_GlobalSearch" xml:space="preserve">
+    <value>pixiv에서 이 태그 검색</value>
+  </data>
+  <data name="Viewer_TagMenu_OpenOnPixiv" xml:space="preserve">
+    <value>pixiv.net에서 태그 열기</value>
   </data>
 </root>

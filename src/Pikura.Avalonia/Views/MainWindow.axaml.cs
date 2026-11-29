@@ -478,6 +478,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Switches to Search and runs <paramref name="query"/> there.</summary>
+    public void ShowSearchView() => SearchButton_Click(null, new RoutedEventArgs());
+
     public void OpenSearch(string query, string? category = null, bool newTab = false)
     {
         SearchButton_Click(null, new RoutedEventArgs());
