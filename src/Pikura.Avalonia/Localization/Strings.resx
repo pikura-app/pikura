@@ -8427,9 +8427,6 @@ Saved to: {3}</value>
   <data name="Settings_HoshiTranslation" xml:space="preserve">
     <value>Hoshi AI &amp; Translation</value>
   </data>
-  <data name="Settings_UpdatesAbout" xml:space="preserve">
-    <value>Updates &amp; About</value>
-  </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>Settings &amp; data</value>
   </data>

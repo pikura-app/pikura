@@ -8363,9 +8363,6 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_HoshiTranslation" xml:space="preserve">
     <value>Hoshi AI 与翻译</value>
   </data>
-  <data name="Settings_UpdatesAbout" xml:space="preserve">
-    <value>更新与关于</value>
-  </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>设置与数据</value>
   </data>
