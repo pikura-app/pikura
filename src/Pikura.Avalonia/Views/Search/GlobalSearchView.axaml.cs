@@ -59,7 +59,7 @@ public partial class GlobalSearchView : UserControl
             try
             {
                 if (VM != null && AppServices.Get<GalleryViewModel>().HasTabs)
-                    VM.ShowPreview = true;
+                    VM.ShowPreview = Pikura.Avalonia.Services.SidePanelSync.IsOpen;
             }
             catch { }
 

@@ -36,7 +36,7 @@ public partial class BookmarksView : UserControl
         {
             if (VM is not { } vm) return;
             if (vm.GalleryVm.HasTabs && !vm.ShowPreview)
-                vm.ShowPreview = true;
+                vm.ShowPreview = Pikura.Avalonia.Services.SidePanelSync.IsOpen;
             // Force the viewer to reload the current card — without this, navigating
             // back to Bookmarks when a tab is already open leaves the image blank because
             // IsVisible never changed (HasTabs was already true) so the re-trigger in
