@@ -8430,4 +8430,7 @@ Saved to: {3}</value>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>Settings &amp; data</value>
   </data>
+  <data name="Setup_OverlayHint" xml:space="preserve">
+    <value>Add your own images, and set opacity and cycling, later in Settings › Appearance.</value>
+  </data>
 </root>

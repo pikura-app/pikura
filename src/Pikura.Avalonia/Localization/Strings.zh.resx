@@ -8366,4 +8366,7 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_DataSection" xml:space="preserve">
     <value>设置与数据</value>
   </data>
+  <data name="Setup_OverlayHint" xml:space="preserve">
+    <value>稍后可在“设置 › 外观”中添加图片并设置不透明度和轮换。</value>
+  </data>
 </root>

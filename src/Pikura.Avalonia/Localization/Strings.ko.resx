@@ -8366,4 +8366,7 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_DataSection" xml:space="preserve">
     <value>설정 및 데이터</value>
   </data>
+  <data name="Setup_OverlayHint" xml:space="preserve">
+    <value>이미지 추가와 불투명도, 순환 설정은 나중에 설정 › 모양에서 할 수 있습니다.</value>
+  </data>
 </root>
