@@ -8291,4 +8291,16 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="WhatsNew27_Fixes_Description" xml:space="preserve">
     <value>全画面で高画質画像がより速く開き、大きなライブラリやギャラリーも滑らかに読み込まれ、アップデートはインストール前に検証されます。ダウンロード済みのアップデートは、リリースノートと「インストールして再起動」付きのバナー1つで表示されます。</value>
   </data>
+  <data name="Novel_ExportTranslated" xml:space="preserve">
+    <value>翻訳済みテキスト（{0}）</value>
+  </data>
+  <data name="Novel_ExportTranslatedTip" xml:space="preserve">
+    <value>原文の代わりに、アプリの言語に翻訳した本文を保存します。シリーズ全体をHoshiで翻訳すると時間がかかります。</value>
+  </data>
+  <data name="Novel_ChapterRange" xml:space="preserve">
+    <value>第{0}話</value>
+  </data>
+  <data name="Novel_TranslateLimited" xml:space="preserve">
+    <value>Google 翻訳のリクエスト制限に達しました。数分後にもう一度試すか、Hoshi を使ってください。</value>
+  </data>
 </root>

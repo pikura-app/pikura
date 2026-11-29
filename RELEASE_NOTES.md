@@ -1,3 +1,17 @@
+## Pikura 2.7.3
+
+### New
+
+- **Translated novel downloads** — tick "Translated text" in a novel's Download menu to save the text already translated into the app's language, with Google Translate or Hoshi. Paragraphs, blank lines, page breaks, images and chapter headings are kept, and the file name ends in the language (for example `[en]`), so it doesn't replace the original download.
+
+### Fixes
+
+- **Selected chapters** — downloading selected chapters names the file after them, for example `(ch. 3–7)`, so it no longer overwrites the whole-series file.
+- **Long series** — translated series downloads pace their requests to Google and wait when Google limits them. A retry continues where it stopped, and a deleted or private chapter is skipped instead of failing the whole series.
+- **Jobs** — novel downloads show "Novel" and "files saved" instead of "Image" and "artworks downloaded".
+
+---
+
 ## Pikura 2.7.2
 
 ### Improvements

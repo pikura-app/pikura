@@ -383,6 +383,7 @@ public partial class App : Application
                 try
                 {
                     var coordinator = AppServices.Get<DownloadCoordinator>();
+                    coordinator.NovelTranslator = NovelTranslation.TranslateChapterAsync;
                     await coordinator.StartupRecoveryAsync();
                     await historyVm.ReloadAsync(); // refresh UI after recovery
                 }

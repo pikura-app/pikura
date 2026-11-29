@@ -5,9 +5,11 @@ using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Pikura.Avalonia.Localization;
+using Pikura.Core.Models;
 
 namespace Pikura.Avalonia.Services;
 
@@ -17,7 +19,8 @@ public static class NovelTranslation
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
-    public static async Task<IReadOnlyList<string>> TranslateAsync(IReadOnlyList<string> lines, string provider, string targetLang, CancellationToken ct)
+    /// <param name="parallel">Google batches sent at once; downloads use 1 so long series don't hit Google's rate limit.</param>
+    public static async Task<IReadOnlyList<string>> TranslateAsync(IReadOnlyList<string> lines, string provider, string targetLang, CancellationToken ct, int parallel = 3)
     {
         var hoshi = provider == "hoshi";
         // Long paragraphs are split into sentence pieces: Google's free endpoint stops partway
@@ -58,11 +61,15 @@ public static class NovelTranslation
             }
         }
 
-        if (hoshi)
-            foreach (var batch in batches) await RunBatchAsync(batch);
+        if (hoshi || parallel <= 1)
+            for (var b = 0; b < batches.Count; b++)
+            {
+                if (b > 0 && !hoshi) await Task.Delay(300, ct);
+                await RunBatchAsync(batches[b]);
+            }
         else
         {
-            using var gate = new SemaphoreSlim(3);
+            using var gate = new SemaphoreSlim(parallel);
             await Task.WhenAll(batches.Select(async batch =>
             {
                 await gate.WaitAsync(ct);
@@ -76,6 +83,73 @@ public static class NovelTranslation
         foreach (var group in pieces.Select((p, k) => (p.Line, Text: translated[k] ?? p.Text)).GroupBy(x => x.Line))
             result[group.Key] = string.Join(sep, group.Select(x => x.Text.Trim()));
         return result;
+    }
+
+    private static readonly Regex BlockTag = new(@"\[newpage\]|\[chapter:.*?\]|\[pixivimage:[0-9]+(?:-[0-9]+)?\]|\[uploadedimage:[0-9]+\]|\[jump:[0-9]+\]");
+    private static readonly Regex InlineTag = new(@"\[\[rb:(.*?)>(.*?)\]\]|\[\[jumpuri:(.*?)>(.*?)\]\]");
+    private static readonly char[] Space = [' ', '\t', '\u3000'];
+
+    /// <summary>Translates a chapter's title and text, keeping page breaks, images, chapter headings,
+    /// line breaks and indentation. Ruby and links become their plain text.</summary>
+    public static async Task<NovelText> TranslateChapterAsync(NovelText chapter, string provider, string targetLang, CancellationToken ct)
+    {
+        var (texts, rebuild) = PrepareContent(chapter.Content);
+        var result = await TranslateAsync([.. texts, chapter.Title], provider, targetLang, ct, parallel: 1);
+        var title = result[^1] is { Length: > 0 } t ? t : chapter.Title;
+        return chapter with { Title = title, Content = rebuild(result.Take(texts.Count).ToList()) };
+    }
+
+    /// <summary>Splits pixiv novel markup into the text to translate, and a function that rebuilds the
+    /// markup from the translations (an empty translation keeps the original).</summary>
+    internal static (List<string> Texts, Func<IReadOnlyList<string>, string> Rebuild) PrepareContent(string content)
+    {
+        var texts = new List<string>();
+        var pieces = new List<(string Literal, int Text, bool Heading)>();
+        void AddText(string s, bool heading)
+        {
+            var plain = InlineTag.Replace(s, m => (m.Groups[1].Success ? m.Groups[1].Value : m.Groups[3].Value).Trim());
+            var body = plain.Trim(Space);
+            if (body.Length == 0) { pieces.Add((plain, -1, false)); return; }
+            var lead = plain[..(plain.Length - plain.TrimStart(Space).Length)];
+            var trail = plain[plain.TrimEnd(Space).Length..];
+            pieces.Add((lead, -1, false));
+            pieces.Add(("", texts.Count, heading));
+            texts.Add(body);
+            pieces.Add((trail, -1, false));
+        }
+        var lines = content.Replace("\r\n", "\n").Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (i > 0) pieces.Add(("\n", -1, false));
+            var line = lines[i];
+            var last = 0;
+            foreach (Match m in BlockTag.Matches(line))
+            {
+                if (m.Index > last) AddText(line[last..m.Index], false);
+                if (m.Value.StartsWith("[chapter:", StringComparison.Ordinal))
+                {
+                    pieces.Add(("[chapter:", -1, false));
+                    AddText(m.Value[9..^1], true);
+                    pieces.Add(("]", -1, false));
+                }
+                else pieces.Add((m.Value, -1, false));
+                last = m.Index + m.Length;
+            }
+            if (last < line.Length) AddText(line[last..], false);
+        }
+        string Rebuild(IReadOnlyList<string> translated)
+        {
+            var sb = new StringBuilder(content.Length);
+            foreach (var (literal, text, heading) in pieces)
+            {
+                if (text < 0) { sb.Append(literal); continue; }
+                var t = text < translated.Count && translated[text] is { Length: > 0 } x ? x : texts[text];
+                // A bracket in a translated heading would end the [chapter:] tag early.
+                sb.Append(heading ? t.Replace('[', '［').Replace(']', '］') : t.Replace("\n", " "));
+            }
+            return sb.ToString();
+        }
+        return (texts, Rebuild);
     }
 
     /// <summary>Splits a paragraph into pieces of at most <paramref name="max"/> characters at sentence ends.</summary>
@@ -98,10 +172,24 @@ public static class NovelTranslation
     private static async Task<List<string>> GoogleAsync(List<string> lines, string target, CancellationToken ct)
     {
         var tl = target == "zh" ? "zh-CN" : target;
-        using var content = new FormUrlEncodedContent([new KeyValuePair<string, string>("q", string.Join("\n", lines))]);
-        using var resp = await Http.PostAsync($"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={tl}&dt=t", content, ct);
-        resp.EnsureSuccessStatusCode();
-        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+        string json;
+        for (var attempt = 0; ; attempt++)
+        {
+            using var content = new FormUrlEncodedContent([new KeyValuePair<string, string>("q", string.Join("\n", lines))]);
+            using var resp = await Http.PostAsync($"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={tl}&dt=t", content, ct);
+            // Google's free endpoint answers 429 (or 405/503) when it's sent too much; wait and try again.
+            if ((int)resp.StatusCode is 429 or 405 or 503)
+            {
+                if (attempt >= 5)
+                    throw new HttpRequestException(LocalizationService.Instance["Novel_TranslateLimited"], null, resp.StatusCode);
+                await Task.Delay(resp.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(3 << attempt), ct);
+                continue;
+            }
+            resp.EnsureSuccessStatusCode();
+            json = await resp.Content.ReadAsStringAsync(ct);
+            break;
+        }
+        using var doc = JsonDocument.Parse(json);
         var sb = new StringBuilder();
         foreach (var seg in doc.RootElement[0].EnumerateArray())
             if (seg.ValueKind == JsonValueKind.Array && seg[0].ValueKind == JsonValueKind.String) sb.Append(seg[0].GetString());

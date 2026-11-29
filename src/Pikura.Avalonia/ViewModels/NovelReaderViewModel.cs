@@ -63,6 +63,8 @@ public partial class NovelReaderViewModel : ObservableObject
     [ObservableProperty] private bool _exportEpub = true;
     [ObservableProperty] private bool _exportPdf;
     [ObservableProperty] private bool _exportDocx;
+    [ObservableProperty] private bool _exportTranslated;
+    public string ExportTranslatedLabel => LocalizationService.F("Novel_ExportTranslated", TranslatorName);
     public int SelectedChapterCount => SeriesItems.Count(i => i.IsSelected);
     public string SelectedCountLabel => LocalizationService.F("Novel_SelectedN", SelectedChapterCount);
     public bool HasSelectedChapters => SelectedChapterCount > 0;
@@ -210,6 +212,7 @@ public partial class NovelReaderViewModel : ObservableObject
         OnPropertyChanged(nameof(UseGoogle));
         OnPropertyChanged(nameof(UseHoshi));
         OnPropertyChanged(nameof(TranslatorName));
+        OnPropertyChanged(nameof(ExportTranslatedLabel));
         PageContentChanged();
     }
 
@@ -433,8 +436,30 @@ public partial class NovelReaderViewModel : ObservableObject
     [RelayCommand] private void SelectAllSeries() { var all = SeriesItems.All(i => i.IsSelected); foreach (var i in SeriesItems) i.IsSelected = !all; }
 
     [RelayCommand] private Task DownloadChapterAsync() => Novel is { } n ? ExportAsync([n.Id], n.Title) : Task.CompletedTask;
-    [RelayCommand] private Task DownloadSelectedAsync() =>
-        ExportAsync(SeriesItems.Where(i => i.IsSelected).Select(i => i.Entry.Id).ToList(), Novel?.SeriesTitle ?? Title);
+    [RelayCommand]
+    private Task DownloadSelectedAsync()
+    {
+        var selected = SeriesItems.Where(i => i.IsSelected).ToList();
+        var name = Novel?.SeriesTitle ?? Title;
+        // Name a partial selection after its chapters, so it doesn't overwrite the whole-series file.
+        if (selected.Count < SeriesItems.Count)
+            name += $" ({LocalizationService.F("Novel_ChapterRange", ChapterRange(selected.Select(i => i.Entry.Order)))})";
+        return ExportAsync(selected.Select(i => i.Entry.Id).ToList(), name);
+    }
+
+    /// <summary>Chapter numbers as ranges, e.g. 1, 3–5, 8.</summary>
+    internal static string ChapterRange(IEnumerable<int> orders)
+    {
+        var sorted = orders.Distinct().Order().ToList();
+        var parts = new List<string>();
+        for (var i = 0; i < sorted.Count; i++)
+        {
+            var start = sorted[i];
+            while (i + 1 < sorted.Count && sorted[i + 1] == sorted[i] + 1) i++;
+            parts.Add(sorted[i] == start ? $"{start}" : $"{start}–{sorted[i]}");
+        }
+        return string.Join(", ", parts);
+    }
 
     [RelayCommand]
     private async Task DownloadSeriesAsync()
@@ -460,11 +485,13 @@ public partial class NovelReaderViewModel : ObservableObject
             if (ExportDocx) formats.Add(NovelExportFormat.Docx);
             if (formats.Count == 0) formats.Add(NovelExportFormat.Epub);
             var name = ids.Count == 1 && Novel is { } n && ids[0] == n.Id ? n.Title : title;
+            var translator = ExportTranslated ? Translator : null;
+            var language = ExportTranslated ? TargetLanguage : null;
             foreach (var format in formats)
             {
                 var target = new DownloadTarget
                 {
-                    TargetId = DownloadCoordinator.NovelTargetId(format, ids),
+                    TargetId = DownloadCoordinator.NovelTargetId(format, ids, translator, language),
                     Name = name,
                     UserName = Novel?.UserName,
                     UserId = Novel?.UserId,
@@ -472,7 +499,7 @@ public partial class NovelReaderViewModel : ObservableObject
                     Type = TargetType.Novel,
                 };
                 var job = await coordinator.CreateJobAsync(DownloadJobType.ImageId,
-                    $"{name} ({format.ToString().ToUpperInvariant()})", [target],
+                    $"{name} ({format.ToString().ToUpperInvariant()}{(language is null ? "" : ", " + language)})", [target],
                     new SettingsOverride { UseGlobalSettings = true }, startImmediately: true);
                 coordinator.SubscribeToProgress(job.Id, new Progress<JobProgress>(p =>
                 {
