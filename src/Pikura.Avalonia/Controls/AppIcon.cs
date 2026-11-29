@@ -134,7 +134,8 @@ public class AppIcon : Border
     private void Apply()
     {
         var style = IconStyle.Current;
-        IsVisible = !(Optional && style == IconStyleKind.Standard);
+        // SetCurrentValue keeps any IsVisible binding from XAML (e.g. show/hide panel icon pairs).
+        if (Optional) SetCurrentValue(IsVisibleProperty, style != IconStyleKind.Standard);
 
         var geometry = Data;
         if (geometry is null && Icon is { Length: > 0 } key
