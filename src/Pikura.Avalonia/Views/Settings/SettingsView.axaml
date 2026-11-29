@@ -1144,7 +1144,7 @@
                                         </TextBlock>
                                     </StackPanel>
                                     <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseAccountSettings}"
-                                                 OnContent="Enabled" OffContent="Disabled"
+                                                 OnContent="{loc:Tr Common_Enabled}" OffContent="{loc:Tr Common_Disabled}"
                                                  VerticalAlignment="Center"/>
                                 </Grid>
 

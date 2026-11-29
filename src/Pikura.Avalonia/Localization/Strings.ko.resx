@@ -8375,4 +8375,43 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Common_AlreadyAdded" xml:space="preserve">
     <value>이미 추가됨</value>
   </data>
+  <data name="A11y_FollowedArtists" xml:space="preserve">
+    <value>pixiv에서 팔로우하는 작가</value>
+  </data>
+  <data name="A11y_RefreshFollowed" xml:space="preserve">
+    <value>pixiv에서 팔로우 목록 새로 고침</value>
+  </data>
+  <data name="A11y_FollowedFeed" xml:space="preserve">
+    <value>팔로우하는 모든 작가의 새 작품 보기</value>
+  </data>
+  <data name="A11y_BatchArtistList" xml:space="preserve">
+    <value>다운로드할 작가</value>
+  </data>
+  <data name="A11y_BatchArtistInput" xml:space="preserve">
+    <value>pixiv 작가 ID 또는 프로필 URL(쉼표나 줄바꿈으로 구분)</value>
+  </data>
+  <data name="A11y_BatchAddArtists" xml:space="preserve">
+    <value>위에 입력한 유효한 작가 ID를 모두 추가</value>
+  </data>
+  <data name="A11y_BatchProgress" xml:space="preserve">
+    <value>다운로드 진행률</value>
+  </data>
+  <data name="A11y_BatchPreview" xml:space="preserve">
+    <value>다운로드될 항목</value>
+  </data>
+  <data name="A11y_BatchSaveConfig" xml:space="preserve">
+    <value>이 설정을 저장해 다시 사용</value>
+  </data>
+  <data name="A11y_BatchLoadConfig" xml:space="preserve">
+    <value>저장된 설정 불러오기</value>
+  </data>
+  <data name="A11y_BatchStart" xml:space="preserve">
+    <value>선택한 모든 작가의 다운로드 시작</value>
+  </data>
+  <data name="Common_Enabled" xml:space="preserve">
+    <value>사용</value>
+  </data>
+  <data name="Common_Disabled" xml:space="preserve">
+    <value>사용 안 함</value>
+  </data>
 </root>

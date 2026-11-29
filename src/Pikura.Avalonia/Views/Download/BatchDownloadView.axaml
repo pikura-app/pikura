@@ -55,7 +55,7 @@
                                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                         <TextBlock Text="{loc:Tr DlArtist_SelectedArtists}" FontSize="15" FontWeight="SemiBold"
                                                    AutomationProperties.Name="Selected Artists Header"
-                                                   AutomationProperties.HelpText="List of artists selected for download"/>
+                                                   AutomationProperties.HelpText="{loc:Tr A11y_BatchArtistList}"/>
                                         <TextBlock Text="{Binding ArtistViewModel.SelectedArtists.Count, StringFormat='{}{0} artists'}"
                                                    FontSize="13" Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center"
                                                    AutomationProperties.Name="{Binding ArtistViewModel.SelectedArtists.Count, StringFormat='{}{0} artists selected'}"/>
@@ -139,7 +139,7 @@
                                              PlaceholderText="{loc:Tr Batch_EnterArtistIdsMulti}"
                                              CornerRadius="6" MinHeight="80"
                                              AutomationProperties.Name="Artist ID or URL Input"
-                                             AutomationProperties.HelpText="Enter Pixiv artist IDs or profile URLs. Multiple IDs can be entered separated by commas or new lines."
+                                             AutomationProperties.HelpText="{loc:Tr A11y_BatchArtistInput}"
                                              KeyboardNavigation.TabIndex="1"/>
 
                                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
@@ -159,7 +159,7 @@
                                                 ToolTip.Tip="{loc:Tr Batch_AddArtistsByIDOrPixiv}"
                                                  
                                                 AutomationProperties.Name="Add Artists Button"
-                                                AutomationProperties.HelpText="Click to add all valid artist IDs entered above"/>
+                                                AutomationProperties.HelpText="{loc:Tr A11y_BatchAddArtists}"/>
                                     </StackPanel>
                                 </StackPanel>
 
@@ -401,7 +401,7 @@
                                                 ShowProgressText="False"
                                                 IsIndeterminate="{Binding ArtistViewModel.IsLoading}"
                                                 AutomationProperties.Name="Download Progress"
-                                                AutomationProperties.HelpText="Shows the current download progress"/>
+                                                AutomationProperties.HelpText="{loc:Tr A11y_BatchProgress}"/>
                                     <TextBlock Text="{Binding ArtistViewModel.ProgressPercent, StringFormat='{}{0:F0}%'}"
                                                FontSize="13" VerticalAlignment="Center"
                                                AutomationProperties.Name="{Binding ArtistViewModel.ProgressPercent, StringFormat='Download is {0:F0} percent complete'}"/>
@@ -428,7 +428,7 @@
                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                            VerticalAlignment="Center"
                                            AutomationProperties.Name="Download Preview"
-                                           AutomationProperties.HelpText="Shows what will be downloaded"/>
+                                           AutomationProperties.HelpText="{loc:Tr A11y_BatchPreview}"/>
                             </StackPanel>
                         </Border>
 
@@ -440,14 +440,14 @@
                                         ToolTip.Tip="{loc:Tr Batch_SaveCurrentArtistListAndSettings}"
                                          
                                         AutomationProperties.Name="Save Preset Button"
-                                        AutomationProperties.HelpText="Save current configuration for later use"
+                                        AutomationProperties.HelpText="{loc:Tr A11y_BatchSaveConfig}"
                                         KeyboardNavigation.TabIndex="10"/>
                                 <Button Content="{loc:Tr Batch_Load}"
                                         Command="{Binding ArtistViewModel.LoadPresetCommand}"
                                         ToolTip.Tip="{loc:Tr Batch_LoadAPreviouslySavedPresetWith}"
                                          
                                         AutomationProperties.Name="Load Preset Button"
-                                        AutomationProperties.HelpText="Load a previously saved configuration"
+                                        AutomationProperties.HelpText="{loc:Tr A11y_BatchLoadConfig}"
                                         KeyboardNavigation.TabIndex="11"/>
                             </StackPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
@@ -464,7 +464,7 @@
                                          Padding="20,12" 
                                         ToolTip.Tip="{loc:Tr Batch_BeginDownloadingArtworksFromAllSelected}"
                                         AutomationProperties.Name="Start Download Button"
-                                        AutomationProperties.HelpText="Click to begin downloading from all selected artists"
+                                        AutomationProperties.HelpText="{loc:Tr A11y_BatchStart}"
                                         KeyboardNavigation.TabIndex="20"/>
                             </StackPanel>
                         </DockPanel>

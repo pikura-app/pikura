@@ -8439,4 +8439,43 @@ Saved to: {3}</value>
   <data name="Common_AlreadyAdded" xml:space="preserve">
     <value>Already added</value>
   </data>
+  <data name="A11y_FollowedArtists" xml:space="preserve">
+    <value>Artists you follow on pixiv</value>
+  </data>
+  <data name="A11y_RefreshFollowed" xml:space="preserve">
+    <value>Reload your followed artists from pixiv</value>
+  </data>
+  <data name="A11y_FollowedFeed" xml:space="preserve">
+    <value>Show new works from every artist you follow</value>
+  </data>
+  <data name="A11y_BatchArtistList" xml:space="preserve">
+    <value>Artists chosen for download</value>
+  </data>
+  <data name="A11y_BatchArtistInput" xml:space="preserve">
+    <value>pixiv artist IDs or profile URLs, separated by commas or new lines</value>
+  </data>
+  <data name="A11y_BatchAddArtists" xml:space="preserve">
+    <value>Add every valid artist ID entered above</value>
+  </data>
+  <data name="A11y_BatchProgress" xml:space="preserve">
+    <value>Download progress</value>
+  </data>
+  <data name="A11y_BatchPreview" xml:space="preserve">
+    <value>What will be downloaded</value>
+  </data>
+  <data name="A11y_BatchSaveConfig" xml:space="preserve">
+    <value>Save these settings to use again</value>
+  </data>
+  <data name="A11y_BatchLoadConfig" xml:space="preserve">
+    <value>Load saved settings</value>
+  </data>
+  <data name="A11y_BatchStart" xml:space="preserve">
+    <value>Start downloading from every chosen artist</value>
+  </data>
+  <data name="Common_Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Common_Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
 </root>

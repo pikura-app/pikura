@@ -49,7 +49,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBlock Text="{loc:Tr Gallery_FollowedArtists}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"
                                AutomationProperties.Name="Gallery Header"
-                               AutomationProperties.HelpText="List of artists you follow on Pixiv"/>
+                               AutomationProperties.HelpText="{loc:Tr A11y_FollowedArtists}"/>
                     <Border Background="{DynamicResource Container2BackgroundBrush}"
                             CornerRadius="10" Padding="8,2" VerticalAlignment="Center"
                             ToolTip.Tip="{loc:Tr Gallery_NumberOfFollowedArtistsLoaded}">
@@ -63,7 +63,7 @@
                             Command="{Binding RefreshFollowedArtistsCommand}"
                             ToolTip.Tip="{loc:Tr Gallery_RefreshFollowedArtistsListFromPixiv}"
                             AutomationProperties.Name="Refresh Button"
-                            AutomationProperties.HelpText="Refresh the list of followed artists from Pixiv server"
+                            AutomationProperties.HelpText="{loc:Tr A11y_RefreshFollowed}"
                             KeyboardNavigation.TabIndex="1">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <PathIcon Data="{StaticResource RefreshIcon}" Width="16" Height="16"
@@ -90,7 +90,7 @@
                             Command="{Binding LoadRecentWorksCommand}"
                             ToolTip.Tip="{loc:Tr Gallery_ViewRecentWorksFromAllFollowed}"
                             AutomationProperties.Name="Recent Works Button"
-                            AutomationProperties.HelpText="View recent works from all followed artists"
+                            AutomationProperties.HelpText="{loc:Tr A11y_FollowedFeed}"
                             KeyboardNavigation.TabIndex="2">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <PathIcon Data="{StaticResource ImageIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />

@@ -8375,4 +8375,43 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Common_AlreadyAdded" xml:space="preserve">
     <value>追加済み</value>
   </data>
+  <data name="A11y_FollowedArtists" xml:space="preserve">
+    <value>pixivでフォロー中のユーザー</value>
+  </data>
+  <data name="A11y_RefreshFollowed" xml:space="preserve">
+    <value>フォロー中のユーザーをpixivから再読み込み</value>
+  </data>
+  <data name="A11y_FollowedFeed" xml:space="preserve">
+    <value>フォロー中の全ユーザーの新着作品を表示</value>
+  </data>
+  <data name="A11y_BatchArtistList" xml:space="preserve">
+    <value>ダウンロード対象のユーザー</value>
+  </data>
+  <data name="A11y_BatchArtistInput" xml:space="preserve">
+    <value>pixivのユーザーIDまたはプロフィールURL（カンマか改行で区切る）</value>
+  </data>
+  <data name="A11y_BatchAddArtists" xml:space="preserve">
+    <value>上に入力した有効なユーザーIDをすべて追加</value>
+  </data>
+  <data name="A11y_BatchProgress" xml:space="preserve">
+    <value>ダウンロードの進行状況</value>
+  </data>
+  <data name="A11y_BatchPreview" xml:space="preserve">
+    <value>ダウンロードされる内容</value>
+  </data>
+  <data name="A11y_BatchSaveConfig" xml:space="preserve">
+    <value>この設定を保存して再利用</value>
+  </data>
+  <data name="A11y_BatchLoadConfig" xml:space="preserve">
+    <value>保存した設定を読み込む</value>
+  </data>
+  <data name="A11y_BatchStart" xml:space="preserve">
+    <value>選択したすべてのユーザーのダウンロードを開始</value>
+  </data>
+  <data name="Common_Enabled" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="Common_Disabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
 </root>
