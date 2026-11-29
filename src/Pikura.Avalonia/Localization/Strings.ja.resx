@@ -8345,4 +8345,7 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Jobs_WaitTranslatorLimited" xml:space="preserve">
     <value>翻訳サービスが制限中 — {0}後に再開 ({1}/{2})</value>
   </data>
+  <data name="Settings_ColorMode" xml:space="preserve">
+    <value>カラーモード</value>
+  </data>
 </root>

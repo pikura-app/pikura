@@ -8409,4 +8409,7 @@ Saved to: {3}</value>
   <data name="Jobs_WaitTranslatorLimited" xml:space="preserve">
     <value>Translator is limiting requests — continuing in {0} (wait {1}/{2})</value>
   </data>
+  <data name="Settings_ColorMode" xml:space="preserve">
+    <value>Color mode</value>
+  </data>
 </root>

@@ -55,7 +55,7 @@
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="28">
                             <StackPanel Spacing="20">
-                                <TextBlock Text="{loc:Tr Settings_Theme}" FontWeight="SemiBold" FontSize="14"/>
+                                <TextBlock Text="{loc:Tr Settings_ColorMode}" FontWeight="SemiBold" FontSize="14"/>
                                 <StackPanel Orientation="Horizontal" Spacing="12">
                                     <Button FontSize="13"
                                             Command="{Binding SetThemeCommand}" CommandParameter="Light"

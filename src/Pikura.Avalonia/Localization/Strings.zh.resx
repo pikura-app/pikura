@@ -8345,4 +8345,7 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Jobs_WaitTranslatorLimited" xml:space="preserve">
     <value>翻译服务正在限流 — {0} 后继续 ({1}/{2})</value>
   </data>
+  <data name="Settings_ColorMode" xml:space="preserve">
+    <value>颜色模式</value>
+  </data>
 </root>
