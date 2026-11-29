@@ -8481,4 +8481,13 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Viewer_TagMenu_OpenOnPixiv" xml:space="preserve">
     <value>pixiv.net에서 태그 열기</value>
   </data>
+  <data name="Viewer_NoMoreWorks" xml:space="preserve">
+    <value>마지막 작품입니다.</value>
+  </data>
+  <data name="Viewer_FirstWorkNote" xml:space="preserve">
+    <value>첫 번째 작품입니다.</value>
+  </data>
+  <data name="Viewer_PageLoadFailed" xml:space="preserve">
+    <value>이 페이지를 불러오지 못했습니다.</value>
+  </data>
 </root>

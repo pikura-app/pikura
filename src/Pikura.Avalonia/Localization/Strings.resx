@@ -8545,4 +8545,13 @@ Saved to: {3}</value>
   <data name="Viewer_TagMenu_OpenOnPixiv" xml:space="preserve">
     <value>Open tag on pixiv.net</value>
   </data>
+  <data name="Viewer_NoMoreWorks" xml:space="preserve">
+    <value>This is the last work.</value>
+  </data>
+  <data name="Viewer_FirstWorkNote" xml:space="preserve">
+    <value>This is the first work.</value>
+  </data>
+  <data name="Viewer_PageLoadFailed" xml:space="preserve">
+    <value>Couldn't load this page.</value>
+  </data>
 </root>

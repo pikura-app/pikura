@@ -34,6 +34,7 @@ public partial class ArtworkViewerViewModel : ObservableObject
     [ObservableProperty] private Bitmap? _currentPageBitmap;
     [ObservableProperty] private int _currentPageIndex;
     [ObservableProperty] private bool _isLoadingPage;
+    [ObservableProperty] private string? _pageError;
     [ObservableProperty] private bool _isDownloading;
 
     // Ugoira (animated) playback
@@ -267,6 +268,8 @@ public partial class ArtworkViewerViewModel : ObservableObject
             // Don't swallow silently — a failure here leaves the viewer completely blank, which is
             // impossible to diagnose without a trace of why.
             System.Diagnostics.Debug.WriteLine($"LoadFirstPage failed for {_artwork.Id}: {ex}");
+            if (CurrentPageBitmap == null && !IsUgoira)
+                PageError = Pikura.Avalonia.Localization.LocalizationService.F("Viewer_LoadFailed", ex.Message);
         }
         finally
         {
@@ -283,6 +286,8 @@ public partial class ArtworkViewerViewModel : ObservableObject
     {
         if (_pages.Count == 0 || index < 0 || index >= _pages.Count) return;
         IsLoadingPage = true;
+        PageError = null;
+        var shown = false;
 
         // Update the indicator up front — it describes which page we're *on*, and waiting for the
         // download left the counter stale while the image loaded.
@@ -314,11 +319,20 @@ public partial class ArtworkViewerViewModel : ObservableObject
             {
                 var regular = await DecodeAsync(preview!);
                 if (originalTask is not { IsCompletedSuccessfully: true, Result: not null })
+                {
                     await ApplyPageBitmapAsync(regular, token);
+                    shown |= regular != null;
+                }
             }
 
             if (originalTask != null)
-                await ApplyPageBitmapAsync(await originalTask, token);
+            {
+                var full = await originalTask;
+                await ApplyPageBitmapAsync(full, token);
+                shown |= full != null;
+            }
+            if (!shown && token == _pageLoadToken)
+                PageError = Pikura.Avalonia.Localization.LocalizationService.Instance["Viewer_PageLoadFailed"];
 
             // Warm the next page so turning to it is instant too.
             if (token == _pageLoadToken && index + 1 < _pages.Count
@@ -360,6 +374,14 @@ public partial class ArtworkViewerViewModel : ObservableObject
         {
             if (token == _pageLoadToken) CurrentPageBitmap = bitmap;
         });
+    }
+
+    [RelayCommand]
+    private async Task RetryPage()
+    {
+        PageError = null;
+        if (_pages.Count == 0) await LoadFirstPageAsync();
+        else await LoadPageAsync(CurrentPageIndex);
     }
 
     [RelayCommand]

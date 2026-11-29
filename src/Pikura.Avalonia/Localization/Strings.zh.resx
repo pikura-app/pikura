@@ -8481,4 +8481,13 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Viewer_TagMenu_OpenOnPixiv" xml:space="preserve">
     <value>在 pixiv.net 打开标签</value>
   </data>
+  <data name="Viewer_NoMoreWorks" xml:space="preserve">
+    <value>这是最后一个作品。</value>
+  </data>
+  <data name="Viewer_FirstWorkNote" xml:space="preserve">
+    <value>这是第一个作品。</value>
+  </data>
+  <data name="Viewer_PageLoadFailed" xml:space="preserve">
+    <value>无法加载此页面。</value>
+  </data>
 </root>
