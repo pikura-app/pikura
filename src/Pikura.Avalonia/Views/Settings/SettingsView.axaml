@@ -42,7 +42,7 @@
             </StackPanel>
         </Border>
 
-        <TabControl Grid.Row="2" TabStripPlacement="Left" Margin="16,0,16,16"
+        <TabControl Grid.Row="2" TabStripPlacement="Top" Margin="16,0,16,16"
                     VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
 
             <!-- ====================== GENERAL ====================== -->
@@ -50,7 +50,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <Grid ColumnDefinitions="*,12,*">
                             <!-- Languages -->
@@ -276,7 +276,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
@@ -748,7 +748,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <!-- Download Folder -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -917,7 +917,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <!-- Naming Templates -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -1220,7 +1220,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <!-- Enable Image Processing -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -1465,7 +1465,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
@@ -1597,7 +1597,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <!-- Active models -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
@@ -2092,7 +2092,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <Grid ColumnDefinitions="*,16,*">
                             <Border Grid.Column="0" Background="{DynamicResource Container1BackgroundBrush}"
@@ -2208,7 +2208,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,8,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
                         <!-- Accounts list (always visible) -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
