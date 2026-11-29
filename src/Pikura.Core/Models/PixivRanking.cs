@@ -53,6 +53,8 @@ public sealed record RankingResponse
 /// dedicated type and convert when we want to display it in the gallery grid.</summary>
 public sealed record RankingEntry
 {
+    [JsonPropertyName("illust_ai_type")] public int AiType { get; init; }
+    public bool IsAi => AiType == 2;
     [JsonPropertyName("title")] public string Title { get; init; } = string.Empty;
     [JsonPropertyName("date")] public string Date { get; init; } = string.Empty;
     [JsonPropertyName("tags")] public IReadOnlyList<string> Tags { get; init; } = [];

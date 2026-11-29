@@ -160,10 +160,13 @@
                                     <StackPanel Spacing="3">
                                         <TextBlock Text="{loc:Tr Search_AIGeneratedWork}" FontSize="11" FontWeight="SemiBold"/>
                                         <ComboBox SelectedValue="{Binding AdvancedFilterEdit.AiFilter}" SelectedValueBinding="{ReflectionBinding Tag}"
-                                                  HorizontalAlignment="Stretch" FontSize="11">
+                                                  HorizontalAlignment="Stretch" FontSize="11"
+                                                  IsEnabled="{Binding !AiFilterLocked}">
                                             <ComboBoxItem Content="{loc:Tr Search_Display}" Tag="display"/>
                                             <ComboBoxItem Content="{loc:Tr Search_Hide}" Tag="hide"/>
                                         </ComboBox>
+                                        <TextBlock Text="{loc:Tr Search_AiHiddenBySettings}" IsVisible="{Binding AiFilterLocked}"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}" FontSize="10" TextWrapping="Wrap"/>
                                     </StackPanel>
 
                                     <StackPanel Spacing="3">

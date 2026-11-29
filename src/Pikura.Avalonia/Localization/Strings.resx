@@ -624,7 +624,7 @@
     <value>Filter AI-generated content</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>Skip downloading AI-generated artworks (aiType==2)</value>
+    <value>Hides AI-generated works on every screen, including Search, and skips them in downloads.</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>Advanced</value>
@@ -8483,5 +8483,8 @@ Saved to: {3}</value>
   </data>
   <data name="Common_IdCopied" xml:space="preserve">
     <value>ID {0} copied</value>
+  </data>
+  <data name="Search_AiHiddenBySettings" xml:space="preserve">
+    <value>Hidden by Settings › Content Filtering.</value>
   </data>
 </root>

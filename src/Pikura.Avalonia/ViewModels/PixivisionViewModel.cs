@@ -1148,7 +1148,7 @@ public partial class PixivisionViewModel : ViewModelBase
                 while (nextToFlush < cards.Length && isDone[nextToFlush])
                 {
                     var card = cards[nextToFlush];
-                    if (card != null && !_settingsService.Current.IsArtworkHidden("Pixivision", card.UserId, card.UserName, card.Title, card.Tags))
+                    if (card != null && !_settingsService.Current.IsArtworkHidden("Pixivision", card.UserId, card.UserName, card.Title, card.Tags, card.IsAi))
                     {
                         FeaturedWorks.Add(card);
                         _ = card.LoadThumbnailAsync(_imageLoader);

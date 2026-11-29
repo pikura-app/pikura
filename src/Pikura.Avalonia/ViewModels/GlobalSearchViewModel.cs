@@ -111,7 +111,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
         AdvancedFilterEdit.MaxHeight = MaxHeight;
         AdvancedFilterEdit.MinBookmarks = MinBookmarks;
         AdvancedFilterEdit.MaxBookmarks = MaxBookmarks;
-        AdvancedFilterEdit.AiFilter = AiFilter;
+        AdvancedFilterEdit.AiFilter = AiFilterLocked ? "hide" : AiFilter;
     }
 
     /// <summary>
@@ -143,7 +143,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
         // Bookmark count filter is Premium-only on pixiv's end — don't send it for free accounts.
         MinBookmarks = IsPremiumAccount ? (int?)MinBookmarks : null,
         MaxBookmarks = IsPremiumAccount ? (int?)MaxBookmarks : null,
-        AiType = AiFilter == "hide" ? 1 : null,
+        AiType = AiFilter == "hide" || _settingsService.Current.FilterAiGenerated ? 1 : null,
     };
 
     /// <summary>
@@ -209,6 +209,9 @@ public partial class GlobalSearchViewModel : ViewModelBase
     partial void OnMaxHeightChanged(decimal? value) => OnPropertyChanged(nameof(HasAdvancedFilters));
     partial void OnMinBookmarksChanged(decimal? value) => OnPropertyChanged(nameof(HasAdvancedFilters));
     partial void OnMaxBookmarksChanged(decimal? value) => OnPropertyChanged(nameof(HasAdvancedFilters));
+    /// <summary>Settings › Content Filtering hides AI works everywhere, so Search cannot show them.</summary>
+    public bool AiFilterLocked => _settingsService.Current.FilterAiGenerated;
+
     partial void OnAiFilterChanged(string value) => OnPropertyChanged(nameof(HasAdvancedFilters));
 
     [RelayCommand]
@@ -457,6 +460,7 @@ public partial class GlobalSearchViewModel : ViewModelBase
         {
             OnPropertyChanged(nameof(ShowR18Buttons));
             OnPropertyChanged(nameof(IsPremiumAccount));
+            OnPropertyChanged(nameof(AiFilterLocked));
             var shared = _settingsService.Current.CardSize;
             if (CardSize != shared) CardSize = shared;
             // If Premium lapsed while popularity sort was selected, fall back to date order.
@@ -1012,7 +1016,7 @@ ShowPreview = true;
     {
         foreach (var preview in data)
         {
-            if (_settingsService.Current.IsArtworkHidden("Search", preview.UserId, preview.UserName, preview.Title, preview.Tags))
+            if (_settingsService.Current.IsArtworkHidden("Search", preview.UserId, preview.UserName, preview.Title, preview.Tags, preview.AiType == 2))
                 continue;
 
             var card = new ArtworkCardViewModel(preview)

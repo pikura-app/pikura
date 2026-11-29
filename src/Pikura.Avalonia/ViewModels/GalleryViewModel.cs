@@ -1265,7 +1265,7 @@ ShowPreview = true;
         if (exc.Length > 0)
             src = src.Where(a => !exc.Any(t => a.Tags.Any(tag => tag.Contains(t, StringComparison.OrdinalIgnoreCase))));
         // Unified blocklist filter for the Gallery tab
-        src = src.Where(a => !_settingsService.Current.IsArtworkHidden("Gallery", a.UserId, a.UserName, a.Title, a.Tags));
+        src = src.Where(a => !_settingsService.Current.IsArtworkHidden("Gallery", a.UserId, a.UserName, a.Title, a.Tags, a.IsAi));
         if (DateFrom.HasValue)
             src = src.Where(a => a.DateCreated >= DateFrom.Value);
         if (DateTo.HasValue)

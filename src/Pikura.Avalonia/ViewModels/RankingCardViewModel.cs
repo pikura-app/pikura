@@ -43,6 +43,7 @@ public partial class RankingCardViewModel : ObservableObject
     public int PageCount { get; }
     public bool IsMultiPage => PageCount > 1;
     public bool IsR18 { get; }
+    public bool IsAi { get; }
     public bool IsR18G { get; }
     public int YesterdayRank { get; }
     public int RatingCount { get; }
@@ -109,6 +110,7 @@ public partial class RankingCardViewModel : ObservableObject
         var hasR18Tag = entry.Tags.Any(t => t.Contains("R-18", StringComparison.OrdinalIgnoreCase));
         var hasR18GTag = entry.Tags.Any(t => t.Contains("R-18G", StringComparison.OrdinalIgnoreCase));
         IsR18 = isR18Source || hasR18Tag || hasR18GTag;
+        IsAi = entry.IsAi;
         IsR18G = (isR18Source && (entry.ContentType.Grotesque || entry.ContentType.Violent)) || hasR18GTag;
         YesterdayRank = entry.YesRank;
         RatingCount = entry.RatingCount;
@@ -137,6 +139,7 @@ public partial class RankingCardViewModel : ObservableObject
         var hasR18Tag = entry.Tags.Any(t => t.Contains("R-18", StringComparison.OrdinalIgnoreCase));
         var hasR18GTag = entry.Tags.Any(t => t.Contains("R-18G", StringComparison.OrdinalIgnoreCase));
         IsR18 = isR18Source || entry.XRestrict > 0 || hasR18Tag || hasR18GTag;
+        IsAi = entry.IsAi;
         IsR18G = entry.XRestrict == 2 || (isR18Source && (entry.ContentType.Grotesque || entry.ContentType.Violent)) || hasR18GTag;
         YesterdayRank = entry.YesRank;
         RatingCount = entry.RatingCount;

@@ -79,8 +79,9 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
     // Effective R-18 toggle - respects global setting
     public bool IsR18Enabled => _settingsService.Current.R18Mode != Pikura.Core.Settings.R18Mode.Off;
     // AI button visible when R-18 is Off, or when in Show mode but toggle is OFF
-    public bool ShowAiButton => _settingsService.Current.R18Mode == Pikura.Core.Settings.R18Mode.Off 
-        || (_settingsService.Current.R18Mode == Pikura.Core.Settings.R18Mode.Show && !ShowR18);
+    public bool ShowAiButton => !_settingsService.Current.FilterAiGenerated
+        && (_settingsService.Current.R18Mode == Pikura.Core.Settings.R18Mode.Off
+        || (_settingsService.Current.R18Mode == Pikura.Core.Settings.R18Mode.Show && !ShowR18));
 
     // Content-type specific mode visibility
     public bool ShowOverallModes => SelectedContent == "all";
@@ -473,7 +474,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
                     if (ct.IsCancellationRequested) break;
                     if (globalR18Off && entry.Tags.Any(t => t.Contains("R-18", StringComparison.OrdinalIgnoreCase)))
                         continue;
-                    if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags))
+                    if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                         continue;
 
                     // Blur must key off the card's own IsR18 (isR18Source / R-18 tag), not the raw
@@ -522,7 +523,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
                     continue;
 
                 // Skip items matching the unified blocklist for Rankings
-                if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags))
+                if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                     continue;
 
                 var card = new RankingCardViewModel(entry, isR18Source);
@@ -594,7 +595,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
                 foreach (var entry in novelResp.Contents)
                 {
                     if (ct.IsCancellationRequested) break;
-                    if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags))
+                    if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                         continue;
                     var card = new RankingCardViewModel(entry, isR18Source);
                     card.IsBlurred = _settingsService.Current.BlurR18Content && card.IsR18;
@@ -621,7 +622,7 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
             foreach (var entry in resp.Contents)
             {
                 if (ct.IsCancellationRequested) break;
-                if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags))
+                if (_settingsService.Current.IsArtworkHidden("Rankings", entry.UserId.ToString(), entry.UserName, entry.Title, entry.Tags, entry.IsAi))
                     continue;
                 var card = new RankingCardViewModel(entry, isR18Source);
                 card.IsBlurred = _settingsService.Current.BlurR18Content && card.IsR18;
@@ -1006,7 +1007,9 @@ ShowPreview = true;
         var r18Type = _settingsService.Current.R18Type;
 
         // Blocklist filter
-        src = src.Where(a => !_settingsService.Current.IsArtworkHidden("Rankings", a.UserId, a.UserName, a.Title, a.Tags));
+        src = src.Where(a => !_settingsService.Current.IsArtworkHidden("Rankings", a.UserId, a.UserName, a.Title, a.Tags, a.IsAi));
+        if (_settingsService.Current.FilterAiGenerated && SelectedMode.EndsWith("_ai", StringComparison.Ordinal))
+            src = Enumerable.Empty<RankingCardViewModel>();
 
         if (r18Mode == R18Mode.Only)
         {

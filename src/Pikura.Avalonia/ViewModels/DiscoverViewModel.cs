@@ -102,7 +102,7 @@ public partial class DiscoverViewModel : ViewModelBase
             src = src.Where(a => a.Tags.Any(t => t.Contains(TagFilter, StringComparison.OrdinalIgnoreCase)));
         if (!ShowR18)
             src = src.Where(a => !a.Artwork.IsR18);
-        src = src.Where(a => !_settingsService.Current.IsArtworkHidden("Discover", a.UserId, a.UserName, a.Title, a.Tags));
+        src = src.Where(a => !_settingsService.Current.IsArtworkHidden("Discover", a.UserId, a.UserName, a.Title, a.Tags, a.IsAi));
         FilteredWorks.Clear();
         foreach (var a in src) FilteredWorks.Add(a);
 
@@ -110,7 +110,7 @@ public partial class DiscoverViewModel : ViewModelBase
         var artistSrc = ArtistWorks.AsEnumerable();
         if (!ShowR18)
             artistSrc = artistSrc.Where(a => !a.Artwork.IsR18);
-        artistSrc = artistSrc.Where(a => !_settingsService.Current.IsArtworkHidden("Discover", a.UserId, a.UserName, a.Title, a.Tags));
+        artistSrc = artistSrc.Where(a => !_settingsService.Current.IsArtworkHidden("Discover", a.UserId, a.UserName, a.Title, a.Tags, a.IsAi));
         FilteredArtistWorks.Clear();
         foreach (var a in artistSrc) FilteredArtistWorks.Add(a);
         OnPropertyChanged(nameof(HasArtistWorks));

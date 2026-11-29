@@ -560,7 +560,7 @@
     <value>AI生成コンテンツを除外</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>AI生成作品（aiType==2）のダウンロードをスキップ</value>
+    <value>検索を含むすべての画面でAI生成作品を非表示にし、ダウンロードでもスキップします。</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>詳細設定</value>
@@ -8419,5 +8419,8 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Common_IdCopied" xml:space="preserve">
     <value>ID {0} をコピーしました</value>
+  </data>
+  <data name="Search_AiHiddenBySettings" xml:space="preserve">
+    <value>設定 › コンテンツフィルターで非表示になっています。</value>
   </data>
 </root>

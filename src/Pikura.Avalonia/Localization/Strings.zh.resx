@@ -560,7 +560,7 @@
     <value>过滤 AI 生成内容</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>跳过下载 AI 生成作品 (aiType==2)</value>
+    <value>在包括搜索在内的所有页面隐藏 AI 生成作品，并在下载时跳过。</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>高级</value>
@@ -8419,5 +8419,8 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Common_IdCopied" xml:space="preserve">
     <value>已复制 ID {0}</value>
+  </data>
+  <data name="Search_AiHiddenBySettings" xml:space="preserve">
+    <value>已在 设置 › 内容过滤 中隐藏。</value>
   </data>
 </root>

@@ -560,7 +560,7 @@
     <value>AI 생성 콘텐츠 필터링</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>AI 생성 작품 다운로드 건너뛰기 (aiType==2)</value>
+    <value>검색을 포함한 모든 화면에서 AI 생성 작품을 숨기고 다운로드에서도 건너뜁니다.</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>고급</value>
@@ -8419,5 +8419,8 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Common_IdCopied" xml:space="preserve">
     <value>ID {0} 복사됨</value>
+  </data>
+  <data name="Search_AiHiddenBySettings" xml:space="preserve">
+    <value>설정 › 콘텐츠 필터링에서 숨김으로 설정됨.</value>
   </data>
 </root>

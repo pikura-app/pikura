@@ -344,7 +344,7 @@ public partial class AnalyticsViewModel : ViewModelBase
                 Id = e.ArtworkId, Title = e.Title, UserId = e.UserId, UserName = e.UserName, ThumbnailUrl = e.ThumbnailUrl,
                 IllustType = e.IllustType, XRestrict = e.XRestrict, PageCount = e.PageCount, Tags = e.Tags,
             };
-            if (_settings.Current.IsArtworkHidden("Viewed", preview.UserId, preview.UserName, preview.Title, preview.Tags)) continue;
+            if (_settings.Current.IsArtworkHidden("Viewed", preview.UserId, preview.UserName, preview.Title, preview.Tags, preview.AiType == 2)) continue;
             var card = new ArtworkCardViewModel(preview) { IsBlurred = blur && e.XRestrict >= 1 };
             target.Add(new AnalyticsArtwork(card, caption));
             if (!string.IsNullOrEmpty(e.ThumbnailUrl)) _ = card.LoadThumbnailAsync(_imageLoader);

@@ -682,7 +682,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
             PageCount = entry.PageCount,
             Tags = entry.Tags,
         };
-        if (_settingsService.Current.IsArtworkHidden("Viewed", preview.UserId, preview.UserName, preview.Title, preview.Tags))
+        if (_settingsService.Current.IsArtworkHidden("Viewed", preview.UserId, preview.UserName, preview.Title, preview.Tags, preview.AiType == 2))
             return;
 
         var viewedLocal = entry.ViewedAt.Kind == DateTimeKind.Utc ? entry.ViewedAt.ToLocalTime() : entry.ViewedAt;

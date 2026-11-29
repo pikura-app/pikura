@@ -350,8 +350,9 @@ public sealed class AppSettings
     public bool IsMemberBlocklisted(string? userId, string? userName) => IsArtistBlocklisted(userId, userName);
 
     /// <summary>Returns true if the artwork should be hidden from the given source tab.</summary>
-    public bool IsArtworkHidden(string source, string? userId, string? userName, string? title, IReadOnlyList<string>? tags)
+    public bool IsArtworkHidden(string source, string? userId, string? userName, string? title, IReadOnlyList<string>? tags, bool isAi = false)
     {
+        if (isAi && FilterAiGenerated) return true;
         foreach (var entry in BlocklistEntries)
         {
             if (string.IsNullOrWhiteSpace(entry.Value)) continue;
