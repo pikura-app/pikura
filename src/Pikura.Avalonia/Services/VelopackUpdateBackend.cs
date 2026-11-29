@@ -33,7 +33,13 @@ public sealed class VelopackUpdateBackend : IAppUpdateBackend
 
     public bool IsInstalled => OperatingSystem.IsWindows() && (_mgr?.IsInstalled ?? false);
 
-    public async Task<bool> DownloadAndApplyAsync(IProgress<int>? progress, CancellationToken ct)
+    private VelopackAsset? _downloaded;
+
+    private VelopackAsset? Pending => _downloaded ?? (_mgr is { IsInstalled: true } m ? m.UpdatePendingRestart : null);
+
+    public string? PendingUpdateVersion => Pending?.Version?.ToString();
+
+    public async Task<bool> DownloadAsync(IProgress<int>? progress, CancellationToken ct)
     {
         if (_mgr == null || !_mgr.IsInstalled) return false;
         try
@@ -41,13 +47,19 @@ public sealed class VelopackUpdateBackend : IAppUpdateBackend
             var info = await _mgr.CheckForUpdatesAsync();
             if (info == null) return false;
             await _mgr.DownloadUpdatesAsync(info, x => progress?.Report(x), ct);
-            // The Agent may run as a service from the install dir — stop it so the
-            // files Velopack replaces aren't locked (restarted by the after-update hook).
-            AgentServiceGuard.StopService();
-            _settings.Flush();
-            _mgr.ApplyUpdatesAndRestart(info);
+            _downloaded = info.TargetFullRelease;
             return true;
         }
-        catch (Exception ex) { _logger.LogError(ex, "Velopack update failed"); throw; }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _logger.LogError(ex, "Velopack download failed"); throw; }
+    }
+
+    public void ApplyAndRestart()
+    {
+        if (_mgr == null || Pending is not { } asset) return;
+        // The Agent may run as a service from the install dir — stop it so the
+        // files Velopack replaces aren't locked (restarted by the after-update hook).
+        AgentServiceGuard.StopService();
+        _settings.Flush();
+        _mgr.ApplyUpdatesAndRestart(asset);
     }
 }

@@ -1,0 +1,40 @@
+using Pikura.Core.Services;
+using Xunit;
+
+namespace Pikura.Avalonia.Tests;
+
+public class UpdateFlowTests
+{
+    [Theory]
+    [InlineData("2.7.4", null, true)]
+    [InlineData("2.7.4", "", true)]
+    [InlineData("2.7.4", "2.6.9", true)]
+    [InlineData("2.7.4", "2.7.0", true)]
+    [InlineData("2.7.4", "2.7.1", true)]
+    [InlineData("2.7.4", "2.7.2", false)]
+    [InlineData("2.7.4", "2.7.3", false)]
+    [InlineData("2.7.4", "2.8.0", false)]
+    [InlineData("2.6.9", "2.7.4", false)]
+    [InlineData("2.8.0", null, false)]
+    public void HighlightsShownOnceFromFirstBuildWithThePages(string current, string? last, bool expected) =>
+        Assert.Equal(expected, App.ShouldShowHighlights(current, last));
+
+    [Fact]
+    public void ReleasePageUsesTheReleasesOwnUrl()
+    {
+        var beta = new UpdateCheckService.GitHubRelease
+        {
+            TagName = "v2.8.0-beta.1",
+            Prerelease = true,
+            HtmlUrl = "https://github.com/pikura-app/pikura/releases/tag/v2.8.0-beta.1",
+        };
+        Assert.Equal(beta.HtmlUrl, UpdateCheckService.ReleasePageFor(beta));
+    }
+
+    [Theory]
+    [InlineData("v2.7.4")]
+    [InlineData("v2.8.0-beta.1")]
+    public void ReleasePageFallsBackToTheTag(string tag) =>
+        Assert.Equal($"https://github.com/pikura-app/pikura/releases/tag/{tag}",
+            UpdateCheckService.ReleasePageFor(new UpdateCheckService.GitHubRelease { TagName = tag }));
+}

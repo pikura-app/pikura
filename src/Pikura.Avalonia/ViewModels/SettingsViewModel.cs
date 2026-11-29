@@ -1053,6 +1053,8 @@ public partial class SettingsViewModel : ViewModelBase
             {
                 UpdateStatusMessage = mainVm.UpdateReadyToInstall
                     ? $"v{mainVm.UpdateVersion} downloaded — click \"Install & Restart\" in the banner above."
+                    : mainVm.UpdateDownloading
+                        ? $"Downloading v{mainVm.UpdateVersion} ({mainVm.UpdateDownloadProgress}%) — see the banner above."
                     : mainVm.UpdateAvailable
                         ? $"Update available: v{mainVm.UpdateVersion} — see the banner above."
                         : "You're up to date — no newer release found.";

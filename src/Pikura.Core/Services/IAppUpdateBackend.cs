@@ -8,8 +8,12 @@ public interface IAppUpdateBackend
 {
     /// <summary>True when the app is running from a managed (Velopack) install.</summary>
     bool IsInstalled { get; }
-    /// <summary>Check, download and apply the update; restarts the app itself.</summary>
-    Task<bool> DownloadAndApplyAsync(IProgress<int>? progress, CancellationToken ct);
+    /// <summary>Checks for and downloads the newest update without applying it. False when there is none.</summary>
+    Task<bool> DownloadAsync(IProgress<int>? progress, CancellationToken ct);
+    /// <summary>Version of a downloaded update waiting to be applied, or null.</summary>
+    string? PendingUpdateVersion { get; }
+    /// <summary>Applies the downloaded update and restarts the app.</summary>
+    void ApplyAndRestart();
 }
 
 /// <summary>

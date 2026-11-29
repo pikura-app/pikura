@@ -51,7 +51,11 @@ public partial class GlobalSearchView : UserControl
 
         AttachedToVisualTree += (_, _) =>
         {
-            HookShowPreview();
+            // Each Search tab's view is re-attached on every tab switch; subscribe only once.
+            var firstAttach = !_hooked;
+            _hooked = true;
+            if (firstAttach) HookShowPreview();
+            else if (VM is { } shown) ApplyShowPreview(shown.ShowPreview);
             try
             {
                 if (VM != null && AppServices.Get<GalleryViewModel>().HasTabs)
@@ -60,14 +64,14 @@ public partial class GlobalSearchView : UserControl
             catch { }
 
             var inlineViewer = this.FindControl<Pikura.Avalonia.Views.Gallery.InlineArtworkViewer>("SearchInlineViewer");
-            if (inlineViewer != null)
+            if (inlineViewer != null && firstAttach)
             {
                 inlineViewer.ToggleBrowse += OnViewerToggleBrowse;
                 inlineViewer.ExpandViewer += OnExpandViewer;
                 inlineViewer.ViewerClosed += OnViewerClosed;
             }
             var overlayViewer = this.FindControl<Pikura.Avalonia.Views.Gallery.InlineArtworkViewer>("SearchOverlayViewer");
-            if (overlayViewer != null)
+            if (overlayViewer != null && firstAttach)
             {
                 overlayViewer.ToggleBrowse += OnViewerToggleBrowse;
                 overlayViewer.ExpandViewer += OnExpandViewer;
@@ -498,6 +502,7 @@ public partial class GlobalSearchView : UserControl
     }
 
     private KeyModifiers _pressModifiers;
+    private bool _hooked;
 
     /// <summary>Ctrl+click or middle-click on a tag chip opens it in a new Search tab.</summary>
     private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
