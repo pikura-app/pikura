@@ -5667,7 +5667,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>没有结果 — 请检查会话或尝试其他模式。</value>
   </data>
   <data name="Rankings_NovelsCanTBeDownloadedFrom" xml:space="preserve">
-    <value>小说无法从排行榜下载 — 请在 pixiv.net 打开。</value>
+    <value>小说请用“下载小说 ▾”保存。此按钮用于插画。</value>
   </data>
   <data name="Rankings_RankingsLoadedSuccessfully" xml:space="preserve">
     <value>排行榜加载成功</value>

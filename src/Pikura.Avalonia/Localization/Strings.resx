@@ -5731,7 +5731,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>No results. Check that you're signed in, or pick a different mode.</value>
   </data>
   <data name="Rankings_NovelsCanTBeDownloadedFrom" xml:space="preserve">
-    <value>Novels can't be downloaded from Rankings. Open them on pixiv.net instead.</value>
+    <value>Novels download from Download novels ▾. This button saves artworks.</value>
   </data>
   <data name="Rankings_RankingsLoadedSuccessfully" xml:space="preserve">
     <value>Rankings loaded successfully</value>

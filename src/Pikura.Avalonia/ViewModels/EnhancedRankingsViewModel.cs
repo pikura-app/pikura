@@ -744,7 +744,7 @@ ShowPreview = true;
     [RelayCommand]
     public Task DownloadSelectedAsync()
     {
-        // Novels have no download pipeline in this app — open them on pixiv.net instead.
+        // Ticked novels download through the Download novels menu instead.
         var previews = Items.Where(c => c.IsSelected && !c.IsNovel).Select(c => c.ToPreview()).ToList();
         if (previews.Count == 0)
         {

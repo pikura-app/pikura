@@ -5667,7 +5667,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>결과 없음 — 세션을 확인하거나 다른 모드를 시도하세요.</value>
   </data>
   <data name="Rankings_NovelsCanTBeDownloadedFrom" xml:space="preserve">
-    <value>소설은 랭킹에서 다운로드할 수 없습니다 — pixiv.net에서 여세요.</value>
+    <value>소설은 「소설 다운로드 ▾」에서 저장합니다. 이 버튼은 일러스트용입니다.</value>
   </data>
   <data name="Rankings_RankingsLoadedSuccessfully" xml:space="preserve">
     <value>랭킹을 불러왔습니다</value>
