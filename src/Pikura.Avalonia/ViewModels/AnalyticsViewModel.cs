@@ -62,6 +62,7 @@ public partial class AnalyticsViewModel : ViewModelBase
     [ObservableProperty] private string _articlesLegend = "";
     [ObservableProperty] private string _novelsLegend = "";
     [ObservableProperty] private string _mangaLegend = "";
+    [ObservableProperty] private bool _isLoading;
     private readonly NovelLibraryService _novelLibrary;
     private List<DateTime> _novelTimes = [];
     private bool _bulkPeriod;
@@ -248,6 +249,7 @@ public partial class AnalyticsViewModel : ViewModelBase
     {
         if (_loading) return;
         _loading = true;
+        IsLoading = true;
         try
         {
             List<ViewedHistoryRepository.ViewActivity> views;
@@ -283,7 +285,7 @@ public partial class AnalyticsViewModel : ViewModelBase
         }
         finally
         {
-            _loading = false;
+            _loading = false; IsLoading = false;
         }
     }
 

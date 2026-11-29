@@ -8587,4 +8587,22 @@ Saved to: {3}</value>
   <data name="Settings_FolderNotWritable" xml:space="preserve">
     <value>Pikura can't save files in {0}. Pick another folder.</value>
   </data>
+  <data name="Analytics_IncognitoNote" xml:space="preserve">
+    <value>Incognito views aren't counted.</value>
+  </data>
+  <data name="Settings_UpdateReady" xml:space="preserve">
+    <value>v{0} is downloaded. Click Install &amp; Restart in the banner at the top.</value>
+  </data>
+  <data name="Settings_UpdateDownloading" xml:space="preserve">
+    <value>Downloading v{0} ({1}%). Progress shows in the banner at the top.</value>
+  </data>
+  <data name="Settings_UpdateFound" xml:space="preserve">
+    <value>v{0} is available. See the banner at the top.</value>
+  </data>
+  <data name="Settings_UpToDate" xml:space="preserve">
+    <value>You're on the latest version.</value>
+  </data>
+  <data name="Settings_RemoveAllDataJobsWarning" xml:space="preserve">
+    <value>{0} download job(s) are running and will stop.</value>
+  </data>
 </root>

@@ -1072,13 +1072,10 @@ public partial class SettingsViewModel : ViewModelBase
 
             await global::Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
             {
-                UpdateStatusMessage = mainVm.UpdateReadyToInstall
-                    ? $"v{mainVm.UpdateVersion} downloaded — click \"Install & Restart\" in the banner above."
-                    : mainVm.UpdateDownloading
-                        ? $"Downloading v{mainVm.UpdateVersion} ({mainVm.UpdateDownloadProgress}%) — see the banner above."
-                    : mainVm.UpdateAvailable
-                        ? $"Update available: v{mainVm.UpdateVersion} — see the banner above."
-                        : "You're up to date — no newer release found.";
+                if (mainVm.UpdateReadyToInstall) SetUpdateStatus("Settings_UpdateReady", mainVm.UpdateVersion);
+                else if (mainVm.UpdateDownloading) SetUpdateStatus("Settings_UpdateDownloading", mainVm.UpdateVersion, mainVm.UpdateDownloadProgress);
+                else if (mainVm.UpdateAvailable) SetUpdateStatus("Settings_UpdateFound", mainVm.UpdateVersion);
+                else SetUpdateStatus("Settings_UpToDate");
             });
         }
         catch (Exception ex)
@@ -1542,9 +1539,17 @@ public partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     private async Task RemoveAllDataAsync()
     {
+        var confirm = Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_RemoveAllDataConfirm"];
+        try
+        {
+            var jobs = await AppServices.Get<Pikura.Core.Data.DownloadJobRepository>().GetJobsAsync();
+            var running = jobs.Count(j => j.Status == Pikura.Core.Models.JobStatus.Running);
+            if (running > 0)
+                confirm = Pikura.Avalonia.Localization.LocalizationService.F("Settings_RemoveAllDataJobsWarning", running) + "\n\n" + confirm;
+        }
+        catch { /* the warning is advisory */ }
         var ok = await _dialogService.ShowConfirmationAsync(
-            Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_RemoveAllDataTitle"],
-            Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_RemoveAllDataConfirm"]);
+            Pikura.Avalonia.Localization.LocalizationService.Instance["Settings_RemoveAllDataTitle"], confirm);
         if (!ok) return;
         var script = Pikura.Core.Services.DataCleanupScript.WriteForCurrentProcess();
         var psi = new System.Diagnostics.ProcessStartInfo

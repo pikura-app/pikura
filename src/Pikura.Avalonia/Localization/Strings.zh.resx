@@ -8523,4 +8523,22 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_FolderNotWritable" xml:space="preserve">
     <value>无法在 {0} 中保存文件。请选择其他文件夹。</value>
   </data>
+  <data name="Analytics_IncognitoNote" xml:space="preserve">
+    <value>无痕模式下的浏览不计入统计。</value>
+  </data>
+  <data name="Settings_UpdateReady" xml:space="preserve">
+    <value>v{0} 已下载。请点击顶部横幅中的“安装并重启”。</value>
+  </data>
+  <data name="Settings_UpdateDownloading" xml:space="preserve">
+    <value>正在下载 v{0}（{1}%）。进度显示在顶部横幅中。</value>
+  </data>
+  <data name="Settings_UpdateFound" xml:space="preserve">
+    <value>v{0} 可用。请查看顶部横幅。</value>
+  </data>
+  <data name="Settings_UpToDate" xml:space="preserve">
+    <value>已是最新版本。</value>
+  </data>
+  <data name="Settings_RemoveAllDataJobsWarning" xml:space="preserve">
+    <value>{0} 个下载任务正在运行，将被停止。</value>
+  </data>
 </root>

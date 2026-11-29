@@ -39,6 +39,8 @@
                 <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
                     <TextBlock Text="{loc:Tr Analytics_Stats}" FontSize="26" FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding Subtitle}" Classes="sub" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Tr Analytics_IncognitoNote}" Classes="sub" VerticalAlignment="Center"/>
+                    <ProgressBar IsIndeterminate="True" Width="60" Height="3" VerticalAlignment="Center" IsVisible="{Binding IsLoading}"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
                     <Button Content="{loc:Tr Analytics_Period7d}" Padding="12,4" Command="{Binding SetPeriodCommand}" CommandParameter="7d"

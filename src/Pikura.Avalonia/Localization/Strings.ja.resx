@@ -8523,4 +8523,22 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Settings_FolderNotWritable" xml:space="preserve">
     <value>{0} にファイルを保存できません。別のフォルダーを選んでください。</value>
   </data>
+  <data name="Analytics_IncognitoNote" xml:space="preserve">
+    <value>シークレットモードの閲覧は記録されません。</value>
+  </data>
+  <data name="Settings_UpdateReady" xml:space="preserve">
+    <value>v{0} のダウンロードが完了しました。上部のバナーで「インストールして再起動」をクリックしてください。</value>
+  </data>
+  <data name="Settings_UpdateDownloading" xml:space="preserve">
+    <value>v{0} をダウンロード中 ({1}%)。進行状況は上部のバナーに表示されます。</value>
+  </data>
+  <data name="Settings_UpdateFound" xml:space="preserve">
+    <value>v{0} が利用可能です。上部のバナーをご覧ください。</value>
+  </data>
+  <data name="Settings_UpToDate" xml:space="preserve">
+    <value>最新バージョンです。</value>
+  </data>
+  <data name="Settings_RemoveAllDataJobsWarning" xml:space="preserve">
+    <value>{0} 件のダウンロードジョブが実行中で、停止されます。</value>
+  </data>
 </root>
