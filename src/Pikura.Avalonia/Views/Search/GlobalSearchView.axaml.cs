@@ -1,3 +1,5 @@
+using Avalonia.VisualTree;
+using Avalonia;
 ﻿using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.Input;
@@ -245,6 +247,8 @@ public partial class GlobalSearchView : UserControl
     }
 
     private void OnCardCheckboxClicked(object? sender, RoutedEventArgs e) => VM?.NotifySelectionChanged();
+
+    private void OnNovelDownloadOpening(object? sender, EventArgs e) => VM?.NovelDownload.RefreshTranslator();
 
     // ── Category tabs (mutually exclusive) ──────────────────────────────────
 
@@ -525,6 +529,7 @@ public partial class GlobalSearchView : UserControl
     private void OnNovelCardClickedTapped(object? sender, TappedEventArgs e)
     {
         if (_tapPtr == PointerType.Mouse) return; // mouse already handled via PointerPressed
+        if (e.Source is Visual v && v.FindAncestorOfType<CheckBox>(includeSelf: true) != null) return;
         if (sender is not Control c || c.DataContext is not NovelCardViewModel card) return;
         VM?.OpenNovel(card);
     }

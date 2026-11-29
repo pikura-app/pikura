@@ -8303,4 +8303,25 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_TranslateLimited" xml:space="preserve">
     <value>Google 번역의 요청 제한에 걸렸습니다. 몇 분 후 다시 시도하거나 Hoshi를 사용하세요.</value>
   </data>
+  <data name="Novel_BatchDownload" xml:space="preserve">
+    <value>소설 다운로드</value>
+  </data>
+  <data name="Novel_BatchDownloadTip" xml:space="preserve">
+    <value>선택한 소설을 한꺼번에 다운로드합니다. 소설마다 별도 파일로 저장됩니다.</value>
+  </data>
+  <data name="Novel_BatchDownloadSelected" xml:space="preserve">
+    <value>선택한 소설 다운로드</value>
+  </data>
+  <data name="Novel_BatchDownloadVisible" xml:space="preserve">
+    <value>표시된 소설 모두 다운로드</value>
+  </data>
+  <data name="Novel_BatchQueued" xml:space="preserve">
+    <value>소설 {0}개를 작업에 추가했습니다</value>
+  </data>
+  <data name="Novel_BatchNoneSelected" xml:space="preserve">
+    <value>먼저 다운로드할 소설을 선택하세요.</value>
+  </data>
+  <data name="Novel_BatchJobName" xml:space="preserve">
+    <value>소설 {0}개</value>
+  </data>
 </root>

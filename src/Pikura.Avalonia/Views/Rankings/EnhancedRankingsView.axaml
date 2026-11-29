@@ -374,10 +374,42 @@
                 BorderThickness="0,0,0,1" Padding="20,6">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
             <StackPanel Orientation="Horizontal" Spacing="6">
+<Button CornerRadius="6" Padding="12,6" FontSize="11"
+                        IsVisible="{Binding ShowNovelModes}"
+                        Classes.accent="{Binding HasSelection}"
+                        ToolTip.Tip="{loc:Tr Novel_BatchDownloadTip}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="↓" FontSize="12"/>
+                        <TextBlock Text="{loc:Tr Novel_BatchDownload}"/>
+                        <TextBlock Text="▾" FontSize="10" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedLeft" Opening="OnNovelDownloadOpening">
+                            <StackPanel Spacing="6" Width="240">
+                                <TextBlock Text="{loc:Tr Novel_Formats}" FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                <WrapPanel>
+                                    <CheckBox Content="TXT" IsChecked="{Binding NovelDownload.ExportTxt}" Margin="0,0,10,0"/>
+                                    <CheckBox Content="EPUB" IsChecked="{Binding NovelDownload.ExportEpub}" Margin="0,0,10,0"/>
+                                    <CheckBox Content="PDF" IsChecked="{Binding NovelDownload.ExportPdf}" Margin="0,0,10,0"/>
+                                    <CheckBox Content="DOCX" IsChecked="{Binding NovelDownload.ExportDocx}"/>
+                                </WrapPanel>
+                                <CheckBox Content="{Binding NovelDownload.ExportTranslatedLabel}" IsChecked="{Binding NovelDownload.ExportTranslated}"
+                                          ToolTip.Tip="{loc:Tr Novel_ExportTranslatedTip}"/>
+                                <Button Content="{loc:Tr Novel_BatchDownloadSelected}" HorizontalAlignment="Stretch"
+                                        IsEnabled="{Binding HasSelection}" Command="{Binding DownloadSelectedNovelsCommand}"/>
+                                <Button Content="{loc:Tr Novel_BatchDownloadVisible}" HorizontalAlignment="Stretch" Command="{Binding DownloadVisibleNovelsCommand}"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <TextBlock Text="{Binding NovelDownloadStatus}" VerticalAlignment="Center" FontSize="11"
+                           IsVisible="{Binding ShowNovelModes}"
+                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                 <Button CornerRadius="6" Padding="12,6" FontSize="11"
                         Classes.accent="{Binding HasSelection}"
                         IsEnabled="{Binding HasSelection}"
                         Command="{Binding DownloadSelectedCommand}"
+                        IsVisible="{Binding !ShowNovelModes}"
                         ToolTip.Tip="{loc:Tr Rankings_DownloadSelectedArtworks}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <TextBlock Text="↓" FontSize="12"/>
@@ -421,6 +453,7 @@
                 </StackPanel>
                 <Button CornerRadius="6" Padding="12,6" FontSize="11"
                         Command="{Binding DownloadVisibleCommand}"
+                        IsVisible="{Binding !ShowNovelModes}"
                         ToolTip.Tip="{loc:Tr Rankings_DownloadAllVisibleArtworks}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <TextBlock Text="⊞" FontSize="12"/>

@@ -1,3 +1,11 @@
+## Pikura 2.7.4
+
+### New
+
+- **Download several novels at once** — in Rankings (Novels) and Search (Novels), tick novels and use **Download novels ▾** to save them together, or download every novel shown. Pick TXT, EPUB, PDF and/or DOCX, and optionally "Translated text". Each novel is saved as its own file in `Novels/<author>/`, and the downloads appear in Jobs.
+
+---
+
 ## Pikura 2.7.3
 
 ### New

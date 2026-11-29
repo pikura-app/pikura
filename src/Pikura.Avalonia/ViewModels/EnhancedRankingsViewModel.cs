@@ -755,6 +755,20 @@ ShowPreview = true;
         return GalleryVm.DownloadPreviewsAsync(previews);
     }
 
+    public NovelBatchDownloadViewModel NovelDownload { get; } = new();
+    [ObservableProperty] private string? _novelDownloadStatus;
+
+    [RelayCommand] private Task DownloadSelectedNovelsAsync() => QueueNovelsAsync(Items.Where(c => c.IsSelected && c.IsNovel));
+    [RelayCommand] private Task DownloadVisibleNovelsAsync() => QueueNovelsAsync(FilteredItems.Where(c => c.IsNovel));
+
+    private async Task QueueNovelsAsync(System.Collections.Generic.IEnumerable<RankingCardViewModel> cards)
+    {
+        var items = cards.Select(c => new NovelDownloadItem(c.Id, c.Title, c.UserName, c.UserId, c.ThumbnailUrl)).ToList();
+        if (items.Count == 0) { NovelDownloadStatus = Pikura.Avalonia.Localization.LocalizationService.Instance["Novel_BatchNoneSelected"]; return; }
+        try { NovelDownloadStatus = Pikura.Avalonia.Localization.LocalizationService.F("Novel_BatchQueued", await NovelDownload.QueueAsync(items)); }
+        catch (Exception ex) { NovelDownloadStatus = ex.Message; }
+    }
+
     [RelayCommand]
     public Task DownloadVisibleAsync()
     {

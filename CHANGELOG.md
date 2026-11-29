@@ -2,6 +2,12 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.7.4]
+
+### Added
+
+- Bulk novel downloads from Rankings and Search: `NovelBatchDownloadViewModel` queues one job per format with one `TargetType.Novel` target (one file) per novel, with optional translation. Search novel cards gain a selection checkbox, Select all and Deselect all.
+
 ## [2.7.3]
 
 ### Added

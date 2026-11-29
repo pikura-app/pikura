@@ -587,6 +587,7 @@ ShowPreview = true;
 
         Results.Clear();
         NovelResults.Clear();
+        NovelSelectedCount = 0;
         UserResults.Clear();
         RelatedTags.Clear();
         OnPropertyChanged(nameof(HasRelatedTags));
@@ -632,6 +633,7 @@ ShowPreview = true;
         Results.Clear();
         DisplayResults.Clear(); // separate collection from Results — the grid/list bind to this one
         NovelResults.Clear();
+        NovelSelectedCount = 0;
         UserResults.Clear();
         RelatedTags.Clear();
         SelectedCount = 0;
@@ -925,7 +927,7 @@ ShowPreview = true;
 
         foreach (var novel in data)
         {
-            var card = new NovelCardViewModel(novel);
+            var card = new NovelCardViewModel(novel) { SelectionChanged = NotifyNovelSelectionChanged };
             NovelResults.Add(card);
             _ = card.LoadThumbnailAsync(_imageLoader, ct);
         }
@@ -1070,6 +1072,39 @@ ShowPreview = true;
     }
 
     public void NotifySelectionChanged() => SelectedCount = Results.Count(c => c.IsSelected);
+
+    // ── Novel selection / bulk download ─────────────────────────────────────
+    public NovelBatchDownloadViewModel NovelDownload { get; } = new();
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasNovelSelection))] private int _novelSelectedCount;
+    [ObservableProperty] private string? _novelDownloadStatus;
+    public bool HasNovelSelection => NovelSelectedCount > 0;
+    private bool _bulkNovelSelect;
+
+    private void NotifyNovelSelectionChanged()
+    {
+        if (!_bulkNovelSelect) NovelSelectedCount = NovelResults.Count(c => c.IsSelected);
+    }
+
+    private void SetAllNovelsSelected(bool value)
+    {
+        _bulkNovelSelect = true;
+        foreach (var c in NovelResults) c.IsSelected = value;
+        _bulkNovelSelect = false;
+        NotifyNovelSelectionChanged();
+    }
+
+    [RelayCommand] private void SelectAllNovels() => SetAllNovelsSelected(true);
+    [RelayCommand] private void ClearNovelSelection() => SetAllNovelsSelected(false);
+    [RelayCommand] private Task DownloadSelectedNovelsAsync() => QueueNovelsAsync(NovelResults.Where(c => c.IsSelected));
+    [RelayCommand] private Task DownloadVisibleNovelsAsync() => QueueNovelsAsync(NovelResults);
+
+    private async Task QueueNovelsAsync(IEnumerable<NovelCardViewModel> cards)
+    {
+        var items = cards.Select(c => new NovelDownloadItem(c.Id, c.Title, c.UserName, c.UserId, c.ThumbnailUrl)).ToList();
+        if (items.Count == 0) { NovelDownloadStatus = Pikura.Avalonia.Localization.LocalizationService.Instance["Novel_BatchNoneSelected"]; return; }
+        try { NovelDownloadStatus = Pikura.Avalonia.Localization.LocalizationService.F("Novel_BatchQueued", await NovelDownload.QueueAsync(items)); }
+        catch (Exception ex) { NovelDownloadStatus = ex.Message; }
+    }
 
     [RelayCommand] public void SelectAll() { foreach (var c in Results) c.IsSelected = true; NotifySelectionChanged(); }
     [RelayCommand] public void ClearSelection() { foreach (var c in Results) c.IsSelected = false; SelectedCount = 0; }
