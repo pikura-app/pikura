@@ -1,3 +1,19 @@
+## Pikura 2.7.7
+
+### New
+
+- **Library, reworked**: Grid/List and Fixed/Natural are two switches, and the size slider is labelled. A Folders button opens the folder list, and a Filters button holds folder, year, dates, media type, orientation and R-18, with a count of active filters. AI tags and Pixiv tags share one row. Rescan, Fetch missing info, Tag untagged, Rename all results and Auto-tag are under More, and the bottom bar only appears for selections, jobs or messages.
+- **History, Hide AI**: a toggle next to Blur R-18 hides AI-generated works in History. It is separate from Settings › Content Filtering, so you can keep AI works you've already viewed visible in History.
+- **History, AI badge on older views**: History now saves whether a work is AI-generated, and looks up older entries on pixiv in the background.
+
+### Fixes
+
+- **Natural grids**: no longer drop a column and leave gaps on both sides at fractional display scaling or after a resize.
+- **Library width**: the grid fills the window and its scrollbar sits on the right edge, the same as other screens.
+- **Seasonal themes**: falling pieces fade out over buttons, text, tags and artwork.
+
+---
+
 ## Pikura 2.7.6
 
 ### New
