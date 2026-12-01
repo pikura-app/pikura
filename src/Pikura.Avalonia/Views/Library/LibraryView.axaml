@@ -213,6 +213,9 @@
             </StackPanel>
         </Border>
 
+        <!-- Browse and Duplicates share the fill slot: as separate DockPanel children the
+             Browse grid was docked Left at its desired width, leaving a gap beside Natural mode. -->
+        <Panel>
         <!-- Browse tab -->
         <Grid IsVisible="{Binding IsBrowseTab}" ColumnDefinitions="*,Auto,Auto" Name="LibraryBodyGrid"
               PointerMoved="OnSplitterPointerMoved"
@@ -566,5 +569,6 @@
                 </ScrollViewer>
             </DockPanel>
         </Grid>
+        </Panel>
     </DockPanel>
 </UserControl>
