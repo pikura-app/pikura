@@ -303,12 +303,14 @@ public class MasonryPanel : Panel
         }
 
         // Recalculate column count from the final arrange width so the panel always fits
-        // (the epsilon matters for StretchToFill, whose columns fill the width exactly and
-        // would otherwise round down to one column fewer, leaving a wide gap on both sides)
-        // inside the viewport even if Measure used a fallback/wider width.
+        // inside the viewport even if Measure used a fallback/wider width. StretchToFill columns
+        // fill the measured width exactly, so layout rounding at fractional display scaling can
+        // arrange the panel a fraction of a pixel narrower; the 1px tolerance keeps that from
+        // dropping a column and centring the rest in a wide gap.
+        var tolerance = StretchToFill ? 1.0 : 1e-6;
         var columnCount = _scale < 1 || double.IsInfinity(availableWidth) || availableWidth <= 0
             ? _cachedColumnCount
-            : Math.Max(1, (int)Math.Floor((availableWidth + ItemSpacing) / (actualColumnWidth + ItemSpacing) + 1e-6));
+            : Math.Max(1, (int)Math.Floor((availableWidth + ItemSpacing + tolerance) / (actualColumnWidth + ItemSpacing)));
 
         var columnHeights = new double[columnCount];
 
