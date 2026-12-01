@@ -560,7 +560,13 @@
     <value>AI生成コンテンツを除外</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>検索を含むすべての画面でAI生成作品を非表示にし、ダウンロードでもスキップします。</value>
+    <value>検索を含むすべての画面でAI生成作品を非表示にし、ダウンロードでもスキップします。履歴は下の設定に従います。</value>
+  </data>
+  <data name="Settings_FilterAiHistory" xml:space="preserve">
+    <value>履歴でもAI作品を非表示</value>
+  </data>
+  <data name="Settings_FilterAiHistoryTip" xml:space="preserve">
+    <value>履歴の「AIを非表示」と同じ設定です。</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>詳細設定</value>

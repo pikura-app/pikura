@@ -307,6 +307,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _blurR18Content;
     [ObservableProperty] private int _blurIntensity = 15;
     [ObservableProperty] private bool _filterAiGenerated;
+    [ObservableProperty] private bool _historyHideAi;
     // Incognito mode — suppresses new Viewed-history writes while enabled
     [ObservableProperty] private bool _incognitoModeEnabled;
     // Viewed history auto-clear
@@ -856,6 +857,7 @@ public partial class SettingsViewModel : ViewModelBase
         BlurR18Content = s.BlurR18Content;
         BlurIntensity = s.BlurIntensity;
         FilterAiGenerated = s.FilterAiGenerated;
+        HistoryHideAi = s.HistoryHideAi;
         IncognitoModeEnabled = s.IncognitoModeEnabled;
         AutoClearViewedHistoryEnabled = s.AutoClearViewedHistoryEnabled;
         AutoClearViewedHistoryWhileRunning = s.AutoClearViewedHistoryWhileRunning;
@@ -1316,6 +1318,12 @@ public partial class SettingsViewModel : ViewModelBase
 
     partial void OnFilterAiGeneratedChanged(bool value)
         => _settingsService.Update(s => s.FilterAiGenerated = value);
+
+    partial void OnHistoryHideAiChanged(bool value)
+    {
+        if (_settingsService.Current.HistoryHideAi != value)
+            _settingsService.Update(s => s.HistoryHideAi = value);
+    }
 
     partial void OnIncognitoModeEnabledChanged(bool value)
     {

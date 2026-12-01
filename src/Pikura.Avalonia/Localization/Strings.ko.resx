@@ -560,7 +560,13 @@
     <value>AI 생성 콘텐츠 필터링</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>검색을 포함한 모든 화면에서 AI 생성 작품을 숨기고 다운로드에서도 건너뜁니다.</value>
+    <value>검색을 포함한 모든 화면에서 AI 생성 작품을 숨기고 다운로드에서도 건너뜁니다. 기록은 아래 설정을 따릅니다.</value>
+  </data>
+  <data name="Settings_FilterAiHistory" xml:space="preserve">
+    <value>기록에서도 AI 작품 숨기기</value>
+  </data>
+  <data name="Settings_FilterAiHistoryTip" xml:space="preserve">
+    <value>기록의 'AI 숨기기'와 같은 설정입니다.</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>고급</value>

@@ -1599,6 +1599,11 @@
                                               IsChecked="{Binding FilterAiGenerated, Mode=TwoWay}"
                                               FontSize="13"
                                               ToolTip.Tip="{loc:Tr Settings_SkipAiTip}"/>
+                                    <CheckBox Content="{loc:Tr Settings_FilterAiHistory}"
+                                              IsChecked="{Binding HistoryHideAi, Mode=TwoWay}"
+                                              IsEnabled="{Binding FilterAiGenerated}"
+                                              Margin="28,0,0,0" FontSize="13"
+                                              ToolTip.Tip="{loc:Tr Settings_FilterAiHistoryTip}"/>
                                 </StackPanel>
                             </Grid>
                         </Border>

@@ -624,7 +624,13 @@
     <value>Filter AI-generated content</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>Hides AI-generated works on every screen, including Search, and skips them in downloads.</value>
+    <value>Hides AI-generated works on every screen, including Search, and skips them in downloads. History follows the option below.</value>
+  </data>
+  <data name="Settings_FilterAiHistory" xml:space="preserve">
+    <value>Also hide AI works in History</value>
+  </data>
+  <data name="Settings_FilterAiHistoryTip" xml:space="preserve">
+    <value>History has its own Hide AI switch; this turns it on or off.</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>Advanced</value>

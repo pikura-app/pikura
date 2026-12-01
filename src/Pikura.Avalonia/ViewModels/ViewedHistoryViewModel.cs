@@ -501,6 +501,10 @@ public partial class ViewedHistoryViewModel : ViewModelBase
         {
             var shared = _settingsService.Current.CardSize;
             if (CardSize != shared) CardSize = shared;
+            // History's Hide AI is its own setting (Settings › Content Filtering can also set it).
+            var hideAi = _settingsService.Current.HistoryHideAi;
+            if (hideAi != HideAi)
+                global::Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (HideAi != hideAi) HideAi = hideAi; });
             // Changed fires on every write, often off the UI thread, so compare first and marshal.
             var showR18 = _settingsService.Current.R18Mode != R18Mode.Off;
             if (showR18 == _lastShowR18Controls) return;
@@ -612,12 +616,14 @@ public partial class ViewedHistoryViewModel : ViewModelBase
 
     /// <summary>Views recorded before History stored pixiv's AI flag have no flag. Looks them up in
     /// the background, newest first, one artist at a time, so their cards get the AI badge and the
-    /// Hide AI toggle covers them. Works pixiv doesn't return stay unknown and are retried next time.</summary>
+    /// Hide AI toggle covers them. Works pixiv no longer returns are marked -1 so they aren't asked for again;
+    /// a failed request is skipped and retried next time.</summary>
     private async Task BackfillAiTypesAsync()
     {
         if (_aiBackfillRunning) return;
         _aiBackfillRunning = true;
         var foundAi = false;
+        var failures = 0;
         try
         {
             var missing = await _repository.GetMissingAiTypeAsync(100_000);
@@ -627,8 +633,18 @@ public partial class ViewedHistoryViewModel : ViewModelBase
             {
                 foreach (var batch in artist.Select(m => m.ArtworkId).Chunk(48))
                 {
-                    var meta = await client.GetArtworksMetadataAsync(artist.Key, batch);
-                    var resolved = meta.Where(kv => batch.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value.AiType);
+                    IReadOnlyDictionary<string, ArtworkPreview> meta;
+                    try { meta = await client.GetArtworksMetadataAsync(artist.Key, batch); }
+                    catch { meta = new Dictionary<string, ArtworkPreview>(); }
+                    if (meta.Count == 0)
+                    {
+                        // Offline, rate-limited, or an artist pixiv no longer serves: move on, give up after a run of failures.
+                        if (++failures >= 8) return;
+                        await Task.Delay(1500);
+                        continue;
+                    }
+                    failures = 0;
+                    var resolved = batch.ToDictionary(id => id, id => meta.TryGetValue(id, out var p) ? p.AiType : -1);
                     await _repository.SetAiTypesAsync(resolved);
                     foreach (var card in Results)
                         if (resolved.TryGetValue(card.Id, out var ai) && ai == 2)
@@ -738,7 +754,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
             Tags = entry.Tags,
             AiType = entry.AiType ?? 0,
         };
-        if (_settingsService.Current.IsArtworkHidden("Viewed", preview.UserId, preview.UserName, preview.Title, preview.Tags, preview.AiType == 2))
+        if (_settingsService.Current.IsArtworkHidden("Viewed", preview.UserId, preview.UserName, preview.Title, preview.Tags))
             return;
 
         var viewedLocal = entry.ViewedAt.Kind == DateTimeKind.Utc ? entry.ViewedAt.ToLocalTime() : entry.ViewedAt;
