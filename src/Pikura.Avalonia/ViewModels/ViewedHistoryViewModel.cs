@@ -501,7 +501,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
         {
             var shared = _settingsService.Current.CardSize;
             if (CardSize != shared) CardSize = shared;
-            // History's Hide AI is its own setting (Settings › Content Filtering can also set it).
+            // History's Hide AI is its own setting, independent of Settings › Content Filtering.
             var hideAi = _settingsService.Current.HistoryHideAi;
             if (hideAi != HideAi)
                 global::Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (HideAi != hideAi) HideAi = hideAi; });

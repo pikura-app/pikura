@@ -560,13 +560,7 @@
     <value>过滤 AI 生成内容</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>在包括搜索在内的所有页面隐藏 AI 生成作品，并在下载时跳过。历史记录遵循下方的设置。</value>
-  </data>
-  <data name="Settings_FilterAiHistory" xml:space="preserve">
-    <value>在历史记录中也隐藏 AI 作品</value>
-  </data>
-  <data name="Settings_FilterAiHistoryTip" xml:space="preserve">
-    <value>与历史记录中的“隐藏 AI”是同一设置。</value>
+    <value>在包括搜索在内的所有页面隐藏 AI 生成作品，并在下载时跳过。历史记录有单独的“隐藏 AI”开关。</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>高级</value>

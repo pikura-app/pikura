@@ -229,11 +229,6 @@
                             <TextBlock Classes="hint" Text="{loc:Tr Setup_FilterAiHint}"/>
                         </StackPanel>
                     </CheckBox>
-                    <CheckBox Margin="28,2,0,0" IsChecked="{Binding Settings.HistoryHideAi}"
-                              IsEnabled="{Binding Settings.FilterAiGenerated}"
-                              ToolTip.Tip="{loc:Tr Settings_FilterAiHistoryTip}">
-                        <TextBlock Text="{loc:Tr Settings_FilterAiHistory}" FontSize="12"/>
-                    </CheckBox>
                 </StackPanel>
 
                 <!-- 4 · Appearance -->
