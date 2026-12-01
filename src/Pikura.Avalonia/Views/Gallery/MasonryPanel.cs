@@ -310,7 +310,7 @@ public class MasonryPanel : Panel
         }
 
         // StretchToFill keeps the measured column count and, until the re-measure above lands,
-        // narrows the columns to fit; recounting here would drop a column and centre the rest
+        // resizes the columns to fit the final width; recounting here would drop a column and centre the rest
         // in a wide gap. Other modes recount from the final width so the panel always fits
         // inside the viewport even if Measure used a fallback/wider width.
         var heightScale = 1.0;
@@ -319,7 +319,7 @@ public class MasonryPanel : Panel
         {
             columnCount = _cachedColumnCount;
             var fit = (availableWidth - ItemSpacing * (columnCount - 1)) / columnCount;
-            if (stretch && _scale >= 1 && fit > 0 && fit < actualColumnWidth)
+            if (stretch && _scale >= 1 && fit > 0 && Math.Abs(fit - actualColumnWidth) > 0.01)
             {
                 heightScale = fit / actualColumnWidth;
                 actualColumnWidth = fit;

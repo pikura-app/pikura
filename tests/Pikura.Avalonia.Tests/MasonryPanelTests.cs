@@ -51,7 +51,7 @@ public class MasonryPanelTests
         panel.Arrange(new Rect(0, 0, arrangeWidth, panel.DesiredSize.Height));
         var first = panel.Children.Select(c => c.Bounds).ToList();
         Assert.Equal(expectedFirst, first.Select(b => b.X).Distinct().Count());
-        Assert.True(first.Max(b => b.Right) <= Math.Max(arrangeWidth, measureWidth) + 0.5);
+        Assert.True(Math.Abs(first.Max(b => b.Right) - arrangeWidth) < 2, "columns should fill the arranged width before the re-measure");
 
         // The parent keeps offering the same constraint; the follow-up measure uses the arranged width.
         panel.InvalidateMeasure();

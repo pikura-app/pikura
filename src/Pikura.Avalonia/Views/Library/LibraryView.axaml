@@ -220,8 +220,8 @@
         <Grid IsVisible="{Binding IsBrowseTab}" ColumnDefinitions="*,Auto,Auto" Name="LibraryBodyGrid"
               PointerMoved="OnSplitterPointerMoved"
               PointerReleased="OnSplitterPointerReleased">
-            <DockPanel Grid.Column="0" Margin="16,0">
-                <StackPanel DockPanel.Dock="Top" Spacing="6">
+            <DockPanel Grid.Column="0" Margin="16,0,0,0">
+                <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,16,0">
                     <WrapPanel>
                         <WrapPanel.Styles>
                             <Style Selector="WrapPanel > :is(Control)">
@@ -370,7 +370,7 @@
                             CornerRadius="6" Padding="16,6"/>
                 </StackPanel>
 
-                <WrapPanel Grid.Row="0" ItemSpacing="12" Margin="0,0,0,4" IsVisible="{Binding HasFiles}">
+                <WrapPanel Grid.Row="0" ItemSpacing="12" Margin="0,0,16,4" IsVisible="{Binding HasFiles}">
                     <TextBlock Text="{Binding ResultsText}" FontSize="11" VerticalAlignment="Center"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                     <TextBlock Text="{Binding R18Notice}" FontSize="11" Foreground="Orange" VerticalAlignment="Center"
@@ -391,7 +391,7 @@
                         </StackPanel>
                     </Border>
                 </WrapPanel>
-                <ScrollViewer Grid.Row="1" x:Name="LibraryScroll" Padding="0,0,14,0" ScrollChanged="OnLibraryScrollChanged" IsVisible="{Binding HasFiles}">
+                <ScrollViewer Grid.Row="1" x:Name="LibraryScroll" Padding="0,0,4,0" AllowAutoHide="False" ScrollChanged="OnLibraryScrollChanged" IsVisible="{Binding HasFiles}">
                     <Panel>
                     <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding ShowFixedGrid}">
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><local:FillWrapPanel MinItemWidth="{Binding CardSize}" ItemSpacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
