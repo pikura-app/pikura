@@ -117,16 +117,6 @@ public partial class ViewedHistoryViewModel : ViewModelBase
     [ObservableProperty] private ViewedHistoryR18Filter _r18Filter;
     [ObservableProperty] private bool _blurR18;
     [ObservableProperty] private bool _hideAi;
-    /// <summary>Settings › Content Filtering hides AI works everywhere, so History's own toggle is locked on.</summary>
-    public bool AiFilterLocked => _settingsService.Current.FilterAiGenerated;
-    private bool EffectiveHideAi => HideAi || AiFilterLocked;
-    public bool HideAiToggle
-    {
-        get => EffectiveHideAi;
-        set => HideAi = value;
-    }
-    public string HideAiTip => Pikura.Avalonia.Localization.LocalizationService.Instance[
-        AiFilterLocked ? "Search_AiHiddenBySettings" : "History_HideAiTip"];
     public bool IsR18FilterAll => R18Filter == ViewedHistoryR18Filter.All;
     public bool IsR18FilterHide => R18Filter == ViewedHistoryR18Filter.HideR18;
     public bool IsR18FilterOnly => R18Filter == ViewedHistoryR18Filter.OnlyR18;
@@ -162,7 +152,6 @@ public partial class ViewedHistoryViewModel : ViewModelBase
     {
         if (_settingsService.Current.HistoryHideAi != value)
             _settingsService.Update(s => s.HistoryHideAi = value);
-        OnPropertyChanged(nameof(HideAiToggle));
         _ = ReloadAsync();
     }
 
@@ -569,16 +558,16 @@ public partial class ViewedHistoryViewModel : ViewModelBase
     private async Task<(List<ViewedHistoryEntry> Entries, int Total)> FetchPageAsync(int offset, int limit)
     {
         if (EffectiveSingleDay is { } date)
-            return await _repository.GetByDateAsync(date, offset, limit, R18Filter, EffectiveHideAi);
+            return await _repository.GetByDateAsync(date, offset, limit, R18Filter, HideAi);
 
         if (QuickRange != "all")
         {
             var (startUtc, endUtc) = GetEffectiveRangeUtc();
-            return await _repository.GetByRangeAsync(startUtc, endUtc, offset, limit, R18Filter, EffectiveHideAi);
+            return await _repository.GetByRangeAsync(startUtc, endUtc, offset, limit, R18Filter, HideAi);
         }
 
-        var entries = await _repository.GetRecentAsync(offset, limit, R18Filter, EffectiveHideAi);
-        var total = await _repository.GetTotalCountAsync(R18Filter, EffectiveHideAi);
+        var entries = await _repository.GetRecentAsync(offset, limit, R18Filter, HideAi);
+        var total = await _repository.GetTotalCountAsync(R18Filter, HideAi);
         return (entries, total);
     }
 
@@ -653,7 +642,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
         }
         catch { /* offline, signed out or rate-limited: the rest is looked up next time */ }
         finally { _aiBackfillRunning = false; }
-        if (foundAi && EffectiveHideAi) await ReloadAsync();
+        if (foundAi && HideAi) await ReloadAsync();
     }
 
     [RelayCommand]
@@ -689,7 +678,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
         try
         {
             var (startUtc, endUtc) = QuickRange == "all" ? (null, (DateTime?)null) : GetEffectiveRangeUtc();
-            var groups = await _repository.GetDateGroupsAsync(startUtc, endUtc, r18: R18Filter, hideAi: EffectiveHideAi);
+            var groups = await _repository.GetDateGroupsAsync(startUtc, endUtc, r18: R18Filter, hideAi: HideAi);
 
             foreach (var g in groups)
             {
@@ -732,7 +721,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
     }
 
     /// <summary>Dates that have at least one recorded view — used to highlight active days in the calendar picker.</summary>
-    public async Task<HashSet<DateTime>> GetActiveDatesAsync() => await _repository.GetActiveDatesAsync(R18Filter, EffectiveHideAi);
+    public async Task<HashSet<DateTime>> GetActiveDatesAsync() => await _repository.GetActiveDatesAsync(R18Filter, HideAi);
 
     private void AddCard(ViewedHistoryEntry entry)
     {
