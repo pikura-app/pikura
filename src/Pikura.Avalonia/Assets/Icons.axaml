@@ -76,6 +76,7 @@
     <StreamGeometry x:Key="EyeIcon">M2 12C5 7 9 5 12 5C15 5 19 7 22 12C19 17 15 19 12 19C9 19 5 17 2 12ZM12 15C13.7 15 15 13.7 15 12C15 10.3 13.7 9 12 9C10.3 9 9 10.3 9 12C9 13.7 10.3 15 12 15Z</StreamGeometry>
     <StreamGeometry x:Key="CommentIcon">M4 4H20A2 2 0 0 1 22 6V16A2 2 0 0 1 20 18H9L4 22V18H4A2 2 0 0 1 2 16V6A2 2 0 0 1 4 4Z</StreamGeometry>
     <StreamGeometry x:Key="BookmarkFilledIcon">M6 2H18A2 2 0 0 1 20 4V22L12 18L4 22V4A2 2 0 0 1 6 2</StreamGeometry>
+    <StreamGeometry x:Key="MoreIcon">M5 10A2 2 0 1 0 5 14A2 2 0 1 0 5 10M12 10A2 2 0 1 0 12 14A2 2 0 1 0 12 10M19 10A2 2 0 1 0 19 14A2 2 0 1 0 19 10</StreamGeometry>
     <StreamGeometry x:Key="FilterIcon">M4 4H20L14 12V20L10 18V12L4 4Z</StreamGeometry>
     <StreamGeometry x:Key="TagIcon">M4 4H12L20 12L12 20L4 12V4M8 8A2 2 0 1 1 12 8A2 2 0 0 1 8 8</StreamGeometry>
     <StreamGeometry x:Key="InfoIcon">M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22S22 17.5 22 12S17.5 2 12 2M11 7H13V9H11V7M11 11H13V17H11V11</StreamGeometry>

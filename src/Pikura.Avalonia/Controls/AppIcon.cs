@@ -67,7 +67,7 @@ public class AppIcon : Border
         ["Image"] = "Purple", ["Book"] = "Pink", ["Palette"] = "Purple", ["Edit"] = "Violet", ["Eye"] = "Violet", ["Document"] = "Violet",
         ["Folder"] = "Amber", ["Warning"] = "Amber", ["Clock"] = "Orange", ["Queue"] = "Orange", ["Pause"] = "Orange",
         ["Person"] = "Sky", ["Comment"] = "Sky", ["Info"] = "Sky", ["Globe"] = "Teal", ["ExternalLink"] = "Teal",
-        ["Filter"] = "Indigo", ["Copy"] = "Slate", ["Paste"] = "Slate", ["Panel"] = "Slate", ["ShowPanel"] = "Slate",
+        ["Filter"] = "Indigo", ["More"] = "Slate", ["Copy"] = "Slate", ["Paste"] = "Slate", ["Panel"] = "Slate", ["ShowPanel"] = "Slate",
         ["HidePanel"] = "Slate", ["Lock"] = "Gray", ["Monitor"] = "Slate", ["Sun"] = "Amber", ["Moon"] = "Indigo",
     };
 

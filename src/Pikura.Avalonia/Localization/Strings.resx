@@ -8620,4 +8620,25 @@ Click Sign in to try again.</value>
   <data name="Analytics_UgoiraViewed" xml:space="preserve">
     <value>Ugoira viewed</value>
   </data>
+  <data name="Library_FoldersButton" xml:space="preserve">
+    <value>Folders ({0})</value>
+  </data>
+  <data name="Library_FiltersButton" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="Library_FiltersButtonCount" xml:space="preserve">
+    <value>Filters ({0})</value>
+  </data>
+  <data name="Library_MoreActions" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Library_TagSourceAi" xml:space="preserve">
+    <value>AI tags</value>
+  </data>
+  <data name="Library_TagSourcePixiv" xml:space="preserve">
+    <value>Pixiv tags</value>
+  </data>
+  <data name="Library_FolderMissingTip" xml:space="preserve">
+    <value>A library folder can't be found</value>
+  </data>
 </root>

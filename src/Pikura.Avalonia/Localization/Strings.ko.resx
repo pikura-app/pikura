@@ -8556,4 +8556,25 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_UgoiraViewed" xml:space="preserve">
     <value>본 움직이는 일러스트</value>
   </data>
+  <data name="Library_FoldersButton" xml:space="preserve">
+    <value>폴더 ({0})</value>
+  </data>
+  <data name="Library_FiltersButton" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="Library_FiltersButtonCount" xml:space="preserve">
+    <value>필터 ({0})</value>
+  </data>
+  <data name="Library_MoreActions" xml:space="preserve">
+    <value>더 보기</value>
+  </data>
+  <data name="Library_TagSourceAi" xml:space="preserve">
+    <value>AI 태그</value>
+  </data>
+  <data name="Library_TagSourcePixiv" xml:space="preserve">
+    <value>Pixiv 태그</value>
+  </data>
+  <data name="Library_FolderMissingTip" xml:space="preserve">
+    <value>찾을 수 없는 라이브러리 폴더가 있습니다</value>
+  </data>
 </root>

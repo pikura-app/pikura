@@ -8556,4 +8556,25 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_UgoiraViewed" xml:space="preserve">
     <value>見たうごイラ</value>
   </data>
+  <data name="Library_FoldersButton" xml:space="preserve">
+    <value>フォルダー ({0})</value>
+  </data>
+  <data name="Library_FiltersButton" xml:space="preserve">
+    <value>絞り込み</value>
+  </data>
+  <data name="Library_FiltersButtonCount" xml:space="preserve">
+    <value>絞り込み ({0})</value>
+  </data>
+  <data name="Library_MoreActions" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Library_TagSourceAi" xml:space="preserve">
+    <value>AIタグ</value>
+  </data>
+  <data name="Library_TagSourcePixiv" xml:space="preserve">
+    <value>pixivタグ</value>
+  </data>
+  <data name="Library_FolderMissingTip" xml:space="preserve">
+    <value>見つからないライブラリフォルダーがあります</value>
+  </data>
 </root>

@@ -1,4 +1,4 @@
-using Avalonia.Media.Imaging;
+﻿using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -122,7 +122,7 @@ public partial class LibraryViewModel : ViewModelBase
     private readonly DialogService _dialog;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBrowseTab), nameof(IsDuplicatesTab))]
+    [NotifyPropertyChangedFor(nameof(IsBrowseTab), nameof(IsDuplicatesTab), nameof(ShowStatusBar))]
     private int _tabIndex;
     public bool IsBrowseTab => TabIndex == 0;
     public bool IsDuplicatesTab => TabIndex == 1;
@@ -139,7 +139,22 @@ public partial class LibraryViewModel : ViewModelBase
     public bool HasActiveFilters =>
         !string.IsNullOrWhiteSpace(SearchText) || ArtistIndex > 0 || FolderIndex > 0
         || YearIndex > 0 || DateFrom != null || DateTo != null || OrientationIndex > 0
-        || CharacterIndex > 0 || SeriesIndex > 0;
+        || CharacterIndex > 0 || SeriesIndex > 0 || MediaTypeIndex > 0;
+    /// <summary>Filters kept in the Filters flyout (folder, year, dates, media, orientation).</summary>
+    public int SecondaryFilterCount =>
+        (FolderIndex > 0 ? 1 : 0) + (YearIndex > 0 ? 1 : 0) + (DateFrom != null ? 1 : 0)
+        + (DateTo != null ? 1 : 0) + (MediaTypeIndex > 0 ? 1 : 0) + (OrientationIndex > 0 ? 1 : 0);
+    public bool HasSecondaryFilters => SecondaryFilterCount > 0;
+    public string FiltersLabel => SecondaryFilterCount > 0
+        ? string.Format(LocalizationService.Instance["Library_FiltersButtonCount"], SecondaryFilterCount)
+        : LocalizationService.Instance["Library_FiltersButton"];
+    private void NotifyFilters()
+    {
+        OnPropertyChanged(nameof(HasActiveFilters));
+        OnPropertyChanged(nameof(SecondaryFilterCount));
+        OnPropertyChanged(nameof(HasSecondaryFilters));
+        OnPropertyChanged(nameof(FiltersLabel));
+    }
     // ── Artist / folder facets ──
     [ObservableProperty] private int _artistIndex;
     [ObservableProperty] private int _folderIndex;
@@ -179,7 +194,7 @@ public partial class LibraryViewModel : ViewModelBase
     public System.Collections.Generic.List<LibraryItemViewModel> SelectedItems =>
         Items.Where(i => i.IsSelected).ToList();
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DetailsSingle), nameof(HasMultiSelection), nameof(HasSelection), nameof(RenameSelectedLabel))]
+    [NotifyPropertyChangedFor(nameof(DetailsSingle), nameof(HasMultiSelection), nameof(HasSelection), nameof(RenameSelectedLabel), nameof(ShowStatusBar))]
     private int _selectedCount;
     public bool HasSelection => SelectedCount > 0;
     public string RenameSelectedLabel => string.Format(LocalizationService.Instance["Library_RenameSelectedCount"], SelectedCount);
@@ -238,10 +253,14 @@ public partial class LibraryViewModel : ViewModelBase
     private int ResultsTotal;
     private bool _lastBlur;
     [ObservableProperty] private string? _r18Notice;
-    [ObservableProperty] private string? _revSearchStatus;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowStatusBar))]
+    private string? _revSearchStatus;
     private int _queryGen; // bumped by RefreshAsync; stale page loads are discarded
     [ObservableProperty] private string _statusLine = "";
-    [ObservableProperty] private string? _progressLine;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowStatusBar))]
+    private string? _progressLine;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _isBusy;
@@ -249,9 +268,17 @@ public partial class LibraryViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty), nameof(HasFiles))]
     private long _totalFiles;
-    [ObservableProperty] private string? _noticeLine;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowStatusBar))]
+    private string? _noticeLine;
+    /// <summary>The bottom bar only shows when there is something to act on or watch:
+    /// a multi-selection, a running job, or a status message.</summary>
+    public bool ShowStatusBar => IsBrowseTab && (HasMultiSelection || NoticeLine != null
+        || RevSearchStatus != null || ProgressLine != null || AutoTag?.IsRunning == true);
     public bool AnyFolderExists => Folders.Any(f => f.Exists);
     public bool IsCustomFolders => _settings.Current.LibraryFolders != null;
+    public bool AnyFolderMissing => Folders.Any(f => !f.Exists);
+    public string FoldersLabel => string.Format(LocalizationService.Instance["Library_FoldersButton"], Folders.Count);
 
     /// <summary>One configured library folder chip.</summary>
     public sealed class LibraryFolderItem
@@ -271,6 +298,16 @@ public partial class LibraryViewModel : ViewModelBase
     public ObservableCollection<string> AiTagChips { get; } = [];
     public ObservableCollection<string> PixivTagChips { get; } = [];
     public ObservableCollection<string> ActiveFilters { get; } = [];
+    /// <summary>The tags row shows one source at a time; Pixiv tags when there are no AI tags yet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowingPixivTags), nameof(SingleTagSourceLabel))]
+    private bool _tagSourcePixiv;
+    public bool ShowingPixivTags => PixivTagChips.Count > 0 && (TagSourcePixiv || AiTagChips.Count == 0);
+    public bool HasBothTagSources => AiTagChips.Count > 0 && PixivTagChips.Count > 0;
+    public bool HasTagChips => AiTagChips.Count > 0 || PixivTagChips.Count > 0;
+    public string SingleTagSourceLabel => LocalizationService.Instance[ShowingPixivTags ? "Library_PixivTags" : "Library_AiTags"];
+    [RelayCommand] private void ShowAiTags() => TagSourcePixiv = false;
+    [RelayCommand] private void ShowPixivTags() => TagSourcePixiv = true;
     public ObservableCollection<DuplicateGroupViewModel> DupGroups { get; } = [];
 
     private readonly List<string> _reqPixivTags = [];
@@ -325,6 +362,8 @@ public partial class LibraryViewModel : ViewModelBase
                 OnPropertyChanged(nameof(AutoTagText));
             else if (e.PropertyName == nameof(LibraryAutoTagService.IsPaused))
                 OnPropertyChanged(nameof(AutoTagPauseText));
+            else if (e.PropertyName == nameof(LibraryAutoTagService.IsRunning))
+                OnPropertyChanged(nameof(ShowStatusBar));
         };
         AutoTag.RunCompleted += async (_, _) => { await LoadTagFacetsAsync(); await LoadChipsAsync(); };
         _refreshTask = RefreshAsync();
@@ -390,6 +429,8 @@ public partial class LibraryViewModel : ViewModelBase
         foreach (var f in _library.GetConfiguredFolders())
             Folders.Add(new LibraryFolderItem { Path = f, Exists = System.IO.Directory.Exists(f) });
         OnPropertyChanged(nameof(AnyFolderExists));
+        OnPropertyChanged(nameof(AnyFolderMissing));
+        OnPropertyChanged(nameof(FoldersLabel));
         OnPropertyChanged(nameof(IsCustomFolders));
     }
 
@@ -620,40 +661,41 @@ public partial class LibraryViewModel : ViewModelBase
         }, TaskScheduler.Default);
     }
 
-    partial void OnSearchTextChanged(string value) => DebouncedSearch();
+    partial void OnSearchTextChanged(string value) { NotifyFilters(); DebouncedSearch(); }
     partial void OnArtistIndexChanged(int value)
     {
         if (_updatingFacets || value < 0) return;
-        OnPropertyChanged(nameof(HasActiveFilters));
+        NotifyFilters();
         _ = RefreshAsync();
     }
     partial void OnFolderIndexChanged(int value)
     {
         if (_updatingFacets || value < 0) return;
-        OnPropertyChanged(nameof(HasActiveFilters));
+        NotifyFilters();
         _ = RefreshAsync();
     }
     partial void OnIncludeR18Changed(bool value) => _ = RefreshAsync();
-    partial void OnMediaTypeIndexChanged(int value) => _ = RefreshAsync();
+    partial void OnMediaTypeIndexChanged(int value) { NotifyFilters(); _ = RefreshAsync(); }
     partial void OnSortIndexChanged(int value) => _ = RefreshAsync();
-    partial void OnOrientationIndexChanged(int value) => _ = RefreshAsync();
+    partial void OnOrientationIndexChanged(int value) { NotifyFilters(); _ = RefreshAsync(); }
     partial void OnYearIndexChanged(int value)
     {
         if (_updatingYears || value < 0) return; // rebuild artifact / deselect
+        NotifyFilters();
         _ = RefreshAsync();
     }
-    partial void OnDateFromChanged(DateTimeOffset? value) => _ = RefreshAsync();
-    partial void OnDateToChanged(DateTimeOffset? value) => _ = RefreshAsync();
+    partial void OnDateFromChanged(DateTimeOffset? value) { NotifyFilters(); _ = RefreshAsync(); }
+    partial void OnDateToChanged(DateTimeOffset? value) { NotifyFilters(); _ = RefreshAsync(); }
     partial void OnCharacterIndexChanged(int value)
     {
         if (_updatingFacets || value < 0) return;
-        OnPropertyChanged(nameof(HasActiveFilters));
+        NotifyFilters();
         _ = RefreshAsync();
     }
     partial void OnSeriesIndexChanged(int value)
     {
         if (_updatingFacets || value < 0) return;
-        OnPropertyChanged(nameof(HasActiveFilters));
+        NotifyFilters();
         _ = RefreshAsync();
     }
 
@@ -709,7 +751,7 @@ public partial class LibraryViewModel : ViewModelBase
     private void ClearFilters()
     {
         SearchText = "";
-        YearIndex = OrientationIndex = 0;
+        YearIndex = OrientationIndex = MediaTypeIndex = 0;
         CharacterIndex = SeriesIndex = ArtistIndex = FolderIndex = 0;
         DateFrom = DateTo = null;
     }
@@ -727,6 +769,10 @@ public partial class LibraryViewModel : ViewModelBase
             // Runs again after every auto-tag pass: replace the chips, or each pass appends a copy.
             ReplaceChips(AiTagChips, ai.Select(t => t.Tag));
             ReplaceChips(PixivTagChips, px.Select(t => t.Tag));
+            OnPropertyChanged(nameof(ShowingPixivTags));
+            OnPropertyChanged(nameof(HasBothTagSources));
+            OnPropertyChanged(nameof(HasTagChips));
+            OnPropertyChanged(nameof(SingleTagSourceLabel));
         }
         catch (Exception ex) { Logger.LogWarning(ex, "Library tag chips failed"); }
     }

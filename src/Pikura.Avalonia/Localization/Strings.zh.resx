@@ -8556,4 +8556,25 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_UgoiraViewed" xml:space="preserve">
     <value>观看的动图</value>
   </data>
+  <data name="Library_FoldersButton" xml:space="preserve">
+    <value>文件夹 ({0})</value>
+  </data>
+  <data name="Library_FiltersButton" xml:space="preserve">
+    <value>筛选</value>
+  </data>
+  <data name="Library_FiltersButtonCount" xml:space="preserve">
+    <value>筛选 ({0})</value>
+  </data>
+  <data name="Library_MoreActions" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="Library_TagSourceAi" xml:space="preserve">
+    <value>AI 标签</value>
+  </data>
+  <data name="Library_TagSourcePixiv" xml:space="preserve">
+    <value>Pixiv 标签</value>
+  </data>
+  <data name="Library_FolderMissingTip" xml:space="preserve">
+    <value>有找不到的库文件夹</value>
+  </data>
 </root>
