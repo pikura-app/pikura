@@ -7354,6 +7354,8 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="R18Filter_FilterTip" xml:space="preserve"><value>전체 표시, R-18 숨기기 또는 R-18만 표시</value></data>
   <data name="History_BlurR18" xml:space="preserve"><value>R-18 흐리게</value></data>
   <data name="History_BlurR18Tip" xml:space="preserve"><value>R-18 썸네일 흐리게 (카드를 클릭하면 표시)</value></data>
+  <data name="History_HideAi" xml:space="preserve"><value>AI 숨기기</value></data>
+  <data name="History_HideAiTip" xml:space="preserve"><value>AI 생성 작품을 기록에서 숨기기</value></data>
   <data name="Viewer_StripNoR18Match" xml:space="preserve"><value>이 목록에 R-18 필터와 일치하는 작품이 없습니다</value></data>
   <data name="Settings_SeasonalTheme" xml:space="preserve">
     <value>시즌 테마</value>

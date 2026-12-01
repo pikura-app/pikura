@@ -245,6 +245,12 @@
                               ToolTip.Tip="{loc:Tr History_BlurR18Tip}">
                     <TextBlock FontSize="{Binding $parent[ContentControl].FontSize}"><Run Text="◌ "/><Run Text="{loc:Tr History_BlurR18}"/></TextBlock>
                 </ToggleButton>
+                <ToggleButton IsChecked="{Binding HideAiToggle}" FontSize="11"
+                              IsEnabled="{Binding !AiFilterLocked}"
+                              ToolTip.Tip="{Binding HideAiTip}"
+                              ToolTip.ShowOnDisabled="True">
+                    <ctl:IconLabel Icon="Filter" Text="{loc:Tr History_HideAi}"/>
+                </ToggleButton>
             </StackPanel>
         </Border>
 

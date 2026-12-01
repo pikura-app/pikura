@@ -7354,6 +7354,8 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="R18Filter_FilterTip" xml:space="preserve"><value>显示全部、隐藏 R-18 或仅显示 R-18 作品</value></data>
   <data name="History_BlurR18" xml:space="preserve"><value>模糊 R-18</value></data>
   <data name="History_BlurR18Tip" xml:space="preserve"><value>模糊 R-18 缩略图（点击卡片显示）</value></data>
+  <data name="History_HideAi" xml:space="preserve"><value>隐藏 AI</value></data>
+  <data name="History_HideAiTip" xml:space="preserve"><value>在历史记录中隐藏 AI 生成作品</value></data>
   <data name="Viewer_StripNoR18Match" xml:space="preserve"><value>此列表中没有符合 R-18 筛选条件的作品</value></data>
   <data name="Settings_SeasonalTheme" xml:space="preserve">
     <value>季节主题</value>
