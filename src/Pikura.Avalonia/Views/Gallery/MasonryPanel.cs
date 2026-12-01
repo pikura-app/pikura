@@ -95,9 +95,10 @@ public class MasonryPanel : Panel
     private double _cachedColumnWidth;
     private int _cachedColumnCount;
     private double _scale = 1.0;
-    // StretchToFill: the width the panel was last arranged at, when it came out narrower than
-    // the measure width (e.g. a vertical scrollbar appearing). Measuring at it keeps the stretched
-    // columns fitting, instead of the arrange dropping one and centring the rest in a wide gap.
+    // StretchToFill: the width the panel was last arranged at, when it differed from the measure
+    // width (a vertical scrollbar, layout rounding, a parent that arranges narrower than it
+    // measures). The next measure with the same constraint uses it, so the columns fill exactly.
+    private double _lastMeasureInput = double.NaN;
     private double _arrangedWidth = double.NaN;
     private double _measuredWidth = double.NaN;
     private readonly HashSet<Control> _scaledChildren = new();
@@ -203,9 +204,15 @@ public class MasonryPanel : Panel
             }
         }
 
-        if (StretchToFill && !double.IsNaN(_arrangedWidth) && _arrangedWidth < availableWidth
-            && availableWidth - _arrangedWidth < 40)
-            availableWidth = _arrangedWidth;
+        if (StretchToFill)
+        {
+            var input = availableWidth;
+            if (!double.IsNaN(_arrangedWidth) && Math.Abs(input - _lastMeasureInput) < 0.5)
+                availableWidth = _arrangedWidth;
+            else
+                _arrangedWidth = double.NaN;
+            _lastMeasureInput = input;
+        }
         _measuredWidth = availableWidth;
 
         var columnCount = Math.Max(1, (int)Math.Floor((availableWidth + ItemSpacing) / (ColumnWidth + ItemSpacing)));
@@ -294,21 +301,32 @@ public class MasonryPanel : Panel
 
         var availableWidth = finalSize.Width;
         var actualColumnWidth = _cachedColumnWidth;
-        if (StretchToFill && availableWidth > 0 && !double.IsInfinity(availableWidth)
-            && availableWidth < _measuredWidth - 0.5
+        var stretch = StretchToFill && availableWidth > 0 && !double.IsInfinity(availableWidth);
+        if (stretch && Math.Abs(availableWidth - _measuredWidth) > 0.5
             && (double.IsNaN(_arrangedWidth) || Math.Abs(_arrangedWidth - availableWidth) > 0.5))
         {
             _arrangedWidth = availableWidth;
             Dispatcher.UIThread.Post(InvalidateMeasure);
         }
 
-        // Recalculate column count from the final arrange width so the panel always fits
-        // (the epsilon matters for StretchToFill, whose columns fill the width exactly and
-        // would otherwise round down to one column fewer, leaving a wide gap on both sides)
+        // StretchToFill keeps the measured column count and, until the re-measure above lands,
+        // resizes the columns to fit the final width; recounting here would drop a column and centre the rest
+        // in a wide gap. Other modes recount from the final width so the panel always fits
         // inside the viewport even if Measure used a fallback/wider width.
-        var columnCount = _scale < 1 || double.IsInfinity(availableWidth) || availableWidth <= 0
-            ? _cachedColumnCount
-            : Math.Max(1, (int)Math.Floor((availableWidth + ItemSpacing) / (actualColumnWidth + ItemSpacing) + 1e-6));
+        var heightScale = 1.0;
+        int columnCount;
+        if (stretch || _scale < 1 || double.IsInfinity(availableWidth) || availableWidth <= 0)
+        {
+            columnCount = _cachedColumnCount;
+            var fit = (availableWidth - ItemSpacing * (columnCount - 1)) / columnCount;
+            if (stretch && _scale >= 1 && fit > 0 && Math.Abs(fit - actualColumnWidth) > 0.01)
+            {
+                heightScale = fit / actualColumnWidth;
+                actualColumnWidth = fit;
+            }
+        }
+        else
+            columnCount = Math.Max(1, (int)Math.Floor((availableWidth + ItemSpacing + 1e-6) / (actualColumnWidth + ItemSpacing)));
 
         var columnHeights = new double[columnCount];
 
@@ -325,6 +343,7 @@ public class MasonryPanel : Panel
             var x = offsetX + col * (actualColumnWidth * _scale + ItemSpacing);
             var y = columnHeights[col];
             var size = _cachedSizes[i];
+            if (heightScale != 1) size = new Size(actualColumnWidth, size.Height * heightScale);
             var child = Children[i];
 
             child.Arrange(new Rect(x, y, actualColumnWidth, size.Height));

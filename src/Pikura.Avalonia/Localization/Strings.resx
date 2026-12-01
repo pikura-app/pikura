@@ -624,7 +624,7 @@
     <value>Filter AI-generated content</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>Hides AI-generated works on every screen, including Search, and skips them in downloads.</value>
+    <value>Hides AI-generated works on every screen, including Search, and skips them in downloads. History has its own Hide AI switch.</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>Advanced</value>
@@ -7418,6 +7418,8 @@ Saved to: {3}</value>
   <data name="R18Filter_FilterTip" xml:space="preserve"><value>Show all, hide R-18, or show only R-18 artworks</value></data>
   <data name="History_BlurR18" xml:space="preserve"><value>Blur R-18</value></data>
   <data name="History_BlurR18Tip" xml:space="preserve"><value>Blur R-18 thumbnails (click a card to reveal it)</value></data>
+  <data name="History_HideAi" xml:space="preserve"><value>Hide AI</value></data>
+  <data name="History_HideAiTip" xml:space="preserve"><value>Hide AI-generated works from History</value></data>
   <data name="Viewer_StripNoR18Match" xml:space="preserve"><value>No artworks in this list match the R-18 filter</value></data>
   <data name="Settings_SeasonalTheme" xml:space="preserve">
     <value>Seasonal theme</value>
@@ -8617,5 +8619,26 @@ Click Sign in to try again.</value>
   </data>
   <data name="Analytics_UgoiraViewed" xml:space="preserve">
     <value>Ugoira viewed</value>
+  </data>
+  <data name="Library_FoldersButton" xml:space="preserve">
+    <value>Folders ({0})</value>
+  </data>
+  <data name="Library_FiltersButton" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="Library_FiltersButtonCount" xml:space="preserve">
+    <value>Filters ({0})</value>
+  </data>
+  <data name="Library_MoreActions" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Library_TagSourceAi" xml:space="preserve">
+    <value>AI tags</value>
+  </data>
+  <data name="Library_TagSourcePixiv" xml:space="preserve">
+    <value>Pixiv tags</value>
+  </data>
+  <data name="Library_FolderMissingTip" xml:space="preserve">
+    <value>A library folder can't be found</value>
   </data>
 </root>

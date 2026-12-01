@@ -851,6 +851,8 @@ public sealed class AppSettings
 
     /// <summary>Blur R-18 thumbnails in History. Null = follow <see cref="BlurR18Content"/>.</summary>
     public bool? HistoryBlurR18 { get; set; }
+    /// <summary>Hide AI-generated works in History.</summary>
+    public bool HistoryHideAi { get; set; }
 
     /// <summary>Fullscreen viewer's R-18 filter for the artwork strip and arrow keys: "All", "HideR18" or "OnlyR18".</summary>
     public string FullscreenR18Filter { get; set; } = "All";

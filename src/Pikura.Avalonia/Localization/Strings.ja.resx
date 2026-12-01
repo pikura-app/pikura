@@ -560,7 +560,7 @@
     <value>AI生成コンテンツを除外</value>
   </data>
   <data name="Settings_SkipAiTip" xml:space="preserve">
-    <value>検索を含むすべての画面でAI生成作品を非表示にし、ダウンロードでもスキップします。</value>
+    <value>検索を含むすべての画面でAI生成作品を非表示にし、ダウンロードでもスキップします。履歴には専用の「AIを非表示」があります。</value>
   </data>
   <data name="Settings_Advanced" xml:space="preserve">
     <value>詳細設定</value>
@@ -7354,6 +7354,8 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="R18Filter_FilterTip" xml:space="preserve"><value>すべて表示／R-18を非表示／R-18のみ表示</value></data>
   <data name="History_BlurR18" xml:space="preserve"><value>R-18をぼかす</value></data>
   <data name="History_BlurR18Tip" xml:space="preserve"><value>R-18のサムネイルをぼかす（カードをクリックで表示）</value></data>
+  <data name="History_HideAi" xml:space="preserve"><value>AIを非表示</value></data>
+  <data name="History_HideAiTip" xml:space="preserve"><value>AI生成作品を履歴に表示しない</value></data>
   <data name="Viewer_StripNoR18Match" xml:space="preserve"><value>このリストにR-18フィルターに一致する作品はありません</value></data>
   <data name="Settings_SeasonalTheme" xml:space="preserve">
     <value>季節のテーマ</value>
@@ -8553,5 +8555,26 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Analytics_UgoiraViewed" xml:space="preserve">
     <value>見たうごイラ</value>
+  </data>
+  <data name="Library_FoldersButton" xml:space="preserve">
+    <value>フォルダー ({0})</value>
+  </data>
+  <data name="Library_FiltersButton" xml:space="preserve">
+    <value>絞り込み</value>
+  </data>
+  <data name="Library_FiltersButtonCount" xml:space="preserve">
+    <value>絞り込み ({0})</value>
+  </data>
+  <data name="Library_MoreActions" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Library_TagSourceAi" xml:space="preserve">
+    <value>AIタグ</value>
+  </data>
+  <data name="Library_TagSourcePixiv" xml:space="preserve">
+    <value>pixivタグ</value>
+  </data>
+  <data name="Library_FolderMissingTip" xml:space="preserve">
+    <value>見つからないライブラリフォルダーがあります</value>
   </data>
 </root>

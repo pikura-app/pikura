@@ -30,7 +30,7 @@ public sealed class SeasonalParticles : Control
 
     private struct Particle
     {
-        public double X, Y, Speed, SwayAmp, SwayFreq, Phase, Scale, Angle, Spin;
+        public double X, Y, Speed, SwayAmp, SwayFreq, Phase, Scale, Angle, Spin, Fade;
         public int Glyph;
     }
 
@@ -89,11 +89,13 @@ public sealed class SeasonalParticles : Control
         if (_falling && shown) Start();
         else Stop();
 
-        var needsOcclusion = shown && SeasonalTheme.SceneryEnabled
-                             && (_scenery.Length > 0 || _occasion?.Sprite != null);
+        var needsOcclusion = shown && (_falling || SeasonalTheme.SceneryEnabled
+                                       && (_scenery.Length > 0 || _occasion?.Sprite != null));
+        var interval = TimeSpan.FromMilliseconds(_falling ? 250 : 500);
+        if (_occlusionTimer != null && _occlusionTimer.Interval != interval) _occlusionTimer.Interval = interval;
         if (needsOcclusion && _occlusionTimer == null)
         {
-            _occlusionTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background,
+            _occlusionTimer = new DispatcherTimer(interval, DispatcherPriority.Background,
                 (_, _) => UpdateOcclusion());
             _occlusionTimer.Start();
             Dispatcher.UIThread.Post(UpdateOcclusion, DispatcherPriority.Background);
@@ -244,6 +246,11 @@ public sealed class SeasonalParticles : Control
             p.Y += (_rise ? -p.Speed : p.Speed) * dt;
             p.Phase += p.SwayFreq * dt;
             p.Angle += p.Spin * dt;
+            // Pieces fade out over controls, text and artwork and back in over empty space.
+            var half = 12 * p.Scale * Level(_intensity).Size;
+            var x = p.X + Math.Sin(p.Phase) * p.SwayAmp;
+            var clear = !Covers(new Rect(x - half, p.Y - half, half * 2, half * 2));
+            p.Fade = Math.Clamp(p.Fade + (clear ? dt : -dt) * 5, 0, 1);
             _particles[i] = p.Y > h + 24 || p.Y < -100 ? Spawn(w, h, anywhere: false) : p;
         }
         UpdateAmbient(now, dt, w, h);
@@ -281,9 +288,10 @@ public sealed class SeasonalParticles : Control
 
         if (_glyphs.Length == 0 || _particles.Count == 0) return;
         var level = Level(_intensity);
-        using (context.PushOpacity(level.Opacity))
+        foreach (var p in _particles)
         {
-            foreach (var p in _particles)
+            if (p.Fade < 0.02) continue;
+            using (context.PushOpacity(level.Opacity * p.Fade))
             {
                 var glyph = _glyphs[p.Glyph % _glyphs.Length];
                 var x = p.X + Math.Sin(p.Phase) * p.SwayAmp;
@@ -360,11 +368,12 @@ public sealed class SeasonalParticles : Control
     private List<Rect> _blocked = [];
     private List<Rect> _interest = [];
 
-    /// <summary>Where occlusion matters: the decorated corners and, with a sprite, the bottom-right
-    /// quarter it may move within. Subtrees elsewhere are skipped, which keeps the walk cheap on
-    /// screens with many cards.</summary>
+    /// <summary>Where occlusion matters: the whole window while pieces fall, otherwise the decorated
+    /// corners and, with a sprite, the bottom-right quarter it may move within. Subtrees elsewhere
+    /// are skipped, which keeps the walk cheap on screens with many cards.</summary>
     private List<Rect> InterestAreas(double w, double h)
     {
+        if (_falling) return [new Rect(0, 0, w, h)];
         var areas = new List<Rect>();
         foreach (var corner in _scenery.Select(d => d.Corner).Distinct())
         {
@@ -625,6 +634,9 @@ public sealed class SeasonalParticles : Control
         var op = Level(_intensity).Opacity;
         foreach (var f in _fx)
         {
+            if (f.Kind is not (FxKind.Bolt or FxKind.Mist)
+                && Covers(new Rect(f.X - f.Size, f.Y - f.Size, f.Size * 2, f.Size * 2)))
+                continue;
             var t = f.Age / f.Life;
             switch (f.Kind)
             {

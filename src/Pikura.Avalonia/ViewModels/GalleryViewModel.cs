@@ -1092,6 +1092,7 @@ ShowPreview = true;
                 XRestrict = value.IsR18G ? 2 : value.IsR18 ? 1 : 0,
                 PageCount = value.PageCount,
                 Tags = value.Tags,
+                AiType = value.Artwork.AiType > 0 ? value.Artwork.AiType : null,
                 ViewedAt = DateTime.UtcNow,
             };
             _ = _historyRepository.RecordViewAsync(entry);
@@ -4245,7 +4246,9 @@ public partial class ArtworkCardViewModel : ObservableObject, ILanguageAware
     public double ClampedAspectRatio => Math.Min(Math.Max(AspectRatio, 0.25), 5.0);
     public bool IsR18 { get; }
     public bool IsR18G { get; }
-    public bool IsAi { get; }
+    private bool _isAiFlag;
+    /// <summary>Settable so History can mark older views once pixiv's AI flag is looked up.</summary>
+    public bool IsAi { get => _isAiFlag; set => SetProperty(ref _isAiFlag, value); }
     public List<string> Tags { get; }
     public IReadOnlyList<string> TopTags => Tags.Count > 3 ? Tags.GetRange(0, 3) : Tags;
     public DateTime DateCreated { get; }

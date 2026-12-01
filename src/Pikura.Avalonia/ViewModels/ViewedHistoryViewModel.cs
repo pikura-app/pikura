@@ -116,6 +116,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
 
     [ObservableProperty] private ViewedHistoryR18Filter _r18Filter;
     [ObservableProperty] private bool _blurR18;
+    [ObservableProperty] private bool _hideAi;
     public bool IsR18FilterAll => R18Filter == ViewedHistoryR18Filter.All;
     public bool IsR18FilterHide => R18Filter == ViewedHistoryR18Filter.HideR18;
     public bool IsR18FilterOnly => R18Filter == ViewedHistoryR18Filter.OnlyR18;
@@ -145,6 +146,13 @@ public partial class ViewedHistoryViewModel : ViewModelBase
         var stored = value.ToString();
         if (_settingsService.Current.HistoryR18Filter != stored)
             _settingsService.Update(s => s.HistoryR18Filter = stored);
+    }
+
+    partial void OnHideAiChanged(bool value)
+    {
+        if (_settingsService.Current.HistoryHideAi != value)
+            _settingsService.Update(s => s.HistoryHideAi = value);
+        _ = ReloadAsync();
     }
 
     partial void OnBlurR18Changed(bool value)
@@ -486,12 +494,17 @@ public partial class ViewedHistoryViewModel : ViewModelBase
             ? storedR18
             : ViewedHistoryR18Filter.All;
         _blurR18 = _settingsService.Current.HistoryBlurR18 ?? _settingsService.Current.BlurR18Content;
+        _hideAi = _settingsService.Current.HistoryHideAi;
         _lastShowR18Controls = ShowR18Controls;
 
         _settingsService.Changed += (_, _) =>
         {
             var shared = _settingsService.Current.CardSize;
             if (CardSize != shared) CardSize = shared;
+            // History's Hide AI is its own setting, independent of Settings › Content Filtering.
+            var hideAi = _settingsService.Current.HistoryHideAi;
+            if (hideAi != HideAi)
+                global::Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (HideAi != hideAi) HideAi = hideAi; });
             // Changed fires on every write, often off the UI thread, so compare first and marshal.
             var showR18 = _settingsService.Current.R18Mode != R18Mode.Off;
             if (showR18 == _lastShowR18Controls) return;
@@ -549,16 +562,16 @@ public partial class ViewedHistoryViewModel : ViewModelBase
     private async Task<(List<ViewedHistoryEntry> Entries, int Total)> FetchPageAsync(int offset, int limit)
     {
         if (EffectiveSingleDay is { } date)
-            return await _repository.GetByDateAsync(date, offset, limit, R18Filter);
+            return await _repository.GetByDateAsync(date, offset, limit, R18Filter, HideAi);
 
         if (QuickRange != "all")
         {
             var (startUtc, endUtc) = GetEffectiveRangeUtc();
-            return await _repository.GetByRangeAsync(startUtc, endUtc, offset, limit, R18Filter);
+            return await _repository.GetByRangeAsync(startUtc, endUtc, offset, limit, R18Filter, HideAi);
         }
 
-        var entries = await _repository.GetRecentAsync(offset, limit, R18Filter);
-        var total = await _repository.GetTotalCountAsync(R18Filter);
+        var entries = await _repository.GetRecentAsync(offset, limit, R18Filter, HideAi);
+        var total = await _repository.GetTotalCountAsync(R18Filter, HideAi);
         return (entries, total);
     }
 
@@ -593,9 +606,59 @@ public partial class ViewedHistoryViewModel : ViewModelBase
                     : string.Format(L["Viewed_CountOfTotal"], Results.Count, total);
             OnPropertyChanged(nameof(HasResults));
             UpdateDisplayedResults();
+            _ = BackfillAiTypesAsync();
         }
         catch (Exception ex) { SetStatus("History_Status_LoadFailed", ex.Message); LoadFailed = true; }
         finally { IsLoading = false; }
+    }
+
+    private bool _aiBackfillRunning;
+
+    /// <summary>Views recorded before History stored pixiv's AI flag have no flag. Looks them up in
+    /// the background, newest first, one artist at a time, so their cards get the AI badge and the
+    /// Hide AI toggle covers them. Works pixiv no longer returns are marked -1 so they aren't asked for again;
+    /// a failed request is skipped and retried next time.</summary>
+    private async Task BackfillAiTypesAsync()
+    {
+        if (_aiBackfillRunning) return;
+        _aiBackfillRunning = true;
+        var foundAi = false;
+        var failures = 0;
+        try
+        {
+            var missing = await _repository.GetMissingAiTypeAsync(100_000);
+            if (missing.Count == 0) return;
+            var client = AppServices.Get<Pikura.Core.Services.PixivClient>();
+            foreach (var artist in missing.Where(m => m.UserId.Length > 0).GroupBy(m => m.UserId))
+            {
+                foreach (var batch in artist.Select(m => m.ArtworkId).Chunk(48))
+                {
+                    IReadOnlyDictionary<string, ArtworkPreview> meta;
+                    try { meta = await client.GetArtworksMetadataAsync(artist.Key, batch); }
+                    catch { meta = new Dictionary<string, ArtworkPreview>(); }
+                    if (meta.Count == 0)
+                    {
+                        // Offline, rate-limited, or an artist pixiv no longer serves: move on, give up after a run of failures.
+                        if (++failures >= 8) return;
+                        await Task.Delay(1500);
+                        continue;
+                    }
+                    failures = 0;
+                    var resolved = batch.ToDictionary(id => id, id => meta.TryGetValue(id, out var p) ? p.AiType : -1);
+                    await _repository.SetAiTypesAsync(resolved);
+                    foreach (var card in Results)
+                        if (resolved.TryGetValue(card.Id, out var ai) && ai == 2)
+                        {
+                            card.IsAi = true;
+                            foundAi = true;
+                        }
+                    await Task.Delay(500);
+                }
+            }
+        }
+        catch { /* offline, signed out or rate-limited: the rest is looked up next time */ }
+        finally { _aiBackfillRunning = false; }
+        if (foundAi && HideAi) await ReloadAsync();
     }
 
     [RelayCommand]
@@ -631,7 +694,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
         try
         {
             var (startUtc, endUtc) = QuickRange == "all" ? (null, (DateTime?)null) : GetEffectiveRangeUtc();
-            var groups = await _repository.GetDateGroupsAsync(startUtc, endUtc, r18: R18Filter);
+            var groups = await _repository.GetDateGroupsAsync(startUtc, endUtc, r18: R18Filter, hideAi: HideAi);
 
             foreach (var g in groups)
             {
@@ -674,7 +737,7 @@ public partial class ViewedHistoryViewModel : ViewModelBase
     }
 
     /// <summary>Dates that have at least one recorded view — used to highlight active days in the calendar picker.</summary>
-    public async Task<HashSet<DateTime>> GetActiveDatesAsync() => await _repository.GetActiveDatesAsync(R18Filter);
+    public async Task<HashSet<DateTime>> GetActiveDatesAsync() => await _repository.GetActiveDatesAsync(R18Filter, HideAi);
 
     private void AddCard(ViewedHistoryEntry entry)
     {
@@ -689,8 +752,9 @@ public partial class ViewedHistoryViewModel : ViewModelBase
             XRestrict = entry.XRestrict,
             PageCount = entry.PageCount,
             Tags = entry.Tags,
+            AiType = entry.AiType ?? 0,
         };
-        if (_settingsService.Current.IsArtworkHidden("Viewed", preview.UserId, preview.UserName, preview.Title, preview.Tags, preview.AiType == 2))
+        if (_settingsService.Current.IsArtworkHidden("Viewed", preview.UserId, preview.UserName, preview.Title, preview.Tags))
             return;
 
         var viewedLocal = entry.ViewedAt.Kind == DateTimeKind.Utc ? entry.ViewedAt.ToLocalTime() : entry.ViewedAt;

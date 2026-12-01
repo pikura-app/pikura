@@ -2,6 +2,19 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.7.7]
+
+### Added
+
+- Library toolbar rework: segmented Grid/List and Fixed/Natural switches, labelled Size slider, Folders and Filters flyouts (active filter count), one tags row with an AI/Pixiv switch, More menu for maintenance actions; the status bar shows only for multi-selection, jobs or messages.
+- History `HideAi` toggle (`AppSettings.HistoryHideAi`), independent of `FilterAiGenerated`; `viewed_history.ai_type` column, saved on view and backfilled for older entries.
+
+### Fixed
+
+- `MasonryPanel` Natural mode keeps the measured column count on arrange and resizes columns to the final width.
+- Library Browse content fills the window; scrollbar on the right edge with `AllowAutoHide="False"`.
+- Seasonal falling pieces fade over controls, text, tags and artwork.
+
 ## [2.7.6]
 
 ### Added
