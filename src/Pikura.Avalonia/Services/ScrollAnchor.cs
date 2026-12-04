@@ -18,21 +18,30 @@ namespace Pikura.Avalonia.Services;
 /// </summary>
 public sealed class ScrollAnchor
 {
-    private Func<object?>? _capture;
-    private Action<Func<object?>>? _scroll;
+    private const double DefaultTop = 8;
+    private Func<(object? Item, double Top)>? _capture;
+    private Action<Func<object?>, double>? _scroll;
 
     /// <summary>The first item (in list order) at least partly visible, or null.</summary>
-    public object? Capture() => _capture?.Invoke();
+    public object? Capture() => _capture?.Invoke().Item;
+
+    /// <summary>Like <see cref="Capture"/>, plus that item's top edge relative to the viewport,
+    /// so <see cref="ScrollTo(object?, double)"/> can restore the exact position.</summary>
+    public (object? Item, double Top) CaptureWithOffset() => _capture?.Invoke() ?? (null, DefaultTop);
 
     /// <summary>Scrolls so <paramref name="item"/> is at the top once the list has laid out.</summary>
-    public void ScrollTo(object? item)
+    public void ScrollTo(object? item) => ScrollTo(item, DefaultTop);
+
+    /// <summary>Scrolls so <paramref name="item"/>'s top edge sits <paramref name="top"/> pixels
+    /// below the top of the viewport (negative when it is partly scrolled past).</summary>
+    public void ScrollTo(object? item, double top)
     {
-        if (item != null) _scroll?.Invoke(() => item);
+        if (item != null) _scroll?.Invoke(() => item, top);
     }
 
     /// <summary>Like <see cref="ScrollTo(object?)"/>, but resolves the item after layout — for
     /// lists that are rebuilt with new item instances.</summary>
-    public void ScrollTo(Func<object?> resolve) => _scroll?.Invoke(resolve);
+    public void ScrollTo(Func<object?> resolve) => _scroll?.Invoke(resolve, DefaultTop);
 
     /// <summary>Connects <paramref name="anchor"/> to the visible <see cref="ItemsControl"/>s
     /// inside <paramref name="view"/> whose ItemsSource is <paramref name="items"/>.</summary>
@@ -52,6 +61,7 @@ public sealed class ScrollAnchor
             {
                 object? best = null;
                 var bestIndex = int.MaxValue;
+                var bestTop = DefaultTop;
                 foreach (var container in list.GetRealizedContainers())
                 {
                     if (container.TranslatePoint(default, scroll) is not { } p) continue;
@@ -59,14 +69,15 @@ public sealed class ScrollAnchor
                     var index = list.IndexFromContainer(container);
                     if (index < 0 || index >= bestIndex) continue;
                     bestIndex = index;
+                    bestTop = p.Y;
                     best = list.ItemFromContainer(container);
                 }
-                if (best != null) return best;
+                if (best != null) return (best, bestTop);
             }
-            return null;
+            return (null, DefaultTop);
         };
 
-        anchor._scroll = resolve =>
+        anchor._scroll = (resolve, top) =>
         {
             // Cards keep resizing for a moment as thumbnails arrive (masonry layout), so settle
             // the position a few times — unless the user has started scrolling themselves.
@@ -82,7 +93,7 @@ public sealed class ScrollAnchor
                             return; // user scrolled since our last correction
                         if (list.ContainerFromItem(item) is not { } container
                             || container.TranslatePoint(default, scroll) is not { } p) continue;
-                        var y = Math.Max(0, scroll.Offset.Y + p.Y - 8);
+                        var y = Math.Max(0, scroll.Offset.Y + p.Y - top);
                         scroll.Offset = new Vector(scroll.Offset.X, y);
                         lastSet[scroll] = scroll.Offset.Y;
                     }

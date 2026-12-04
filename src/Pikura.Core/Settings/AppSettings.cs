@@ -1169,6 +1169,8 @@ public sealed class GalleryTabEntry
     public int Page { get; set; } = 1;
     /// <summary>The artwork at the top of the grid when the tab was left.</summary>
     public string? AnchorArtworkId { get; set; }
+    /// <summary>Where that artwork's top edge sat in the viewport, in pixels.</summary>
+    public double AnchorTop { get; set; } = 8;
 }
 
 public sealed class SearchHistoryEntry

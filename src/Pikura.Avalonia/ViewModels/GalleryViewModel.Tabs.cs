@@ -46,6 +46,7 @@ public partial class GalleryArtistTab : ObservableObject
     public ArtworkSortMode SortMode { get; set; } = ArtworkSortMode.Default;
     public int Page { get; set; } = 1;
     public string? AnchorArtworkId { get; set; }
+    public double AnchorTop { get; set; } = 8;
 
     public static GalleryArtistTab FromEntry(GalleryTabEntry e) => new()
     {
@@ -58,6 +59,7 @@ public partial class GalleryArtistTab : ObservableObject
         SortMode = Enum.TryParse<ArtworkSortMode>(e.SortMode, out var m) ? m : ArtworkSortMode.Default,
         Page = Math.Max(1, e.Page),
         AnchorArtworkId = e.AnchorArtworkId,
+        AnchorTop = double.IsFinite(e.AnchorTop) ? e.AnchorTop : 8,
     };
 
     public GalleryTabEntry ToEntry() => new()
@@ -71,6 +73,7 @@ public partial class GalleryArtistTab : ObservableObject
         SortMode = SortMode.ToString(),
         Page = Page,
         AnchorArtworkId = AnchorArtworkId,
+        AnchorTop = AnchorTop,
     };
 }
 
@@ -186,8 +189,11 @@ public partial class GalleryViewModel
         tab.SortMode = SortMode;
         if (SelectedArtist?.UserId != tab.UserId) return;
         tab.Page = CurrentPage;
-        if (includeScroll && ScrollAnchor.Capture() is ArtworkCardViewModel top)
+        if (includeScroll && ScrollAnchor.CaptureWithOffset() is (ArtworkCardViewModel top, var y))
+        {
             tab.AnchorArtworkId = top.Id;
+            tab.AnchorTop = y;
+        }
     }
 
     private void SyncArtistTab(ArtistCardViewModel artist)
@@ -197,6 +203,7 @@ public partial class GalleryViewModel
         {
             tab.UserId = artist.UserId;
             tab.AnchorArtworkId = null;
+            tab.AnchorTop = 8;
             tab.Page = 1;
         }
         tab.Name = artist.Name;
@@ -259,8 +266,8 @@ public partial class GalleryViewModel
             else CurrentPage = Math.Clamp(tab.Page, 1, Math.Max(1, TotalPages));
             UpdatePagination();
         }
-        if ((anchor ?? FilteredArtworks.FirstOrDefault()) is { } target)
-            ScrollAnchor.ScrollTo(target);
+        if (anchor != null) ScrollAnchor.ScrollTo(anchor, tab.AnchorTop);
+        else if (FilteredArtworks.FirstOrDefault() is { } first) ScrollAnchor.ScrollTo(first);
         UpdateArtworkCountStatus();
     }
 

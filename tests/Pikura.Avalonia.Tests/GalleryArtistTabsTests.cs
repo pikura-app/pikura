@@ -16,7 +16,7 @@ public class GalleryArtistTabsTests
         {
             UserId = "42", Name = "Artist", TagInclude = "cat", TagExclude = "dog",
             DateFrom = new DateTime(2025, 1, 1), DateTo = new DateTime(2025, 12, 31),
-            SortMode = ArtworkSortMode.OldestFirst, Page = 3, AnchorArtworkId = "999",
+            SortMode = ArtworkSortMode.OldestFirst, Page = 3, AnchorArtworkId = "999", AnchorTop = -140,
         };
 
         var restored = GalleryArtistTab.FromEntry(tab.ToEntry());
@@ -30,6 +30,7 @@ public class GalleryArtistTabsTests
         Assert.Equal(ArtworkSortMode.OldestFirst, restored.SortMode);
         Assert.Equal(3, restored.Page);
         Assert.Equal("999", restored.AnchorArtworkId);
+        Assert.Equal(-140, restored.AnchorTop);
     }
 
     [Fact]
