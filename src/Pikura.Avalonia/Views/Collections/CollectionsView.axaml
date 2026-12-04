@@ -756,6 +756,9 @@
                                             <MenuItem Header="{loc:Tr Discover_OpenArtistGallery}" Click="OnContextOpenArtistGallery">
                                                 <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
                                             </MenuItem>
+                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
                                             <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv">
                                                 <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
                                             </MenuItem>
@@ -894,6 +897,7 @@
                                                 <MenuItem Header="{loc:Tr Collections_DownloadAll}" Click="OnContextDownloadAll"/>
                                                 <Separator/>
                                                 <MenuItem Header="{loc:Tr Discover_OpenArtistGallery}" Click="OnContextOpenArtistGallery"/>
+                                                <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"/>
                                                 <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv"/>
                                             </ContextMenu>
                                         </Border.ContextMenu>

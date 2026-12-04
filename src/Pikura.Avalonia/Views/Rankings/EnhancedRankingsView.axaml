@@ -41,6 +41,7 @@
             <Separator/>
             <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                       ToolTip.Tip="{loc:Tr Rankings_SwitchToTheGalleryTabAnd}"/>
+            <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"/>
             <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Rankings_OpenArtistOnPixiv}" Click="OnContextOpenArtist"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
             <Separator/>

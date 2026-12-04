@@ -362,6 +362,11 @@ public partial class ViewedHistoryView : UserControl
         await viewer.ShowDialog(window);
     }
 
+    private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (CardFrom(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId);
+    }
+
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)
     {
         if (CardFrom(sender) is not { } card) return;

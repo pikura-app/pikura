@@ -76,6 +76,9 @@
                         <MenuItem Header="{loc:Tr Discover_OpenArtistGallery}" Click="OnContextOpenArtistGallery">
                             <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
                         </MenuItem>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab">
+                            <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
+                        </MenuItem>
                         <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv">
                             <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -204,6 +207,9 @@
                         </MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Discover_OpenArtistGallery}" Click="OnContextOpenArtistGallery">
+                            <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab">
                             <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv">
@@ -335,6 +341,9 @@
                         <MenuItem Header="{loc:Tr Discover_OpenArtistGallery}" Click="OnContextOpenArtistGallery">
                             <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
                         </MenuItem>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab">
+                            <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
+                        </MenuItem>
                         <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv">
                             <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -423,6 +432,7 @@
                         <MenuItem Header="{loc:Tr Bookmarks_DownloadWithPreset_2}" Click="OnContextDownloadPreset"><MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"/>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"/>
                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}"   Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextRemoveFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
@@ -520,6 +530,7 @@
                         <MenuItem Header="{loc:Tr Bookmarks_DownloadWithPreset_2}" Click="OnContextDownloadPreset"><MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"/>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"/>
                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}"   Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextRemoveFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
@@ -654,6 +665,7 @@
                         <MenuItem Header="{loc:Tr Bookmarks_DownloadWithPreset_2}" Click="OnContextDownloadPreset"><MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"/>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"/>
                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}"   Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextRemoveFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>

@@ -540,6 +540,11 @@ public partial class CollectionsView : UserControl
         if (GetCard(sender) is { } card) _ = VM?.GalleryVm.DownloadSinglePageAsync(card, 0);
     }
 
+    private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (GetCard(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId);
+    }
+
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)
     {
         if (GetCard(sender) is not { } card || VM == null) return;

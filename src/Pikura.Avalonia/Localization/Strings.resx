@@ -8641,4 +8641,16 @@ Click Sign in to try again.</value>
   <data name="Library_FolderMissingTip" xml:space="preserve">
     <value>A library folder can't be found</value>
   </data>
+  <data name="Gallery_OpenArtistGalleryNewTab" xml:space="preserve">
+    <value>Open artist gallery in new tab</value>
+  </data>
+  <data name="Gallery_NewArtistTab" xml:space="preserve">
+    <value>New tab</value>
+  </data>
+  <data name="Gallery_NewArtistTabTip" xml:space="preserve">
+    <value>New Gallery tab. Middle-click an artist to open them in a new tab.</value>
+  </data>
+  <data name="Gallery_ArtistTabLimit" xml:space="preserve">
+    <value>Up to {0} Gallery tabs can be open.</value>
+  </data>
 </root>

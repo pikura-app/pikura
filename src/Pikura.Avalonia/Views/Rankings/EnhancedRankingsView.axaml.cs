@@ -395,6 +395,11 @@ public partial class EnhancedRankingsView : UserControl
     }
 
     // "Open artist gallery" — switch to Gallery tab and load the artist
+    private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (GetCardFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId);
+    }
+
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)
     {
         if (GetCardFromMenu(sender) is not { } card) return;

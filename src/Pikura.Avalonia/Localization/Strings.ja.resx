@@ -8577,4 +8577,16 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Library_FolderMissingTip" xml:space="preserve">
     <value>見つからないライブラリフォルダーがあります</value>
   </data>
+  <data name="Gallery_OpenArtistGalleryNewTab" xml:space="preserve">
+    <value>新しいタブで作者ギャラリーを開く</value>
+  </data>
+  <data name="Gallery_NewArtistTab" xml:space="preserve">
+    <value>新しいタブ</value>
+  </data>
+  <data name="Gallery_NewArtistTabTip" xml:space="preserve">
+    <value>新しいギャラリータブ。作者を中クリックすると新しいタブで開きます。</value>
+  </data>
+  <data name="Gallery_ArtistTabLimit" xml:space="preserve">
+    <value>ギャラリータブは最大 {0} 個まで開けます。</value>
+  </data>
 </root>

@@ -8577,4 +8577,16 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Library_FolderMissingTip" xml:space="preserve">
     <value>찾을 수 없는 라이브러리 폴더가 있습니다</value>
   </data>
+  <data name="Gallery_OpenArtistGalleryNewTab" xml:space="preserve">
+    <value>새 탭에서 작가 갤러리 열기</value>
+  </data>
+  <data name="Gallery_NewArtistTab" xml:space="preserve">
+    <value>새 탭</value>
+  </data>
+  <data name="Gallery_NewArtistTabTip" xml:space="preserve">
+    <value>새 갤러리 탭. 작가를 가운데 클릭하면 새 탭에서 열립니다.</value>
+  </data>
+  <data name="Gallery_ArtistTabLimit" xml:space="preserve">
+    <value>갤러리 탭은 최대 {0}개까지 열 수 있습니다.</value>
+  </data>
 </root>

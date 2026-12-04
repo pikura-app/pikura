@@ -74,6 +74,10 @@ public sealed class AppSettings
     public List<SearchHistoryEntry> SearchTabs { get; set; } = new();
     public int SelectedSearchTab { get; set; }
 
+    /// <summary>Open Gallery artist tabs (artist, filters, sort, page and scroll position), restored on startup.</summary>
+    public List<GalleryTabEntry> GalleryTabs { get; set; } = new();
+    public int SelectedGalleryTab { get; set; }
+
     /// <summary>Absolute path to the download root folder.</summary>
     public string DownloadRoot { get; set; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "PixivDownloads");
@@ -1153,6 +1157,20 @@ public sealed class OverlayImageEntry
 /// <summary>One entry in the Search tab's search history — the query plus enough of the active
 /// filter state to both display a summary (e.g. "Illustrations · Hide AI-generated work") and
 /// exactly re-run the search later, mirroring Pixiv's own search-history dropdown.</summary>
+public sealed class GalleryTabEntry
+{
+    public string? UserId { get; set; }
+    public string? Name { get; set; }
+    public string TagInclude { get; set; } = string.Empty;
+    public string TagExclude { get; set; } = string.Empty;
+    public DateTime? DateFrom { get; set; }
+    public DateTime? DateTo { get; set; }
+    public string SortMode { get; set; } = "Default";
+    public int Page { get; set; } = 1;
+    /// <summary>The artwork at the top of the grid when the tab was left.</summary>
+    public string? AnchorArtworkId { get; set; }
+}
+
 public sealed class SearchHistoryEntry
 {
     public string Query { get; set; } = string.Empty;

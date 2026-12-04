@@ -739,6 +739,8 @@
                             <Separator/>
                             <MenuItem x:Name="GoToArtistMenuItem"
                                       Header="{loc:Tr Viewer_GoToArtistSGallery}" Click="OnGoToArtist"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
+                            <MenuItem x:Name="GoToArtistNewTabMenuItem"
+                                      Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnGoToArtistNewTab"/>
                             <MenuItem Header="{loc:Tr Viewer_OpenArtistOnPixiv}" Click="OnOpenArtistInPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                             <Separator/>
                             <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnCopyId"/>

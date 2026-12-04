@@ -1047,6 +1047,7 @@ ShowPreview = true;
             var shared = _settingsService.Current.CardSize;
             if (CardSize != shared) CardSize = shared;
         };
+        InitArtistTabs();
     }
 
     private (R18Mode, R18TypeFilter, bool, bool, int)? _filterSignature;
@@ -2669,8 +2670,10 @@ ShowPreview = true;
         _artworkCacheOrder.Add(artist.UserId);
         while (_artworkCacheOrder.Count > ArtworkCacheCapacity)
         {
-            var evictId = _artworkCacheOrder[0];
-            _artworkCacheOrder.RemoveAt(0);
+            // Artists open in a Gallery tab stay cached so switching tabs is instant.
+            var evictId = _artworkCacheOrder.FirstOrDefault(id => !IsArtistTabOpen(id));
+            if (evictId == null) break;
+            _artworkCacheOrder.Remove(evictId);
             _artworkCache.Remove(evictId);
         }
     }
@@ -3367,6 +3370,7 @@ ShowPreview = true;
     partial void OnSelectedArtistChanged(ArtistCardViewModel? value)
     {
         if (_suppressArtistChanged) return;
+        if (value != null) SyncArtistTab(value);
 
         // Selecting a different artist drops any active search so the new gallery loads cleanly.
         _searchBackup = null;

@@ -255,6 +255,11 @@ public partial class BookmarksView : UserControl
         }
     }
 
+    private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (GetCard(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId);
+    }
+
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)
     {
         if (GetCard(sender) is not { } card) return;

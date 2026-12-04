@@ -399,6 +399,11 @@ public partial class GalleryView : UserControl
         VM.OpenInNewTab(card);
     }
 
+    private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (GetCardFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId);
+    }
+
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)
     {
         if (GetCardFromMenu(sender) is not { } card || VM == null) return;
@@ -752,12 +757,58 @@ public partial class GalleryView : UserControl
 
     private void OnArtistRowPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        var props = e.GetCurrentPoint((Control?)sender).Properties;
+        if (props.IsMiddleButtonPressed && sender is Control { Tag: string userId } && VM != null)
+        {
+            e.Handled = true;
+            _ = VM.OpenArtistInNewTabAsync(userId);
+            return;
+        }
         // Allow right-click to show context menu
-        if (e.GetCurrentPoint((Control?)sender).Properties.IsRightButtonPressed)
+        if (props.IsRightButtonPressed)
         {
             // Context menu will show automatically
             return;
         }
+    }
+
+    private void OnOpenArtistInNewTabMenu(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string userId } && VM != null) _ = VM.OpenArtistInNewTabAsync(userId);
+    }
+
+    private void OnArtistTabPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Control { DataContext: GalleryArtistTab tab } border || VM is not { } vm) return;
+        var props = e.GetCurrentPoint(border).Properties;
+        e.Handled = true;
+        if (props.IsMiddleButtonPressed) { vm.CloseArtistTab(tab); return; }
+        if (props.IsLeftButtonPressed) { vm.SelectedArtistTab = tab; return; }
+        if (!props.IsRightButtonPressed) return;
+
+        var loc = LocalizationService.Instance;
+        var menu = new ContextMenu();
+        var close = new MenuItem { Header = loc["Viewer_CloseThisTab"] };
+        close.Click += (_, _) => vm.CloseArtistTab(tab);
+        menu.Items.Add(close);
+        if (vm.ArtistTabs.Count > 1)
+        {
+            var others = new MenuItem { Header = loc["Viewer_CloseOtherTabs"] };
+            others.Click += (_, _) => vm.CloseOtherArtistTabs(tab);
+            menu.Items.Add(others);
+        }
+        if (vm.ArtistTabs.IndexOf(tab) < vm.ArtistTabs.Count - 1)
+        {
+            var right = new MenuItem { Header = loc["Viewer_CloseTabsToRight"] };
+            right.Click += (_, _) => vm.CloseArtistTabsToRight(tab);
+            menu.Items.Add(right);
+        }
+        menu.Open(border);
+    }
+
+    private void OnArtistTabCloseClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: GalleryArtistTab tab }) VM?.CloseArtistTab(tab);
     }
 
     private void OnOpenArtistPageMenu(object? sender, RoutedEventArgs e)

@@ -8577,4 +8577,16 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Library_FolderMissingTip" xml:space="preserve">
     <value>有找不到的库文件夹</value>
   </data>
+  <data name="Gallery_OpenArtistGalleryNewTab" xml:space="preserve">
+    <value>在新标签页中打开作者画廊</value>
+  </data>
+  <data name="Gallery_NewArtistTab" xml:space="preserve">
+    <value>新标签页</value>
+  </data>
+  <data name="Gallery_NewArtistTabTip" xml:space="preserve">
+    <value>新的画廊标签页。中键单击作者可在新标签页中打开。</value>
+  </data>
+  <data name="Gallery_ArtistTabLimit" xml:space="preserve">
+    <value>最多可打开 {0} 个画廊标签页。</value>
+  </data>
 </root>

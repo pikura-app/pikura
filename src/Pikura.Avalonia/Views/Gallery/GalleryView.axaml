@@ -35,7 +35,7 @@
     </UserControl.Styles>
 
     <!-- Root: top bar | optional filter bar | content | status bar -->
-    <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
 
         <!-- ── Top bar (matches WPF reference) ──────────────────────── -->
         <Border Grid.Row="0" Classes="toolbar"
@@ -465,7 +465,66 @@
         </Border>
 
         <!-- ── Main body: sidebar | artwork grid | inline viewer ──────────── -->
-        <Grid Grid.Row="2" ColumnDefinitions="230,1,*" Name="BodyGrid"
+        <!-- ── Artist tabs (shown once a second tab is open) ─────────────── -->
+        <Border Grid.Row="2" Padding="16,4"
+                Background="{DynamicResource Container1BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1">
+            <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="ShowArtistTabs"/>
+                    <Binding Path="!IsViewerFullScreen"/>
+                </MultiBinding>
+            </Border.IsVisible>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <ItemsControl ItemsSource="{Binding ArtistTabs}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="4"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GalleryArtistTab">
+                                <Border CornerRadius="6" Padding="4,2" MinWidth="80" MaxWidth="200" Cursor="Hand"
+                                        Background="{DynamicResource Container2BackgroundBrush}"
+                                        BorderBrush="Transparent" BorderThickness="0,0,0,2"
+                                        Classes.selected="{Binding IsSelected}"
+                                        ToolTip.Tip="{Binding Header}"
+                                        PointerPressed="OnArtistTabPressed">
+                                    <Border.Styles>
+                                        <Style Selector="Border">
+                                            <Setter Property="Opacity" Value="0.6"/>
+                                        </Style>
+                                        <Style Selector="Border:pointerover">
+                                            <Setter Property="Opacity" Value="0.85"/>
+                                        </Style>
+                                        <Style Selector="Border.selected">
+                                            <Setter Property="Opacity" Value="1"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
+                                        </Style>
+                                    </Border.Styles>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Header}" FontSize="12" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="8,4,6,4"/>
+                                        <Button FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
+                                                VerticalAlignment="Center" Click="OnArtistTabCloseClick"
+                                                ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
+                                            <ctl:AppIcon Icon="Close" Size="9" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="+" FontSize="14" Padding="10,2" CornerRadius="6" VerticalAlignment="Center"
+                            Command="{Binding NewArtistTabCommand}" IsEnabled="{Binding CanAddArtistTab}"
+                            ToolTip.Tip="{Binding AddArtistTabTip}" ToolTip.ShowOnDisabled="True"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Row="3" ColumnDefinitions="230,1,*" Name="BodyGrid"
               Background="{DynamicResource Container1BackgroundBrush}">
             <!-- Top gallery separator -->
             <Rectangle Grid.ColumnSpan="3"
@@ -563,6 +622,8 @@
                                       Tag="{Binding UserId}">
                                     <Grid.ContextMenu>
                                         <ContextMenu>
+                                            <MenuItem Header="{loc:Tr Gallery_OpenInNewTab_2}" Click="OnOpenArtistInNewTabMenu"
+                                                      Tag="{Binding UserId}"/>
                                             <MenuItem Header="{loc:Tr Gallery_OpenArtistPage}" Click="OnOpenArtistPageMenu">
                                                 <MenuItem.Tag>
                                                     <Binding Path="UserId"/>
@@ -824,6 +885,8 @@
                                                         <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                                                                   Tag="OpenArtistGallery"
                                                                   IsVisible="{Binding !IsCurrentArtist}"/>
+                                                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"
+                                                                  IsVisible="{Binding !IsCurrentArtist}"/>
                                                         <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
                                                                   IsVisible="{Binding !IsFollowed}"/>
                                                         <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
@@ -1011,6 +1074,8 @@
                                                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                                                                   Tag="OpenArtistGallery"
+                                                                  IsVisible="{Binding !IsCurrentArtist}"/>
+                                                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"
                                                                   IsVisible="{Binding !IsCurrentArtist}"/>
                                                         <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
                                                                   IsVisible="{Binding !IsFollowed}"/>
@@ -1234,6 +1299,8 @@
                                                     <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                                                               Tag="OpenArtistGallery"
                                                               IsVisible="{Binding !IsCurrentArtist}"/>
+                                                    <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"
+                                                              IsVisible="{Binding !IsCurrentArtist}"/>
                                                     <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
                                                               IsVisible="{Binding !IsFollowed}"/>
                                                     <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
@@ -1434,6 +1501,7 @@
                                                     <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv"/>
                                                     <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                                                               Tag="OpenArtistGallery"/>
+                                                    <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"/>
                                                     <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
                                                               IsVisible="{Binding !IsFollowed}"/>
                                                     <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
@@ -1543,7 +1611,7 @@
                                     DataContext="{Binding}"/>
 
         <!-- ── Status bar ─────────────────────────────────────────────── -->
-        <Border Grid.Row="3"
+        <Border Grid.Row="4"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,1,0,0" Padding="14,9">
