@@ -1262,7 +1262,7 @@
     <value>👁 사이드 패널에서 열기</value>
   </data>
   <data name="Bookmarks_OpenFullScreen_2" xml:space="preserve">
-    <value>⧶ 전체 화면으로 열기</value>
+    <value>전체 화면으로 열기</value>
   </data>
   <data name="Bookmarks_OpenInNewTab_2" xml:space="preserve">
     <value>⊞ 새 탭에서 열기</value>
@@ -3368,7 +3368,7 @@
     <value>ID 복사</value>
   </data>
   <data name="Gallery_Unfollow" xml:space="preserve">
-    <value>💔 언팔로우</value>
+    <value>언팔로우</value>
   </data>
   <data name="Gallery_ShowExplicitContent" xml:space="preserve">
     <value>성인 콘텐츠 표시</value>
@@ -3413,10 +3413,10 @@
     <value>👤 작가 갤러리 열기</value>
   </data>
   <data name="Gallery_FollowArtist" xml:space="preserve">
-    <value>💙 작가 팔로우</value>
+    <value>작가 팔로우</value>
   </data>
   <data name="Gallery_UnfollowArtist" xml:space="preserve">
-    <value>💔 작가 언팔로우</value>
+    <value>작가 언팔로우</value>
   </data>
   <data name="Gallery_AddToLocalFavorites" xml:space="preserve">
     <value>★ 로컬 즐겨찾기에 추가</value>
@@ -4676,7 +4676,7 @@
     <value>pixiv.net에서 열기</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
-    <value>👤 작가 갤러리 열기</value>
+    <value>작가 갤러리 열기</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
     <value>로컬 즐겨찾기에 추가</value>

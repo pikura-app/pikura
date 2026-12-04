@@ -163,7 +163,7 @@
                                 <Separator/>
                                 <MenuItem Header="{loc:Tr Library_AutoTag}" ToggleType="CheckBox"
                                           IsChecked="{Binding LibraryAutoTag, Mode=TwoWay}"
-                                          ToolTip.Tip="{loc:Tr Library_AutoTagHint}"/>
+                                          ToolTip.Tip="{loc:Tr Library_AutoTagHint}"><MenuItem.Icon><ctl:AppIcon Icon="Tag" Size="14"/></MenuItem.Icon></MenuItem>
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>

@@ -785,6 +785,11 @@ public partial class GalleryView : UserControl
         }
     }
 
+    private void OnOpenArtistGalleryMenu(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: ArtistCardViewModel artist } && VM != null) VM.SelectedArtist = artist;
+    }
+
     private void OnOpenArtistInNewTabMenu(object? sender, RoutedEventArgs e)
     {
         if (sender is MenuItem { Tag: string userId } && VM != null) _ = VM.OpenArtistInNewTabAsync(userId);

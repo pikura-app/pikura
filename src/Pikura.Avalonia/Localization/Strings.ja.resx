@@ -1262,7 +1262,7 @@
     <value>👁 サイドパネルで開く</value>
   </data>
   <data name="Bookmarks_OpenFullScreen_2" xml:space="preserve">
-    <value>⧶ 全画面で開く</value>
+    <value>全画面で開く</value>
   </data>
   <data name="Bookmarks_OpenInNewTab_2" xml:space="preserve">
     <value>⊞ 新しいタブで開く</value>
@@ -3368,7 +3368,7 @@
     <value>IDをコピー</value>
   </data>
   <data name="Gallery_Unfollow" xml:space="preserve">
-    <value>💔 フォロー解除</value>
+    <value>フォロー解除</value>
   </data>
   <data name="Gallery_ShowExplicitContent" xml:space="preserve">
     <value>成人向けコンテンツを表示</value>
@@ -3413,10 +3413,10 @@
     <value>👤 作者ギャラリーを開く</value>
   </data>
   <data name="Gallery_FollowArtist" xml:space="preserve">
-    <value>💙 作者をフォロー</value>
+    <value>作者をフォロー</value>
   </data>
   <data name="Gallery_UnfollowArtist" xml:space="preserve">
-    <value>💔 作者のフォロー解除</value>
+    <value>作者のフォロー解除</value>
   </data>
   <data name="Gallery_AddToLocalFavorites" xml:space="preserve">
     <value>★ ローカルお気に入りに追加</value>
@@ -4676,7 +4676,7 @@
     <value>pixiv.netで開く</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
-    <value>👤 作者ギャラリーを開く</value>
+    <value>作者ギャラリーを開く</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
     <value>ローカルお気に入りに追加</value>

@@ -635,20 +635,24 @@
                                       Tag="{Binding UserId}">
                                     <Grid.ContextMenu>
                                         <ContextMenu>
-                                            <MenuItem Header="{loc:Tr Gallery_OpenInNewTab_2}" Click="OnOpenArtistInNewTabMenu"
-                                                      Tag="{Binding UserId}"/>
-                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistPage}" Click="OnOpenArtistPageMenu">
-                                                <MenuItem.Tag>
-                                                    <Binding Path="UserId"/>
-                                                </MenuItem.Tag>
+                                            <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnOpenArtistGalleryMenu">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
                                             </MenuItem>
-                                            <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnCopyArtistIdMenu">
-                                                <MenuItem.Tag>
-                                                    <Binding Path="UserId"/>
-                                                </MenuItem.Tag>
+                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnOpenArtistInNewTabMenu"
+                                                      Tag="{Binding UserId}">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon>
                                             </MenuItem>
                                             <Separator/>
-                                            <MenuItem Header="{loc:Tr Gallery_Unfollow}" Click="OnUnfollowArtistMenu"/>
+                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistPage}" Click="OnOpenArtistPageMenu" Tag="{Binding UserId}">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnCopyArtistIdMenu" Tag="{Binding UserId}">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Gallery_Unfollow}" Click="OnUnfollowArtistMenu">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
                                         </ContextMenu>
                                     </Grid.ContextMenu>
                                     <!-- Left accent bar — visible when selected -->
@@ -897,21 +901,21 @@
                                                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                                                                   Tag="OpenArtistGallery"
-                                                                  IsVisible="{Binding !IsCurrentArtist}"/>
+                                                                  IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"
-                                                                  IsVisible="{Binding !IsCurrentArtist}"/>
+                                                                  IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
-                                                                  IsVisible="{Binding !IsFollowed}"/>
+                                                                  IsVisible="{Binding !IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
-                                                                  IsVisible="{Binding IsFollowed}"/>
+                                                                  IsVisible="{Binding IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
                                                         <MenuItem Header="{loc:Tr Search_AddToLocalFavorites}" Click="OnContextToggleFavorite"
                                                                   IsVisible="{Binding !IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextToggleFavorite"
                                                                   IsVisible="{Binding IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
-                                                        <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
-                                                        <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"/>
+                                                        <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
@@ -1087,21 +1091,21 @@
                                                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                                                                   Tag="OpenArtistGallery"
-                                                                  IsVisible="{Binding !IsCurrentArtist}"/>
+                                                                  IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"
-                                                                  IsVisible="{Binding !IsCurrentArtist}"/>
+                                                                  IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
-                                                                  IsVisible="{Binding !IsFollowed}"/>
+                                                                  IsVisible="{Binding !IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
-                                                                  IsVisible="{Binding IsFollowed}"/>
+                                                                  IsVisible="{Binding IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
                                                         <MenuItem Header="{loc:Tr Search_AddToLocalFavorites}" Click="OnContextToggleFavorite"
                                                                   IsVisible="{Binding !IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextToggleFavorite"
                                                                   IsVisible="{Binding IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
-                                                        <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
-                                                        <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"/>
+                                                        <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
@@ -1311,21 +1315,21 @@
                                                     <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                                                               Tag="OpenArtistGallery"
-                                                              IsVisible="{Binding !IsCurrentArtist}"/>
+                                                              IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"
-                                                              IsVisible="{Binding !IsCurrentArtist}"/>
+                                                              IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
-                                                              IsVisible="{Binding !IsFollowed}"/>
+                                                              IsVisible="{Binding !IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
-                                                              IsVisible="{Binding IsFollowed}"/>
+                                                              IsVisible="{Binding IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <Separator/>
                                                     <MenuItem Header="{loc:Tr Search_AddToLocalFavorites}" Click="OnContextToggleFavorite"
                                                               IsVisible="{Binding !IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextToggleFavorite"
                                                               IsVisible="{Binding IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <Separator/>
-                                                    <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
-                                                    <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"/>
+                                                    <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                                                 </ContextMenu>
@@ -1509,24 +1513,24 @@
                                                     <MenuItem Header="{loc:Tr Search_FirstPageOnly}" Click="OnContextDownloadThisPage"
                                                               IsVisible="{Binding IsMultiPage}"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <Separator/>
-                                                    <MenuItem Header="{loc:Tr Gallery_OpenPopup}" Click="OnContextOpenPopup"/>
-                                                    <MenuItem Header="{loc:Tr Gallery_OpenInNewTab_2}" Click="OnContextOpenInNewTab"/>
-                                                    <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv"/>
+                                                    <MenuItem Header="{loc:Tr Gallery_OpenPopup}" Click="OnContextOpenPopup"><MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Gallery_OpenInNewTab_2}" Click="OnContextOpenInNewTab"><MenuItem.Icon><ctl:AppIcon Icon="GridView" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
-                                                              Tag="OpenArtistGallery"/>
-                                                    <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"/>
+                                                              Tag="OpenArtistGallery"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
-                                                              IsVisible="{Binding !IsFollowed}"/>
+                                                              IsVisible="{Binding !IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
-                                                              IsVisible="{Binding IsFollowed}"/>
+                                                              IsVisible="{Binding IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <Separator/>
                                                     <MenuItem Header="{loc:Tr Search_AddToLocalFavorites}" Click="OnContextToggleFavorite"
                                                               IsVisible="{Binding !IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextToggleFavorite"
                                                               IsVisible="{Binding IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <Separator/>
-                                                    <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
-                                                    <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"/>
+                                                    <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                                                 </ContextMenu>

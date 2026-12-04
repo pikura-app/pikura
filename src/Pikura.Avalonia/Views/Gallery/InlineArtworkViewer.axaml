@@ -717,37 +717,37 @@
                     </Image.RenderTransform>
                     <Image.ContextMenu>
                         <ContextMenu Opening="OnImageContextMenuOpening">
-                            <MenuItem Name="CtxDlPage" Click="OnDownloadCurrentPage">
+                            <MenuItem Name="CtxDlPage" Click="OnDownloadCurrentPage"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
                                 <MenuItem.Header>
                                     <TextBlock Name="CtxDlPageHeader" Text="{loc:Tr Viewer_DownloadThisPage}"/>
                                 </MenuItem.Header>
                             </MenuItem>
-                            <MenuItem Name="CtxDlAll" Click="OnDownloadAllPages">
+                            <MenuItem Name="CtxDlAll" Click="OnDownloadAllPages"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
                                 <MenuItem.Header>
                                     <TextBlock Name="CtxDlAllHeader" Text="{loc:Tr Viewer_DownloadAllPages_2}"/>
                                 </MenuItem.Header>
                             </MenuItem>
-                            <MenuItem Name="CtxDlRange" Click="OnDownloadPageRange">
+                            <MenuItem Name="CtxDlRange" Click="OnDownloadPageRange"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
                                 <MenuItem.Header>
                                     <TextBlock Name="CtxDlRangeHeader" Text="{loc:Tr Viewer_DownloadPageRange_2}"/>
                                 </MenuItem.Header>
                             </MenuItem>
                             <Separator/>
                             <MenuItem Header="{loc:Tr Viewer_FullscreenF11}" Click="OnFullscreen"><MenuItem.Icon><ctl:AppIcon Icon="Fullscreen" Size="14"/></MenuItem.Icon></MenuItem>
-                            <MenuItem Header="{loc:Tr Viewer_OpenInPopupWindow}" Click="OnOpenPopup"/>
+                            <MenuItem Header="{loc:Tr Viewer_OpenInPopupWindow}" Click="OnOpenPopup"><MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem Header="{loc:Tr Viewer_OpenArtworkOnPixiv}" Click="OnOpenInPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                             <Separator/>
                             <MenuItem x:Name="GoToArtistMenuItem"
                                       Header="{loc:Tr Viewer_GoToArtistSGallery}" Click="OnGoToArtist"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem x:Name="GoToArtistNewTabMenuItem"
-                                      Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnGoToArtistNewTab"/>
+                                      Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnGoToArtistNewTab"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem Header="{loc:Tr Viewer_OpenArtistOnPixiv}" Click="OnOpenArtistInPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                             <Separator/>
-                            <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnCopyId"/>
-                            <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnCopyArtistId"/>
+                            <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
-                            <MenuItem Header="{loc:Tr Viewer_ResetZoom}" Click="OnZoomFit"/>
+                            <MenuItem Header="{loc:Tr Viewer_ResetZoom}" Click="OnZoomFit"><MenuItem.Icon><ctl:AppIcon Icon="Refresh" Size="14"/></MenuItem.Icon></MenuItem>
                         </ContextMenu>
                     </Image.ContextMenu>
                 </Image>

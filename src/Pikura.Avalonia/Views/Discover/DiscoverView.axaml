@@ -67,8 +67,8 @@
                 <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <Separator/>
-            <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
-            <MenuItem Header="{loc:Tr Rankings_CopyArtworkURL}" Click="OnContextCopyUrl"/>
+            <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+            <MenuItem Header="{loc:Tr Rankings_CopyArtworkURL}" Click="OnContextCopyUrl"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Discover_CopyImage}" Click="OnContextCopyImage">
                 <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
             </MenuItem>
@@ -101,7 +101,7 @@
                 <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
             </MenuItem>
             <Separator/>
-            <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextUserCopyId"/>
+            <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextUserCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
         </ContextMenu>
     </UserControl.Resources>
 

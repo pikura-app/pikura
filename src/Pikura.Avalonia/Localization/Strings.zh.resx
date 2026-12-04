@@ -1262,7 +1262,7 @@
     <value>👁 在侧边面板打开</value>
   </data>
   <data name="Bookmarks_OpenFullScreen_2" xml:space="preserve">
-    <value>⧶ 全屏打开</value>
+    <value>全屏打开</value>
   </data>
   <data name="Bookmarks_OpenInNewTab_2" xml:space="preserve">
     <value>⊞ 在新标签页中打开</value>
@@ -3368,7 +3368,7 @@
     <value>复制 ID</value>
   </data>
   <data name="Gallery_Unfollow" xml:space="preserve">
-    <value>💔 取消关注</value>
+    <value>取消关注</value>
   </data>
   <data name="Gallery_ShowExplicitContent" xml:space="preserve">
     <value>显示成人内容</value>
@@ -3413,10 +3413,10 @@
     <value>👤 打开作者画廊</value>
   </data>
   <data name="Gallery_FollowArtist" xml:space="preserve">
-    <value>💙 关注作者</value>
+    <value>关注作者</value>
   </data>
   <data name="Gallery_UnfollowArtist" xml:space="preserve">
-    <value>💔 取消关注作者</value>
+    <value>取消关注作者</value>
   </data>
   <data name="Gallery_AddToLocalFavorites" xml:space="preserve">
     <value>★ 添加到本地收藏</value>
@@ -4676,7 +4676,7 @@
     <value>在 pixiv.net 打开</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
-    <value>👤 打开作者画廊</value>
+    <value>打开作者画廊</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
     <value>添加到本地收藏</value>

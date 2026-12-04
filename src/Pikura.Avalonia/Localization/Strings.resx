@@ -1326,7 +1326,7 @@
     <value>👁 Open in side panel</value>
   </data>
   <data name="Bookmarks_OpenFullScreen_2" xml:space="preserve">
-    <value>⧶ Open full screen</value>
+    <value>Open full screen</value>
   </data>
   <data name="Bookmarks_OpenInNewTab_2" xml:space="preserve">
     <value>⊞ Open in new tab</value>
@@ -3432,7 +3432,7 @@
     <value>Copy ID</value>
   </data>
   <data name="Gallery_Unfollow" xml:space="preserve">
-    <value>💔 Unfollow</value>
+    <value>Unfollow</value>
   </data>
   <data name="Gallery_ShowExplicitContent" xml:space="preserve">
     <value>Show explicit content</value>
@@ -3477,10 +3477,10 @@
     <value>👤 Open artist gallery</value>
   </data>
   <data name="Gallery_FollowArtist" xml:space="preserve">
-    <value>💙 Follow artist</value>
+    <value>Follow artist</value>
   </data>
   <data name="Gallery_UnfollowArtist" xml:space="preserve">
-    <value>💔 Unfollow artist</value>
+    <value>Unfollow artist</value>
   </data>
   <data name="Gallery_AddToLocalFavorites" xml:space="preserve">
     <value>★ Add to local favorites</value>
@@ -4740,7 +4740,7 @@
     <value>Open on pixiv.net</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
-    <value>👤 Open artist gallery</value>
+    <value>Open artist gallery</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
     <value>Add to local favorites</value>

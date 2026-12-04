@@ -429,7 +429,7 @@
                                             Background="{DynamicResource Container1BackgroundBrush}">
                                         <Border.ContextMenu>
                                             <ContextMenu>
-                                                <MenuItem Header="{loc:Tr Common_Open}" Command="{Binding $parent[UserControl].((vm:CollectionsViewModel)DataContext).OpenCollectionTileCommand}" CommandParameter="{Binding}"/>
+                                                <MenuItem Header="{loc:Tr Common_Open}" Command="{Binding $parent[UserControl].((vm:CollectionsViewModel)DataContext).OpenCollectionTileCommand}" CommandParameter="{Binding}"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem Header="{loc:Tr Collections_LoadIntoSidePanel}" Command="{Binding $parent[UserControl].((vm:CollectionsViewModel)DataContext).LoadTileIntoSidePanelCommand}" CommandParameter="{Binding}">
                                                     <MenuItem.Icon><ctl:AppIcon Icon="ShowPanel" Size="14"/></MenuItem.Icon>
                                                 </MenuItem>
@@ -455,7 +455,7 @@
                                                     <MenuItem.Icon><ctl:AppIcon Icon="BookmarkFilled" Size="14"/></MenuItem.Icon>
                                                 </MenuItem>
                                                 <Separator/>
-                                                <MenuItem Header="{loc:Tr Collections_CopyCollectionID}" Click="OnContextCopyCollectionId"/>
+                                                <MenuItem Header="{loc:Tr Collections_CopyCollectionID}" Click="OnContextCopyCollectionId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem Header="{loc:Tr Collections_CopyCollectionLink}" Click="OnContextCopyCollectionLink">
                                                     <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
                                                 </MenuItem>
@@ -549,7 +549,7 @@
                                             Background="{DynamicResource Container1BackgroundBrush}">
                                         <Border.ContextMenu>
                                             <ContextMenu>
-                                                <MenuItem Header="{loc:Tr Common_Open}" Command="{Binding $parent[UserControl].((vm:CollectionsViewModel)DataContext).OpenCollectionTileCommand}" CommandParameter="{Binding}"/>
+                                                <MenuItem Header="{loc:Tr Common_Open}" Command="{Binding $parent[UserControl].((vm:CollectionsViewModel)DataContext).OpenCollectionTileCommand}" CommandParameter="{Binding}"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem Header="{loc:Tr Collections_LoadIntoSidePanel}" Command="{Binding $parent[UserControl].((vm:CollectionsViewModel)DataContext).LoadTileIntoSidePanelCommand}" CommandParameter="{Binding}">
                                                     <MenuItem.Icon><ctl:AppIcon Icon="ShowPanel" Size="14"/></MenuItem.Icon>
                                                 </MenuItem>
@@ -575,7 +575,7 @@
                                                     <MenuItem.Icon><ctl:AppIcon Icon="BookmarkFilled" Size="14"/></MenuItem.Icon>
                                                 </MenuItem>
                                                 <Separator/>
-                                                <MenuItem Header="{loc:Tr Collections_CopyCollectionID}" Click="OnContextCopyCollectionId"/>
+                                                <MenuItem Header="{loc:Tr Collections_CopyCollectionID}" Click="OnContextCopyCollectionId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                 <MenuItem Header="{loc:Tr Collections_CopyCollectionLink}" Click="OnContextCopyCollectionLink">
                                                     <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
                                                 </MenuItem>
@@ -776,8 +776,8 @@
                                                 <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon>
                                             </MenuItem>
                                             <Separator/>
-                                            <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
-                                            <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"/>
+                                            <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                                            <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                             <MenuItem Header="{loc:Tr Discover_CopyImage}" Click="OnContextCopyImage">
                                                 <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
                                             </MenuItem>
