@@ -8648,7 +8648,10 @@ Click Sign in to try again.</value>
     <value>New tab</value>
   </data>
   <data name="Gallery_NewArtistTabTip" xml:space="preserve">
-    <value>New Gallery tab. Middle-click an artist to open them in a new tab.</value>
+    <value>New Gallery tab. Middle-click an artist to open them in a new tab. Ctrl+Tab switches tabs.</value>
+  </data>
+  <data name="Gallery_ViewingTransient" xml:space="preserve">
+    <value>Viewing {0} (not followed)</value>
   </data>
   <data name="Gallery_ArtistTabLimit" xml:space="preserve">
     <value>Up to {0} Gallery tabs can be open.</value>

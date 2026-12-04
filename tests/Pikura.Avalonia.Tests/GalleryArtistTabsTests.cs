@@ -127,6 +127,45 @@ public class GalleryArtistTabsTests
         Assert.DoesNotContain(vm.ArtistTabs, t => t.UserId == "100");
     }
 
+    [Fact]
+    public void CtrlTabCyclesThroughTabsAndWraps()
+    {
+        var vm = VmWithTabs("1", "2", "3");
+        vm.SelectedArtistTab = vm.ArtistTabs[2];
+
+        vm.SelectAdjacentArtistTab(1);
+        Assert.Equal("1", vm.SelectedArtistTab?.UserId);
+        vm.SelectAdjacentArtistTab(-1);
+        Assert.Equal("3", vm.SelectedArtistTab?.UserId);
+        Assert.Single(vm.ArtistTabs, t => t.IsSelected);
+    }
+
+    [Fact]
+    public async Task NewTabsKeepTheSortButNotTheFilters()
+    {
+        var vm = VmWithTabs("1");
+        vm.SelectedArtistTab = vm.ArtistTabs[0];
+        SetField(vm, "_sortMode", ArtworkSortMode.OldestFirst);
+        SetField(vm, "_tagIncludeFilter", "cat");
+
+        await vm.OpenArtistInNewTabAsync("2");
+
+        var tab = vm.ArtistTabs[1];
+        Assert.Equal(ArtworkSortMode.OldestFirst, tab.SortMode);
+        Assert.Equal(string.Empty, tab.TagInclude);
+    }
+
+    [Fact]
+    public void LeavingATabStampsWhenItWasHidden()
+    {
+        var vm = VmWithTabs("1", "2");
+        vm.SelectedArtistTab = vm.ArtistTabs[0];
+        vm.SelectedArtistTab = vm.ArtistTabs[1];
+
+        Assert.True(vm.ArtistTabs[0].HiddenAt <= DateTime.UtcNow);
+        Assert.Equal(DateTime.MaxValue, vm.ArtistTabs[1].HiddenAt);
+    }
+
     // Tab bookkeeping doesn't need the services a real Gallery is built with.
     private static GalleryViewModel VmWithTabs(params string[] userIds)
     {
@@ -136,6 +175,9 @@ public class GalleryArtistTabsTests
         SetBackingField(vm, nameof(GalleryViewModel.Artists), new ObservableCollection<ArtistCardViewModel>());
         return vm;
     }
+
+    private static void SetField(object target, string field, object value) =>
+        typeof(GalleryViewModel).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(target, value);
 
     private static void SetBackingField(object target, string property, object value) =>
         typeof(GalleryViewModel)

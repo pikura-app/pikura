@@ -8584,7 +8584,10 @@ https://www.pixiv.net/en/artworks/12345678
     <value>新しいタブ</value>
   </data>
   <data name="Gallery_NewArtistTabTip" xml:space="preserve">
-    <value>新しいギャラリータブ。作者を中クリックすると新しいタブで開きます。</value>
+    <value>新しいギャラリータブ。作者を中クリックすると新しいタブで開きます。Ctrl+Tab でタブを切り替えます。</value>
+  </data>
+  <data name="Gallery_ViewingTransient" xml:space="preserve">
+    <value>{0} を表示中（未フォロー）</value>
   </data>
   <data name="Gallery_ArtistTabLimit" xml:space="preserve">
     <value>ギャラリータブは最大 {0} 個まで開けます。</value>

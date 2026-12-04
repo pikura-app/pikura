@@ -34,6 +34,7 @@ public partial class GalleryView : UserControl
         ArtistList.AddHandler(PointerWheelChangedEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
         ArtistList.AddHandler(PointerPressedEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
         ArtistList.AddHandler(KeyDownEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
+        AddHandler(KeyDownEvent, OnGalleryTabKeyDown, RoutingStrategies.Tunnel);
 
         // Wire ToggleBrowse + Expand + Close events from both viewers
         GallerySideViewer.ToggleBrowse += OnToggleBrowse;
@@ -161,6 +162,8 @@ public partial class GalleryView : UserControl
     {
         if (e.PropertyName == nameof(GalleryViewModel.SelectedArtist))
             ScrollSelectedArtistIntoView(center: false);
+        if (e.PropertyName == nameof(GalleryViewModel.SelectedArtistTab))
+            Dispatcher.UIThread.Post(BringSelectedArtistTabIntoView, DispatcherPriority.Background);
         if (e.PropertyName == nameof(GalleryViewModel.IsFixedHeight)
             || e.PropertyName == nameof(GalleryViewModel.IsNaturalHeight)
             || e.PropertyName == nameof(GalleryViewModel.CardHeightMode))
@@ -804,6 +807,28 @@ public partial class GalleryView : UserControl
             menu.Items.Add(right);
         }
         menu.Open(border);
+    }
+
+    private void OnGalleryTabKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Tab || (e.KeyModifiers & KeyModifiers.Control) == 0 || VM is not { ShowArtistTabs: true } vm) return;
+        e.Handled = true;
+        vm.SelectAdjacentArtistTab((e.KeyModifiers & KeyModifiers.Shift) != 0 ? -1 : 1);
+    }
+
+    private void BringSelectedArtistTabIntoView()
+    {
+        if (VM?.SelectedArtistTab is not { } tab || ArtistTabItems.ContainerFromItem(tab) is not { } container) return;
+        container.BringIntoView();
+    }
+
+    // The strip only scrolls sideways, so a normal mouse wheel scrolls it horizontally.
+    private void OnArtistTabStripWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (e.Delta.Y == 0 || ArtistTabScroll.Extent.Width <= ArtistTabScroll.Viewport.Width) return;
+        var x = Math.Clamp(ArtistTabScroll.Offset.X - e.Delta.Y * 60, 0, ArtistTabScroll.Extent.Width - ArtistTabScroll.Viewport.Width);
+        ArtistTabScroll.Offset = new Vector(x, ArtistTabScroll.Offset.Y);
+        e.Handled = true;
     }
 
     private void OnArtistTabCloseClick(object? sender, RoutedEventArgs e)

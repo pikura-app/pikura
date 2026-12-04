@@ -8584,7 +8584,10 @@ https://www.pixiv.net/en/artworks/12345678
     <value>새 탭</value>
   </data>
   <data name="Gallery_NewArtistTabTip" xml:space="preserve">
-    <value>새 갤러리 탭. 작가를 가운데 클릭하면 새 탭에서 열립니다.</value>
+    <value>새 갤러리 탭. 작가를 가운데 클릭하면 새 탭에서 열립니다. Ctrl+Tab으로 탭을 전환합니다.</value>
+  </data>
+  <data name="Gallery_ViewingTransient" xml:space="preserve">
+    <value>{0} 보는 중 (팔로우 안 함)</value>
   </data>
   <data name="Gallery_ArtistTabLimit" xml:space="preserve">
     <value>갤러리 탭은 최대 {0}개까지 열 수 있습니다.</value>

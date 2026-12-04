@@ -476,9 +476,10 @@
                     <Binding Path="!IsViewerFullScreen"/>
                 </MultiBinding>
             </Border.IsVisible>
-            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <ScrollViewer x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          PointerWheelChanged="OnArtistTabStripWheel">
                 <StackPanel Orientation="Horizontal" Spacing="4">
-                    <ItemsControl ItemsSource="{Binding ArtistTabs}">
+                    <ItemsControl x:Name="ArtistTabItems" ItemsSource="{Binding ArtistTabs}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal" Spacing="4"/>
@@ -505,8 +506,20 @@
                                         </Style>
                                     </Border.Styles>
                                     <StackPanel Orientation="Horizontal">
+                                        <Border Width="18" Height="18" CornerRadius="9" ClipToBounds="True" Margin="4,0,0,0"
+                                                VerticalAlignment="Center" IsVisible="{Binding !IsBlank}"
+                                                Background="{DynamicResource Container1BackgroundBrush}">
+                                            <Panel>
+                                                <TextBlock Text="{Binding Initial}" FontSize="10" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                                <Image Source="{Binding Avatar}" Stretch="UniformToFill"
+                                                       IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                            </Panel>
+                                        </Border>
                                         <TextBlock Text="{Binding Header}" FontSize="12" VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="8,4,6,4"/>
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="6,4,6,4"/>
                                         <Button FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
                                                 VerticalAlignment="Center" Click="OnArtistTabCloseClick"
                                                 ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
