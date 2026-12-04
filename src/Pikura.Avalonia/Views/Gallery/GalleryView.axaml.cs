@@ -35,8 +35,16 @@ public partial class GalleryView : UserControl
         ArtistList.AddHandler(PointerPressedEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
         ArtistList.AddHandler(KeyDownEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
         // On the window, because Ctrl+Tab often arrives while focus is outside the Gallery.
-        AttachedToVisualTree += (_, _) => TopLevel.GetTopLevel(this)?.AddHandler(KeyDownEvent, OnGalleryTabKeyDown, RoutingStrategies.Tunnel);
-        DetachedFromVisualTree += (_, e) => (e.Root as TopLevel)?.RemoveHandler(KeyDownEvent, OnGalleryTabKeyDown);
+        AttachedToVisualTree += (_, _) =>
+        {
+            _keyTopLevel = TopLevel.GetTopLevel(this);
+            _keyTopLevel?.AddHandler(KeyDownEvent, OnGalleryTabKeyDown, RoutingStrategies.Tunnel);
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _keyTopLevel?.RemoveHandler(KeyDownEvent, OnGalleryTabKeyDown);
+            _keyTopLevel = null;
+        };
 
         // Wire ToggleBrowse + Expand + Close events from both viewers
         GallerySideViewer.ToggleBrowse += OnToggleBrowse;
@@ -810,6 +818,8 @@ public partial class GalleryView : UserControl
         }
         menu.Open(border);
     }
+
+    private TopLevel? _keyTopLevel;
 
     private void OnGalleryTabKeyDown(object? sender, KeyEventArgs e)
     {
