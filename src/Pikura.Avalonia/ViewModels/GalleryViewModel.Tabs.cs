@@ -106,9 +106,13 @@ public partial class GalleryViewModel
     {
         if (!value || _artistTabsRestored) return;
         _artistTabsRestored = true;
+        var named = false;
+        foreach (var tab in ArtistTabs.Where(t => t.UserId != null && string.IsNullOrWhiteSpace(t.Name)))
+            if (Artists.FirstOrDefault(a => a.UserId == tab.UserId) is { } artist) { tab.Name = artist.Name; named = true; }
+        if (named) SaveArtistTabs();
         // Reopen the last tab only when tabs are in use, so single-gallery startup is unchanged.
-        if (ShowArtistTabs && SelectedArtist == null && SelectedArtistTab is { UserId: not null } tab)
-            _ = ActivateArtistTabAsync(tab);
+        if (ShowArtistTabs && SelectedArtist == null && SelectedArtistTab is { UserId: not null } selected)
+            _ = ActivateArtistTabAsync(selected);
     }
 
     partial void OnSelectedArtistTabChanged(GalleryArtistTab? oldValue, GalleryArtistTab? newValue)
