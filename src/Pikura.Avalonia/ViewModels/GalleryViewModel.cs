@@ -1618,6 +1618,7 @@ ShowPreview = true;
         });
         // Setting SelectedArtist triggers OnSelectedArtistChanged which loads artworks
         // (which in turn updates StatusMessage to "Name — X / Y works" when complete).
+        _ = transient.LoadAvatarAsync(_imageLoader);
         ShowSearchInfo = true;
         SearchInfoText = Pikura.Avalonia.Localization.LocalizationService.F("Gallery_ViewingTransient", transient.Name);
         SelectedArtist = transient;

@@ -34,7 +34,9 @@ public partial class GalleryView : UserControl
         ArtistList.AddHandler(PointerWheelChangedEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
         ArtistList.AddHandler(PointerPressedEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
         ArtistList.AddHandler(KeyDownEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
-        AddHandler(KeyDownEvent, OnGalleryTabKeyDown, RoutingStrategies.Tunnel);
+        // On the window, because Ctrl+Tab often arrives while focus is outside the Gallery.
+        AttachedToVisualTree += (_, _) => TopLevel.GetTopLevel(this)?.AddHandler(KeyDownEvent, OnGalleryTabKeyDown, RoutingStrategies.Tunnel);
+        DetachedFromVisualTree += (_, e) => (e.Root as TopLevel)?.RemoveHandler(KeyDownEvent, OnGalleryTabKeyDown);
 
         // Wire ToggleBrowse + Expand + Close events from both viewers
         GallerySideViewer.ToggleBrowse += OnToggleBrowse;
@@ -811,7 +813,8 @@ public partial class GalleryView : UserControl
 
     private void OnGalleryTabKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Tab || (e.KeyModifiers & KeyModifiers.Control) == 0 || VM is not { ShowArtistTabs: true } vm) return;
+        if (e.Key != Key.Tab || (e.KeyModifiers & KeyModifiers.Control) == 0 || !IsEffectivelyVisible
+            || VM is not { ShowArtistTabs: true } vm) return;
         e.Handled = true;
         vm.SelectAdjacentArtistTab((e.KeyModifiers & KeyModifiers.Shift) != 0 ? -1 : 1);
     }
