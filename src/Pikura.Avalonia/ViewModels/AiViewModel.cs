@@ -587,6 +587,28 @@ public partial class AiViewModel : ViewModelBase
         await _sessionLoad;
     }
 
+    /// <summary>The novel chat's questions and answers, oldest first.</summary>
+    public async Task<IReadOnlyList<(string Question, string Answer)>> NovelExchangesAsync(string novelId)
+    {
+        if (SessionForNovel(novelId) is not { } s) return [];
+        if (ReferenceEquals(CurrentSession, s)) return PairExchanges(Messages.Select(m => (m.Role, m.Content)).ToList());
+        if (s.Messages.Count == 0 && s.MessageCount > 0)
+            await Task.Run(() => _sessions.LoadMessagesAsync(s));
+        return PairExchanges(s.Messages.Select(m => (m.Role, m.Content)).ToList());
+    }
+
+    internal static IReadOnlyList<(string Question, string Answer)> PairExchanges(IEnumerable<(string Role, string Content)> messages)
+    {
+        var pairs = new List<(string, string)>();
+        string? question = null;
+        foreach (var (role, content) in messages)
+        {
+            if (role == "user") question = content;
+            else if (role == "assistant" && question != null && content.Length > 0) { pairs.Add((question, content)); question = null; }
+        }
+        return pairs;
+    }
+
     /// <summary>Adds a question asked in the novel reader, and Hoshi's answer, to the novel's chat.</summary>
     public async Task RecordNovelExchangeAsync(NovelText novel, string question, string answer)
     {

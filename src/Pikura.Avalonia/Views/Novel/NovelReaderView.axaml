@@ -160,8 +160,21 @@
                                             <TextBlock Text="{Binding HoshiStatus}" FontSize="12" TextWrapping="Wrap" MaxWidth="340"
                                                        Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                         </StackPanel>
-                                        <SelectableTextBlock Text="{Binding HoshiAnswer}" IsVisible="{Binding HasHoshiAnswer}"
-                                                             FontSize="13" TextWrapping="Wrap"/>
+                                        <ItemsControl ItemsSource="{Binding HoshiHistory}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Spacing="12"/></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:NovelHoshiExchange">
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Text="{Binding Question}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                                   MaxLines="3" TextTrimming="CharacterEllipsis"
+                                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                                        <SelectableTextBlock Text="{Binding Answer}" FontSize="13" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                         <Button Classes="tb" HorizontalAlignment="Left" Click="OnOpenInHoshiTab"
                                                 ToolTip.Tip="{loc:Tr Novel_HoshiOpenChatTip}">
                                             <StackPanel Orientation="Horizontal" Spacing="5">
