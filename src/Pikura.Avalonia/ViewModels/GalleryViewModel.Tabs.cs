@@ -1,0 +1,388 @@
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
+using Pikura.Avalonia.Localization;
+using Pikura.Core.Settings;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Pikura.Avalonia.ViewModels;
+
+/// <summary>One artist gallery open in a Gallery tab, with the view state it had when last shown.</summary>
+public partial class GalleryArtistTab : ObservableObject
+{
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Header))]
+    [NotifyPropertyChangedFor(nameof(IsBlank))]
+    private string? _userId;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Header))]
+    [NotifyPropertyChangedFor(nameof(Initial))]
+    private string? _name;
+
+    /// <summary>Shared with the artist's sidebar card, so it costs no extra memory.</summary>
+    [ObservableProperty] private Bitmap? _avatar;
+
+    [ObservableProperty] private bool _isSelected;
+
+    public string Header => !string.IsNullOrWhiteSpace(Name) ? Name!
+        : UserId ?? LocalizationService.Instance["Gallery_NewArtistTab"];
+    public string Initial => string.IsNullOrEmpty(Name) ? "+" : Name[0].ToString().ToUpperInvariant();
+    public bool IsBlank => UserId == null;
+
+    internal DateTime HiddenAt { get; set; } = DateTime.MaxValue;
+    internal bool ThumbnailsReleased { get; set; }
+
+    public string TagInclude { get; set; } = string.Empty;
+    public string TagExclude { get; set; } = string.Empty;
+    public DateTime? DateFrom { get; set; }
+    public DateTime? DateTo { get; set; }
+    public ArtworkSortMode SortMode { get; set; } = ArtworkSortMode.Default;
+    public int Page { get; set; } = 1;
+    public string? AnchorArtworkId { get; set; }
+    public double AnchorTop { get; set; } = 8;
+
+    public static GalleryArtistTab FromEntry(GalleryTabEntry e) => new()
+    {
+        UserId = string.IsNullOrWhiteSpace(e.UserId) ? null : e.UserId,
+        Name = e.Name,
+        TagInclude = e.TagInclude ?? string.Empty,
+        TagExclude = e.TagExclude ?? string.Empty,
+        DateFrom = e.DateFrom,
+        DateTo = e.DateTo,
+        SortMode = Enum.TryParse<ArtworkSortMode>(e.SortMode, out var m) ? m : ArtworkSortMode.Default,
+        Page = Math.Max(1, e.Page),
+        AnchorArtworkId = e.AnchorArtworkId,
+        AnchorTop = double.IsFinite(e.AnchorTop) ? e.AnchorTop : 8,
+    };
+
+    public GalleryTabEntry ToEntry() => new()
+    {
+        UserId = UserId,
+        Name = Name,
+        TagInclude = TagInclude,
+        TagExclude = TagExclude,
+        DateFrom = DateFrom,
+        DateTo = DateTo,
+        SortMode = SortMode.ToString(),
+        Page = Page,
+        AnchorArtworkId = AnchorArtworkId,
+        AnchorTop = AnchorTop,
+    };
+}
+
+public partial class GalleryViewModel
+{
+    public const int MaxArtistTabs = 10;
+
+    public ObservableCollection<GalleryArtistTab> ArtistTabs { get; } = [];
+    [ObservableProperty] private GalleryArtistTab? _selectedArtistTab;
+
+    public bool ShowArtistTabs => ArtistTabs.Count > 0;
+    public bool CanAddArtistTab => ArtistTabs.Count < MaxArtistTabs;
+    public string AddArtistTabTip => CanAddArtistTab
+        ? LocalizationService.Instance["Gallery_NewArtistTabTip"]
+        : string.Format(LocalizationService.Instance["Gallery_ArtistTabLimit"], MaxArtistTabs);
+
+    private bool _artistTabsRestored;
+    // Bumped on every tab switch so an artist lookup started in the previous tab can't land in this one.
+    private int _artistTabNavigation;
+    private static readonly TimeSpan ReleaseHiddenTabThumbnailsAfter = TimeSpan.FromMinutes(2);
+    private DispatcherTimer? _tabReleaseTimer;
+
+    private void InitArtistTabs()
+    {
+        var settings = _settingsService?.Current;
+        if (settings != null)
+            foreach (var entry in settings.GalleryTabs.Take(MaxArtistTabs))
+                ArtistTabs.Add(GalleryArtistTab.FromEntry(entry));
+        if (ArtistTabs.Count == 0) ArtistTabs.Add(new GalleryArtistTab { SortMode = SortMode });
+
+        var index = Math.Clamp(settings?.SelectedGalleryTab ?? 0, 0, ArtistTabs.Count - 1);
+        // Set the backing field so startup doesn't load the tab before followed artists are known.
+#pragma warning disable MVVMTK0034
+        _selectedArtistTab = ArtistTabs[index];
+#pragma warning restore MVVMTK0034
+        ArtistTabs[index].IsSelected = true;
+        ArtistTabs.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(ShowArtistTabs));
+            OnPropertyChanged(nameof(CanAddArtistTab));
+            OnPropertyChanged(nameof(AddArtistTabTip));
+        };
+        _tabReleaseTimer = new DispatcherTimer(TimeSpan.FromSeconds(30), DispatcherPriority.Background, (_, _) => ReleaseHiddenTabThumbnails());
+        _tabReleaseTimer.Start();
+    }
+
+    /// <summary>Drops thumbnails of artists whose tab has been hidden for a while. They reload when the tab is shown.</summary>
+    internal void ReleaseHiddenTabThumbnails()
+    {
+        var cutoff = DateTime.UtcNow - ReleaseHiddenTabThumbnailsAfter;
+        HashSet<ArtworkCardViewModel>? inUse = null;
+        foreach (var tab in ArtistTabs)
+        {
+            if (tab.IsSelected || tab.ThumbnailsReleased || tab.HiddenAt > cutoff || tab.UserId is not { } id) continue;
+            if (id == SelectedArtist?.UserId || !_artworkCache.TryGetValue(id, out var cached)) continue;
+            inUse ??= ViewerTabs.SelectMany(t => t.Card is { } c ? t.NavList.Append(c) : t.NavList)
+                .Append(InlineViewerCard).OfType<ArtworkCardViewModel>().ToHashSet();
+            foreach (var card in cached.Cards)
+                if (!inUse.Contains(card)) card.Thumbnail = null;
+            tab.ThumbnailsReleased = true;
+        }
+    }
+
+    /// <summary>Ctrl+Tab / Ctrl+Shift+Tab: moves to the next or previous Gallery tab, wrapping around.</summary>
+    public void SelectAdjacentArtistTab(int delta)
+    {
+        if (ArtistTabs.Count < 2) return;
+        var index = SelectedArtistTab is { } current ? ArtistTabs.IndexOf(current) : 0;
+        SelectedArtistTab = ArtistTabs[((index + delta) % ArtistTabs.Count + ArtistTabs.Count) % ArtistTabs.Count];
+    }
+
+    internal bool IsArtistTabOpen(string userId) => ArtistTabs.Any(t => t.UserId == userId);
+
+    partial void OnArtistsLoadedChanged(bool value)
+    {
+        if (!value || _artistTabsRestored) return;
+        _artistTabsRestored = true;
+        var named = false;
+        foreach (var tab in ArtistTabs.Where(t => t.UserId != null && string.IsNullOrWhiteSpace(t.Name)))
+            if (Artists.FirstOrDefault(a => a.UserId == tab.UserId) is { } artist) { tab.Name = artist.Name; named = true; }
+        foreach (var tab in ArtistTabs.Where(t => t.UserId != null && t.Avatar == null))
+            if (Artists.FirstOrDefault(a => a.UserId == tab.UserId) is { } artist) BindTabAvatar(tab, artist);
+        if (named) SaveArtistTabs();
+        // The selected tab is always on screen, so it reopens its artist instead of showing an empty gallery.
+        if (SelectedArtist == null && SelectedArtistTab is { UserId: not null } selected)
+            _ = ActivateArtistTabAsync(selected);
+    }
+
+    partial void OnSelectedArtistTabChanged(GalleryArtistTab? oldValue, GalleryArtistTab? newValue)
+    {
+        _artistTabNavigation++;
+        if (oldValue != null)
+        {
+            oldValue.IsSelected = false;
+            oldValue.HiddenAt = DateTime.UtcNow;
+            if (ArtistTabs.Contains(oldValue)) CaptureArtistTab(oldValue, includeScroll: true);
+        }
+        if (newValue == null) return;
+        newValue.IsSelected = true;
+        newValue.HiddenAt = DateTime.MaxValue;
+        newValue.ThumbnailsReleased = false;
+        _ = ActivateArtistTabAsync(newValue);
+        SaveArtistTabs();
+    }
+
+    private void CaptureArtistTab(GalleryArtistTab tab, bool includeScroll)
+    {
+        tab.TagInclude = TagIncludeFilter;
+        tab.TagExclude = TagExcludeFilter;
+        tab.DateFrom = DateFrom;
+        tab.DateTo = DateTo;
+        tab.SortMode = SortMode;
+        if (SelectedArtist?.UserId != tab.UserId) return;
+        tab.Page = CurrentPage;
+        if (includeScroll && ScrollAnchor.CaptureWithOffset() is (ArtworkCardViewModel top, var y))
+        {
+            tab.AnchorArtworkId = top.Id;
+            tab.AnchorTop = y;
+        }
+    }
+
+    private void SyncArtistTab(ArtistCardViewModel artist)
+    {
+        if (SelectedArtistTab is not { } tab) return;
+        // Picking an artist who already has another tab switches to that tab instead of duplicating it.
+        if (tab.UserId != artist.UserId && ArtistTabs.FirstOrDefault(t => t.UserId == artist.UserId) is { } open)
+        {
+            SelectedArtistTab = open;
+            return;
+        }
+        if (tab.UserId != artist.UserId)
+        {
+            tab.UserId = artist.UserId;
+            tab.AnchorArtworkId = null;
+            tab.AnchorTop = 8;
+            tab.Page = 1;
+        }
+        tab.Name = artist.Name;
+        BindTabAvatar(tab, artist);
+        SaveArtistTabs();
+    }
+
+    // Followed artists' avatars load in the background, so pick the bitmap up when it arrives.
+    private static void BindTabAvatar(GalleryArtistTab tab, ArtistCardViewModel artist)
+    {
+        tab.Avatar = artist.Avatar;
+        if (artist.Avatar != null) return;
+        void OnArtistChanged(object? _, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(ArtistCardViewModel.Avatar) || artist.Avatar == null) return;
+            artist.PropertyChanged -= OnArtistChanged;
+            if (tab.UserId == artist.UserId) tab.Avatar = artist.Avatar;
+        }
+        artist.PropertyChanged += OnArtistChanged;
+    }
+
+    private async Task ActivateArtistTabAsync(GalleryArtistTab tab)
+    {
+        Task load;
+        // One filter rebuild per switch: the tab's filters and sort apply together with its cached cards,
+        // instead of re-filtering the previous artist's cards once per changed filter.
+        using (DeferFilterRebuild())
+        {
+            TagIncludeFilter = tab.TagInclude;
+            TagExcludeFilter = tab.TagExclude;
+            DateFrom = tab.DateFrom;
+            DateTo = tab.DateTo;
+            if (SortMode != tab.SortMode) SortMode = tab.SortMode;
+
+            if (tab.UserId is not { } userId)
+            {
+                SelectedArtist = null;
+                VisibleArtworks.Clear();
+                RebuildFilteredArtworks();
+                CanLoadMore = false;
+                ArtworksTotal = 0;
+                return;
+            }
+            load = LoadArtistByIdAsync(userId);
+        }
+
+        try { await load; }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "[GalleryTabs] Failed to open artist {UserId}", tab.UserId);
+            return;
+        }
+        if (!ReferenceEquals(SelectedArtistTab, tab)) return;
+
+        var anchor = tab.AnchorArtworkId is { } id ? await LoadUntilArtworkAsync(id) : null;
+        if (!ReferenceEquals(SelectedArtistTab, tab)) return;
+        if (UsePagination)
+        {
+            if (anchor != null) MovePageTo(anchor);
+            else CurrentPage = Math.Clamp(tab.Page, 1, Math.Max(1, TotalPages));
+            UpdatePagination();
+        }
+        if (anchor != null) ScrollAnchor.ScrollTo(anchor, tab.AnchorTop);
+        else if (FilteredArtworks.FirstOrDefault() is { } first) ScrollAnchor.ScrollTo(first);
+        UpdateArtworkCountStatus();
+    }
+
+    /// <summary>
+    /// Opens an artist in a new Gallery tab at the end of the strip. With <paramref name="activate"/> false the tab
+    /// opens in the background and the current gallery stays on screen.
+    /// </summary>
+    public async Task OpenArtistInNewTabAsync(string userId, bool activate = true, string? name = null)
+    {
+        if (string.IsNullOrWhiteSpace(userId)) return;
+        var artist = Artists.FirstOrDefault(a => a.UserId == userId);
+        if (string.IsNullOrWhiteSpace(name)) name = artist?.Name;
+        if (ArtistTabs.FirstOrDefault(t => t.UserId == userId) is { } open)
+        {
+            if (!activate)
+            {
+                if (!ReferenceEquals(open, SelectedArtistTab))
+                    SetStatus("Gallery_ArtistTabAlreadyOpen", open.Name ?? userId);
+                return;
+            }
+            if (!ReferenceEquals(open, SelectedArtistTab)) SelectedArtistTab = open;
+            else if (SelectedArtist?.UserId != userId) await ActivateArtistTabAsync(open);
+            return;
+        }
+
+        // A blank current tab takes the artist instead of leaving an empty tab behind.
+        if (SelectedArtistTab is { UserId: null } blank)
+        {
+            CaptureArtistTab(blank, includeScroll: false);
+            blank.UserId = userId;
+            blank.Name = name;
+            await ActivateArtistTabAsync(blank);
+            SaveArtistTabs();
+            return;
+        }
+        if (!CanAddArtistTab)
+        {
+            SetStatus("Gallery_ArtistTabLimit", MaxArtistTabs);
+            return;
+        }
+        // New tabs keep the current sort but start without the previous artist's tag and date filters.
+        var tab = new GalleryArtistTab { UserId = userId, Name = name, SortMode = SortMode };
+        ArtistTabs.Add(tab);
+        if (activate)
+        {
+            SelectedArtistTab = tab;
+            return;
+        }
+        tab.HiddenAt = DateTime.UtcNow;
+        tab.ThumbnailsReleased = true;
+        if (artist != null) BindTabAvatar(tab, artist);
+        SaveArtistTabs();
+        SetStatus("Gallery_ArtistOpenedInBackground", name ?? userId);
+    }
+
+    [RelayCommand]
+    private void NewArtistTab()
+    {
+        if (!CanAddArtistTab) return;
+        var tab = new GalleryArtistTab { SortMode = SortMode };
+        ArtistTabs.Add(tab);
+        SelectedArtistTab = tab;
+    }
+
+    [RelayCommand]
+    public void CloseArtistTab(GalleryArtistTab? tab)
+    {
+        if (tab != null) CloseArtistTabs([tab], tab);
+    }
+
+    public void CloseOtherArtistTabs(GalleryArtistTab keep) =>
+        CloseArtistTabs(ArtistTabs.Where(t => !ReferenceEquals(t, keep)).ToList(), keep);
+
+    public void CloseArtistTabsToRight(GalleryArtistTab tab)
+    {
+        var index = ArtistTabs.IndexOf(tab);
+        if (index >= 0) CloseArtistTabs(ArtistTabs.Skip(index + 1).ToList(), tab);
+    }
+
+    private void CloseArtistTabs(IReadOnlyList<GalleryArtistTab> closing, GalleryArtistTab anchor)
+    {
+        if (closing.Count == 0) return;
+        GalleryArtistTab? next = null;
+        if (SelectedArtistTab is { } selected && closing.Contains(selected))
+        {
+            var selectedIndex = ArtistTabs.IndexOf(selected);
+            var remaining = ArtistTabs.Where(t => !closing.Contains(t)).ToList();
+            next = !closing.Contains(anchor) ? anchor
+                : remaining.LastOrDefault(t => ArtistTabs.IndexOf(t) < selectedIndex) ?? remaining.FirstOrDefault();
+        }
+        foreach (var tab in closing) ArtistTabs.Remove(tab);
+        if (ArtistTabs.Count == 0)
+        {
+            next = new GalleryArtistTab { SortMode = SortMode };
+            ArtistTabs.Add(next);
+        }
+        if (next != null) SelectedArtistTab = next;
+        else SaveArtistTabs();
+    }
+
+    private void SaveArtistTabs()
+    {
+        if (_settingsService == null || ArtistTabs.Count == 0) return;
+        if (SelectedArtistTab is { } current) CaptureArtistTab(current, includeScroll: false);
+        var entries = ArtistTabs.Select(t => t.ToEntry()).ToList();
+        var selected = SelectedArtistTab is { } sel ? Math.Max(0, ArtistTabs.IndexOf(sel)) : 0;
+        _settingsService.Update(s =>
+        {
+            s.GalleryTabs = entries;
+            s.SelectedGalleryTab = selected;
+        });
+    }
+}

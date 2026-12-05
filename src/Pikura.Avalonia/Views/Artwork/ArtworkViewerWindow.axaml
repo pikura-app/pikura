@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui"
+﻿<Window xmlns="https://github.com/avaloniaui"
              xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
@@ -37,7 +37,7 @@
                 BorderBrush="{DynamicResource Container2BorderBrush}"
                 BorderThickness="0,0,0,1" Padding="8,5">
             <StackPanel Orientation="Horizontal" Spacing="4">
-                <Button Name="PopupZoomOutBtn" FontSize="14">
+                <Button Name="PopupZoomOutBtn" FontSize="14" ToolTip.Tip="{loc:Tr Viewer_ZoomOut}" AutomationProperties.Name="{loc:Tr Viewer_ZoomOut}">
                     <ctl:AppIcon Icon="Minus" Size="14" VerticalAlignment="Center"/>
                 </Button>
                 <Button Name="PopupZoomFitBtn" Content="{loc:Tr Viewer_Fit}" FontSize="12"/>
@@ -53,7 +53,7 @@
                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                 <TextBlock Text="|" VerticalAlignment="Center" Margin="4,0"
                            Foreground="{DynamicResource Container1BorderBrush}"/>
-                <Button Name="PopupFullscreenBtn" FontSize="14" Click="OnFullscreenClicked">
+                <Button Name="PopupFullscreenBtn" FontSize="14" Click="OnFullscreenClicked" ToolTip.Tip="{loc:Tr Common_Fullscreen}" AutomationProperties.Name="{loc:Tr Common_Fullscreen}">
                     <ctl:AppIcon Icon="FullscreenEnter" Size="14" VerticalAlignment="Center"/>
                 </Button>
             </StackPanel>
@@ -156,7 +156,7 @@
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,1,0,0" Padding="8,4">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
-                <Button Grid.Column="0" Command="{Binding PrevPageCommand}" Padding="6,4" CornerRadius="4">
+                <Button Grid.Column="0" Command="{Binding PrevPageCommand}" Padding="6,4" CornerRadius="4" ToolTip.Tip="{loc:Tr Viewer_PreviousPage}" AutomationProperties.Name="{loc:Tr Viewer_PreviousPage}">
                     <ctl:AppIcon Icon="ChevronLeft" Size="12" VerticalAlignment="Center"/>
                 </Button>
                 <TextBlock Grid.Column="1" Text="{Binding PageIndicator}"

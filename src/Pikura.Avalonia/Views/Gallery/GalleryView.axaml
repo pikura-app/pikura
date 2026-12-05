@@ -35,7 +35,7 @@
     </UserControl.Styles>
 
     <!-- Root: top bar | optional filter bar | content | status bar -->
-    <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
 
         <!-- ── Top bar (matches WPF reference) ──────────────────────── -->
         <Border Grid.Row="0" Classes="toolbar"
@@ -177,7 +177,7 @@
                                 ToolTip.Tip="{loc:Tr Gallery_DownloadOnlyTheCheckedArtworks}">
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding SelectedCount, StringFormat='Download Selected ({0})'}" />
+                                <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                             </StackPanel>
                         </Button>
                         <Button CornerRadius="8" Padding="10,6" FontSize="11"
@@ -319,56 +319,48 @@
                     <!-- Card size + height mode + Grid/List — far right -->
                     <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
                                 IsVisible="{Binding IsGridView}">
-                        <ToggleButton IsChecked="{Binding IsFixedHeight}"
-                                      Command="{Binding SetFixedHeightCommand}"
-                                      CornerRadius="8" Padding="10,6" FontSize="11"
+                        <Border Classes="segments">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <ToggleButton IsChecked="{Binding IsFixedHeight}"
+                                      Command="{Binding SetFixedHeightCommand}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}">
-                            <ToggleButton.Styles>
-                                <Style Selector="ToggleButton:checked">
-                                    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                    <Setter Property="Foreground" Value="White"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
-                                </Style>
-                            </ToggleButton.Styles>
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <ctl:AppIcon Icon="Maximize" Size="14" VerticalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
                         </ToggleButton>
-                        <ToggleButton IsChecked="{Binding IsNaturalHeight}"
-                                      Command="{Binding SetNaturalHeightCommand}"
-                                      CornerRadius="8" Padding="10,6" FontSize="11"
+                                <ToggleButton IsChecked="{Binding IsNaturalHeight}"
+                                      Command="{Binding SetNaturalHeightCommand}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <ctl:AppIcon Icon="ResizeVertical" Size="14" VerticalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
                         </ToggleButton>
+                            </StackPanel>
+                        </Border>
                         <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-                        <ToggleButton IsChecked="{Binding ShowTags}"
-                                      CornerRadius="8" Padding="10,6" FontSize="11"
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowTags}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Gallery_ShowHideTagsOnCards}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <ctl:AppIcon Icon="Tag" Size="12" VerticalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </ToggleButton>
-                        <ToggleButton IsChecked="{Binding ShowInfo}"
-                                      CornerRadius="8" Padding="10,6" FontSize="11"
+                        </CheckBox>
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowInfo}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Gallery_ShowHideCardInfoStripTitle}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <ctl:AppIcon Icon="Info" Size="12" VerticalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </ToggleButton>
-                        <ToggleButton IsChecked="{Binding ShowBadges}"
-                                      CornerRadius="8" Padding="10,6" FontSize="11"
+                        </CheckBox>
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowBadges}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}" />
                                 <TextBlock Text="{loc:Tr Search_Badges}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </ToggleButton>
+                        </CheckBox>
                         <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
                         <TextBlock Text="{loc:Tr Gallery_Size}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
@@ -419,7 +411,7 @@
 
                 <!-- Tag include -->
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_INCLUDETAGS}" FontSize="10" FontWeight="SemiBold"
+                    <TextBlock Text="{loc:Tr Gallery_INCLUDETAGS}" FontSize="11" FontWeight="SemiBold"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                LetterSpacing="1"/>
                     <TextBox Text="{Binding TagIncludeFilter}" Width="160"
@@ -430,7 +422,7 @@
 
                 <!-- Tag exclude -->
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_EXCLUDETAGS}" FontSize="10" FontWeight="SemiBold"
+                    <TextBlock Text="{loc:Tr Gallery_EXCLUDETAGS}" FontSize="11" FontWeight="SemiBold"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                LetterSpacing="1"/>
                     <TextBox Text="{Binding TagExcludeFilter}" Width="160"
@@ -443,7 +435,7 @@
 
                 <!-- Date range -->
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_DATERANGE}" FontSize="10" FontWeight="SemiBold"
+                    <TextBlock Text="{loc:Tr Gallery_DATERANGE}" FontSize="11" FontWeight="SemiBold"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                LetterSpacing="1"/>
                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -465,7 +457,79 @@
         </Border>
 
         <!-- ── Main body: sidebar | artwork grid | inline viewer ──────────── -->
-        <Grid Grid.Row="2" ColumnDefinitions="230,1,*" Name="BodyGrid"
+        <!-- ── Artist tabs ─────────────── -->
+        <Border Grid.Row="2" Padding="16,4"
+                Background="{DynamicResource Container1BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1">
+            <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="ShowArtistTabs"/>
+                    <Binding Path="!IsViewerFullScreen"/>
+                </MultiBinding>
+            </Border.IsVisible>
+            <ScrollViewer x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          PointerWheelChanged="OnArtistTabStripWheel">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <ItemsControl x:Name="ArtistTabItems" ItemsSource="{Binding ArtistTabs}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="4"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GalleryArtistTab">
+                                <Border CornerRadius="6" Padding="4,2" MinWidth="80" MaxWidth="200" Cursor="Hand"
+                                        Background="{DynamicResource Container2BackgroundBrush}"
+                                        BorderBrush="Transparent" BorderThickness="0,0,0,2"
+                                        Classes.selected="{Binding IsSelected}"
+                                        ToolTip.Tip="{Binding Header}"
+                                        PointerPressed="OnArtistTabPressed">
+                                    <Border.Styles>
+                                        <Style Selector="Border">
+                                            <Setter Property="Opacity" Value="0.6"/>
+                                        </Style>
+                                        <Style Selector="Border:pointerover">
+                                            <Setter Property="Opacity" Value="0.85"/>
+                                        </Style>
+                                        <Style Selector="Border.selected">
+                                            <Setter Property="Opacity" Value="1"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
+                                        </Style>
+                                    </Border.Styles>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="18" Height="18" CornerRadius="9" ClipToBounds="True" Margin="4,0,0,0"
+                                                VerticalAlignment="Center" IsVisible="{Binding !IsBlank}"
+                                                Background="{DynamicResource Container1BackgroundBrush}">
+                                            <Panel>
+                                                <TextBlock Text="{Binding Initial}" FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                                <Image Source="{Binding Avatar}" Stretch="UniformToFill"
+                                                       IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                            </Panel>
+                                        </Border>
+                                        <TextBlock Text="{Binding Header}" FontSize="12" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="6,4,6,4"/>
+                                        <Button Classes="tabClose" FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
+                                                VerticalAlignment="Center" Click="OnArtistTabCloseClick"
+                                                ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
+                                            <ctl:AppIcon Icon="Close" Size="9" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="+" FontSize="14" Padding="10,2" CornerRadius="6" VerticalAlignment="Center"
+                            Command="{Binding NewArtistTabCommand}" IsEnabled="{Binding CanAddArtistTab}"
+                            ToolTip.Tip="{Binding AddArtistTabTip}" ToolTip.ShowOnDisabled="True"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Row="3" ColumnDefinitions="230,1,*" Name="BodyGrid"
               Background="{DynamicResource Container1BackgroundBrush}">
             <!-- Top gallery separator -->
             <Rectangle Grid.ColumnSpan="3"
@@ -563,18 +627,24 @@
                                       Tag="{Binding UserId}">
                                     <Grid.ContextMenu>
                                         <ContextMenu>
-                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistPage}" Click="OnOpenArtistPageMenu">
-                                                <MenuItem.Tag>
-                                                    <Binding Path="UserId"/>
-                                                </MenuItem.Tag>
+                                            <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnOpenArtistGalleryMenu">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
                                             </MenuItem>
-                                            <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnCopyArtistIdMenu">
-                                                <MenuItem.Tag>
-                                                    <Binding Path="UserId"/>
-                                                </MenuItem.Tag>
+                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnOpenArtistInNewTabMenu"
+                                                      Tag="{Binding UserId}">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon>
                                             </MenuItem>
                                             <Separator/>
-                                            <MenuItem Header="{loc:Tr Gallery_Unfollow}" Click="OnUnfollowArtistMenu"/>
+                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistPage}" Click="OnOpenArtistPageMenu" Tag="{Binding UserId}">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnCopyArtistIdMenu" Tag="{Binding UserId}">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Gallery_Unfollow}" Click="OnUnfollowArtistMenu">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
                                         </ContextMenu>
                                     </Grid.ContextMenu>
                                     <!-- Left accent bar — visible when selected -->
@@ -823,19 +893,21 @@
                                                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                                                                   Tag="OpenArtistGallery"
-                                                                  IsVisible="{Binding !IsCurrentArtist}"/>
+                                                                  IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"
+                                                                  IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
-                                                                  IsVisible="{Binding !IsFollowed}"/>
+                                                                  IsVisible="{Binding !IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
-                                                                  IsVisible="{Binding IsFollowed}"/>
+                                                                  IsVisible="{Binding IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
                                                         <MenuItem Header="{loc:Tr Search_AddToLocalFavorites}" Click="OnContextToggleFavorite"
                                                                   IsVisible="{Binding !IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextToggleFavorite"
                                                                   IsVisible="{Binding IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
-                                                        <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
-                                                        <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"/>
+                                                        <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
@@ -876,7 +948,7 @@
                                                                 </StackPanel.Styles>
                                                                 <PathIcon Data="{StaticResource ImageIcon}" Width="28" Height="28"
                                                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="10"
+                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                             </StackPanel>
                                                         </Panel>
@@ -940,7 +1012,7 @@
                                                     </Panel>
                                                 </Panel>
                                                 <!-- Selection checkbox — top-left (always inside card bounds) -->
-                                                <CheckBox Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                <CheckBox Classes="cardSelect" Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" ZIndex="10" MinWidth="0" MinHeight="0"
                                                           IsChecked="{Binding IsSelected}" Click="OnArtworkCheckboxClicked"/>
                                                 <!-- Info strip below image -->
@@ -949,7 +1021,7 @@
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource DefaultForegroundBrush}"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding DateLabel}" FontSize="10"
+                                                    <TextBlock Text="{Binding DateLabel}" FontSize="11"
                                                                IsVisible="{Binding HasDate}"
                                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,2,0,0"
@@ -1011,19 +1083,21 @@
                                                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                                                                   Tag="OpenArtistGallery"
-                                                                  IsVisible="{Binding !IsCurrentArtist}"/>
+                                                                  IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"
+                                                                  IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
-                                                                  IsVisible="{Binding !IsFollowed}"/>
+                                                                  IsVisible="{Binding !IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
-                                                                  IsVisible="{Binding IsFollowed}"/>
+                                                                  IsVisible="{Binding IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
                                                         <MenuItem Header="{loc:Tr Search_AddToLocalFavorites}" Click="OnContextToggleFavorite"
                                                                   IsVisible="{Binding !IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextToggleFavorite"
                                                                   IsVisible="{Binding IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
-                                                        <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
-                                                        <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"/>
+                                                        <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                                                        <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                                                         <Separator/>
@@ -1062,7 +1136,7 @@
                                                                 </StackPanel.Styles>
                                                                 <PathIcon Data="{StaticResource ImageIcon}" Width="28" Height="28"
                                                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="10"
+                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                             </StackPanel>
                                                         </Panel>
@@ -1138,7 +1212,7 @@
                                                     </Panel>
                                                 </Panel>
                                                 <!-- Selection checkbox — top-left (always inside card bounds) -->
-                                                <CheckBox Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                <CheckBox Classes="cardSelect" Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" ZIndex="10" MinWidth="0" MinHeight="0"
                                                           IsChecked="{Binding IsSelected}" Click="OnArtworkCheckboxClicked"/>
                                                 <!-- Info strip below image -->
@@ -1147,7 +1221,7 @@
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource DefaultForegroundBrush}"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding DateLabel}" FontSize="10"
+                                                    <TextBlock Text="{Binding DateLabel}" FontSize="11"
                                                                IsVisible="{Binding HasDate}"
                                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,2,0,0"
@@ -1233,19 +1307,21 @@
                                                     <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
                                                               Tag="OpenArtistGallery"
-                                                              IsVisible="{Binding !IsCurrentArtist}"/>
+                                                              IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"
+                                                              IsVisible="{Binding !IsCurrentArtist}"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
-                                                              IsVisible="{Binding !IsFollowed}"/>
+                                                              IsVisible="{Binding !IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
-                                                              IsVisible="{Binding IsFollowed}"/>
+                                                              IsVisible="{Binding IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <Separator/>
                                                     <MenuItem Header="{loc:Tr Search_AddToLocalFavorites}" Click="OnContextToggleFavorite"
                                                               IsVisible="{Binding !IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextToggleFavorite"
                                                               IsVisible="{Binding IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <Separator/>
-                                                    <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
-                                                    <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"/>
+                                                    <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                                                 </ContextMenu>
@@ -1279,7 +1355,7 @@
                                                                 </StackPanel.Styles>
                                                                 <PathIcon Data="{StaticResource ImageIcon}" Width="28" Height="28"
                                                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="10"
+                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                             </StackPanel>
                                                         </Panel>
@@ -1353,7 +1429,7 @@
                                                         </Border>
                                                     </Panel>
                                                 </Panel>
-                                                <CheckBox Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                <CheckBox Classes="cardSelect" Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" ZIndex="10" MinWidth="0" MinHeight="0"
                                                           IsChecked="{Binding IsSelected}" Click="OnArtworkCheckboxClicked"/>
                                                 <StackPanel Grid.Row="1" Margin="8,6,8,8" Spacing="2"
@@ -1361,7 +1437,7 @@
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource DefaultForegroundBrush}"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding DateLabel}" FontSize="10"
+                                                    <TextBlock Text="{Binding DateLabel}" FontSize="11"
                                                                IsVisible="{Binding HasDate}"
                                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,2,0,0"
@@ -1429,23 +1505,24 @@
                                                     <MenuItem Header="{loc:Tr Search_FirstPageOnly}" Click="OnContextDownloadThisPage"
                                                               IsVisible="{Binding IsMultiPage}"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <Separator/>
-                                                    <MenuItem Header="{loc:Tr Gallery_OpenPopup}" Click="OnContextOpenPopup"/>
-                                                    <MenuItem Header="{loc:Tr Gallery_OpenInNewTab_2}" Click="OnContextOpenInNewTab"/>
-                                                    <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv"/>
+                                                    <MenuItem Header="{loc:Tr Gallery_OpenPopup}" Click="OnContextOpenPopup"><MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Gallery_OpenInNewTab_2}" Click="OnContextOpenInNewTab"><MenuItem.Icon><ctl:AppIcon Icon="GridView" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"
-                                                              Tag="OpenArtistGallery"/>
+                                                              Tag="OpenArtistGallery"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Gallery_FollowArtist}" Click="OnContextToggleFollow"
-                                                              IsVisible="{Binding !IsFollowed}"/>
+                                                              IsVisible="{Binding !IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Gallery_UnfollowArtist}" Click="OnContextToggleFollow"
-                                                              IsVisible="{Binding IsFollowed}"/>
+                                                              IsVisible="{Binding IsFollowed}"><MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <Separator/>
                                                     <MenuItem Header="{loc:Tr Search_AddToLocalFavorites}" Click="OnContextToggleFavorite"
                                                               IsVisible="{Binding !IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextToggleFavorite"
                                                               IsVisible="{Binding IsLocalFavorite}"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <Separator/>
-                                                    <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"/>
-                                                    <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"/>
+                                                    <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                                                    <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnContextCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                                                     <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                                                 </ContextMenu>
@@ -1543,7 +1620,7 @@
                                     DataContext="{Binding}"/>
 
         <!-- ── Status bar ─────────────────────────────────────────────── -->
-        <Border Grid.Row="3"
+        <Border Grid.Row="4"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,1,0,0" Padding="14,9">

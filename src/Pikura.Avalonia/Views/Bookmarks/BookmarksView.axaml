@@ -76,6 +76,9 @@
                         <MenuItem Header="{loc:Tr Discover_OpenArtistGallery}" Click="OnContextOpenArtistGallery">
                             <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
                         </MenuItem>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab">
+                            <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
+                        </MenuItem>
                         <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv">
                             <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -87,7 +90,7 @@
                             <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon>
                         </MenuItem>
                         <Separator/>
-                        <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnContextCopyId"/>
+                        <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Discover_CopyImage}" Click="OnContextCopyImage">
                             <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -206,6 +209,9 @@
                         <MenuItem Header="{loc:Tr Discover_OpenArtistGallery}" Click="OnContextOpenArtistGallery">
                             <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
                         </MenuItem>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab">
+                            <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
+                        </MenuItem>
                         <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv">
                             <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -217,7 +223,7 @@
                             <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon>
                         </MenuItem>
                         <Separator/>
-                        <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnContextCopyId"/>
+                        <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Discover_CopyImage}" Click="OnContextCopyImage">
                             <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -281,7 +287,7 @@
                     <StackPanel Grid.Row="1" Margin="8,6,8,8" Spacing="2"
                                 IsVisible="{Binding $parent[UserControl].((vm:BookmarksViewModel)DataContext).ShowInfo}">
                         <TextBlock Text="{Binding Title}"    FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                        <TextBlock Text="{Binding UserName}" FontSize="10" Foreground="{DynamicResource DefaultForegroundBrushTertiary}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                        <TextBlock Text="{Binding UserName}" FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushTertiary}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
                         <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,2,0,0"
                                       IsVisible="{Binding $parent[UserControl].((vm:BookmarksViewModel)DataContext).ShowTags}"
                                       ItemTemplate="{StaticResource TagChipTemplate}">
@@ -335,6 +341,9 @@
                         <MenuItem Header="{loc:Tr Discover_OpenArtistGallery}" Click="OnContextOpenArtistGallery">
                             <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
                         </MenuItem>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab">
+                            <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
+                        </MenuItem>
                         <MenuItem Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnContextOpenPixiv">
                             <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -346,7 +355,7 @@
                             <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon>
                         </MenuItem>
                         <Separator/>
-                        <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnContextCopyId"/>
+                        <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Discover_CopyImage}" Click="OnContextCopyImage">
                             <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -415,20 +424,21 @@
                         <MenuItem Header="{loc:Tr Search_Select}"              Click="OnContextSelectFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_OpenInSidePanel}"  Click="OnContextPreview"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
-                        <MenuItem Header="{loc:Tr Bookmarks_OpenFullScreen_2}"     Click="OnContextOpenFullScreen"/>
+                        <MenuItem Header="{loc:Tr Bookmarks_OpenFullScreen_2}"     Click="OnContextOpenFullScreen"><MenuItem.Icon><ctl:AppIcon Icon="Fullscreen" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_OpenInNewTab}"      Click="OnContextOpenInNewTab"><MenuItem.Icon><ctl:AppIcon Icon="GridView" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_OpenInPopup}"        Click="OnContextOpenPopup"><MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Bookmarks_Download}"             Click="OnContextDownload"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Bookmarks_DownloadWithPreset_2}" Click="OnContextDownloadPreset"><MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
-                        <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"/>
+                        <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}"   Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextRemoveFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Bookmarks_SetFolder}"          Click="OnContextSetFolder"><MenuItem.Icon><ctl:AppIcon Icon="Folder" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
-                        <MenuItem Header="{loc:Tr Gallery_CopyID}"       Click="OnContextCopyId"/>
+                        <MenuItem Header="{loc:Tr Gallery_CopyID}"       Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                     </ContextMenu>
@@ -512,20 +522,21 @@
                         <MenuItem Header="{loc:Tr Search_Select}"              Click="OnContextSelectFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_OpenInSidePanel}"  Click="OnContextPreview"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
-                        <MenuItem Header="{loc:Tr Bookmarks_OpenFullScreen_2}"     Click="OnContextOpenFullScreen"/>
+                        <MenuItem Header="{loc:Tr Bookmarks_OpenFullScreen_2}"     Click="OnContextOpenFullScreen"><MenuItem.Icon><ctl:AppIcon Icon="Fullscreen" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_OpenInNewTab}"      Click="OnContextOpenInNewTab"><MenuItem.Icon><ctl:AppIcon Icon="GridView" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_OpenInPopup}"        Click="OnContextOpenPopup"><MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Bookmarks_Download}"             Click="OnContextDownload"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Bookmarks_DownloadWithPreset_2}" Click="OnContextDownloadPreset"><MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
-                        <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"/>
+                        <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}"   Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextRemoveFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Bookmarks_SetFolder}"          Click="OnContextSetFolder"><MenuItem.Icon><ctl:AppIcon Icon="Folder" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
-                        <MenuItem Header="{loc:Tr Gallery_CopyID}"       Click="OnContextCopyId"/>
+                        <MenuItem Header="{loc:Tr Gallery_CopyID}"       Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                     </ContextMenu>
@@ -616,7 +627,7 @@
                     <StackPanel Grid.Row="1" Margin="8,6,8,8" Spacing="2"
                                 IsVisible="{Binding $parent[UserControl].((vm:BookmarksViewModel)DataContext).ShowInfo}">
                         <TextBlock Text="{Binding Title}"    FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                        <TextBlock Text="{Binding UserName}" FontSize="10" Foreground="{DynamicResource DefaultForegroundBrushTertiary}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                        <TextBlock Text="{Binding UserName}" FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushTertiary}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
                         <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,2,0,0"
                                       IsVisible="{Binding $parent[UserControl].((vm:BookmarksViewModel)DataContext).ShowTags}"
                                       ItemTemplate="{StaticResource TagChipTemplate}">
@@ -646,20 +657,21 @@
                         <MenuItem Header="{loc:Tr Search_Select}"              Click="OnContextSelectFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_OpenInSidePanel}"  Click="OnContextPreview"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
-                        <MenuItem Header="{loc:Tr Bookmarks_OpenFullScreen_2}"     Click="OnContextOpenFullScreen"/>
+                        <MenuItem Header="{loc:Tr Bookmarks_OpenFullScreen_2}"     Click="OnContextOpenFullScreen"><MenuItem.Icon><ctl:AppIcon Icon="Fullscreen" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_OpenInNewTab}"      Click="OnContextOpenInNewTab"><MenuItem.Icon><ctl:AppIcon Icon="GridView" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_OpenInPopup}"        Click="OnContextOpenPopup"><MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Bookmarks_Download}"             Click="OnContextDownload"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Bookmarks_DownloadWithPreset_2}" Click="OnContextDownloadPreset"><MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
-                        <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"/>
+                        <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnContextOpenArtistGallery"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnContextOpenArtistGalleryNewTab"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_OpenOnPixivNet}"   Click="OnContextOpenPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_RemoveFromFavorites}" Click="OnContextRemoveFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Star" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Bookmarks_SetFolder}"          Click="OnContextSetFolder"><MenuItem.Icon><ctl:AppIcon Icon="Folder" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
-                        <MenuItem Header="{loc:Tr Gallery_CopyID}"       Click="OnContextCopyId"/>
+                        <MenuItem Header="{loc:Tr Gallery_CopyID}"       Click="OnContextCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnContextCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                     </ContextMenu>
@@ -795,7 +807,7 @@
                             Command="{Binding DownloadSelectedCommand}" ToolTip.Tip="{loc:Tr Bookmarks_DownloadSelectedBookmarks}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
                             <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding SelectedCount, StringFormat='Download Selected ({0})'}" />
+                            <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                         </StackPanel>
                     </Button>
                     <Button CornerRadius="6" Padding="9,5" FontSize="11"
@@ -862,24 +874,24 @@
                         <Button CornerRadius="6" Padding="8,4" FontSize="11" Command="{Binding SetNaturalHeightCommand}" Classes.accent="{Binding IsNaturalHeight}" ToolTip.Tip="{loc:Tr Collections_NaturalHeight}"><TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="{Binding $parent[ContentControl].FontSize}"/></Button>
                         <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
                     </StackPanel>
-                    <ToggleButton IsChecked="{Binding ShowTags,    Mode=TwoWay}" CornerRadius="6" Padding="8,4" FontSize="11" ToolTip.Tip="{loc:Tr Discover_ShowHideTagChips}">
+                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowTags,    Mode=TwoWay}" FontSize="11" ToolTip.Tip="{loc:Tr Discover_ShowHideTagChips}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ctl:AppIcon Icon="Tag" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_Tags}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </ToggleButton>
-                    <ToggleButton IsChecked="{Binding ShowInfo,    Mode=TwoWay}" CornerRadius="6" Padding="8,4" FontSize="11" ToolTip.Tip="{loc:Tr Bookmarks_ShowHideInfoStrip}">
+                    </CheckBox>
+                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowInfo,    Mode=TwoWay}" FontSize="11" ToolTip.Tip="{loc:Tr Bookmarks_ShowHideInfoStrip}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ctl:AppIcon Icon="Info" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_Info}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </ToggleButton>
-                    <ToggleButton IsChecked="{Binding ShowBadges, Mode=TwoWay}" CornerRadius="6" Padding="8,4" FontSize="11" ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
+                    </CheckBox>
+                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowBadges, Mode=TwoWay}" FontSize="11" ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}" />
                             <TextBlock Text="{loc:Tr Search_Badges}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </ToggleButton>
+                    </CheckBox>
                     <ToggleButton IsChecked="{Binding ShowPreview, Mode=TwoWay}" CornerRadius="6" Padding="8,4" FontSize="11" ToolTip.Tip="{loc:Tr Bookmarks_ToggleSidePanel}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
@@ -1117,7 +1129,7 @@
                                             </Button>
                                             <TextBlock Text="{Binding Title}" FontSize="12" Margin="8,6,8,0"
                                                        TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                            <TextBlock Text="{Binding UserName}" FontSize="10" Margin="8,0,8,8"
+                                            <TextBlock Text="{Binding UserName}" FontSize="11" Margin="8,0,8,8"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                        TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                         </StackPanel>

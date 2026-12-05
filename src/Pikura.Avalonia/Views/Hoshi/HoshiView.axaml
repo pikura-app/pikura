@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -117,11 +117,11 @@
                                         </ContextMenu>
                                     </Border.ContextMenu>
                                     <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <TextBlock Text="▾" FontSize="9" VerticalAlignment="Center"
+                                        <TextBlock Text="▾" FontSize="11" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                         <TextBlock Text="{Binding Folder.Name}" FontSize="11" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <TextBlock Text="{Binding Count}" FontSize="10" VerticalAlignment="Center"
+                                        <TextBlock Text="{Binding Count}" FontSize="11" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>
                                 </Border>
@@ -151,10 +151,10 @@
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12"
                                                            Foreground="{DynamicResource DefaultForegroundBrush}"/>
                                             </StackPanel>
-                                            <TextBlock Text="{Binding Subtitle}" FontSize="10"
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="11"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                         </StackPanel>
-                                        <TextBlock Grid.Column="3" Text="{Binding RelativeTime}" FontSize="10"
+                                        <TextBlock Grid.Column="3" Text="{Binding RelativeTime}" FontSize="11"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                    VerticalAlignment="Top" Margin="0,6,8,0"/>
                                     </Grid>
@@ -186,9 +186,9 @@
                                     <StackPanel Spacing="2">
                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12"
                                                    Foreground="{DynamicResource DefaultForegroundBrush}"/>
-                                        <TextBlock Text="{loc:Tr Hoshi_ArchivedBadge}" FontSize="10" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                        <TextBlock Text="{loc:Tr Hoshi_ArchivedBadge}" FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                    IsVisible="{Binding Archived}"/>
-                                        <TextBlock Text="{Binding SearchSnippet}" FontSize="10" TextWrapping="Wrap" MaxLines="2"
+                                        <TextBlock Text="{Binding SearchSnippet}" FontSize="11" TextWrapping="Wrap" MaxLines="2"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>
                                 </Border>
@@ -220,7 +220,7 @@
                                 </MultiBinding>
                             </Button.IsVisible>
                         </Button>
-                        <TextBlock Text="{Binding ActiveModelName}" FontSize="10"
+                        <TextBlock Text="{Binding ActiveModelName}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Button Grid.Column="2" Content="⋯" FontSize="14" Padding="6,0">
@@ -249,7 +249,7 @@
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0" Spacing="2">
                         <TextBlock Name="ImageLabel" Text="{loc:Tr Hoshi_NoImageAttached}" FontSize="12" FontWeight="SemiBold"/>
-                        <TextBlock Name="ImageHint" Text="{loc:Tr Hoshi_DropAnImageHerePasteWith}" FontSize="10"
+                        <TextBlock Name="ImageHint" Text="{loc:Tr Hoshi_DropAnImageHerePasteWith}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
@@ -293,7 +293,7 @@
                                             VerticalAlignment="Top"
                                             IsVisible="{Binding !IsUser}"
                                             Background="{DynamicResource Container2BackgroundBrush}">
-                                        <TextBlock Text="{Binding DisplayName}" FontSize="10" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="11" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </Border>
                                     <Border Grid.Column="1" Padding="10,8" CornerRadius="8"

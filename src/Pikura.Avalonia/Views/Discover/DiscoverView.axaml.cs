@@ -434,6 +434,11 @@ public partial class DiscoverView : UserControl
         }
     }
 
+    private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (GetCardFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId, item.UserName);
+    }
+
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)
     {
         if (GetCardFromMenu(sender) is not { } card) return;
@@ -499,6 +504,11 @@ public partial class DiscoverView : UserControl
     }
 
     // ── User context menu handlers ──────────────────────────────────────────
+
+    private void OnContextUserOpenGalleryNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (GetUserFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId, item.UserName);
+    }
 
     private void OnContextUserOpenGallery(object? sender, RoutedEventArgs e)
     {

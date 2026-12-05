@@ -677,7 +677,7 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Data="{StaticResource WarningIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="OrangeRed"/><TextBlock Text="{loc:Tr History_Failed}" FontSize="12" VerticalAlignment="Center" Foreground="OrangeRed"/>
+                        <PathIcon Data="{StaticResource WarningIcon}" Width="14" Height="14" VerticalAlignment="Center"/><TextBlock Text="{loc:Tr History_Failed}" FontSize="12" VerticalAlignment="Center"/>
                         <Border Background="{DynamicResource Container3BackgroundBrush}"
                                 CornerRadius="8" Padding="5,1"
                                 IsVisible="{Binding FailedJobs.Count}">
@@ -877,8 +877,8 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Data="{StaticResource CloseFilledIcon}" Width="14" Height="14" VerticalAlignment="Center" Foreground="OrangeRed"/>
-                        <TextBlock Text="{loc:Tr History_Cancelled}" FontSize="12" VerticalAlignment="Center" Foreground="OrangeRed"/>
+                        <PathIcon Data="{StaticResource CloseFilledIcon}" Width="14" Height="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Tr History_Cancelled}" FontSize="12" VerticalAlignment="Center"/>
                         <Border Background="{DynamicResource Container3BackgroundBrush}"
                                 CornerRadius="8" Padding="5,1"
                                 IsVisible="{Binding CancelledJobs.Count}">

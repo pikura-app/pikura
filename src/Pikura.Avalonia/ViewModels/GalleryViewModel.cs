@@ -1047,6 +1047,7 @@ ShowPreview = true;
             var shared = _settingsService.Current.CardSize;
             if (CardSize != shared) CardSize = shared;
         };
+        InitArtistTabs();
     }
 
     private (R18Mode, R18TypeFilter, bool, bool, int)? _filterSignature;
@@ -1222,6 +1223,7 @@ ShowPreview = true;
 
     public void RebuildFilteredArtworks()
     {
+        if (_filterRebuildDeferral > 0) { _filterRebuildPending = true; return; }
         var inc = TagIncludeFilter.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var exc = TagExcludeFilter.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         IEnumerable<ArtworkCardViewModel> src = VisibleArtworks;
@@ -1581,8 +1583,10 @@ ShowPreview = true;
         // list, and — for unfollowed artists — fetching the artist profile below). Without
         // this, those steps ran strictly before LoadArtistArtworksAsync's own fetch of the
         // same data, adding a full extra network round trip to the time-to-first-card.
-        if (!_profilePrefetch.ContainsKey(userId))
+        // Cached artists (e.g. ones open in Gallery tabs) reopen without a network request.
+        if (!_artworkCache.ContainsKey(userId) && !_profilePrefetch.ContainsKey(userId))
             _profilePrefetch[userId] = _pixivClient.GetUserProfileAllAsync(userId);
+        var navigation = _artistTabNavigation;
 
         // First, check if already in followed artists list — if so, just select
         var existing = Artists.FirstOrDefault(a => a.UserId == userId);
@@ -1602,6 +1606,8 @@ ShowPreview = true;
 
         // Not in followed list: load as transient artist (don't add to Artists list)
         var info = await _pixivClient.GetArtistAsync(userId);
+        // The user switched Gallery tabs while this artist was looking up; don't load them into the new tab.
+        if (navigation != _artistTabNavigation) return;
         if (info == null) { SetStatus("Gallery_Status_ArtistNotFound", userId); return; }
         var transient = new ArtistCardViewModel(new FollowedArtist
         {
@@ -1612,8 +1618,9 @@ ShowPreview = true;
         });
         // Setting SelectedArtist triggers OnSelectedArtistChanged which loads artworks
         // (which in turn updates StatusMessage to "Name — X / Y works" when complete).
+        _ = transient.LoadAvatarAsync(_imageLoader);
         ShowSearchInfo = true;
-        SearchInfoText = $"Viewing: {transient.Name} (not followed)";
+        SearchInfoText = Pikura.Avalonia.Localization.LocalizationService.F("Gallery_ViewingTransient", transient.Name);
         SelectedArtist = transient;
         await _artistLoadTask;
     }
@@ -2669,8 +2676,10 @@ ShowPreview = true;
         _artworkCacheOrder.Add(artist.UserId);
         while (_artworkCacheOrder.Count > ArtworkCacheCapacity)
         {
-            var evictId = _artworkCacheOrder[0];
-            _artworkCacheOrder.RemoveAt(0);
+            // Artists open in a Gallery tab stay cached so switching tabs is instant.
+            var evictId = _artworkCacheOrder.FirstOrDefault(id => !IsArtistTabOpen(id));
+            if (evictId == null) break;
+            _artworkCacheOrder.Remove(evictId);
             _artworkCache.Remove(evictId);
         }
     }
@@ -3367,6 +3376,7 @@ ShowPreview = true;
     partial void OnSelectedArtistChanged(ArtistCardViewModel? value)
     {
         if (_suppressArtistChanged) return;
+        if (value != null) SyncArtistTab(value);
 
         // Selecting a different artist drops any active search so the new gallery loads cleanly.
         _searchBackup = null;
@@ -3434,6 +3444,9 @@ ShowPreview = true;
                 VisibleArtworks.Clear();
                 foreach (var c in cached.Cards) AddArtworkCard(c, artist.UserId);
             }
+            // Hidden Gallery tabs release their thumbnails after a while; bring them back.
+            foreach (var c in cached.Cards)
+                if (c.Thumbnail is null) _ = c.LoadThumbnailAsync(_imageLoader);
             _currentArtistAllIds = cached.AllIds;   // full list so Load More works
             _currentArtistLoadedCount = cached.LoadedCount;
             ArtworksTotal = cached.TotalIds;
