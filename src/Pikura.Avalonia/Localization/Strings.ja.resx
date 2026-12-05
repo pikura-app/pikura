@@ -7918,8 +7918,167 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_ShowOriginal" xml:space="preserve">
     <value>原文を表示</value>
   </data>
+  <data name="Novel_TranslatorDeepL" xml:space="preserve">
+    <value>DeepL（API キーが必要、テキストを DeepL に送信）</value>
+  </data>
+  <data name="Novel_TranslatingPages" xml:space="preserve">
+    <value>{0} で翻訳中… {1} / {2} ページ</value>
+  </data>
+  <data name="Novel_DeepLNoKey" xml:space="preserve">
+    <value>設定 › API キーに DeepL の API キーを入力してください。</value>
+  </data>
+  <data name="Novel_DeepLBadKey" xml:space="preserve">
+    <value>DeepL が API キーを受け付けませんでした。設定 › API キーで確認してください。</value>
+  </data>
+  <data name="Novel_DeepLQuota" xml:space="preserve">
+    <value>DeepL API キーの今月の文字数上限に達しました。</value>
+  </data>
+  <data name="Novel_DeepLLimited" xml:space="preserve">
+    <value>DeepL がリクエストを制限しています。数分後にもう一度お試しください。</value>
+  </data>
+  <data name="Settings_DeepLKey" xml:space="preserve">
+    <value>DeepL API キー</value>
+  </data>
+  <data name="Settings_DeepLKeyHint" xml:space="preserve">
+    <value>DeepL には API キーが必要です。無料プランでは月 50 万文字まで翻訳できます。deepl.com/pro-api でキーを作成してください（本人確認のためカードの登録が必要です）。小説のテキストは DeepL に送信されます。</value>
+  </data>
+  <data name="Novel_HoshiTip" xml:space="preserve">
+    <value>このエピソードについて Hoshi に聞く</value>
+  </data>
+  <data name="Novel_HoshiHeading" xml:space="preserve">
+    <value>このエピソードについて Hoshi に聞く</value>
+  </data>
+  <data name="Novel_HoshiStory" xml:space="preserve">
+    <value>あらすじ</value>
+  </data>
+  <data name="Novel_HoshiCharacters" xml:space="preserve">
+    <value>登場人物</value>
+  </data>
+  <data name="Novel_HoshiThemes" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="Novel_HoshiAskPlaceholder" xml:space="preserve">
+    <value>このエピソードについて質問する</value>
+  </data>
+  <data name="Novel_HoshiAsk" xml:space="preserve">
+    <value>質問</value>
+  </data>
+  <data name="Novel_HoshiThinking" xml:space="preserve">
+    <value>Hoshi が読んでいます…</value>
+  </data>
+  <data name="Novel_HoshiReadingPart" xml:space="preserve">
+    <value>Hoshi が読んでいます… {0} / {1}</value>
+  </data>
+  <data name="Novel_HoshiNote" xml:space="preserve">
+    <value>Hoshi はこのエピソードだけを読むため、内容を間違えることがあります。</value>
+  </data>
+  <data name="Novel_HoshiOpenChat" xml:space="preserve">
+    <value>Hoshi タブで続ける</value>
+  </data>
+  <data name="Novel_HoshiOpenChatTip" xml:space="preserve">
+    <value>ここでの質問をすべて含む、この小説のチャットを Hoshi タブで開く</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelStory" xml:space="preserve">
+    <value>このエピソードのあらすじを教えて。舞台、始まりから終わりまでの出来事、結末をまとめてください。</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelCharacters" xml:space="preserve">
+    <value>このエピソードの登場人物は？それぞれの人物像、性格、他の人物との関係を教えてください。</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelThemes" xml:space="preserve">
+    <value>このエピソードのテーマ、雰囲気、ジャンル、特徴を教えて。読む前に知っておきたい内容があれば教えてください。</value>
+  </data>
+  <data name="Hoshi_NovelStoryTip" xml:space="preserve">
+    <value>Hoshi にあらすじをまとめてもらう</value>
+  </data>
+  <data name="Hoshi_NovelCharactersTip" xml:space="preserve">
+    <value>Hoshi に登場人物について聞く</value>
+  </data>
+  <data name="Hoshi_NovelThemesTip" xml:space="preserve">
+    <value>Hoshi にテーマと雰囲気について聞く</value>
+  </data>
+  <data name="Hoshi_OpenNovel" xml:space="preserve">
+    <value>小説を開く</value>
+  </data>
+  <data name="Hoshi_OpenNovelTip" xml:space="preserve">
+    <value>この小説をリーダーで開く</value>
+  </data>
+  <data name="Hoshi_NovelChatHint" xml:space="preserve">
+    <value>pixiv 小説 · Hoshi はエピソードの本文をもとに答えます</value>
+  </data>
+  <data name="Settings_ApiKeys" xml:space="preserve">
+    <value>API キー</value>
+  </data>
+  <data name="Settings_ApiKeysHint" xml:space="preserve">
+    <value>キーはこの PC の Pikura 設定に保存され、それぞれのサービスにのみ送信されます。</value>
+  </data>
+  <data name="Settings_ClaudeKey" xml:space="preserve">
+    <value>Claude（Anthropic）API キー</value>
+  </data>
+  <data name="Settings_ClaudeKeyHint" xml:space="preserve">
+    <value>console.anthropic.com でキーを作成してください。Claude を選んだときの Hoshi チャットと小説の翻訳に使います。</value>
+  </data>
+  <data name="Settings_OpenAiKey" xml:space="preserve">
+    <value>OpenAI API キー</value>
+  </data>
+  <data name="Settings_OpenAiKeyHint" xml:space="preserve">
+    <value>platform.openai.com でキーを作成してください。ChatGPT を選んだときの Hoshi チャットと小説の翻訳に使います。</value>
+  </data>
+  <data name="Settings_GeminiKey" xml:space="preserve">
+    <value>Gemini（Google）API キー</value>
+  </data>
+  <data name="Settings_GeminiKeyHint" xml:space="preserve">
+    <value>aistudio.google.com でキーを作成してください。Gemini を選んだときの Hoshi チャットと小説の翻訳に使います。</value>
+  </data>
+  <data name="Settings_ModelDefault" xml:space="preserve">
+    <value>モデル（空欄 = {0}）</value>
+  </data>
+  <data name="Settings_KeyedTranslatorHint" xml:space="preserve">
+    <value>下の API キーを使います。</value>
+  </data>
+  <data name="Settings_HoshiBackend" xml:space="preserve">
+    <value>Hoshi の実行先</value>
+  </data>
+  <data name="Settings_HoshiBackendLocal" xml:space="preserve">
+    <value>この PC（Ollama、プライベート）</value>
+  </data>
+  <data name="Settings_HoshiBackendClaude" xml:space="preserve">
+    <value>Claude（Anthropic、API キーが必要）</value>
+  </data>
+  <data name="Settings_HoshiBackendOpenAi" xml:space="preserve">
+    <value>ChatGPT（OpenAI、API キーが必要）</value>
+  </data>
+  <data name="Settings_HoshiBackendGemini" xml:space="preserve">
+    <value>Gemini（Google、API キーが必要）</value>
+  </data>
+  <data name="Settings_HoshiBackendHint" xml:space="preserve">
+    <value>クラウドモデルでは、メッセージ、画像、小説の本文がその会社に送信されます。pixiv の検索やビューアーを開くなどの Hoshi の操作は、この PC のモデルでのみ使えます。</value>
+  </data>
+  <data name="Novel_TranslatorClaude" xml:space="preserve">
+    <value>Claude（API キーが必要、テキストを Anthropic に送信）</value>
+  </data>
+  <data name="Novel_TranslatorOpenAi" xml:space="preserve">
+    <value>ChatGPT（API キーが必要、テキストを OpenAI に送信）</value>
+  </data>
+  <data name="Novel_TranslatorGemini" xml:space="preserve">
+    <value>Gemini（API キーが必要、テキストを Google に送信）</value>
+  </data>
+  <data name="Ai_NoApiKey" xml:space="preserve">
+    <value>設定 › API キーに {0} の API キーを入力してください。</value>
+  </data>
+  <data name="Ai_BadApiKey" xml:space="preserve">
+    <value>{0} が API キーを受け付けませんでした。設定 › API キーで確認してください。</value>
+  </data>
+  <data name="Ai_RateLimited" xml:space="preserve">
+    <value>{0} がリクエストを制限しています。少し待ってからもう一度お試しください。</value>
+  </data>
+  <data name="Ai_RequestFailed" xml:space="preserve">
+    <value>{0} のリクエストに失敗しました: {1}</value>
+  </data>
+  <data name="Hoshi_ReadyCloud" xml:space="preserve">
+    <value>Hoshi 準備完了（{0}）</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
-    <value>このページをアプリの言語に翻訳</value>
+    <value>このエピソードをアプリの言語に翻訳</value>
   </data>
   <data name="Novel_TranslateWith" xml:space="preserve">
     <value>翻訳サービス</value>
@@ -8363,7 +8522,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>画像とアニメーション</value>
   </data>
   <data name="Settings_HoshiTranslation" xml:space="preserve">
-    <value>Hoshi AI と翻訳</value>
+    <value>Hoshi</value>
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>設定とデータ</value>
@@ -8606,5 +8765,29 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_BlurIntensityLabel" xml:space="preserve">
     <value>ぼかしの強さ:</value>
+  </data>
+  <data name="Settings_AiServices" xml:space="preserve">
+    <value>Hoshi と翻訳の実行先</value>
+  </data>
+  <data name="Settings_CloudKeyMissing" xml:space="preserve">
+    <value>下の「API キー」に {0} のキーを入力してください。キーがないと Hoshi は起動できません。</value>
+  </data>
+  <data name="Hoshi_BackendTip" xml:space="preserve">
+    <value>Hoshi がチャットに使うモデル。キーとモデルは 設定 › Hoshi で変更できます。</value>
+  </data>
+  <data name="Hoshi_BackendLocalShort" xml:space="preserve">
+    <value>この PC</value>
+  </data>
+  <data name="Settings_HoshiChatTab" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="Settings_HoshiTranslationTab" xml:space="preserve">
+    <value>翻訳</value>
+  </data>
+  <data name="Settings_HoshiTaggingTab" xml:space="preserve">
+    <value>タグ付け</value>
+  </data>
+  <data name="Settings_HoshiModelsTab" xml:space="preserve">
+    <value>モデル</value>
   </data>
 </root>

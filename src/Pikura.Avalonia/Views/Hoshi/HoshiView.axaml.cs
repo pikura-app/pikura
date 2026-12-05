@@ -87,6 +87,25 @@ public partial class HoshiView : UserControl
     {
         if (ImageThumb == null || ImageLabel == null || ImageHint == null) return;
         var bytes = VM?.CurrentImageBytes;
+        var novelId = AiViewModel.NovelIdOf(VM?.CurrentSession);
+        if (novelId != null)
+        {
+            try
+            {
+                if (bytes is { Length: > 0 })
+                {
+                    using var ms = new MemoryStream(bytes);
+                    ImageThumb.Source = Bitmap.DecodeToWidth(ms, 400);
+                }
+                else ImageThumb.Source = null;
+            }
+            catch { ImageThumb.Source = null; }
+            ImageLabel.Text = VM?.CurrentSession?.Title ?? "";
+            ImageHint.Text = Pikura.Avalonia.Localization.LocalizationService.Instance["Hoshi_NovelChatHint"];
+            if (ViewArtworkBtn != null) ViewArtworkBtn.IsVisible = false;
+            if (OpenImageBtn != null) OpenImageBtn.IsVisible = false;
+            return;
+        }
         if (bytes is { Length: > 0 })
         {
             try
@@ -433,6 +452,13 @@ public partial class HoshiView : UserControl
     /// The Hoshi session/chat history is untouched — it lives independently in the sidebar,
     /// so navigating away and back preserves it automatically.
     /// </summary>
+    private void OnOpenNovelClicked(object? sender, RoutedEventArgs e)
+    {
+        if (AiViewModel.NovelIdOf(VM?.CurrentSession) is not { } novelId) return;
+        (TopLevel.GetTopLevel(this) as Pikura.Avalonia.Views.MainWindow)?.LoadGalleryView();
+        AppServices.Get<GalleryViewModel>().OpenNovelInNewTab(novelId, VM?.CurrentSession?.Title, "Hoshi");
+    }
+
     private async void OnViewArtworkClicked(object? sender, RoutedEventArgs e)
     {
         var artworkId = GetCurrentArtworkId();

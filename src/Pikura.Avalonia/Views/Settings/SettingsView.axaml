@@ -1609,152 +1609,425 @@
 
             <!-- ====================== HOSHI AI & TRANSLATION ====================== -->
             <TabItem Header="{loc:Tr Settings_HoshiTranslation}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled"
-                              VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
-
-                        <!-- Active models -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28">
-                            <StackPanel Spacing="24">
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{loc:Tr Settings_ActiveModels}" FontWeight="SemiBold" FontSize="14"/>
-                                    <TextBlock FontSize="12"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                               TextWrapping="Wrap"
-                                               Text="{loc:Tr Settings_ActiveModelsHint}"/>
-                                </StackPanel>
-
-                                <!-- Ollama models -->
-                                <StackPanel Spacing="14">
-                                    <TextBlock Text="Ollama" FontWeight="SemiBold" FontSize="13"/>
-                                    <TextBlock FontSize="12"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                               TextWrapping="Wrap"
-                                               Text="{loc:Tr Settings_OllamaModelsHint}"/>
-                                    <!-- Shown while the installed-models list is still loading (e.g. right after
-                                         app startup while Ollama itself is spinning up) so an empty ComboBox
-                                         doesn't read as "my selection got cleared" — it's just still loading. -->
-                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
-                                                IsVisible="{Binding IsLoadingModels}">
-                                        <ctl:AppIcon Icon="Clock" Size="14" VerticalAlignment="Center"/>
-                                        <TextBlock Text="{loc:Tr Settings_LoadingOllama}" FontSize="12" VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                    </StackPanel>
-                                    <Grid ColumnDefinitions="*,20,*" RowDefinitions="Auto,Auto">
-                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_TextModel}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}" Margin="0,0,0,5"/>
-                                        <ComboBox Grid.Row="1" Grid.Column="0"
-                                                  ItemsSource="{Binding InstalledOllamaModelNames}"
-                                                  SelectedItem="{Binding HoshiTextModel, Mode=TwoWay}"
-                                                  PlaceholderText="{Binding HoshiTextModel}"
-                                                  CornerRadius="6" FontSize="13" HorizontalAlignment="Stretch"/>
-
-                                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Tr Settings_VisionModel}" FontSize="13"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}" Margin="0,0,0,5"/>
-                                        <ComboBox Grid.Row="1" Grid.Column="2"
-                                                  ItemsSource="{Binding InstalledVisionModelNames}"
-                                                  SelectedItem="{Binding HoshiVisionModel, Mode=TwoWay}"
-                                                  PlaceholderText="{Binding HoshiVisionModel}"
-                                                  CornerRadius="6" FontSize="13" HorizontalAlignment="Stretch"/>
-                                    </Grid>
-
-                                    <!-- Recommended models (one-click install + use) -->
+                <TabControl Padding="0" TabStripPlacement="Top" Margin="8,8,8,0"
+                            VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <TabItem Header="{loc:Tr Settings_HoshiChatTab}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalAlignment="Stretch">
+                        <StackPanel Spacing="16" Margin="8,20,8,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                            <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
+                                <StackPanel Spacing="20">
                                     <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Hoshi_ThinkingModelWarning}" FontSize="11"
-                                                   Foreground="{DynamicResource WarningBrush}"
-                                                   TextWrapping="Wrap" MaxWidth="520"
-                                                   IsVisible="{Binding ShowThinkingModelWarning}"/>
-                                        <TextBlock Text="{loc:Tr Hoshi_RecommendedModels}" FontSize="12" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <ItemsControl ItemsSource="{Binding HoshiRecommendedModels}" x:CompileBindings="False">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:SettingsViewModel+RecommendedModel">
-                                                    <Grid ColumnDefinitions="*,Auto" Margin="0,2">
-                                                        <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12">
-                                                            <TextBlock.Text>
-                                                                <MultiBinding StringFormat="{}{0} — {1}">
-                                                                    <Binding Path="Name"/>
-                                                                    <Binding Path="Label"/>
-                                                                </MultiBinding>
-                                                            </TextBlock.Text>
-                                                        </TextBlock>
-                                                        <Button Grid.Column="1" FontSize="11"
-                                                                Content="{loc:Tr Hoshi_DownloadAndUse}"
-                                                                Command="{Binding DataContext.UseRecommendedModelCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                CommandParameter="{Binding Name}"/>
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
+                                        <TextBlock Text="{loc:Tr Settings_HoshiBackend}" FontSize="12" FontWeight="SemiBold"/>
+                                        <ComboBox SelectedIndex="{Binding HoshiBackendIndex}" MinWidth="280">
+                                            <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendLocal}"/>
+                                            <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendClaude}"/>
+                                            <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendOpenAi}"/>
+                                            <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendGemini}"/>
+                                        </ComboBox>
+                                        <TextBlock Text="{loc:Tr Settings_HoshiBackendHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBlock Text="{Binding HoshiKeyMissingText}" IsVisible="{Binding !!HoshiKeyMissingText}"
+                                                   FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource WarningBrush}"/>
                                     </StackPanel>
-
-                                    <!-- GPU for Ollama (integrated GPUs are skipped by Ollama unless enabled) -->
-                                    <StackPanel Spacing="4">
-                                        <CheckBox Content="{loc:Tr Hoshi_OllamaIgpu}" IsChecked="{Binding HoshiOllamaIgpu}"/>
-                                        <StackPanel Spacing="4" Margin="0,8,0,0">
-                                            <TextBlock Text="{loc:Tr Settings_NovelTranslator}" FontSize="12" FontWeight="SemiBold"/>
-                                            <ComboBox SelectedIndex="{Binding NovelTranslatorIndex}" MinWidth="280">
-                                                <ComboBoxItem Content="{loc:Tr Novel_TranslatorGoogle}"/>
-                                                <ComboBoxItem Content="{loc:Tr Novel_TranslatorHoshi}"/>
-                                            </ComboBox>
-                                        </StackPanel>
-                                        <TextBlock Text="{loc:Tr Hoshi_OllamaIgpuHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="520"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Text="{Binding OllamaGpuStatus}" FontSize="11" VerticalAlignment="Center"
+                                    <StackPanel Spacing="6" IsVisible="{Binding HoshiOnClaude}">
+                                        <TextBlock Text="{loc:Tr Settings_ClaudeKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_ClaudeKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding ClaudeApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_ClaudeKey}"/>
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding ClaudeModels}" Text="{Binding ClaudeModel, Mode=TwoWay}"
+                                                  CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                  PlaceholderText="{Binding ClaudeModelPlaceholder}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6" IsVisible="{Binding HoshiOnOpenAi}">
+                                        <TextBlock Text="{loc:Tr Settings_OpenAiKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_OpenAiKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding OpenAiApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_OpenAiKey}"/>
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding OpenAiModels}" Text="{Binding OpenAiModel, Mode=TwoWay}"
+                                                  CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                  PlaceholderText="{Binding OpenAiModelPlaceholder}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6" IsVisible="{Binding HoshiOnGemini}">
+                                        <TextBlock Text="{loc:Tr Settings_GeminiKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_GeminiKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding GeminiApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_GeminiKey}"/>
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding GeminiModels}" Text="{Binding GeminiModel, Mode=TwoWay}"
+                                                  CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                  PlaceholderText="{Binding GeminiModelPlaceholder}"/>
+                                    </StackPanel>
+                                    <!-- Ollama models -->
+                                    <StackPanel Spacing="14" IsVisible="{Binding IsLocalHoshi}">
+                                        <TextBlock Text="Ollama" FontWeight="SemiBold" FontSize="13"/>
+                                        <TextBlock FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   TextWrapping="Wrap"
+                                                   Text="{loc:Tr Settings_OllamaModelsHint}"/>
+                                        <!-- Shown while the installed-models list is still loading (e.g. right after
+                                             app startup while Ollama itself is spinning up) so an empty ComboBox
+                                             doesn't read as "my selection got cleared" — it's just still loading. -->
+                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
+                                                    IsVisible="{Binding IsLoadingModels}">
+                                            <ctl:AppIcon Icon="Clock" Size="14" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{loc:Tr Settings_LoadingOllama}" FontSize="12" VerticalAlignment="Center"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                            <Button Content="{loc:Tr Hoshi_CheckGpu}" FontSize="11" Padding="8,2"
-                                                    Command="{Binding RefreshOllamaGpuStatusCommand}"/>
                                         </StackPanel>
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <Border Height="1" Background="{DynamicResource Container1BorderBrush}" Margin="0,0"/>
-
-                                <!-- AI acceleration for Pikura's own models -->
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{loc:Tr Settings_AiAcceleration}" FontWeight="SemiBold" FontSize="13"/>
-                                    <TextBlock Text="{loc:Tr Settings_AiAccelerationHint}" FontSize="12" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                    <ComboBox SelectedIndex="{Binding AiAccelerationIndex, Mode=TwoWay}" CornerRadius="6" FontSize="13" MinWidth="180">
-                                        <ComboBoxItem Content="{loc:Tr Settings_AiAcceleration_Auto}"/>
-                                        <ComboBoxItem Content="{loc:Tr Settings_AiAcceleration_Gpu}"/>
-                                        <ComboBoxItem Content="{loc:Tr Settings_AiAcceleration_Cpu}"/>
-                                    </ComboBox>
-                                    <TextBlock Text="{Binding TaggerProviderText}" FontSize="11"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                </StackPanel>
-
-                                <Border Height="1" Background="{DynamicResource Container1BorderBrush}" Margin="0,0"/>
-
-                                <!-- Anime tagger -->
-                                <StackPanel Spacing="14">
-                                    <TextBlock Text="{loc:Tr Settings_AnimeTagger}" FontWeight="SemiBold" FontSize="13"/>
-                                    <TextBlock FontSize="12"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                               TextWrapping="Wrap"
-                                               Text="{loc:Tr Settings_AnimeTaggerHint}"/>
-
-                                    <CheckBox Content="{loc:Tr Settings_EnableTagger}"
-                                              IsChecked="{Binding HoshiUseAnimeTagger}"/>
-
-                                    <StackPanel Spacing="14" IsEnabled="{Binding HoshiUseAnimeTagger}">
-                                        <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto">
-                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_Model}" FontSize="13"
-                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center" Margin="0,0,0,5"/>
-                                            <ComboBox Grid.Row="0" Grid.Column="2"
-                                                      ItemsSource="{Binding InstalledTaggerModelNames}"
-                                                      SelectedItem="{Binding HoshiAnimeTaggerModel, Mode=TwoWay}"
+                                        <Grid ColumnDefinitions="*,20,*" RowDefinitions="Auto,Auto">
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_TextModel}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}" Margin="0,0,0,5"/>
+                                            <ComboBox Grid.Row="1" Grid.Column="0"
+                                                      ItemsSource="{Binding InstalledOllamaModelNames}"
+                                                      SelectedItem="{Binding HoshiTextModel, Mode=TwoWay}"
+                                                      PlaceholderText="{Binding HoshiTextModel}"
                                                       CornerRadius="6" FontSize="13" HorizontalAlignment="Stretch"/>
 
-                                            <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Spacing="8"
-                                                        Margin="0,10,0,0">
-                                                <TextBlock Text="{loc:Tr Settings_AvailableTaggers}" FontSize="11" FontWeight="SemiBold"
+                                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Tr Settings_VisionModel}" FontSize="13"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}" Margin="0,0,0,5"/>
+                                            <ComboBox Grid.Row="1" Grid.Column="2"
+                                                      ItemsSource="{Binding InstalledVisionModelNames}"
+                                                      SelectedItem="{Binding HoshiVisionModel, Mode=TwoWay}"
+                                                      PlaceholderText="{Binding HoshiVisionModel}"
+                                                      CornerRadius="6" FontSize="13" HorizontalAlignment="Stretch"/>
+                                        </Grid>
+
+                                        <!-- Recommended models (one-click install + use) -->
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Hoshi_ThinkingModelWarning}" FontSize="11"
+                                                       Foreground="{DynamicResource WarningBrush}"
+                                                       TextWrapping="Wrap" MaxWidth="520"
+                                                       IsVisible="{Binding ShowThinkingModelWarning}"/>
+                                            <TextBlock Text="{loc:Tr Hoshi_RecommendedModels}" FontSize="12" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <ItemsControl ItemsSource="{Binding HoshiRecommendedModels}" x:CompileBindings="False">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:SettingsViewModel+RecommendedModel">
+                                                        <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                                            <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12">
+                                                                <TextBlock.Text>
+                                                                    <MultiBinding StringFormat="{}{0} — {1}">
+                                                                        <Binding Path="Name"/>
+                                                                        <Binding Path="Label"/>
+                                                                    </MultiBinding>
+                                                                </TextBlock.Text>
+                                                            </TextBlock>
+                                                            <Button Grid.Column="1" FontSize="11"
+                                                                    Content="{loc:Tr Hoshi_DownloadAndUse}"
+                                                                    Command="{Binding DataContext.UseRecommendedModelCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding Name}"/>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+
+                                        <!-- GPU for Ollama (integrated GPUs are skipped by Ollama unless enabled) -->
+                                        <StackPanel Spacing="4">
+                                            <CheckBox Content="{loc:Tr Hoshi_OllamaIgpu}" IsChecked="{Binding HoshiOllamaIgpu}"/>
+                                            <TextBlock Text="{loc:Tr Hoshi_OllamaIgpuHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="520"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding OllamaGpuStatus}" FontSize="11" VerticalAlignment="Center"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                                <ItemsControl ItemsSource="{Binding RecommendedTaggerModels}">
+                                                <Button Content="{loc:Tr Hoshi_CheckGpu}" FontSize="11" Padding="8,2"
+                                                        Command="{Binding RefreshOllamaGpuStatusCommand}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Chat storage -->
+                            <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
+                                <StackPanel Spacing="14">
+                                    <TextBlock Text="{loc:Tr Hoshi_StorageTitle}" FontWeight="SemiBold" FontSize="14"/>
+                                    <TextBlock Text="{Binding HoshiStorageStats}" FontSize="12"
+                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                               TextWrapping="Wrap"/>
+                                    <Grid ColumnDefinitions="*,*">
+                                        <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,12,0">
+                                            <TextBlock Text="{loc:Tr Hoshi_Retention}" FontSize="12"/>
+                                            <ComboBox SelectedIndex="{Binding HoshiRetentionIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                                                <ComboBoxItem Content="{loc:Tr Hoshi_RetentionOff}"/>
+                                                <ComboBoxItem Content="30"/>
+                                                <ComboBoxItem Content="90"/>
+                                                <ComboBoxItem Content="180"/>
+                                                <ComboBoxItem Content="365"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="6">
+                                            <TextBlock Text="{loc:Tr Hoshi_StorageLimit}" FontSize="12"/>
+                                            <ComboBox SelectedIndex="{Binding HoshiStorageLimitIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                                                <ComboBoxItem Content="{loc:Tr Hoshi_RetentionOff}"/>
+                                                <ComboBoxItem Content="250 MB"/>
+                                                <ComboBoxItem Content="500 MB"/>
+                                                <ComboBoxItem Content="1 GB"/>
+                                                <ComboBoxItem Content="2 GB"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                    <WrapPanel>
+                                        <Button Content="{loc:Tr Hoshi_CleanUpNow}" Command="{Binding HoshiCleanUpNowCommand}" Margin="0,0,8,0"/>
+                                        <Button Content="{loc:Tr Hoshi_PruneImages}" Command="{Binding HoshiPruneImagesCommand}" Margin="0,0,8,0"/>
+                                        <Button Content="{loc:Tr Hoshi_DeleteLegacy}" Command="{Binding HoshiDeleteLegacyCommand}"
+                                                IsVisible="{Binding HoshiLegacyMigratedExists}"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="{loc:Tr Settings_HoshiTranslationTab}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalAlignment="Stretch">
+                        <StackPanel Spacing="16" Margin="8,20,8,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                            <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
+                                <StackPanel Spacing="20">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{loc:Tr Settings_NovelTranslator}" FontSize="12" FontWeight="SemiBold"/>
+                                        <ComboBox SelectedIndex="{Binding NovelTranslatorIndex}" MinWidth="280">
+                                            <ComboBoxItem Content="{loc:Tr Novel_TranslatorGoogle}"/>
+                                            <ComboBoxItem Content="{loc:Tr Novel_TranslatorHoshi}"/>
+                                            <ComboBoxItem Content="{loc:Tr Novel_TranslatorDeepL}"/>
+                                            <ComboBoxItem Content="{loc:Tr Novel_TranslatorClaude}"/>
+                                            <ComboBoxItem Content="{loc:Tr Novel_TranslatorOpenAi}"/>
+                                            <ComboBoxItem Content="{loc:Tr Novel_TranslatorGemini}"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6" IsVisible="{Binding TranslatorDeepL}">
+                                        <TextBlock Text="{loc:Tr Settings_DeepLKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_DeepLKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding DeepLApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_DeepLKey}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6" IsVisible="{Binding TranslatorClaude}">
+                                        <TextBlock Text="{loc:Tr Settings_ClaudeKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_ClaudeKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding ClaudeApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_ClaudeKey}"/>
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding ClaudeModels}" Text="{Binding ClaudeModel, Mode=TwoWay}"
+                                                  CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                  PlaceholderText="{Binding ClaudeModelPlaceholder}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6" IsVisible="{Binding TranslatorOpenAi}">
+                                        <TextBlock Text="{loc:Tr Settings_OpenAiKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_OpenAiKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding OpenAiApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_OpenAiKey}"/>
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding OpenAiModels}" Text="{Binding OpenAiModel, Mode=TwoWay}"
+                                                  CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                  PlaceholderText="{Binding OpenAiModelPlaceholder}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6" IsVisible="{Binding TranslatorGemini}">
+                                        <TextBlock Text="{loc:Tr Settings_GeminiKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_GeminiKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding GeminiApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_GeminiKey}"/>
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding GeminiModels}" Text="{Binding GeminiModel, Mode=TwoWay}"
+                                                  CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                  PlaceholderText="{Binding GeminiModelPlaceholder}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="{loc:Tr Settings_HoshiTaggingTab}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalAlignment="Stretch">
+                        <StackPanel Spacing="16" Margin="8,20,8,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                            <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
+                                <StackPanel Spacing="24">
+                                    <!-- AI acceleration for Pikura's own models -->
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{loc:Tr Settings_AiAcceleration}" FontWeight="SemiBold" FontSize="13"/>
+                                        <TextBlock Text="{loc:Tr Settings_AiAccelerationHint}" FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                        <ComboBox SelectedIndex="{Binding AiAccelerationIndex, Mode=TwoWay}" CornerRadius="6" FontSize="13" MinWidth="180">
+                                            <ComboBoxItem Content="{loc:Tr Settings_AiAcceleration_Auto}"/>
+                                            <ComboBoxItem Content="{loc:Tr Settings_AiAcceleration_Gpu}"/>
+                                            <ComboBoxItem Content="{loc:Tr Settings_AiAcceleration_Cpu}"/>
+                                        </ComboBox>
+                                        <TextBlock Text="{Binding TaggerProviderText}" FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                    </StackPanel>
+
+                                    <Border Height="1" Background="{DynamicResource Container1BorderBrush}" Margin="0,0"/>
+
+                                    <!-- Anime tagger -->
+                                    <StackPanel Spacing="14">
+                                        <TextBlock Text="{loc:Tr Settings_AnimeTagger}" FontWeight="SemiBold" FontSize="13"/>
+                                        <TextBlock FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   TextWrapping="Wrap"
+                                                   Text="{loc:Tr Settings_AnimeTaggerHint}"/>
+
+                                        <CheckBox Content="{loc:Tr Settings_EnableTagger}"
+                                                  IsChecked="{Binding HoshiUseAnimeTagger}"/>
+
+                                        <StackPanel Spacing="14" IsEnabled="{Binding HoshiUseAnimeTagger}">
+                                            <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto">
+                                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_Model}" FontSize="13"
+                                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center" Margin="0,0,0,5"/>
+                                                <ComboBox Grid.Row="0" Grid.Column="2"
+                                                          ItemsSource="{Binding InstalledTaggerModelNames}"
+                                                          SelectedItem="{Binding HoshiAnimeTaggerModel, Mode=TwoWay}"
+                                                          CornerRadius="6" FontSize="13" HorizontalAlignment="Stretch"/>
+
+                                                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Spacing="8"
+                                                            Margin="0,10,0,0">
+                                                    <TextBlock Text="{loc:Tr Settings_AvailableTaggers}" FontSize="11" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                                    <ItemsControl ItemsSource="{Binding RecommendedTaggerModels}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <WrapPanel Orientation="Horizontal"/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:RecommendedModelRow">
+                                                                <Border Margin="0,0,6,6" Padding="10,5" CornerRadius="10"
+                                                                        Background="{DynamicResource Container2BackgroundBrush}"
+                                                                        BorderBrush="{DynamicResource Container1BorderBrush}"
+                                                                        BorderThickness="1"
+                                                                        ToolTip.Tip="{Binding ToolTipText}">
+                                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                        <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center"/>
+                                                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                                                                    IsVisible="{Binding IsInstalled}">
+                                                                            <PathIcon Data="{StaticResource CheckIcon}" Width="10" Height="10" VerticalAlignment="Center"
+                                                                                      Foreground="{DynamicResource SuccessForegroundBrush}"/>
+                                                                            <TextBlock Text="{loc:Tr Settings_Installed}" FontSize="11" Foreground="{DynamicResource SuccessForegroundBrush}" VerticalAlignment="Center"/>
+                                                                        </StackPanel>
+                                                                        <Button Content="{loc:Tr Common_Install}" FontSize="11"  
+                                                                                Classes="accent"
+                                                                                IsVisible="{Binding !IsInstalled}"
+                                                                                IsEnabled="{Binding !IsInstalling}"
+                                                                                Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).InstallRecommendedModelCommand}"
+                                                                                CommandParameter="{Binding}"/>
+                                                                    </StackPanel>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+
+                                                    <StackPanel Spacing="6" IsVisible="{Binding IsInstallingTaggerModel}">
+                                                        <ProgressBar Minimum="0" Maximum="100"
+                                                                     Value="{Binding TaggerInstallPercent}" Height="6"/>
+                                                        <TextBlock Text="{Binding TaggerInstallStatus}" FontSize="11"
+                                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                                   TextWrapping="Wrap"/>
+                                                    </StackPanel>
+
+                                                    <TextBlock Text="{Binding TaggerInstallError}" FontSize="11"
+                                                               Foreground="{DynamicResource ErrorForegroundBrush}" TextWrapping="Wrap"
+                                                               IsVisible="{Binding TaggerInstallError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+                                                    <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource ErrorForegroundBrush}"
+                                                               IsVisible="{Binding !IsSelectedTaggerModelInstalled}"
+                                                               Text="{loc:Tr Settings_ModelNotInstalled}"/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <StackPanel Spacing="14" IsVisible="{Binding IsSelectedTaggerModelInstalled}">
+                                                <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto">
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_ConfidenceThreshold}" FontSize="13"
+                                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center" Margin="0,0,0,0"/>
+                                                    <Slider Grid.Row="0" Grid.Column="2"
+                                                            Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                            Value="{Binding HoshiAnimeTaggerThreshold, Mode=TwoWay}"/>
+
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr Settings_MaxTags}" FontSize="13"
+                                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                                                    <NumericUpDown Grid.Row="1" Grid.Column="2"
+                                                                   Minimum="1" Maximum="1000"
+                                                                   Value="{Binding HoshiAnimeTaggerMaxTags, Mode=TwoWay}"
+                                                                   Margin="0,8,0,0" FontSize="13"/>
+                                                </Grid>
+
+                                                <CheckBox Content="{loc:Tr Settings_AutoTag}"
+                                                          IsChecked="{Binding HoshiAnimeTaggerAutoTagDownloads}"
+                                                          ToolTip.Tip="{loc:Tr Settings_AutoTagTip}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="{loc:Tr Settings_HoshiModelsTab}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalAlignment="Stretch">
+                        <StackPanel Spacing="16" Margin="8,20,8,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                            <!-- Model management -->
+                            <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
+                                <StackPanel Spacing="24">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{loc:Tr Settings_ModelManagement}" FontWeight="SemiBold" FontSize="14"/>
+                                        <TextBlock FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   TextWrapping="Wrap"
+                                                   Text="{loc:Tr Settings_ModelManagementHint}"/>
+                                    </StackPanel>
+
+                                    <!-- Install a model -->
+                                    <StackPanel Spacing="14">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{loc:Tr Settings_InstallModel}" FontWeight="SemiBold" FontSize="13"/>
+                                            <TextBlock FontSize="12"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                       TextWrapping="Wrap"
+                                                       Text="{loc:Tr Settings_InstallModelHint}"/>
+                                        </StackPanel>
+
+                                        <Grid ColumnDefinitions="*,Auto,Auto">
+                                            <TextBox Grid.Column="0"
+                                                     Text="{Binding ModelToInstall, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     CornerRadius="6" FontSize="13" Margin="0,0,8,0"
+                                                     PlaceholderText="{loc:Tr Settings_OllamaModelName}"/>
+                                            <Button Grid.Column="1" Content="{loc:Tr Common_Install}"
+                                                    Classes="accent"   FontSize="13"
+                                                    Command="{Binding PullModelCommand}"
+                                                    IsEnabled="{Binding !IsPullingModel}"/>
+                                            <Button Grid.Column="2" Content="{loc:Tr Common_Cancel}" Margin="6,0,0,0"
+                                                      FontSize="13"
+                                                    Command="{Binding CancelModelPullCommand}"
+                                                    IsVisible="{Binding IsPullingModel}"/>
+                                        </Grid>
+
+                                        <StackPanel Spacing="10">
+                                            <TextBlock Text="{loc:Tr Settings_Recommended}" FontSize="11"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="{loc:Tr Settings_TextChat}" FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                                <ItemsControl ItemsSource="{Binding RecommendedTextModels}">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate>
                                                             <WrapPanel Orientation="Horizontal"/>
@@ -1762,354 +2035,259 @@
                                                     </ItemsControl.ItemsPanel>
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate x:DataType="vm:RecommendedModelRow">
-                                                            <Border Margin="0,0,6,6" Padding="10,5" CornerRadius="10"
-                                                                    Background="{DynamicResource Container2BackgroundBrush}"
-                                                                    BorderBrush="{DynamicResource Container1BorderBrush}"
-                                                                    BorderThickness="1"
-                                                                    ToolTip.Tip="{Binding ToolTipText}">
-                                                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                    <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center"/>
-                                                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
-                                                                                IsVisible="{Binding IsInstalled}">
-                                                                        <PathIcon Data="{StaticResource CheckIcon}" Width="10" Height="10" VerticalAlignment="Center"
-                                                                                  Foreground="{DynamicResource SuccessForegroundBrush}"/>
-                                                                        <TextBlock Text="{loc:Tr Settings_Installed}" FontSize="11" Foreground="{DynamicResource SuccessForegroundBrush}" VerticalAlignment="Center"/>
-                                                                    </StackPanel>
-                                                                    <Button Content="{loc:Tr Common_Install}" FontSize="11"  
-                                                                            Classes="accent"
-                                                                            IsVisible="{Binding !IsInstalled}"
-                                                                            IsEnabled="{Binding !IsInstalling}"
-                                                                            Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).InstallRecommendedModelCommand}"
-                                                                            CommandParameter="{Binding}"/>
-                                                                </StackPanel>
-                                                            </Border>
+                                                            <Button Content="{Binding Name}" Margin="0,0,6,6" 
+                                                                    FontSize="11" 
+                                                                    ToolTip.Tip="{Binding ToolTipText}"
+                                                                    IsEnabled="{Binding !IsInstalling}"
+                                                                    Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).InstallRecommendedModelCommand}"
+                                                                    CommandParameter="{Binding}"/>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
-
-                                                <StackPanel Spacing="6" IsVisible="{Binding IsInstallingTaggerModel}">
-                                                    <ProgressBar Minimum="0" Maximum="100"
-                                                                 Value="{Binding TaggerInstallPercent}" Height="6"/>
-                                                    <TextBlock Text="{Binding TaggerInstallStatus}" FontSize="11"
-                                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                                               TextWrapping="Wrap"/>
-                                                </StackPanel>
-
-                                                <TextBlock Text="{Binding TaggerInstallError}" FontSize="11"
-                                                           Foreground="{DynamicResource ErrorForegroundBrush}" TextWrapping="Wrap"
-                                                           IsVisible="{Binding TaggerInstallError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-
-                                                <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource ErrorForegroundBrush}"
-                                                           IsVisible="{Binding !IsSelectedTaggerModelInstalled}"
-                                                           Text="{loc:Tr Settings_ModelNotInstalled}"/>
                                             </StackPanel>
+
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="{loc:Tr Settings_Vision}" FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                                <ItemsControl ItemsSource="{Binding RecommendedVisionModels}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel Orientation="Horizontal"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:RecommendedModelRow">
+                                                            <Button Content="{Binding Name}" Margin="0,0,6,6" 
+                                                                    FontSize="11" 
+                                                                    ToolTip.Tip="{Binding ToolTipText}"
+                                                                    IsEnabled="{Binding !IsInstalling}"
+                                                                    Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).InstallRecommendedModelCommand}"
+                                                                    CommandParameter="{Binding}"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <StackPanel Spacing="6" IsVisible="{Binding IsPullingModel}">
+                                            <ProgressBar Minimum="0" Maximum="100"
+                                                         Value="{Binding ModelPullPercent}" Height="6"/>
+                                            <TextBlock Text="{Binding ModelPullStatus}" FontSize="11"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+
+                                        <TextBlock Text="{Binding ModelManagementError}" FontSize="11"
+                                                   Foreground="{DynamicResource ErrorForegroundBrush}" TextWrapping="Wrap"
+                                                   IsVisible="{Binding ModelManagementError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                    </StackPanel>
+
+                                    <Border Height="1" Background="{DynamicResource Container1BorderBrush}" Margin="0,0"/>
+
+                                    <!-- Installed Ollama models -->
+                                    <StackPanel Spacing="14">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{loc:Tr Settings_InstalledOllama}" FontWeight="SemiBold" FontSize="13"
+                                                       VerticalAlignment="Center"/>
+                                            <Button Grid.Column="1"
+                                                     Padding="10,5" FontSize="12"
+                                                    Command="{Binding RefreshInstalledModelsCommand}"
+                                                    IsEnabled="{Binding !IsLoadingModels}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <ctl:AppIcon Icon="Refresh" Size="12" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{loc:Tr Common_Refresh}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
                                         </Grid>
 
-                                        <StackPanel Spacing="14" IsVisible="{Binding IsSelectedTaggerModelInstalled}">
-                                            <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto">
-                                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Tr Settings_ConfidenceThreshold}" FontSize="13"
-                                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center" Margin="0,0,0,0"/>
-                                                <Slider Grid.Row="0" Grid.Column="2"
-                                                        Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
-                                                        Value="{Binding HoshiAnimeTaggerThreshold, Mode=TwoWay}"/>
+                                        <TextBlock Text="{loc:Tr Common_Loading}" FontSize="12"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                                   IsVisible="{Binding IsLoadingModels}"/>
 
-                                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Tr Settings_MaxTags}" FontSize="13"
-                                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center" Margin="0,8,0,0"/>
-                                                <NumericUpDown Grid.Row="1" Grid.Column="2"
-                                                               Minimum="1" Maximum="1000"
-                                                               Value="{Binding HoshiAnimeTaggerMaxTags, Mode=TwoWay}"
-                                                               Margin="0,8,0,0" FontSize="13"/>
-                                            </Grid>
+                                        <TextBlock Text="{loc:Tr Settings_NoOllamaModels}"
+                                                   FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
+                                            <TextBlock.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding Path="!IsLoadingModels"/>
+                                                    <Binding Path="InstalledOllamaModels.Count" Converter="{x:Static svc:CountToBoolConverter.IsZero}"/>
+                                                </MultiBinding>
+                                            </TextBlock.IsVisible>
+                                        </TextBlock>
 
-                                            <CheckBox Content="{loc:Tr Settings_AutoTag}"
-                                                      IsChecked="{Binding HoshiAnimeTaggerAutoTagDownloads}"
-                                                      ToolTip.Tip="{loc:Tr Settings_AutoTagTip}"/>
-                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding InstalledOllamaModels}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:InstalledModelRow">
+                                                    <Border Margin="0,3" Padding="12,8" CornerRadius="6"
+                                                            Background="{DynamicResource Container2BackgroundBrush}"
+                                                            BorderBrush="{DynamicResource Container1BorderBrush}"
+                                                            BorderThickness="1">
+                                                        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                                                                <TextBlock FontSize="11"
+                                                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
+                                                                    <Run Text="{Binding DisplaySize}"/>
+                                                                    <Run Text="  ·  "/>
+                                                                    <Run Text="{Binding DisplayModified}"/>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                                                <Button Content="{loc:Tr Settings_UseForChat}"
+                                                                          FontSize="11"
+                                                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).UseModelForTextCommand}"
+                                                                        CommandParameter="{Binding Name}"/>
+                                                                <Button Content="{loc:Tr Settings_UseForVision}"
+                                                                          FontSize="11"
+                                                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).UseModelForVisionCommand}"
+                                                                        CommandParameter="{Binding Name}"/>
+                                                                <Button Content="{loc:Tr Common_Uninstall}"
+                                                                          FontSize="11"
+                                                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).DeleteModelCommand}"
+                                                                        CommandParameter="{Binding}"/>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                     </StackPanel>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
 
-                        <!-- Chat storage -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28">
-                            <StackPanel Spacing="14">
-                                <TextBlock Text="{loc:Tr Hoshi_StorageTitle}" FontWeight="SemiBold" FontSize="14"/>
-                                <TextBlock Text="{Binding HoshiStorageStats}" FontSize="12"
-                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                           TextWrapping="Wrap"/>
-                                <Grid ColumnDefinitions="*,*">
-                                    <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,12,0">
-                                        <TextBlock Text="{loc:Tr Hoshi_Retention}" FontSize="12"/>
-                                        <ComboBox SelectedIndex="{Binding HoshiRetentionIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
-                                            <ComboBoxItem Content="{loc:Tr Hoshi_RetentionOff}"/>
-                                            <ComboBoxItem Content="30"/>
-                                            <ComboBoxItem Content="90"/>
-                                            <ComboBoxItem Content="180"/>
-                                            <ComboBoxItem Content="365"/>
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Spacing="6">
-                                        <TextBlock Text="{loc:Tr Hoshi_StorageLimit}" FontSize="12"/>
-                                        <ComboBox SelectedIndex="{Binding HoshiStorageLimitIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
-                                            <ComboBoxItem Content="{loc:Tr Hoshi_RetentionOff}"/>
-                                            <ComboBoxItem Content="250 MB"/>
-                                            <ComboBoxItem Content="500 MB"/>
-                                            <ComboBoxItem Content="1 GB"/>
-                                            <ComboBoxItem Content="2 GB"/>
-                                        </ComboBox>
-                                    </StackPanel>
-                                </Grid>
-                                <WrapPanel>
-                                    <Button Content="{loc:Tr Hoshi_CleanUpNow}" Command="{Binding HoshiCleanUpNowCommand}" Margin="0,0,8,0"/>
-                                    <Button Content="{loc:Tr Hoshi_PruneImages}" Command="{Binding HoshiPruneImagesCommand}" Margin="0,0,8,0"/>
-                                    <Button Content="{loc:Tr Hoshi_DeleteLegacy}" Command="{Binding HoshiDeleteLegacyCommand}"
-                                            IsVisible="{Binding HoshiLegacyMigratedExists}"/>
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
+                                    <Border Height="1" Background="{DynamicResource Container1BorderBrush}" Margin="0,0"/>
 
-                        <!-- Model management -->
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28">
-                            <StackPanel Spacing="24">
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{loc:Tr Settings_ModelManagement}" FontWeight="SemiBold" FontSize="14"/>
-                                    <TextBlock FontSize="12"
+                                    <!-- Installed anime taggers -->
+                                    <StackPanel Spacing="14">
+                                        <TextBlock Text="{loc:Tr Settings_InstalledTaggers}" FontWeight="SemiBold" FontSize="13"/>
+
+                                        <TextBlock Text="{loc:Tr Settings_NoTaggers}"
+                                                   FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
+                                            <TextBlock.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding Path="!IsLoadingModels"/>
+                                                    <Binding Path="InstalledTaggerModels.Count" Converter="{x:Static svc:CountToBoolConverter.IsZero}"/>
+                                                </MultiBinding>
+                                            </TextBlock.IsVisible>
+                                        </TextBlock>
+
+                                        <ItemsControl ItemsSource="{Binding InstalledTaggerModels}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:InstalledModelRow">
+                                                    <Border Margin="0,3" Padding="12,8" CornerRadius="6"
+                                                            Background="{DynamicResource Container2BackgroundBrush}"
+                                                            BorderBrush="{DynamicResource Container1BorderBrush}"
+                                                            BorderThickness="1">
+                                                        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                                                                <TextBlock FontSize="11"
+                                                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
+                                                                    <Run Text="{Binding DisplaySize}"/>
+                                                                    <Run Text="  ·  "/>
+                                                                    <Run Text="{Binding DisplayModified}"/>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                                                <Button Content="{loc:Tr Settings_UseForTagger}"
+                                                                          FontSize="11"
+                                                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).UseModelForTaggerCommand}"
+                                                                        CommandParameter="{Binding Name}"/>
+                                                                <Button Content="{loc:Tr Common_Uninstall}"
+                                                                          FontSize="11"
+                                                                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).DeleteModelCommand}"
+                                                                        CommandParameter="{Binding}"/>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <TextBlock FontSize="11" TextWrapping="Wrap"
                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                               TextWrapping="Wrap"
-                                               Text="{loc:Tr Settings_ModelManagementHint}"/>
+                                               Text="{loc:Tr Settings_OllamaLibraryTip}"/>
                                 </StackPanel>
+                            </Border>
 
-                                <!-- Install a model -->
-                                <StackPanel Spacing="14">
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="{loc:Tr Settings_ApiKeys}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalAlignment="Stretch">
+                        <StackPanel Spacing="16" Margin="8,20,8,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                            <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8" Padding="28">
+                                <StackPanel Spacing="20">
                                     <StackPanel Spacing="6">
-                                        <TextBlock Text="{loc:Tr Settings_InstallModel}" FontWeight="SemiBold" FontSize="13"/>
-                                        <TextBlock FontSize="12"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                                   TextWrapping="Wrap"
-                                                   Text="{loc:Tr Settings_InstallModelHint}"/>
-                                    </StackPanel>
-
-                                    <Grid ColumnDefinitions="*,Auto,Auto">
-                                        <TextBox Grid.Column="0"
-                                                 Text="{Binding ModelToInstall, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                 CornerRadius="6" FontSize="13" Margin="0,0,8,0"
-                                                 PlaceholderText="{loc:Tr Settings_OllamaModelName}"/>
-                                        <Button Grid.Column="1" Content="{loc:Tr Common_Install}"
-                                                Classes="accent"   FontSize="13"
-                                                Command="{Binding PullModelCommand}"
-                                                IsEnabled="{Binding !IsPullingModel}"/>
-                                        <Button Grid.Column="2" Content="{loc:Tr Common_Cancel}" Margin="6,0,0,0"
-                                                  FontSize="13"
-                                                Command="{Binding CancelModelPullCommand}"
-                                                IsVisible="{Binding IsPullingModel}"/>
-                                    </Grid>
-
-                                    <StackPanel Spacing="10">
-                                        <TextBlock Text="{loc:Tr Settings_Recommended}" FontSize="11"
+                                        <TextBlock Text="{loc:Tr Settings_ApiKeys}" FontWeight="SemiBold" FontSize="13"/>
+                                        <TextBlock Text="{loc:Tr Settings_ApiKeysHint}" FontSize="12" TextWrapping="Wrap"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-
-                                        <StackPanel Spacing="6">
-                                            <TextBlock Text="{loc:Tr Settings_TextChat}" FontSize="11" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                            <ItemsControl ItemsSource="{Binding RecommendedTextModels}">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <WrapPanel Orientation="Horizontal"/>
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:RecommendedModelRow">
-                                                        <Button Content="{Binding Name}" Margin="0,0,6,6" 
-                                                                FontSize="11" 
-                                                                ToolTip.Tip="{Binding ToolTipText}"
-                                                                IsEnabled="{Binding !IsInstalling}"
-                                                                Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).InstallRecommendedModelCommand}"
-                                                                CommandParameter="{Binding}"/>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </StackPanel>
-
-                                        <StackPanel Spacing="6">
-                                            <TextBlock Text="{loc:Tr Settings_Vision}" FontSize="11" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                            <ItemsControl ItemsSource="{Binding RecommendedVisionModels}">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <WrapPanel Orientation="Horizontal"/>
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:RecommendedModelRow">
-                                                        <Button Content="{Binding Name}" Margin="0,0,6,6" 
-                                                                FontSize="11" 
-                                                                ToolTip.Tip="{Binding ToolTipText}"
-                                                                IsEnabled="{Binding !IsInstalling}"
-                                                                Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).InstallRecommendedModelCommand}"
-                                                                CommandParameter="{Binding}"/>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </StackPanel>
                                     </StackPanel>
-
-                                    <StackPanel Spacing="6" IsVisible="{Binding IsPullingModel}">
-                                        <ProgressBar Minimum="0" Maximum="100"
-                                                     Value="{Binding ModelPullPercent}" Height="6"/>
-                                        <TextBlock Text="{Binding ModelPullStatus}" FontSize="11"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                                   TextWrapping="Wrap"/>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{loc:Tr Settings_ClaudeKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_ClaudeKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding ClaudeApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_ClaudeKey}"/>
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding ClaudeModels}" Text="{Binding ClaudeModel, Mode=TwoWay}"
+                                                  CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                  PlaceholderText="{Binding ClaudeModelPlaceholder}"/>
                                     </StackPanel>
-
-                                    <TextBlock Text="{Binding ModelManagementError}" FontSize="11"
-                                               Foreground="{DynamicResource ErrorForegroundBrush}" TextWrapping="Wrap"
-                                               IsVisible="{Binding ModelManagementError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{loc:Tr Settings_OpenAiKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_OpenAiKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding OpenAiApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_OpenAiKey}"/>
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding OpenAiModels}" Text="{Binding OpenAiModel, Mode=TwoWay}"
+                                                  CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                  PlaceholderText="{Binding OpenAiModelPlaceholder}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{loc:Tr Settings_GeminiKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_GeminiKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding GeminiApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_GeminiKey}"/>
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding GeminiModels}" Text="{Binding GeminiModel, Mode=TwoWay}"
+                                                  CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                  PlaceholderText="{Binding GeminiModelPlaceholder}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{loc:Tr Settings_DeepLKey}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_DeepLKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding DeepLApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_DeepLKey}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{loc:Tr Settings_ReverseSearch}" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{loc:Tr Settings_SauceNaoKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        <TextBox Text="{Binding SauceNaoApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                                 PasswordChar="•" PlaceholderText="{loc:Tr Settings_SauceNaoKey}"/>
+                                    </StackPanel>
                                 </StackPanel>
-
-                                <Border Height="1" Background="{DynamicResource Container1BorderBrush}" Margin="0,0"/>
-
-                                <!-- Installed Ollama models -->
-                                <StackPanel Spacing="14">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{loc:Tr Settings_InstalledOllama}" FontWeight="SemiBold" FontSize="13"
-                                                   VerticalAlignment="Center"/>
-                                        <Button Grid.Column="1"
-                                                 Padding="10,5" FontSize="12"
-                                                Command="{Binding RefreshInstalledModelsCommand}"
-                                                IsEnabled="{Binding !IsLoadingModels}">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <ctl:AppIcon Icon="Refresh" Size="12" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{loc:Tr Common_Refresh}" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                    </Grid>
-
-                                    <TextBlock Text="{loc:Tr Common_Loading}" FontSize="12"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                               IsVisible="{Binding IsLoadingModels}"/>
-
-                                    <TextBlock Text="{loc:Tr Settings_NoOllamaModels}"
-                                               FontSize="12" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
-                                        <TextBlock.IsVisible>
-                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                <Binding Path="!IsLoadingModels"/>
-                                                <Binding Path="InstalledOllamaModels.Count" Converter="{x:Static svc:CountToBoolConverter.IsZero}"/>
-                                            </MultiBinding>
-                                        </TextBlock.IsVisible>
-                                    </TextBlock>
-
-                                    <ItemsControl ItemsSource="{Binding InstalledOllamaModels}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:InstalledModelRow">
-                                                <Border Margin="0,3" Padding="12,8" CornerRadius="6"
-                                                        Background="{DynamicResource Container2BackgroundBrush}"
-                                                        BorderBrush="{DynamicResource Container1BorderBrush}"
-                                                        BorderThickness="1">
-                                                    <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                                                        <StackPanel Grid.Column="0" Spacing="2">
-                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
-                                                            <TextBlock FontSize="11"
-                                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
-                                                                <Run Text="{Binding DisplaySize}"/>
-                                                                <Run Text="  ·  "/>
-                                                                <Run Text="{Binding DisplayModified}"/>
-                                                            </TextBlock>
-                                                        </StackPanel>
-                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                                            <Button Content="{loc:Tr Settings_UseForChat}"
-                                                                      FontSize="11"
-                                                                    Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).UseModelForTextCommand}"
-                                                                    CommandParameter="{Binding Name}"/>
-                                                            <Button Content="{loc:Tr Settings_UseForVision}"
-                                                                      FontSize="11"
-                                                                    Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).UseModelForVisionCommand}"
-                                                                    CommandParameter="{Binding Name}"/>
-                                                            <Button Content="{loc:Tr Common_Uninstall}"
-                                                                      FontSize="11"
-                                                                    Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).DeleteModelCommand}"
-                                                                    CommandParameter="{Binding}"/>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-
-                                <Border Height="1" Background="{DynamicResource Container1BorderBrush}" Margin="0,0"/>
-
-                                <!-- Installed anime taggers -->
-                                <StackPanel Spacing="14">
-                                    <TextBlock Text="{loc:Tr Settings_InstalledTaggers}" FontWeight="SemiBold" FontSize="13"/>
-
-                                    <TextBlock Text="{loc:Tr Settings_NoTaggers}"
-                                               FontSize="12" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
-                                        <TextBlock.IsVisible>
-                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                <Binding Path="!IsLoadingModels"/>
-                                                <Binding Path="InstalledTaggerModels.Count" Converter="{x:Static svc:CountToBoolConverter.IsZero}"/>
-                                            </MultiBinding>
-                                        </TextBlock.IsVisible>
-                                    </TextBlock>
-
-                                    <ItemsControl ItemsSource="{Binding InstalledTaggerModels}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:InstalledModelRow">
-                                                <Border Margin="0,3" Padding="12,8" CornerRadius="6"
-                                                        Background="{DynamicResource Container2BackgroundBrush}"
-                                                        BorderBrush="{DynamicResource Container1BorderBrush}"
-                                                        BorderThickness="1">
-                                                    <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                                                        <StackPanel Grid.Column="0" Spacing="2">
-                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
-                                                            <TextBlock FontSize="11"
-                                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
-                                                                <Run Text="{Binding DisplaySize}"/>
-                                                                <Run Text="  ·  "/>
-                                                                <Run Text="{Binding DisplayModified}"/>
-                                                            </TextBlock>
-                                                        </StackPanel>
-                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                                            <Button Content="{loc:Tr Settings_UseForTagger}"
-                                                                      FontSize="11"
-                                                                    Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).UseModelForTaggerCommand}"
-                                                                    CommandParameter="{Binding Name}"/>
-                                                            <Button Content="{loc:Tr Common_Uninstall}"
-                                                                      FontSize="11"
-                                                                    Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).DeleteModelCommand}"
-                                                                    CommandParameter="{Binding}"/>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-
-                                <TextBlock FontSize="11" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
-                                           Text="{loc:Tr Settings_OllamaLibraryTip}"/>
-                            </StackPanel>
-                        </Border>
-
-                    </StackPanel>
-                </ScrollViewer>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                </TabControl>
             </TabItem>
 
             <!-- ====================== ADVANCED ====================== -->
+
             <TabItem Header="{loc:Tr Settings_Advanced}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalAlignment="Stretch">
                     <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
-                        <Grid ColumnDefinitions="*,16,*">
+                        <Grid ColumnDefinitions="*">
                             <Border Grid.Column="0" Background="{DynamicResource Container1BackgroundBrush}"
                                     BorderBrush="{DynamicResource Container1BorderBrush}"
                                     BorderThickness="1" CornerRadius="8" Padding="28">
@@ -2120,17 +2298,6 @@
                                              PlaceholderText="http://127.0.0.1:8080" IsEnabled="{Binding UseProxy}"/>
                                     <CheckBox Content="{loc:Tr Settings_VerifySsl}" IsChecked="{Binding EnableSSLVerification, Mode=TwoWay}" FontSize="12"/>
                                     <CheckBox Content="{loc:Tr Settings_RespectRobots}" IsChecked="{Binding UseRobots, Mode=TwoWay}" FontSize="12"/>
-                                </StackPanel>
-                            </Border>
-                            <Border Grid.Column="2" Background="{DynamicResource Container1BackgroundBrush}"
-                                    BorderBrush="{DynamicResource Container1BorderBrush}"
-                                    BorderThickness="1" CornerRadius="8" Padding="28">
-                                <StackPanel Spacing="12">
-                                    <TextBlock Text="{loc:Tr Settings_ReverseSearch}" FontWeight="SemiBold" FontSize="14"/>
-                                    <TextBlock Text="{loc:Tr Settings_SauceNaoKeyHint}" FontSize="11" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                    <TextBox Text="{Binding SauceNaoApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12"
-                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_SauceNaoKey}"/>
                                 </StackPanel>
                             </Border>
                         </Grid>

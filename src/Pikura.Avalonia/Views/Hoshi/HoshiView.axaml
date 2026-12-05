@@ -220,6 +220,13 @@
                                 </MultiBinding>
                             </Button.IsVisible>
                         </Button>
+                        <ComboBox SelectedIndex="{Binding BackendIndex}" FontSize="11" Padding="6,2" MinHeight="24"
+                                  VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Hoshi_BackendTip}">
+                            <ComboBoxItem Content="{loc:Tr Hoshi_BackendLocalShort}"/>
+                            <ComboBoxItem Content="Claude"/>
+                            <ComboBoxItem Content="ChatGPT"/>
+                            <ComboBoxItem Content="Gemini"/>
+                        </ComboBox>
                         <TextBlock Text="{Binding ActiveModelName}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center"/>
                     </StackPanel>
@@ -256,6 +263,8 @@
                         <Button Classes="hoshiIcon" Name="ViewArtworkBtn" 
                 Click="OnViewArtworkClicked" IsVisible="False"
                 ToolTip.Tip="{loc:Tr Hoshi_OpenThisArtworkInTheGallery}"><ctl:IconLabel Icon="Image" Text="{loc:Tr Hoshi_ViewArtwork}"/></Button>
+                        <Button Classes="hoshiIcon" Name="OpenNovelBtn" Click="OnOpenNovelClicked" IsVisible="{Binding IsNovelChat}"
+                                ToolTip.Tip="{loc:Tr Hoshi_OpenNovelTip}"><ctl:IconLabel Icon="Book" Text="{loc:Tr Hoshi_OpenNovel}"/></Button>
                         <Button Classes="hoshiIcon" Name="OpenImageBtn" 
                 Click="OnOpenImageClicked"
                 ToolTip.Tip="{loc:Tr Hoshi_AttachAnImageFromYourComputer}"><ctl:IconLabel Icon="Folder" Text="{loc:Tr Hoshi_Open}"/></Button>
@@ -381,7 +390,21 @@
             <Border Grid.Row="3" Background="{DynamicResource Container1BackgroundBrush}"
                     BorderBrush="{DynamicResource Container1BorderBrush}" BorderThickness="0,1,0,0" Padding="10,8">
                 <StackPanel Spacing="8">
-                    <WrapPanel Orientation="Horizontal" ItemSpacing="4">
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="4" IsVisible="{Binding IsNovelChat}">
+                        <Button Classes="hoshiChip" Command="{Binding AskNovelCommand}" CommandParameter="story"
+                                IsEnabled="{Binding !IsThinking}" ToolTip.Tip="{loc:Tr Hoshi_NovelStoryTip}">
+                            <ctl:IconLabel Icon="Book" Text="{loc:Tr Novel_HoshiStory}"/>
+                        </Button>
+                        <Button Classes="hoshiChip" Command="{Binding AskNovelCommand}" CommandParameter="characters"
+                                IsEnabled="{Binding !IsThinking}" ToolTip.Tip="{loc:Tr Hoshi_NovelCharactersTip}">
+                            <ctl:IconLabel Icon="Person" Text="{loc:Tr Novel_HoshiCharacters}"/>
+                        </Button>
+                        <Button Classes="hoshiChip" Command="{Binding AskNovelCommand}" CommandParameter="themes"
+                                IsEnabled="{Binding !IsThinking}" ToolTip.Tip="{loc:Tr Hoshi_NovelThemesTip}">
+                            <ctl:IconLabel Icon="Tag" Text="{loc:Tr Novel_HoshiThemes}"/>
+                        </Button>
+                    </WrapPanel>
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="4" IsVisible="{Binding !IsNovelChat}">
                         <Button Classes="hoshiChip" Name="DescribeBtn" Click="OnDescribeClicked"
                 IsVisible="{Binding !IsCurrentSubmissionMultiPage}" IsEnabled="{Binding !IsThinking}"
                 ToolTip.Tip="{loc:Tr Hoshi_DescribeTheImageItsStyleAnd}"><ctl:IconLabel Icon="Eye" Text="{loc:Tr Hoshi_Describe}"/></Button>

@@ -7982,8 +7982,167 @@ Saved to: {3}</value>
   <data name="Novel_ShowOriginal" xml:space="preserve">
     <value>Show original</value>
   </data>
+  <data name="Novel_TranslatorDeepL" xml:space="preserve">
+    <value>DeepL (needs an API key, sends text to DeepL)</value>
+  </data>
+  <data name="Novel_TranslatingPages" xml:space="preserve">
+    <value>Translating with {0}… page {1} of {2}</value>
+  </data>
+  <data name="Novel_DeepLNoKey" xml:space="preserve">
+    <value>Add your DeepL API key in Settings › API keys.</value>
+  </data>
+  <data name="Novel_DeepLBadKey" xml:space="preserve">
+    <value>DeepL didn't accept the API key. Check it in Settings › API keys.</value>
+  </data>
+  <data name="Novel_DeepLQuota" xml:space="preserve">
+    <value>Your DeepL API key has used up its monthly character limit.</value>
+  </data>
+  <data name="Novel_DeepLLimited" xml:space="preserve">
+    <value>DeepL is limiting requests. Try again in a few minutes.</value>
+  </data>
+  <data name="Settings_DeepLKey" xml:space="preserve">
+    <value>DeepL API key</value>
+  </data>
+  <data name="Settings_DeepLKeyHint" xml:space="preserve">
+    <value>DeepL needs an API key. The free plan translates up to 500,000 characters a month. Create a key at deepl.com/pro-api (DeepL asks for a card to verify you). Novel text is sent to DeepL.</value>
+  </data>
+  <data name="Novel_HoshiTip" xml:space="preserve">
+    <value>Ask Hoshi about this episode</value>
+  </data>
+  <data name="Novel_HoshiHeading" xml:space="preserve">
+    <value>Ask Hoshi about this episode</value>
+  </data>
+  <data name="Novel_HoshiStory" xml:space="preserve">
+    <value>Story</value>
+  </data>
+  <data name="Novel_HoshiCharacters" xml:space="preserve">
+    <value>Characters</value>
+  </data>
+  <data name="Novel_HoshiThemes" xml:space="preserve">
+    <value>Themes</value>
+  </data>
+  <data name="Novel_HoshiAskPlaceholder" xml:space="preserve">
+    <value>Ask a question about this episode</value>
+  </data>
+  <data name="Novel_HoshiAsk" xml:space="preserve">
+    <value>Ask</value>
+  </data>
+  <data name="Novel_HoshiThinking" xml:space="preserve">
+    <value>Hoshi is reading…</value>
+  </data>
+  <data name="Novel_HoshiReadingPart" xml:space="preserve">
+    <value>Hoshi is reading part {0} of {1}…</value>
+  </data>
+  <data name="Novel_HoshiNote" xml:space="preserve">
+    <value>Hoshi only reads this episode, so it can get details wrong.</value>
+  </data>
+  <data name="Novel_HoshiOpenChat" xml:space="preserve">
+    <value>Continue in the Hoshi tab</value>
+  </data>
+  <data name="Novel_HoshiOpenChatTip" xml:space="preserve">
+    <value>Open this novel's chat in the Hoshi tab, with every question asked here</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelStory" xml:space="preserve">
+    <value>Summarize the story of this episode: the setting, what happens from beginning to end, and how it ends.</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelCharacters" xml:space="preserve">
+    <value>Who are the characters in this episode? For each, tell me who they are, their personality, and how they relate to the others.</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelThemes" xml:space="preserve">
+    <value>What are the themes, tone and genre of this episode, and what makes it distinctive? Mention anything a reader may want to know beforehand.</value>
+  </data>
+  <data name="Hoshi_NovelStoryTip" xml:space="preserve">
+    <value>Ask Hoshi to summarize the story</value>
+  </data>
+  <data name="Hoshi_NovelCharactersTip" xml:space="preserve">
+    <value>Ask Hoshi about the characters</value>
+  </data>
+  <data name="Hoshi_NovelThemesTip" xml:space="preserve">
+    <value>Ask Hoshi about the themes and tone</value>
+  </data>
+  <data name="Hoshi_OpenNovel" xml:space="preserve">
+    <value>Open novel</value>
+  </data>
+  <data name="Hoshi_OpenNovelTip" xml:space="preserve">
+    <value>Open this novel in the reader</value>
+  </data>
+  <data name="Hoshi_NovelChatHint" xml:space="preserve">
+    <value>pixiv novel · Hoshi answers from the episode's text</value>
+  </data>
+  <data name="Settings_ApiKeys" xml:space="preserve">
+    <value>API keys</value>
+  </data>
+  <data name="Settings_ApiKeysHint" xml:space="preserve">
+    <value>Keys are saved in Pikura's settings on this PC and are only sent to their own service.</value>
+  </data>
+  <data name="Settings_ClaudeKey" xml:space="preserve">
+    <value>Claude (Anthropic) API key</value>
+  </data>
+  <data name="Settings_ClaudeKeyHint" xml:space="preserve">
+    <value>Create a key at console.anthropic.com. Used for Hoshi chat and novel translation when you pick Claude.</value>
+  </data>
+  <data name="Settings_OpenAiKey" xml:space="preserve">
+    <value>OpenAI API key</value>
+  </data>
+  <data name="Settings_OpenAiKeyHint" xml:space="preserve">
+    <value>Create a key at platform.openai.com. Used for Hoshi chat and novel translation when you pick ChatGPT.</value>
+  </data>
+  <data name="Settings_GeminiKey" xml:space="preserve">
+    <value>Gemini (Google) API key</value>
+  </data>
+  <data name="Settings_GeminiKeyHint" xml:space="preserve">
+    <value>Create a key at aistudio.google.com. Used for Hoshi chat and novel translation when you pick Gemini.</value>
+  </data>
+  <data name="Settings_ModelDefault" xml:space="preserve">
+    <value>Model (blank = {0})</value>
+  </data>
+  <data name="Settings_KeyedTranslatorHint" xml:space="preserve">
+    <value>Uses the API key below.</value>
+  </data>
+  <data name="Settings_HoshiBackend" xml:space="preserve">
+    <value>Hoshi runs on</value>
+  </data>
+  <data name="Settings_HoshiBackendLocal" xml:space="preserve">
+    <value>This PC (Ollama, private)</value>
+  </data>
+  <data name="Settings_HoshiBackendClaude" xml:space="preserve">
+    <value>Claude (Anthropic, needs an API key)</value>
+  </data>
+  <data name="Settings_HoshiBackendOpenAi" xml:space="preserve">
+    <value>ChatGPT (OpenAI, needs an API key)</value>
+  </data>
+  <data name="Settings_HoshiBackendGemini" xml:space="preserve">
+    <value>Gemini (Google, needs an API key)</value>
+  </data>
+  <data name="Settings_HoshiBackendHint" xml:space="preserve">
+    <value>Cloud models send your messages, images and novel text to that company. Hoshi's own actions, like searching pixiv or opening the viewer, work only with the model on this PC.</value>
+  </data>
+  <data name="Novel_TranslatorClaude" xml:space="preserve">
+    <value>Claude (needs an API key, sends text to Anthropic)</value>
+  </data>
+  <data name="Novel_TranslatorOpenAi" xml:space="preserve">
+    <value>ChatGPT (needs an API key, sends text to OpenAI)</value>
+  </data>
+  <data name="Novel_TranslatorGemini" xml:space="preserve">
+    <value>Gemini (needs an API key, sends text to Google)</value>
+  </data>
+  <data name="Ai_NoApiKey" xml:space="preserve">
+    <value>Add your {0} API key in Settings › API keys.</value>
+  </data>
+  <data name="Ai_BadApiKey" xml:space="preserve">
+    <value>{0} didn't accept the API key. Check it in Settings › API keys.</value>
+  </data>
+  <data name="Ai_RateLimited" xml:space="preserve">
+    <value>{0} is limiting requests. Try again in a minute.</value>
+  </data>
+  <data name="Ai_RequestFailed" xml:space="preserve">
+    <value>{0} request failed: {1}</value>
+  </data>
+  <data name="Hoshi_ReadyCloud" xml:space="preserve">
+    <value>Hoshi ready ({0})</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
-    <value>Translate this page into the app language</value>
+    <value>Translate this episode into the app language</value>
   </data>
   <data name="Novel_TranslateWith" xml:space="preserve">
     <value>Translate with</value>
@@ -8427,7 +8586,7 @@ Saved to: {3}</value>
     <value>Image &amp; Animation</value>
   </data>
   <data name="Settings_HoshiTranslation" xml:space="preserve">
-    <value>Hoshi AI &amp; Translation</value>
+    <value>Hoshi</value>
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>Settings &amp; data</value>
@@ -8670,5 +8829,29 @@ Click Sign in to try again.</value>
   </data>
   <data name="Settings_BlurIntensityLabel" xml:space="preserve">
     <value>Blur intensity:</value>
+  </data>
+  <data name="Settings_AiServices" xml:space="preserve">
+    <value>Where Hoshi and translation run</value>
+  </data>
+  <data name="Settings_CloudKeyMissing" xml:space="preserve">
+    <value>Add your {0} key under API keys below. Hoshi can't start without it.</value>
+  </data>
+  <data name="Hoshi_BackendTip" xml:space="preserve">
+    <value>Which model Hoshi chats with. Change keys and models in Settings › Hoshi.</value>
+  </data>
+  <data name="Hoshi_BackendLocalShort" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="Settings_HoshiChatTab" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="Settings_HoshiTranslationTab" xml:space="preserve">
+    <value>Translation</value>
+  </data>
+  <data name="Settings_HoshiTaggingTab" xml:space="preserve">
+    <value>Tagging</value>
+  </data>
+  <data name="Settings_HoshiModelsTab" xml:space="preserve">
+    <value>Models</value>
   </data>
 </root>

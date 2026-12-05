@@ -840,6 +840,20 @@ public sealed class AppSettings
     /// <summary>Novel translator: "google" (Google Translate) or "hoshi" (local Ollama).</summary>
     public string NovelTranslator { get; set; } = "google";
 
+    /// <summary>DeepL API key (Free keys end in ":fx"). Needed for DeepL novel translation.</summary>
+    public string? DeepLApiKey { get; set; }
+
+    /// <summary>Where Hoshi's chat runs: "local" (Ollama on this PC), "claude", "openai" or "gemini".</summary>
+    public string HoshiBackend { get; set; } = "local";
+
+    /// <summary>Cloud AI keys and models, used by Hoshi chat and novel translation when picked. Blank model = Pikura's default.</summary>
+    public string? ClaudeApiKey { get; set; }
+    public string? ClaudeModel { get; set; }
+    public string? OpenAiApiKey { get; set; }
+    public string? OpenAiModel { get; set; }
+    public string? GeminiApiKey { get; set; }
+    public string? GeminiModel { get; set; }
+
     /// <summary>Articles per Dic page; 0 uses dic.pixiv.net's own 12.</summary>
     public int DicArticlesPerPage { get; set; }
 

@@ -109,13 +109,87 @@
                             <StackPanel Spacing="10" Margin="6,4" MinWidth="280">
                                 <TextBlock Text="{loc:Tr Novel_TranslateWith}" FontSize="12" FontWeight="SemiBold"/>
                                 <RadioButton Content="{loc:Tr Novel_TranslatorGoogle}" IsChecked="{Binding UseGoogle}" Padding="8,2"/>
+                                <RadioButton Content="{loc:Tr Novel_TranslatorDeepL}" IsChecked="{Binding UseDeepL}" Padding="8,2"/>
                                 <RadioButton Content="{loc:Tr Novel_TranslatorHoshi}" IsChecked="{Binding UseHoshi}" Padding="8,2"/>
+                                <RadioButton Content="{loc:Tr Novel_TranslatorClaude}" IsChecked="{Binding UseClaude}" Padding="8,2"/>
+                                <RadioButton Content="{loc:Tr Novel_TranslatorOpenAi}" IsChecked="{Binding UseOpenAi}" Padding="8,2"/>
+                                <RadioButton Content="{loc:Tr Novel_TranslatorGemini}" IsChecked="{Binding UseGemini}" Padding="8,2"/>
                                 <TextBlock Text="{loc:Tr Novel_TranslateTip}" FontSize="11" TextWrapping="Wrap"
                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                             </StackPanel>
                         </Flyout>
                     </Button.Flyout>
                 </Button>
+                <Panel Margin="0,0,4,4">
+                    <ToggleButton x:Name="NovelHoshiBtn" Classes="tb" IsChecked="{Binding ShowHoshi}" ToolTip.Tip="{loc:Tr Novel_HoshiTip}">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Data="M10,2 C10.6,6 14,9.4 18,10 C14,10.6 10.6,14 10,18 C9.4,14 6,10.6 2,10 C6,9.4 9.4,6 10,2 Z" Tone="Purple" Size="14"/>
+                            <TextBlock Text="Hoshi" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ToggleButton>
+                    <Popup PlacementTarget="{Binding #NovelHoshiBtn}" Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="True"
+                           IsOpen="{Binding ShowHoshi, Mode=TwoWay}" Width="440" MaxHeight="560">
+                        <Border Background="{DynamicResource Container1BackgroundBrush}" BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" BoxShadow="0 4 16 0 #55000000">
+                            <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="12,10,12,12">
+                                <TextBlock Text="{loc:Tr Novel_HoshiHeading}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                                <WrapPanel Grid.Row="1" IsEnabled="{Binding !IsAskingHoshi}">
+                                    <Button Classes="tb" Margin="0,0,4,4" Content="{loc:Tr Novel_HoshiStory}"
+                                            Command="{Binding AskHoshiAboutCommand}" CommandParameter="story"/>
+                                    <Button Classes="tb" Margin="0,0,4,4" Content="{loc:Tr Novel_HoshiCharacters}"
+                                            Command="{Binding AskHoshiAboutCommand}" CommandParameter="characters"/>
+                                    <Button Classes="tb" Margin="0,0,4,4" Content="{loc:Tr Novel_HoshiThemes}"
+                                            Command="{Binding AskHoshiAboutCommand}" CommandParameter="themes"/>
+                                </WrapPanel>
+                                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,4,0,8">
+                                    <TextBox Text="{Binding HoshiQuestion, Mode=TwoWay}" PlaceholderText="{loc:Tr Novel_HoshiAskPlaceholder}"
+                                             FontSize="12" CornerRadius="5" IsEnabled="{Binding !IsAskingHoshi}">
+                                        <TextBox.KeyBindings>
+                                            <KeyBinding Gesture="Enter" Command="{Binding AskHoshiQuestionCommand}"/>
+                                        </TextBox.KeyBindings>
+                                    </TextBox>
+                                    <Button Grid.Column="1" Classes="tb" Margin="6,0,0,0" Content="{loc:Tr Novel_HoshiAsk}"
+                                            Command="{Binding AskHoshiQuestionCommand}" IsVisible="{Binding !IsAskingHoshi}"/>
+                                    <Button Grid.Column="1" Classes="tb" Margin="6,0,0,0" Content="{loc:Tr Common_Cancel}"
+                                            Command="{Binding CancelHoshiCommand}" IsVisible="{Binding IsAskingHoshi}"/>
+                                </Grid>
+                                <ScrollViewer Grid.Row="3" MaxHeight="400" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Spacing="8">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasHoshiStatus}">
+                                            <ProgressBar IsIndeterminate="True" Width="60" VerticalAlignment="Center" IsVisible="{Binding IsAskingHoshi}"/>
+                                            <TextBlock Text="{Binding HoshiStatus}" FontSize="12" TextWrapping="Wrap" MaxWidth="340"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding HoshiHistory}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Spacing="12"/></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:NovelHoshiExchange">
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Text="{Binding Question}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                                   MaxLines="3" TextTrimming="CharacterEllipsis"
+                                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                                        <SelectableTextBlock Text="{Binding Answer}" FontSize="13" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button Classes="tb" HorizontalAlignment="Left" Click="OnOpenInHoshiTab"
+                                                ToolTip.Tip="{loc:Tr Novel_HoshiOpenChatTip}">
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <ctl:AppIcon Icon="Comment" Size="14"/>
+                                                <TextBlock Text="{loc:Tr Novel_HoshiOpenChat}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <TextBlock Text="{loc:Tr Novel_HoshiNote}" FontSize="11" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Popup>
+                </Panel>
                 <Button Classes="tb" Margin="0,0,4,4" Command="{Binding LikeCommand}" Classes.accent="{Binding IsLiked}" ToolTip.Tip="{loc:Tr Novel_Like}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <ctl:AppIcon Icon="Heart" Size="14"/>
