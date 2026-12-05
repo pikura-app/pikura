@@ -529,6 +529,12 @@ public partial class InlineArtworkViewer : UserControl
             var gallery = new MenuItem { Header = Pikura.Avalonia.Localization.LocalizationService.Instance["Search_OpenArtistGallery"] };
             gallery.Click += (_, _) => NavigateToArtistGallery(tabCard.UserId, tabCard.Id);
             menu.Items.Add(gallery);
+            var galleryNewTab = new MenuItem
+            {
+                Header = Pikura.Avalonia.Localization.LocalizationService.Instance["Gallery_OpenArtistGalleryNewTab"]
+            };
+            galleryNewTab.Click += (_, _) => ArtistGalleryLinks.OpenInNewTab(this, tabCard.UserId, tabCard.UserName);
+            menu.Items.Add(galleryNewTab);
         }
         var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
         var index = VM.ViewerTabs.IndexOf(tab);
@@ -2360,6 +2366,11 @@ if (result != null && presetWindow.DownloadClicked)
     /// <summary>Opens an artist's gallery (used by novel tabs for the author).</summary>
     public void OpenArtist(string userId) => NavigateToArtistGallery(userId, "");
 
+    private void OnGoToArtistNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (_currentCard != null) ArtistGalleryLinks.OpenInNewTab(this, _currentCard.UserId, _currentCard.UserName);
+    }
+
     private async void NavigateToArtistGallery(string userId, string? artworkId = null)
     {
         var galleryVm = AppServices.Get<GalleryViewModel>();
@@ -3556,6 +3567,7 @@ if (result != null && presetWindow.DownloadClicked)
     {
         var hide = IsViewingCurrentArtist();
         if (GoToArtistMenuItem != null) GoToArtistMenuItem.IsVisible = !hide;
+        if (GoToArtistNewTabMenuItem != null) GoToArtistNewTabMenuItem.IsVisible = !hide;
         // Toolbar button mirrors the menu item — keep them in sync
         if (GoToArtistBtn != null) GoToArtistBtn.IsVisible = !hide;
 

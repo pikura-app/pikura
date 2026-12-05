@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
@@ -163,7 +163,7 @@
                                 <Separator/>
                                 <MenuItem Header="{loc:Tr Library_AutoTag}" ToggleType="CheckBox"
                                           IsChecked="{Binding LibraryAutoTag, Mode=TwoWay}"
-                                          ToolTip.Tip="{loc:Tr Library_AutoTagHint}"/>
+                                          ToolTip.Tip="{loc:Tr Library_AutoTagHint}"><MenuItem.Icon><ctl:AppIcon Icon="Tag" Size="14"/></MenuItem.Icon></MenuItem>
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
@@ -426,7 +426,7 @@
                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                                TextTrimming="CharacterEllipsis" MaxLines="1"
                                                IsVisible="{Binding $parent[ItemsControl].DataContext.ShowInfo}"/>
-                                    <TextBlock Text="{Binding File.Tags}" FontSize="10"
+                                    <TextBlock Text="{Binding File.Tags}" FontSize="11"
                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap"
                                                IsVisible="{Binding $parent[ItemsControl].DataContext.ShowTags}"/>
@@ -468,7 +468,7 @@
                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                                TextTrimming="CharacterEllipsis" MaxLines="1"
                                                IsVisible="{Binding $parent[ItemsControl].DataContext.ShowInfo}"/>
-                                    <TextBlock Text="{Binding File.Tags}" FontSize="10"
+                                    <TextBlock Text="{Binding File.Tags}" FontSize="11"
                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap"
                                                IsVisible="{Binding $parent[ItemsControl].DataContext.ShowTags}"/>
@@ -555,7 +555,7 @@
                                                         <TextBlock Text="{Binding Info}" FontSize="11"/>
                                                         <TextBlock Text="{Binding File.Path}" FontSize="10" MaxWidth="340"
                                                                    TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding File.Path}"/>
-                                                        <TextBlock Text="{Binding DateText}" FontSize="10"
+                                                        <TextBlock Text="{Binding DateText}" FontSize="11"
                                                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                     </StackPanel>
                                                 </StackPanel>

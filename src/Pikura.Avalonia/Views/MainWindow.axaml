@@ -117,79 +117,79 @@
                             <TextBlock Text="{loc:Tr Main_Menu}" FontSize="10" FontWeight="SemiBold"
                                        Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
                                        Margin="20,4,0,4" LetterSpacing="1.5"/>
-                            <Button Classes="nav" Click="GalleryButton_Click">
+                            <Button x:Name="NavGallery" Classes="nav" Click="GalleryButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource GalleryIconGeometry}" Tone="Blue" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Gallery}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="LibraryButton_Click">
+                            <Button x:Name="NavLibrary" Classes="nav" Click="LibraryButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource LibraryIconGeometry}" Tone="Amber" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Library}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="RankingsButton_Click">
+                            <Button x:Name="NavRankings" Classes="nav" Click="RankingsButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource RankingsIconGeometry}" Tone="Yellow" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Rankings}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="PixivisionButton_Click">
+                            <Button x:Name="NavPixivision" Classes="nav" Click="PixivisionButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource PixivisionIconGeometry}" Tone="Cyan" Size="16"/>
                                     <TextBlock Text="Pixivision"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="DicButton_Click">
+                            <Button x:Name="NavDic" Classes="nav" Click="DicButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource DicIconGeometry}" Tone="Violet" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Dic}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="DiscoverButton_Click">
+                            <Button x:Name="NavDiscover" Classes="nav" Click="DiscoverButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource DiscoverIconGeometry}" Tone="Green" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Discover}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="CollectionsButton_Click">
+                            <Button x:Name="NavCollections" Classes="nav" Click="CollectionsButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource CollectionsIconGeometry}" Tone="Pink" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Collections}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="SearchButton_Click">
+                            <Button x:Name="NavSearch" Classes="nav" Click="SearchButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource SearchIconGeometry}" Tone="Sky" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Search}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="BookmarksButton_Click">
+                            <Button x:Name="NavBookmarks" Classes="nav" Click="BookmarksButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource BookmarksIconGeometry}" Tone="Red" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Bookmarks}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="HoshiButton_Click">
+                            <Button x:Name="NavHoshi" Classes="nav" Click="HoshiButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource HoshiIconGeometry}" Tone="Purple" Size="16"/>
                                     <TextBlock Text="Hoshi 星"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="ViewedButton_Click">
+                            <Button x:Name="NavViewed" Classes="nav" Click="ViewedButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource ViewedIconGeometry}" Tone="Teal" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_History}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="BatchDownloadButton_Click">
+                            <Button x:Name="NavBatchDownload" Classes="nav" Click="BatchDownloadButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource BatchIconGeometry}" Tone="Green" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Batch}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="JobsButton_Click">
+                            <Button x:Name="NavJobs" Classes="nav" Click="JobsButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource JobsIconGeometry}" Tone="Orange" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Jobs}"/>
@@ -201,13 +201,13 @@
                             <TextBlock Text="{loc:Tr Main_System}" FontSize="10" FontWeight="SemiBold"
                                        Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
                                        Margin="20,4,0,4" LetterSpacing="1.5"/>
-                            <Button Classes="nav" Click="AnalyticsButton_Click">
+                            <Button x:Name="NavAnalytics" Classes="nav" Click="AnalyticsButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource AnalyticsIconGeometry}" Tone="Indigo" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Analytics}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Classes="nav" Click="SettingsButton_Click">
+                            <Button x:Name="NavSettings" Classes="nav" Click="SettingsButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <ctl:AppIcon Data="{StaticResource SettingsIconGeometry}" Tone="Gray" Size="16"/>
                                     <TextBlock Text="{loc:Tr Nav_Settings}"/>
@@ -256,7 +256,7 @@
                                     <TextBlock Text="{Binding SidebarUserName}" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{DynamicResource DefaultForegroundBrush}"
                                                TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding SidebarUserStatus}" FontSize="10"
+                                    <TextBlock Text="{Binding SidebarUserStatus}" FontSize="11"
                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                 </StackPanel>
                                 <ctl:AppIcon Icon="ChevronDown" Size="12" Grid.Column="2" VerticalAlignment="Center"
@@ -300,6 +300,7 @@
                                     CornerRadius="4"/>
                             <Button Grid.Column="3"
                                     Command="{Binding DismissUpdateCommand}"
+                                    ToolTip.Tip="{loc:Tr Common_Dismiss}" AutomationProperties.Name="{loc:Tr Common_Dismiss}"
                                     Background="Transparent" BorderThickness="0"
                                     FontSize="12" Padding="6,4" CornerRadius="4"
                                     Foreground="{DynamicResource DefaultForegroundBrushSecondary}">
@@ -321,6 +322,7 @@
                             </StackPanel>
                             <Button Grid.Column="2"
                                     Command="{Binding DismissUpdateCommand}"
+                                    ToolTip.Tip="{loc:Tr Common_Dismiss}" AutomationProperties.Name="{loc:Tr Common_Dismiss}"
                                     Background="Transparent" BorderThickness="0"
                                     FontSize="12" Padding="6,4" CornerRadius="4"
                                     Foreground="{DynamicResource DefaultForegroundBrushSecondary}">
@@ -359,6 +361,7 @@
                                     CornerRadius="4"/>
                             <Button Grid.Column="3" Content="{loc:Tr Common_Later}"
                                     Command="{Binding DismissUpdateCommand}"
+                                    ToolTip.Tip="{loc:Tr Common_Dismiss}" AutomationProperties.Name="{loc:Tr Common_Dismiss}"
                                     Background="Transparent" BorderThickness="0"
                                     FontSize="12" Padding="6,4" CornerRadius="4"
                                     Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>

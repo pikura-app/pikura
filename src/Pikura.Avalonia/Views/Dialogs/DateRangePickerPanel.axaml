@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
@@ -13,14 +13,14 @@
 
             <Grid ColumnDefinitions="*,12,*">
                 <StackPanel Grid.Column="0" Spacing="4">
-                    <TextBlock Text="{loc:Tr DateRange_FromMMDDYYYY}" FontSize="10"
+                    <TextBlock Text="{loc:Tr DateRange_FromMMDDYYYY}" FontSize="11"
                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                     <TextBox x:Name="StartDateBox" PlaceholderText="e.g. 10-14-2015"
                              CornerRadius="6" FontSize="12"
                              TextChanged="OnStartTextChanged"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="4">
-                    <TextBlock Text="{loc:Tr DateRange_ToMMDDYYYY}" FontSize="10"
+                    <TextBlock Text="{loc:Tr DateRange_ToMMDDYYYY}" FontSize="11"
                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                     <TextBox x:Name="EndDateBox" PlaceholderText="e.g. 10-23-2026"
                              CornerRadius="6" FontSize="12"

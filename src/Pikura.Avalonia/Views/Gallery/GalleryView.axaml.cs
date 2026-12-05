@@ -34,6 +34,17 @@ public partial class GalleryView : UserControl
         ArtistList.AddHandler(PointerWheelChangedEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
         ArtistList.AddHandler(PointerPressedEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
         ArtistList.AddHandler(KeyDownEvent, (_, _) => _artistScrollGen++, RoutingStrategies.Tunnel, true);
+        // On the window, because Ctrl+Tab often arrives while focus is outside the Gallery.
+        AttachedToVisualTree += (_, _) =>
+        {
+            _keyTopLevel = TopLevel.GetTopLevel(this);
+            _keyTopLevel?.AddHandler(KeyDownEvent, OnGalleryTabKeyDown, RoutingStrategies.Tunnel);
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _keyTopLevel?.RemoveHandler(KeyDownEvent, OnGalleryTabKeyDown);
+            _keyTopLevel = null;
+        };
 
         // Wire ToggleBrowse + Expand + Close events from both viewers
         GallerySideViewer.ToggleBrowse += OnToggleBrowse;
@@ -161,6 +172,8 @@ public partial class GalleryView : UserControl
     {
         if (e.PropertyName == nameof(GalleryViewModel.SelectedArtist))
             ScrollSelectedArtistIntoView(center: false);
+        if (e.PropertyName == nameof(GalleryViewModel.SelectedArtistTab))
+            Dispatcher.UIThread.Post(BringSelectedArtistTabIntoView, DispatcherPriority.Background);
         if (e.PropertyName == nameof(GalleryViewModel.IsFixedHeight)
             || e.PropertyName == nameof(GalleryViewModel.IsNaturalHeight)
             || e.PropertyName == nameof(GalleryViewModel.CardHeightMode))
@@ -397,6 +410,11 @@ public partial class GalleryView : UserControl
     {
         if (GetCardFromMenu(sender) is not { } card || VM == null) return;
         VM.OpenInNewTab(card);
+    }
+
+    private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (GetCardFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId, item.UserName);
     }
 
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)
@@ -752,12 +770,84 @@ public partial class GalleryView : UserControl
 
     private void OnArtistRowPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        // Allow right-click to show context menu
-        if (e.GetCurrentPoint((Control?)sender).Properties.IsRightButtonPressed)
+        var props = e.GetCurrentPoint((Control?)sender).Properties;
+        if (props.IsMiddleButtonPressed && sender is Control { Tag: string userId } && VM != null)
         {
-            // Context menu will show automatically
+            e.Handled = true;
+            _ = VM.OpenArtistInNewTabAsync(userId, activate: false);
             return;
         }
+        // Right-click only opens the context menu; it must not select (and load) the artist.
+        if (props.IsRightButtonPressed) e.Handled = true;
+    }
+
+    private void OnOpenArtistGalleryMenu(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: ArtistCardViewModel artist } && VM != null) VM.SelectedArtist = artist;
+    }
+
+    private void OnOpenArtistInNewTabMenu(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string userId } && VM != null) _ = VM.OpenArtistInNewTabAsync(userId, activate: false);
+    }
+
+    private void OnArtistTabPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Control { DataContext: GalleryArtistTab tab } border || VM is not { } vm) return;
+        var props = e.GetCurrentPoint(border).Properties;
+        e.Handled = true;
+        if (props.IsMiddleButtonPressed) { vm.CloseArtistTab(tab); return; }
+        if (props.IsLeftButtonPressed) { vm.SelectedArtistTab = tab; return; }
+        if (!props.IsRightButtonPressed) return;
+
+        var loc = LocalizationService.Instance;
+        var menu = new ContextMenu();
+        var close = new MenuItem { Header = loc["Viewer_CloseThisTab"] };
+        close.Click += (_, _) => vm.CloseArtistTab(tab);
+        menu.Items.Add(close);
+        if (vm.ArtistTabs.Count > 1)
+        {
+            var others = new MenuItem { Header = loc["Viewer_CloseOtherTabs"] };
+            others.Click += (_, _) => vm.CloseOtherArtistTabs(tab);
+            menu.Items.Add(others);
+        }
+        if (vm.ArtistTabs.IndexOf(tab) < vm.ArtistTabs.Count - 1)
+        {
+            var right = new MenuItem { Header = loc["Viewer_CloseTabsToRight"] };
+            right.Click += (_, _) => vm.CloseArtistTabsToRight(tab);
+            menu.Items.Add(right);
+        }
+        menu.Open(border);
+    }
+
+    private TopLevel? _keyTopLevel;
+
+    private void OnGalleryTabKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Tab || (e.KeyModifiers & KeyModifiers.Control) == 0 || !IsEffectivelyVisible
+            || VM is not { ShowArtistTabs: true } vm) return;
+        e.Handled = true;
+        vm.SelectAdjacentArtistTab((e.KeyModifiers & KeyModifiers.Shift) != 0 ? -1 : 1);
+    }
+
+    private void BringSelectedArtistTabIntoView()
+    {
+        if (VM?.SelectedArtistTab is not { } tab || ArtistTabItems.ContainerFromItem(tab) is not { } container) return;
+        container.BringIntoView();
+    }
+
+    // The strip only scrolls sideways, so a normal mouse wheel scrolls it horizontally.
+    private void OnArtistTabStripWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (e.Delta.Y == 0 || ArtistTabScroll.Extent.Width <= ArtistTabScroll.Viewport.Width) return;
+        var x = Math.Clamp(ArtistTabScroll.Offset.X - e.Delta.Y * 60, 0, ArtistTabScroll.Extent.Width - ArtistTabScroll.Viewport.Width);
+        ArtistTabScroll.Offset = new Vector(x, ArtistTabScroll.Offset.Y);
+        e.Handled = true;
+    }
+
+    private void OnArtistTabCloseClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: GalleryArtistTab tab }) VM?.CloseArtistTab(tab);
     }
 
     private void OnOpenArtistPageMenu(object? sender, RoutedEventArgs e)

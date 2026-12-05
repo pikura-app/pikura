@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
@@ -819,18 +819,18 @@
                                                             <!-- Info -->
                                                             <TextBlock Text="{Binding Title}" FontSize="11" 
                                                                        TextTrimming="CharacterEllipsis" MaxLines="2"/>
-                                                            <TextBlock Text="{Binding ArtistName}" FontSize="10"
+                                                            <TextBlock Text="{Binding ArtistName}" FontSize="11"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                        TextTrimming="CharacterEllipsis"/>
                                                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                                                <TextBlock Text="{Binding PageCount, StringFormat='{}{0}p'}" FontSize="10"
+                                                                <TextBlock Text="{Binding PageCount, StringFormat='{}{0}p'}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                                                <TextBlock Text="•" FontSize="9"
+                                                                <TextBlock Text="•" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                            IsVisible="{Binding IsR18}"/>
                                                                 <TextBlock Text="R-18" FontSize="10" Foreground="{DynamicResource ErrorForegroundBrush}"
                                                                            IsVisible="{Binding IsR18}"/>
-                                                                <TextBlock Text="•" FontSize="9"
+                                                                <TextBlock Text="•" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                            IsVisible="{Binding IsAiGenerated}"/>
                                                                 <TextBlock Text="{loc:Tr Rankings_AI}" FontSize="10" Foreground="{DynamicResource WarningForegroundBrush}"
@@ -918,27 +918,27 @@
                                                             <TextBlock Text="{Binding Post.Title}" FontSize="12" FontWeight="SemiBold"/>
                                                             <TextBlock Text="{Binding Post.User.Name, StringFormat='{}By {0}'}" FontSize="11"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                                            <TextBlock Text="{Binding Post.PublishedDatetime, StringFormat='{}{0:yyyy-MM-dd}'}" FontSize="10"
+                                                            <TextBlock Text="{Binding Post.PublishedDatetime, StringFormat='{}{0:yyyy-MM-dd}'}" FontSize="11"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                                            <TextBlock Text="{Binding Post.Images.Count, StringFormat='{}{0} images'}" FontSize="10"
+                                                            <TextBlock Text="{Binding Post.Images.Count, StringFormat='{}{0} images'}" FontSize="11"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                             <Separator Margin="0,4,0,4"/>
-                                                            <TextBlock Text="{loc:Tr Batch_CoverFilename}" FontSize="10" FontWeight="SemiBold"
+                                                            <TextBlock Text="{loc:Tr Batch_CoverFilename}" FontSize="11" FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                                            <TextBlock Text="{Binding CoverFilename}" FontSize="10"
+                                                            <TextBlock Text="{Binding CoverFilename}" FontSize="11"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                        TextWrapping="Wrap"/>
-                                                            <TextBlock Text="{loc:Tr Batch_InfoFilename}" FontSize="10" FontWeight="SemiBold"
+                                                            <TextBlock Text="{loc:Tr Batch_InfoFilename}" FontSize="11" FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                                            <TextBlock Text="{Binding InfoFilename}" FontSize="10"
+                                                            <TextBlock Text="{Binding InfoFilename}" FontSize="11"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                        TextWrapping="Wrap"/>
-                                                            <TextBlock Text="{loc:Tr Batch_ImageFilenames}" FontSize="10" FontWeight="SemiBold"
+                                                            <TextBlock Text="{loc:Tr Batch_ImageFilenames}" FontSize="11" FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                             <ItemsControl ItemsSource="{Binding ImageFilenames}">
                                                                 <ItemsControl.ItemTemplate>
                                                                     <DataTemplate>
-                                                                        <TextBlock Text="{Binding}" FontSize="10"
+                                                                        <TextBlock Text="{Binding}" FontSize="11"
                                                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                                    TextWrapping="Wrap"/>
                                                                     </DataTemplate>
@@ -1035,7 +1035,7 @@
                                                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
                                                             <Border Background="{DynamicResource Container3BackgroundBrush}"
                                                                     CornerRadius="3" Padding="5,1">
-                                                                <TextBlock Text="{Binding TypeLabel}" FontSize="10"
+                                                                <TextBlock Text="{Binding TypeLabel}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                             </Border>
                                                             <Border Background="#1A7F37" CornerRadius="3" Padding="5,1"

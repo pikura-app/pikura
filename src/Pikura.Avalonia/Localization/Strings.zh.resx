@@ -1262,7 +1262,7 @@
     <value>👁 在侧边面板打开</value>
   </data>
   <data name="Bookmarks_OpenFullScreen_2" xml:space="preserve">
-    <value>⧶ 全屏打开</value>
+    <value>全屏打开</value>
   </data>
   <data name="Bookmarks_OpenInNewTab_2" xml:space="preserve">
     <value>⊞ 在新标签页中打开</value>
@@ -3368,7 +3368,7 @@
     <value>复制 ID</value>
   </data>
   <data name="Gallery_Unfollow" xml:space="preserve">
-    <value>💔 取消关注</value>
+    <value>取消关注</value>
   </data>
   <data name="Gallery_ShowExplicitContent" xml:space="preserve">
     <value>显示成人内容</value>
@@ -3413,10 +3413,10 @@
     <value>👤 打开作者画廊</value>
   </data>
   <data name="Gallery_FollowArtist" xml:space="preserve">
-    <value>💙 关注作者</value>
+    <value>关注作者</value>
   </data>
   <data name="Gallery_UnfollowArtist" xml:space="preserve">
-    <value>💔 取消关注作者</value>
+    <value>取消关注作者</value>
   </data>
   <data name="Gallery_AddToLocalFavorites" xml:space="preserve">
     <value>★ 添加到本地收藏</value>
@@ -4676,7 +4676,7 @@
     <value>在 pixiv.net 打开</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
-    <value>👤 打开作者画廊</value>
+    <value>打开作者画廊</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
     <value>添加到本地收藏</value>
@@ -8576,5 +8576,35 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Library_FolderMissingTip" xml:space="preserve">
     <value>有找不到的库文件夹</value>
+  </data>
+  <data name="Gallery_OpenArtistGalleryNewTab" xml:space="preserve">
+    <value>在新标签页中打开作者画廊</value>
+  </data>
+  <data name="Gallery_NewArtistTab" xml:space="preserve">
+    <value>新标签页</value>
+  </data>
+  <data name="Gallery_NewArtistTabTip" xml:space="preserve">
+    <value>新的画廊标签页。中键单击作者可在新标签页中打开。按 Ctrl+Tab 切换标签页。</value>
+  </data>
+  <data name="Gallery_ViewingTransient" xml:space="preserve">
+    <value>正在查看 {0}（未关注）</value>
+  </data>
+  <data name="Gallery_ArtistOpenedInBackground" xml:space="preserve">
+    <value>已在新标签页中打开 {0}</value>
+  </data>
+  <data name="Gallery_ArtistTabAlreadyOpen" xml:space="preserve">
+    <value>{0} 已在标签页中打开</value>
+  </data>
+  <data name="Gallery_ArtistTabLimit" xml:space="preserve">
+    <value>最多可打开 {0} 个画廊标签页。</value>
+  </data>
+  <data name="History_ByDay" xml:space="preserve">
+    <value>按日</value>
+  </data>
+  <data name="Settings_AiWorks" xml:space="preserve">
+    <value>AI 生成作品</value>
+  </data>
+  <data name="Settings_BlurIntensityLabel" xml:space="preserve">
+    <value>模糊强度:</value>
   </data>
 </root>

@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Pikura.Avalonia.Localization"
@@ -41,7 +41,7 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{Binding Header}" FontSize="12" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="8,4,6,4"/>
-                                        <Button FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
+                                        <Button Classes="tabClose" FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
                                                 VerticalAlignment="Center" Click="OnTabCloseClick"
                                                 ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
                                             <ctl:AppIcon Icon="Close" Size="9" VerticalAlignment="Center" UseLayoutRounding="False"/>

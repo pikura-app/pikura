@@ -487,6 +487,11 @@ public partial class PixivisionView : UserControl
         catch { }
     }
 
+    private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (CardFrom(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId, item.UserName);
+    }
+
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)
     {
         if (CardFrom(sender) is not { } card) return;

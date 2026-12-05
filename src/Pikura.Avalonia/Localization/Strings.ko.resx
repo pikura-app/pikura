@@ -1262,7 +1262,7 @@
     <value>👁 사이드 패널에서 열기</value>
   </data>
   <data name="Bookmarks_OpenFullScreen_2" xml:space="preserve">
-    <value>⧶ 전체 화면으로 열기</value>
+    <value>전체 화면으로 열기</value>
   </data>
   <data name="Bookmarks_OpenInNewTab_2" xml:space="preserve">
     <value>⊞ 새 탭에서 열기</value>
@@ -3368,7 +3368,7 @@
     <value>ID 복사</value>
   </data>
   <data name="Gallery_Unfollow" xml:space="preserve">
-    <value>💔 언팔로우</value>
+    <value>언팔로우</value>
   </data>
   <data name="Gallery_ShowExplicitContent" xml:space="preserve">
     <value>성인 콘텐츠 표시</value>
@@ -3413,10 +3413,10 @@
     <value>👤 작가 갤러리 열기</value>
   </data>
   <data name="Gallery_FollowArtist" xml:space="preserve">
-    <value>💙 작가 팔로우</value>
+    <value>작가 팔로우</value>
   </data>
   <data name="Gallery_UnfollowArtist" xml:space="preserve">
-    <value>💔 작가 언팔로우</value>
+    <value>작가 언팔로우</value>
   </data>
   <data name="Gallery_AddToLocalFavorites" xml:space="preserve">
     <value>★ 로컬 즐겨찾기에 추가</value>
@@ -4193,7 +4193,7 @@
     <value>즐겨찾기</value>
   </data>
   <data name="Hoshi_DL" xml:space="preserve">
-    <value>DL</value>
+    <value>다운로드</value>
   </data>
   <data name="Hoshi_AskHoshiAnythingDropAnImage" xml:space="preserve">
     <value>Hoshi에게 무엇이든 물어보세요 — 이미지 드롭, 붙여넣기 또는 질문 입력…</value>
@@ -4676,7 +4676,7 @@
     <value>pixiv.net에서 열기</value>
   </data>
   <data name="Search_OpenArtistGallery" xml:space="preserve">
-    <value>👤 작가 갤러리 열기</value>
+    <value>작가 갤러리 열기</value>
   </data>
   <data name="Search_AddToLocalFavorites" xml:space="preserve">
     <value>로컬 즐겨찾기에 추가</value>
@@ -8576,5 +8576,35 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Library_FolderMissingTip" xml:space="preserve">
     <value>찾을 수 없는 라이브러리 폴더가 있습니다</value>
+  </data>
+  <data name="Gallery_OpenArtistGalleryNewTab" xml:space="preserve">
+    <value>새 탭에서 작가 갤러리 열기</value>
+  </data>
+  <data name="Gallery_NewArtistTab" xml:space="preserve">
+    <value>새 탭</value>
+  </data>
+  <data name="Gallery_NewArtistTabTip" xml:space="preserve">
+    <value>새 갤러리 탭. 작가를 가운데 클릭하면 새 탭에서 열립니다. Ctrl+Tab으로 탭을 전환합니다.</value>
+  </data>
+  <data name="Gallery_ViewingTransient" xml:space="preserve">
+    <value>{0} 보는 중 (팔로우 안 함)</value>
+  </data>
+  <data name="Gallery_ArtistOpenedInBackground" xml:space="preserve">
+    <value>{0}을(를) 새 탭에서 열었습니다</value>
+  </data>
+  <data name="Gallery_ArtistTabAlreadyOpen" xml:space="preserve">
+    <value>{0}은(는) 이미 탭에서 열려 있습니다</value>
+  </data>
+  <data name="Gallery_ArtistTabLimit" xml:space="preserve">
+    <value>갤러리 탭은 최대 {0}개까지 열 수 있습니다.</value>
+  </data>
+  <data name="History_ByDay" xml:space="preserve">
+    <value>날짜별</value>
+  </data>
+  <data name="Settings_AiWorks" xml:space="preserve">
+    <value>AI 생성 작품</value>
+  </data>
+  <data name="Settings_BlurIntensityLabel" xml:space="preserve">
+    <value>흐림 강도:</value>
   </data>
 </root>

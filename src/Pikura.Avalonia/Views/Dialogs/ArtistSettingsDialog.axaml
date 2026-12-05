@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui"
+﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
         xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
@@ -65,7 +65,7 @@
                     <StackPanel Spacing="8">
                         <TextBlock Text="{loc:Tr Artist_Location}" FontWeight="SemiBold" FontSize="12"/>
                         <TextBlock Text="{loc:Tr Artist_DownloadFolder}"
-                                   FontSize="10"
+                                   FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                             <TextBox Grid.Column="0"
@@ -87,7 +87,7 @@
                         <TextBlock Text="{loc:Tr Artist_Naming}" FontWeight="SemiBold" FontSize="12"/>
                         <StackPanel Spacing="4">
                             <TextBlock Text="{loc:Tr Settings_FolderTemplate}"
-                                       FontSize="10"
+                                       FontSize="11"
                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                             <TextBox x:Name="FolderTemplateTextBox"
                                      PlaceholderText="%artist% (%member_id%)"
@@ -95,7 +95,7 @@
                         </StackPanel>
                         <StackPanel Spacing="4">
                             <TextBlock Text="{loc:Tr Settings_FilenameTemplate}"
-                                       FontSize="10"
+                                       FontSize="11"
                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                             <TextBox x:Name="FilenameTemplateTextBox"
                                      PlaceholderText="%image_id% - %title%"
@@ -144,7 +144,7 @@
                         <TextBlock Text="{loc:Tr Artist_DateRange}" FontWeight="SemiBold" FontSize="12"/>
                         <StackPanel Spacing="4">
                             <TextBlock Text="{loc:Tr Artist_FromYYYYMMDD}"
-                                       FontSize="10"
+                                       FontSize="11"
                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                             <TextBox x:Name="DateFromTextBox"
                                      PlaceholderText="e.g. 2023-01-01"
@@ -152,7 +152,7 @@
                         </StackPanel>
                         <StackPanel Spacing="4">
                             <TextBlock Text="{loc:Tr Artist_ToYYYYMMDD}"
-                                       FontSize="10"
+                                       FontSize="11"
                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                             <TextBox x:Name="DateToTextBox"
                                      PlaceholderText="e.g. 2024-12-31"

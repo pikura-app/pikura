@@ -49,9 +49,9 @@
         <Border Grid.Row="0"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 Padding="6,4">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <!-- Browse gallery alongside tabs -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" Margin="0,0,8,0">
+            <!-- Tabs get their own full-width row so titles aren't squeezed beside the panel buttons. -->
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
                     <Button x:Name="BrowsePanelButton"
                             Classes="tb"
                             Click="OnBrowseButtonClicked"
@@ -97,7 +97,7 @@
                 </StackPanel>
 
                 <!-- Scrollable tab list -->
-                <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto"
+                <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Disabled"
                               IsVisible="{Binding HasTabs}">
                     <ItemsControl Name="TabStrip" ItemsSource="{Binding ViewerTabs}">
@@ -136,7 +136,7 @@
                                                    FontSize="12" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"
                                                    MaxWidth="150" Margin="10,5,6,5"/>
-                                        <Button Name="TabCloseBtn" FontSize="9"
+                                        <Button Classes="tabClose" Name="TabCloseBtn" FontSize="9"
                                                 Padding="4,2" Margin="0,3,4,3"
                                                 CornerRadius="3" VerticalAlignment="Center"
                                                 Click="OnTabCloseClick"
@@ -151,7 +151,8 @@
                 </ScrollViewer>
 
                 <!-- Right: tab list picker + zoom label -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="6,0,4,0">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="6,0,4,0"
+                            Height="{Binding #TabStrip.Bounds.Height}">
                     <Button Name="TabListBtn" Classes="tb"
                             ToolTip.Tip="{loc:Tr Viewer_AllOpenTabs}"
                             Click="OnTabListClick">
@@ -285,10 +286,10 @@
                 Background="{DynamicResource Container1BackgroundBrush}"
                 Padding="8,5">
             <Grid ColumnDefinitions="*,Auto">
-                <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="False"
+                <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
                               VerticalAlignment="Center"
                               IsVisible="{Binding !IsCollageGridVisible}">
-                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center">
                     <!-- Zoom controls -->
                     <Button Classes="tb"
                             Name="ZoomOutBtn" Click="OnZoomOut" ToolTip.Tip="{loc:Tr Viewer_ZoomOut}">
@@ -533,7 +534,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Spacing="4" Margin="12,8">
                                         <Grid Name="ReplyingToRow" ColumnDefinitions="*,Auto" IsVisible="False">
-                                            <TextBlock Grid.Column="0" Name="ReplyingToLabel" FontSize="10"
+                                            <TextBlock Grid.Column="0" Name="ReplyingToLabel" FontSize="11"
                                                        Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                             <Button Grid.Column="1" Content="✕" FontSize="10" Padding="4,0"
                                                     Background="Transparent" BorderThickness="0"
@@ -634,7 +635,7 @@
                             <TextBlock Name="AiToggleBtnLabel" Text="Hoshi" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                </StackPanel>
+                </WrapPanel>
             </ScrollViewer>
 
             <!-- Collage-only action bar: exit or download the whole collage. -->
@@ -717,35 +718,37 @@
                     </Image.RenderTransform>
                     <Image.ContextMenu>
                         <ContextMenu Opening="OnImageContextMenuOpening">
-                            <MenuItem Name="CtxDlPage" Click="OnDownloadCurrentPage">
+                            <MenuItem Name="CtxDlPage" Click="OnDownloadCurrentPage"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
                                 <MenuItem.Header>
                                     <TextBlock Name="CtxDlPageHeader" Text="{loc:Tr Viewer_DownloadThisPage}"/>
                                 </MenuItem.Header>
                             </MenuItem>
-                            <MenuItem Name="CtxDlAll" Click="OnDownloadAllPages">
+                            <MenuItem Name="CtxDlAll" Click="OnDownloadAllPages"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
                                 <MenuItem.Header>
                                     <TextBlock Name="CtxDlAllHeader" Text="{loc:Tr Viewer_DownloadAllPages_2}"/>
                                 </MenuItem.Header>
                             </MenuItem>
-                            <MenuItem Name="CtxDlRange" Click="OnDownloadPageRange">
+                            <MenuItem Name="CtxDlRange" Click="OnDownloadPageRange"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
                                 <MenuItem.Header>
                                     <TextBlock Name="CtxDlRangeHeader" Text="{loc:Tr Viewer_DownloadPageRange_2}"/>
                                 </MenuItem.Header>
                             </MenuItem>
                             <Separator/>
                             <MenuItem Header="{loc:Tr Viewer_FullscreenF11}" Click="OnFullscreen"><MenuItem.Icon><ctl:AppIcon Icon="Fullscreen" Size="14"/></MenuItem.Icon></MenuItem>
-                            <MenuItem Header="{loc:Tr Viewer_OpenInPopupWindow}" Click="OnOpenPopup"/>
+                            <MenuItem Header="{loc:Tr Viewer_OpenInPopupWindow}" Click="OnOpenPopup"><MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem Header="{loc:Tr Viewer_OpenArtworkOnPixiv}" Click="OnOpenInPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                             <Separator/>
                             <MenuItem x:Name="GoToArtistMenuItem"
                                       Header="{loc:Tr Viewer_GoToArtistSGallery}" Click="OnGoToArtist"><MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon></MenuItem>
+                            <MenuItem x:Name="GoToArtistNewTabMenuItem"
+                                      Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnGoToArtistNewTab"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem Header="{loc:Tr Viewer_OpenArtistOnPixiv}" Click="OnOpenArtistInPixiv"><MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon></MenuItem>
                             <Separator/>
-                            <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnCopyId"/>
-                            <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnCopyArtistId"/>
+                            <MenuItem Header="{loc:Tr Search_CopyArtworkID}" Click="OnCopyId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
+                            <MenuItem Header="{loc:Tr Search_CopyArtistID}" Click="OnCopyArtistId"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem Header="{loc:Tr Search_CopyImage}" Click="OnCopyImage"><MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon></MenuItem>
                             <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
-                            <MenuItem Header="{loc:Tr Viewer_ResetZoom}" Click="OnZoomFit"/>
+                            <MenuItem Header="{loc:Tr Viewer_ResetZoom}" Click="OnZoomFit"><MenuItem.Icon><ctl:AppIcon Icon="Refresh" Size="14"/></MenuItem.Icon></MenuItem>
                         </ContextMenu>
                     </Image.ContextMenu>
                 </Image>
@@ -985,7 +988,7 @@
                             <TextBlock Text="{loc:Tr Viewer_Hoshi}" FontSize="12" FontWeight="SemiBold"
                                        VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Name="AiStatusLabel" FontSize="10"
+                        <TextBlock Name="AiStatusLabel" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
@@ -1195,7 +1198,7 @@
                                             <Setter Property="TextDecorations" Value="Underline"/>
                                         </Style>
                                     </Border.Styles>
-                                    <TextBlock Text="{Binding}" FontSize="10" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                    <TextBlock Text="{Binding}" FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
