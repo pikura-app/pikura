@@ -159,6 +159,13 @@
                                         </StackPanel>
                                         <SelectableTextBlock Text="{Binding HoshiAnswer}" IsVisible="{Binding HasHoshiAnswer}"
                                                              FontSize="13" TextWrapping="Wrap"/>
+                                        <Button Classes="tb" HorizontalAlignment="Left" Click="OnOpenInHoshiTab"
+                                                ToolTip.Tip="{loc:Tr Novel_HoshiOpenChatTip}">
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <ctl:AppIcon Icon="Comment" Size="14"/>
+                                                <TextBlock Text="{loc:Tr Novel_HoshiOpenChat}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
                                         <TextBlock Text="{loc:Tr Novel_HoshiNote}" FontSize="11" TextWrapping="Wrap"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>

@@ -8036,6 +8036,12 @@ Saved to: {3}</value>
   <data name="Novel_HoshiNote" xml:space="preserve">
     <value>Hoshi runs on this PC and only reads this episode, so it can get details wrong.</value>
   </data>
+  <data name="Novel_HoshiOpenChat" xml:space="preserve">
+    <value>Continue in the Hoshi tab</value>
+  </data>
+  <data name="Novel_HoshiOpenChatTip" xml:space="preserve">
+    <value>Open this novel's chat in the Hoshi tab, with every question asked here</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
     <value>Translate this episode into the app language</value>
   </data>

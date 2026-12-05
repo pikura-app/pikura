@@ -7972,6 +7972,12 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_HoshiNote" xml:space="preserve">
     <value>Hoshi 在这台电脑上运行，只阅读这一话，细节可能有误。</value>
   </data>
+  <data name="Novel_HoshiOpenChat" xml:space="preserve">
+    <value>在 Hoshi 标签页中继续</value>
+  </data>
+  <data name="Novel_HoshiOpenChatTip" xml:space="preserve">
+    <value>在 Hoshi 标签页中打开这部小说的聊天，包含在这里提出的所有问题</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
     <value>将这一话翻译成应用语言</value>
   </data>

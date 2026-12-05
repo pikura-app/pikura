@@ -534,6 +534,79 @@ public partial class AiViewModel : ViewModelBase
                 best = se;
         return best;
     }
+    // ── Novel chats: a session per novel, linked by an image source of "novel:{id}" ──
+    private readonly Dictionary<string, NovelText> _novels = new();
+
+    public static string? NovelIdOf(HoshiSession? session) => NovelHoshiContext.NovelIdOf(session?.ImageSource);
+
+    public HoshiSession? SessionForNovel(string novelId)
+    {
+        HoshiSession? best = null;
+        foreach (var se in _sessions.Sessions)
+            if (NovelIdOf(se) == novelId && (best == null || se.UpdatedAt > best.UpdatedAt))
+                best = se;
+        return best;
+    }
+
+    private HoshiSession GetOrCreateNovelSession(NovelText novel)
+    {
+        _novels[novel.Id] = novel;
+        if (SessionForNovel(novel.Id) is { } existing) return existing;
+        var s = _sessions.CreateNew(novel.Title);
+        s.ImageSource = NovelHoshiContext.SourcePrefix + novel.Id;
+        _ = _sessions.SaveAsync(s);
+        _ = AttachNovelCoverAsync(s, novel);
+        return s;
+    }
+
+    private async Task AttachNovelCoverAsync(HoshiSession session, NovelText novel)
+    {
+        if (string.IsNullOrEmpty(novel.CoverUrl) || session.HasImage) return;
+        try
+        {
+            if (await _imageLoader.FetchBytesAsync(novel.CoverUrl) is { Length: > 0 } bytes)
+                Dispatcher.UIThread.Post(() => SetSessionImageBytes(session, bytes));
+        }
+        catch { /* the chat works without a cover */ }
+    }
+
+    /// <summary>Switches the Hoshi tab to the novel's chat, creating it on first use.</summary>
+    public async Task OpenNovelChatAsync(NovelText novel)
+    {
+        var s = GetOrCreateNovelSession(novel);
+        CurrentCard = null;
+        if (!ReferenceEquals(CurrentSession, s)) LoadSession(s);
+        await _sessionLoad;
+    }
+
+    /// <summary>Adds a question asked in the novel reader, and Hoshi's answer, to the novel's chat.</summary>
+    public async Task RecordNovelExchangeAsync(NovelText novel, string question, string answer)
+    {
+        var s = GetOrCreateNovelSession(novel);
+        if (ReferenceEquals(CurrentSession, s))
+        {
+            AddUserMessage(question);
+            AddAssistantMessage(answer);
+            _ollama.ResetHistory(Pikura.Core.Services.Hoshi.HoshiContextBudget.Select(
+                Messages.Select(m => (m.Role, m.Content))), null);
+            return;
+        }
+        if (s.Messages.Count == 0 && s.MessageCount > 0)
+            await Task.Run(() => _sessions.LoadMessagesAsync(s));
+        s.Messages.Add(new PersistedMessage { Role = "user", Content = question });
+        s.Messages.Add(new PersistedMessage { Role = "assistant", Content = answer });
+        await _sessions.SaveAsync(s);
+        _sessions.Touch(s);
+    }
+
+    private async Task<NovelText?> GetNovelAsync(string novelId, CancellationToken ct)
+    {
+        if (_novels.TryGetValue(novelId, out var cached)) return cached;
+        var novel = await _pixiv.GetNovelTextAsync(novelId, ct);
+        if (novel is { Content.Length: > 0 }) _novels[novelId] = novel;
+        return novel;
+    }
+
     /// <summary>Explicit open: create or reuse the artwork's chat. Only called when the user
     /// opens Hoshi (toggle button, start-chat, or a send/quick action) — never on navigation.</summary>
     public HoshiSession? StartArtworkChat(ArtworkCardViewModel card)
@@ -1057,7 +1130,8 @@ public partial class AiViewModel : ViewModelBase
     /// <summary>Builds the per-request system prompt (spec §1): base + tools line + facts + tagger tags.</summary>
     private async Task<string> BuildPromptAsync(bool toolsEnabled, CancellationToken ct)
     {
-        var id = CurrentCard?.Id ?? CurrentSession?.PixivArtworkId;
+        var novelId = NovelIdOf(CurrentSession);
+        var id = novelId != null ? null : CurrentCard?.Id ?? CurrentSession?.PixivArtworkId;
         var facts = id == null ? null : await GetFactsAsync(id, ct);
         var appLanguage = Pikura.Avalonia.Localization.LocalizationService.Instance.Culture
             .TwoLetterISOLanguageName switch
@@ -1067,8 +1141,19 @@ public partial class AiViewModel : ViewModelBase
             "ko" => "Korean",
             _ => (string?)null,
         };
-        return Pikura.Core.Services.Hoshi.HoshiPrompt.BuildSystemPrompt(
+        var prompt = Pikura.Core.Services.Hoshi.HoshiPrompt.BuildSystemPrompt(
             facts, _lastTaggerTags, toolsEnabled, DateTimeOffset.Now, appLanguage);
+        if (novelId == null) return prompt;
+        NovelText? novel = null;
+        try { novel = await GetNovelAsync(novelId, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { /* answer without the text */ }
+        if (novel is not { Content.Length: > 0 }) return prompt;
+        // Chat history shares the 8K window, so only short episodes go in whole.
+        var source = await NovelHoshiContext.GetSourceAsync(novel, _ollama, 3000,
+            (i, n) => Dispatcher.UIThread.Post(() =>
+                StatusText = Pikura.Avalonia.Localization.LocalizationService.F("Novel_HoshiReadingPart", i, n)), ct);
+        return prompt + "\n\nThe user is asking about this pixiv novel episode. Answer from its text below; " +
+               "if the text doesn't say, say so instead of guessing.\n" + NovelHoshiContext.Header(novel) + "\n" + source;
     }
     // SendAsync's free-text intent parser (TryHandleIntentAsync). That parser matches on
     // loose keyword co-occurrence (e.g. "artist" + "similar" anywhere in the message), so
@@ -1279,7 +1364,8 @@ public partial class AiViewModel : ViewModelBase
                 lowerText.Contains("text") || lowerText.Contains("japanese") ||
                 Messages.Count <= 4  // always include for early messages in a session
             );
-            var useImage = (_nextSendWithImage || looksImageRelated) && hasImage;
+            // A novel chat's image is just its cover; only send it when explicitly asked.
+            var useImage = (_nextSendWithImage || (looksImageRelated && NovelIdOf(CurrentSession) == null)) && hasImage;
             _nextSendWithImage = false;
             // Tool-capable models get the tool list instead of the keyword intents.
             // Keyword intents run first for EVERY model — small models sometimes narrate

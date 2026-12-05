@@ -7972,6 +7972,12 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_HoshiNote" xml:space="preserve">
     <value>Hoshi はこの PC 上で動作し、このエピソードだけを読むため、内容を間違えることがあります。</value>
   </data>
+  <data name="Novel_HoshiOpenChat" xml:space="preserve">
+    <value>Hoshi タブで続ける</value>
+  </data>
+  <data name="Novel_HoshiOpenChatTip" xml:space="preserve">
+    <value>ここでの質問をすべて含む、この小説のチャットを Hoshi タブで開く</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
     <value>このエピソードをアプリの言語に翻訳</value>
   </data>

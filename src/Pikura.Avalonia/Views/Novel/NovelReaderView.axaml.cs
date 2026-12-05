@@ -33,6 +33,21 @@ public partial class NovelReaderView : UserControl
         };
     }
 
+    private async void OnOpenInHoshiTab(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_vm is null) return;
+        _vm.ShowHoshi = false;
+        try { await _vm.OpenInHoshiTabAsync(); }
+        catch { return; }
+        // The reader can be in its own window, so go through the app's main window.
+        if ((Application.Current?.ApplicationLifetime as global::Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)
+            ?.MainWindow is MainWindow main)
+        {
+            main.LoadHoshiView();
+            main.Activate();
+        }
+    }
+
     private void OnVmChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(NovelReaderViewModel.DisplayPage) or nameof(NovelReaderViewModel.FontSize))

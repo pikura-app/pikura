@@ -25,4 +25,12 @@ public class NovelTranslationProviderTests
         Assert.Equal(["一行目", "\"二\"行目"], texts);
         Assert.Equal("EN-US", doc.RootElement.GetProperty("target_lang").GetString());
     }
+
+    [Theory]
+    [InlineData("novel:123", "123")]
+    [InlineData("novel:", null)]
+    [InlineData("pixiv:123", null)]
+    [InlineData(null, null)]
+    public void HoshiNovelSessionsAreFoundByTheirSource(string? source, string? expected) =>
+        Assert.Equal(expected, NovelHoshiContext.NovelIdOf(source));
 }

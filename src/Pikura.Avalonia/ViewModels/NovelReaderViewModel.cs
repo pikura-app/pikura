@@ -288,17 +288,18 @@ public partial class NovelReaderViewModel : ObservableObject
     partial void OnHoshiAnswerChanged(string value) => OnPropertyChanged(nameof(HasHoshiAnswer));
     partial void OnHoshiStatusChanged(string value) => OnPropertyChanged(nameof(HasHoshiStatus));
     private readonly Dictionary<string, string> _hoshiAnswers = new();
-    private readonly Dictionary<string, IReadOnlyList<string>> _hoshiNotes = new();
     private CancellationTokenSource? _hoshiCts;
 
-    // A small local model has an 8K-token window, so long episodes are read part by part into notes first.
     private const int HoshiWholeTextMax = 5000;
-    private const int HoshiPartSize = 4500;
 
     [RelayCommand] private Task AskHoshiAbout(string topic) => AskHoshiAsync(topic, null);
     [RelayCommand] private Task AskHoshiQuestion() =>
         string.IsNullOrWhiteSpace(HoshiQuestion) ? Task.CompletedTask : AskHoshiAsync("question", HoshiQuestion.Trim());
     [RelayCommand] private void CancelHoshi() => _hoshiCts?.Cancel();
+
+    /// <summary>Opens (or starts) this novel's chat in the Hoshi tab.</summary>
+    public Task OpenInHoshiTabAsync() =>
+        Novel is { Content.Length: > 0 } novel ? AppServices.Get<AiViewModel>().OpenNovelChatAsync(novel) : Task.CompletedTask;
 
     private async Task AskHoshiAsync(string topic, string? question)
     {
@@ -315,10 +316,8 @@ public partial class NovelReaderViewModel : ObservableObject
         HoshiAnswer = "";
         try
         {
-            var text = string.Join("\n", NovelTranslation.PrepareContent(novel.Content).Texts);
-            var source = text.Length <= HoshiWholeTextMax
-                ? "Novel text:\n" + text
-                : "Notes on the episode, part by part:\n" + string.Join("\n\n", await GetHoshiNotesAsync(novel.Id, text, ollama, cts.Token));
+            var source = await NovelHoshiContext.GetSourceAsync(novel, ollama, HoshiWholeTextMax,
+                (i, n) => HoshiStatus = LocalizationService.F("Novel_HoshiReadingPart", i, n), cts.Token);
             var task = topic switch
             {
                 "story" => "Summarize the story of this episode: the setting, what happens from beginning to end, and how it ends. Use a few short paragraphs.",
@@ -326,9 +325,7 @@ public partial class NovelReaderViewModel : ObservableObject
                 "themes" => "Describe the themes, tone and genre of this episode and what makes it distinctive. Mention any content a reader may want to know about beforehand.",
                 _ => question ?? "",
             };
-            var header = $"Title: {novel.Title}\nAuthor: {novel.UserName}\n" +
-                         (string.IsNullOrEmpty(novel.SeriesTitle) ? "" : $"Series: {novel.SeriesTitle}\n") +
-                         (novel.Tags.Count > 0 ? $"Tags: {string.Join(", ", novel.Tags)}\n" : "");
+            var header = NovelHoshiContext.Header(novel);
             var system = $"You are Hoshi, a reading companion in the Pikura app. Answer in {language}, using only the novel text and details provided. " +
                          "If the text doesn't say, say so instead of guessing. Write plain text without markdown headings or tables.";
             HoshiStatus = LocalizationService.Instance["Novel_HoshiThinking"];
@@ -337,6 +334,14 @@ public partial class NovelReaderViewModel : ObservableObject
             _hoshiAnswers[cacheKey] = answer;
             HoshiAnswer = answer;
             HoshiStatus = "";
+            // The same exchange continues as this novel's chat in the Hoshi tab.
+            var asked = question ?? LocalizationService.Instance[topic switch
+            {
+                "story" => "Novel_HoshiStory",
+                "characters" => "Novel_HoshiCharacters",
+                _ => "Novel_HoshiThemes",
+            }];
+            _ = AppServices.Get<AiViewModel>().RecordNovelExchangeAsync(novel, asked, answer);
         }
         catch (OperationCanceledException) { if (_hoshiCts == cts) HoshiStatus = ""; }
         catch (Exception ex) { if (!cts.IsCancellationRequested) HoshiStatus = ex.Message; }
@@ -344,32 +349,6 @@ public partial class NovelReaderViewModel : ObservableObject
         {
             if (_hoshiCts == cts) { IsAskingHoshi = false; _hoshiCts = null; }
         }
-    }
-
-    /// <summary>Notes on each part of a long episode, read once per novel and reused for every question.</summary>
-    private async Task<IReadOnlyList<string>> GetHoshiNotesAsync(string novelId, string text, OllamaService ollama, CancellationToken ct)
-    {
-        if (_hoshiNotes.TryGetValue(novelId, out var cached)) return cached;
-        var parts = new List<string>();
-        var sb = new System.Text.StringBuilder();
-        foreach (var line in text.Split('\n'))
-        {
-            if (sb.Length > 0 && sb.Length + line.Length > HoshiPartSize) { parts.Add(sb.ToString()); sb.Clear(); }
-            foreach (var piece in NovelTranslation.SplitLong(line, HoshiPartSize)) sb.Append(piece).Append('\n');
-        }
-        if (sb.Length > 0) parts.Add(sb.ToString());
-
-        const string system = "You read one part of a novel and write concise notes in English for someone who will answer questions about it. " +
-                              "Cover, in order: the events, every character named (who they are, what they do, relationships), and the mood or themes. " +
-                              "At most 200 words. No introduction.";
-        var notes = new List<string>();
-        for (var i = 0; i < parts.Count; i++)
-        {
-            HoshiStatus = LocalizationService.F("Novel_HoshiReadingPart", i + 1, parts.Count);
-            notes.Add($"Part {i + 1}: " + await ollama.CompleteAsync(system, parts[i], ct));
-        }
-        _hoshiNotes[novelId] = notes;
-        return notes;
     }
 
     private string? _translatingEpisode;
