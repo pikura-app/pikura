@@ -110,13 +110,13 @@ public class GalleryArtistTabsTests
     }
 
     [Fact]
-    public async Task NewTabOpensNextToTheCurrentOneUpToTheLimit()
+    public async Task NewTabOpensAtTheEndUpToTheLimit()
     {
         var vm = VmWithTabs("1", "2");
         vm.SelectedArtistTab = vm.ArtistTabs[0];
 
         await vm.OpenArtistInNewTabAsync("3");
-        Assert.Equal(["1", "3", "2"], vm.ArtistTabs.Select(t => t.UserId));
+        Assert.Equal(["1", "2", "3"], vm.ArtistTabs.Select(t => t.UserId));
         Assert.Equal("3", vm.SelectedArtistTab?.UserId);
 
         for (var i = 4; vm.ArtistTabs.Count < GalleryViewModel.MaxArtistTabs; i++)
@@ -126,6 +126,22 @@ public class GalleryArtistTabsTests
         await vm.OpenArtistInNewTabAsync("100");
         Assert.Equal(GalleryViewModel.MaxArtistTabs, vm.ArtistTabs.Count);
         Assert.DoesNotContain(vm.ArtistTabs, t => t.UserId == "100");
+    }
+
+    [Fact]
+    public async Task BackgroundTabOpensAtTheEndWithoutSwitching()
+    {
+        var vm = VmWithTabs("1", "2", "3");
+        vm.SelectedArtistTab = vm.ArtistTabs[1];
+
+        await vm.OpenArtistInNewTabAsync("4", activate: false);
+        Assert.Equal(["1", "2", "3", "4"], vm.ArtistTabs.Select(t => t.UserId));
+        Assert.Equal("2", vm.SelectedArtistTab?.UserId);
+        Assert.False(vm.ArtistTabs[3].IsSelected);
+
+        await vm.OpenArtistInNewTabAsync("1", activate: false);
+        Assert.Equal(4, vm.ArtistTabs.Count);
+        Assert.Equal("2", vm.SelectedArtistTab?.UserId);
     }
 
     [Fact]

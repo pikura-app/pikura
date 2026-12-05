@@ -8653,6 +8653,12 @@ Click Sign in to try again.</value>
   <data name="Gallery_ViewingTransient" xml:space="preserve">
     <value>Viewing {0} (not followed)</value>
   </data>
+  <data name="Gallery_ArtistOpenedInBackground" xml:space="preserve">
+    <value>Opened {0} in a new tab</value>
+  </data>
+  <data name="Gallery_ArtistTabAlreadyOpen" xml:space="preserve">
+    <value>{0} is already open in a tab</value>
+  </data>
   <data name="Gallery_ArtistTabLimit" xml:space="preserve">
     <value>Up to {0} Gallery tabs can be open.</value>
   </data>

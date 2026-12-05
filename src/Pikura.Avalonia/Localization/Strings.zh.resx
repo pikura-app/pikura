@@ -8589,6 +8589,12 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Gallery_ViewingTransient" xml:space="preserve">
     <value>正在查看 {0}（未关注）</value>
   </data>
+  <data name="Gallery_ArtistOpenedInBackground" xml:space="preserve">
+    <value>已在新标签页中打开 {0}</value>
+  </data>
+  <data name="Gallery_ArtistTabAlreadyOpen" xml:space="preserve">
+    <value>{0} 已在标签页中打开</value>
+  </data>
   <data name="Gallery_ArtistTabLimit" xml:space="preserve">
     <value>最多可打开 {0} 个画廊标签页。</value>
   </data>

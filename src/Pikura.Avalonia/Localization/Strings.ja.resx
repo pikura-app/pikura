@@ -8589,6 +8589,12 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Gallery_ViewingTransient" xml:space="preserve">
     <value>{0} を表示中（未フォロー）</value>
   </data>
+  <data name="Gallery_ArtistOpenedInBackground" xml:space="preserve">
+    <value>{0} を新しいタブで開きました</value>
+  </data>
+  <data name="Gallery_ArtistTabAlreadyOpen" xml:space="preserve">
+    <value>{0} はすでにタブで開いています</value>
+  </data>
   <data name="Gallery_ArtistTabLimit" xml:space="preserve">
     <value>ギャラリータブは最大 {0} 個まで開けます。</value>
   </data>

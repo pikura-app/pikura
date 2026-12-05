@@ -270,24 +270,33 @@ public partial class GalleryViewModel
         UpdateArtworkCountStatus();
     }
 
-    /// <summary>Opens an artist in a new Gallery tab, or switches to the tab already showing them.</summary>
-    public async Task OpenArtistInNewTabAsync(string userId)
+    /// <summary>
+    /// Opens an artist in a new Gallery tab at the end of the strip. With <paramref name="activate"/> false the tab
+    /// opens in the background and the current gallery stays on screen.
+    /// </summary>
+    public async Task OpenArtistInNewTabAsync(string userId, bool activate = true)
     {
         if (string.IsNullOrWhiteSpace(userId)) return;
+        var artist = Artists.FirstOrDefault(a => a.UserId == userId);
         if (ArtistTabs.FirstOrDefault(t => t.UserId == userId) is { } open)
         {
+            if (!activate)
+            {
+                if (!ReferenceEquals(open, SelectedArtistTab))
+                    SetStatus("Gallery_ArtistTabAlreadyOpen", open.Name ?? userId);
+                return;
+            }
             if (!ReferenceEquals(open, SelectedArtistTab)) SelectedArtistTab = open;
             else if (SelectedArtist?.UserId != userId) await ActivateArtistTabAsync(open);
             return;
         }
 
-        var name = Artists.FirstOrDefault(a => a.UserId == userId)?.Name;
         // A blank current tab takes the artist instead of leaving an empty tab behind.
         if (SelectedArtistTab is { UserId: null } blank)
         {
             CaptureArtistTab(blank, includeScroll: false);
             blank.UserId = userId;
-            blank.Name = name;
+            blank.Name = artist?.Name;
             await ActivateArtistTabAsync(blank);
             SaveArtistTabs();
             return;
@@ -298,9 +307,18 @@ public partial class GalleryViewModel
             return;
         }
         // New tabs keep the current sort but start without the previous artist's tag and date filters.
-        var tab = new GalleryArtistTab { UserId = userId, Name = name, SortMode = SortMode };
-        ArtistTabs.Insert(InsertIndex(), tab);
-        SelectedArtistTab = tab;
+        var tab = new GalleryArtistTab { UserId = userId, Name = artist?.Name, SortMode = SortMode };
+        ArtistTabs.Add(tab);
+        if (activate)
+        {
+            SelectedArtistTab = tab;
+            return;
+        }
+        tab.HiddenAt = DateTime.UtcNow;
+        tab.ThumbnailsReleased = true;
+        if (artist != null) BindTabAvatar(tab, artist);
+        SaveArtistTabs();
+        SetStatus("Gallery_ArtistOpenedInBackground", artist?.Name ?? userId);
     }
 
     [RelayCommand]
@@ -308,12 +326,9 @@ public partial class GalleryViewModel
     {
         if (!CanAddArtistTab) return;
         var tab = new GalleryArtistTab { SortMode = SortMode };
-        ArtistTabs.Insert(InsertIndex(), tab);
+        ArtistTabs.Add(tab);
         SelectedArtistTab = tab;
     }
-
-    private int InsertIndex() =>
-        SelectedArtistTab is { } current && ArtistTabs.IndexOf(current) is >= 0 and var i ? i + 1 : ArtistTabs.Count;
 
     [RelayCommand]
     public void CloseArtistTab(GalleryArtistTab? tab)

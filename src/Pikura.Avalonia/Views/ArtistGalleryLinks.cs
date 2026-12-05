@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Pikura.Avalonia.Services;
 using Pikura.Avalonia.ViewModels;
 
@@ -12,8 +13,10 @@ public static class ArtistGalleryLinks
         if (string.IsNullOrWhiteSpace(userId)) return;
         try
         {
-            (TopLevel.GetTopLevel(from) as MainWindow)?.LoadGalleryView();
-            await AppServices.Get<GalleryViewModel>().OpenArtistInNewTabAsync(userId);
+            // Inside Gallery the tab opens in the background; from other screens we go to Gallery and show it.
+            var inGallery = from.FindAncestorOfType<Gallery.GalleryView>(includeSelf: true) != null;
+            if (!inGallery) (TopLevel.GetTopLevel(from) as MainWindow)?.LoadGalleryView();
+            await AppServices.Get<GalleryViewModel>().OpenArtistInNewTabAsync(userId, activate: !inGallery);
         }
         catch { }
     }
