@@ -141,7 +141,7 @@
                                                 CornerRadius="3" VerticalAlignment="Center"
                                                 Click="OnTabCloseClick"
                                                 ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
-                                            <ctl:AppIcon Icon="Close" Tone="Gray" Size="10" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                            <ctl:AppIcon Icon="Close" Size="10" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                         </Button>
                                     </StackPanel>
                                 </Border>

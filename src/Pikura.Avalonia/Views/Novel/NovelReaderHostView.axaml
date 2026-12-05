@@ -71,7 +71,7 @@
                                         <Button Classes="tabClose" FontSize="9" Padding="4,2" Margin="0,3,4,3" CornerRadius="3" VerticalAlignment="Center"
                                                 ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}"
                                                 Command="{Binding $parent[UserControl].((vm:NovelReaderHostViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}">
-                                            <ctl:AppIcon Icon="Close" Tone="Gray" Size="10"/>
+                                            <ctl:AppIcon Icon="Close" Size="10"/>
                                         </Button>
                                     </StackPanel>
                                 </Border>

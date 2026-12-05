@@ -215,6 +215,9 @@
         </Style>
 
         <!-- Tab close buttons stay quiet until hovered. -->
+        <Style Selector="Button.tabClose ctl|AppIcon">
+            <Setter Property="Tone" Value="Gray"/>
+        </Style>
         <Style Selector="Button.tabClose:pointerover ctl|AppIcon">
             <Setter Property="Tone" Value="Red"/>
         </Style>
