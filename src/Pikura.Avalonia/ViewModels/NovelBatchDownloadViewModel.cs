@@ -21,10 +21,10 @@ public partial class NovelBatchDownloadViewModel : ObservableObject
     [ObservableProperty] private bool _exportDocx;
     [ObservableProperty] private bool _exportTranslated;
 
-    private static string Translator => AppServices.Get<SettingsService>().Current.NovelTranslator == "hoshi" ? "hoshi" : "google";
+    private static string Translator => NovelTranslation.Provider(AppServices.Get<SettingsService>().Current.NovelTranslator);
 
     public string ExportTranslatedLabel =>
-        LocalizationService.F("Novel_ExportTranslated", Translator == "hoshi" ? "Hoshi" : "Google Translate");
+        LocalizationService.F("Novel_ExportTranslated", NovelTranslation.DisplayName(Translator));
 
     /// <summary>The translator can change in a novel tab; call before showing the options.</summary>
     public void RefreshTranslator() => OnPropertyChanged(nameof(ExportTranslatedLabel));

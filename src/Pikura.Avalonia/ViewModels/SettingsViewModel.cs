@@ -910,6 +910,7 @@ public partial class SettingsViewModel : ViewModelBase
         UseProxy = s.UseProxy;
         ProxyAddress = s.ProxyAddress ?? "";
         SauceNaoApiKey = s.SauceNaoApiKey ?? "";
+        DeepLApiKey = s.DeepLApiKey ?? "";
         EnableSSLVerification = s.EnableSSLVerification;
         UseRobots = s.UseRobots;
 
@@ -2090,12 +2091,23 @@ public partial class SettingsViewModel : ViewModelBase
         set { _settingsService.Update(s => s.AnalyticsDefaultPeriod = SectionPeriod.CodeAt(value)); OnPropertyChanged(); }
     }
 
-    /// <summary>0 = Google Translate, 1 = Hoshi, for the novel reader's Translate button.</summary>
+    /// <summary>0 = Google Translate, 1 = Hoshi, 2 = DeepL, for the novel reader's Translate button.</summary>
     public int NovelTranslatorIndex
     {
-        get => _settingsService.Current.NovelTranslator == "hoshi" ? 1 : 0;
-        set { _settingsService.Update(s => s.NovelTranslator = value == 1 ? "hoshi" : "google"); OnPropertyChanged(); }
+        get => _settingsService.Current.NovelTranslator switch { "hoshi" => 1, "deepl" => 2, _ => 0 };
+        set
+        {
+            _settingsService.Update(s => s.NovelTranslator = value switch { 1 => "hoshi", 2 => "deepl", _ => "google" });
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsDeepLTranslator));
+        }
     }
+
+    public bool IsDeepLTranslator => _settingsService.Current.NovelTranslator == "deepl";
+
+    [ObservableProperty] private string _deepLApiKey = "";
+    partial void OnDeepLApiKeyChanged(string value)
+        => _settingsService.Update(s => s.DeepLApiKey = string.IsNullOrWhiteSpace(value) ? null : value.Trim());
 
     public bool HoshiOllamaIgpu
     {

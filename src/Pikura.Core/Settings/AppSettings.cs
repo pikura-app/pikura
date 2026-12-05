@@ -840,6 +840,9 @@ public sealed class AppSettings
     /// <summary>Novel translator: "google" (Google Translate) or "hoshi" (local Ollama).</summary>
     public string NovelTranslator { get; set; } = "google";
 
+    /// <summary>DeepL API key (Free keys end in ":fx"). Needed for DeepL novel translation.</summary>
+    public string? DeepLApiKey { get; set; }
+
     /// <summary>Articles per Dic page; 0 uses dic.pixiv.net's own 12.</summary>
     public int DicArticlesPerPage { get; set; }
 

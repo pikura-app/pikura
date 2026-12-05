@@ -7918,8 +7918,62 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_ShowOriginal" xml:space="preserve">
     <value>原文を表示</value>
   </data>
+  <data name="Novel_TranslatorDeepL" xml:space="preserve">
+    <value>DeepL（API キーが必要、テキストを DeepL に送信）</value>
+  </data>
+  <data name="Novel_TranslatingPages" xml:space="preserve">
+    <value>{0} で翻訳中… {1} / {2} ページ</value>
+  </data>
+  <data name="Novel_DeepLNoKey" xml:space="preserve">
+    <value>設定の「小説の翻訳」に DeepL の API キーを入力してください。</value>
+  </data>
+  <data name="Novel_DeepLBadKey" xml:space="preserve">
+    <value>DeepL が API キーを受け付けませんでした。設定の「小説の翻訳」で確認してください。</value>
+  </data>
+  <data name="Novel_DeepLQuota" xml:space="preserve">
+    <value>DeepL API キーの今月の文字数上限に達しました。</value>
+  </data>
+  <data name="Novel_DeepLLimited" xml:space="preserve">
+    <value>DeepL がリクエストを制限しています。数分後にもう一度お試しください。</value>
+  </data>
+  <data name="Settings_DeepLKey" xml:space="preserve">
+    <value>DeepL API キー</value>
+  </data>
+  <data name="Settings_DeepLKeyHint" xml:space="preserve">
+    <value>DeepL には API キーが必要です。無料プランでは月 50 万文字まで翻訳できます。deepl.com/pro-api でキーを作成してください（本人確認のためカードの登録が必要です）。小説のテキストは DeepL に送信されます。</value>
+  </data>
+  <data name="Novel_HoshiTip" xml:space="preserve">
+    <value>このエピソードについて Hoshi に聞く</value>
+  </data>
+  <data name="Novel_HoshiHeading" xml:space="preserve">
+    <value>このエピソードについて Hoshi に聞く</value>
+  </data>
+  <data name="Novel_HoshiStory" xml:space="preserve">
+    <value>あらすじ</value>
+  </data>
+  <data name="Novel_HoshiCharacters" xml:space="preserve">
+    <value>登場人物</value>
+  </data>
+  <data name="Novel_HoshiThemes" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="Novel_HoshiAskPlaceholder" xml:space="preserve">
+    <value>このエピソードについて質問する</value>
+  </data>
+  <data name="Novel_HoshiAsk" xml:space="preserve">
+    <value>質問</value>
+  </data>
+  <data name="Novel_HoshiThinking" xml:space="preserve">
+    <value>Hoshi が読んでいます…</value>
+  </data>
+  <data name="Novel_HoshiReadingPart" xml:space="preserve">
+    <value>Hoshi が読んでいます… {0} / {1}</value>
+  </data>
+  <data name="Novel_HoshiNote" xml:space="preserve">
+    <value>Hoshi はこの PC 上で動作し、このエピソードだけを読むため、内容を間違えることがあります。</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
-    <value>このページをアプリの言語に翻訳</value>
+    <value>このエピソードをアプリの言語に翻訳</value>
   </data>
   <data name="Novel_TranslateWith" xml:space="preserve">
     <value>翻訳サービス</value>

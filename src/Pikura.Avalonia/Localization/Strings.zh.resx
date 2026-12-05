@@ -7918,8 +7918,62 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_ShowOriginal" xml:space="preserve">
     <value>显示原文</value>
   </data>
+  <data name="Novel_TranslatorDeepL" xml:space="preserve">
+    <value>DeepL（需要 API 密钥，文本会发送到 DeepL）</value>
+  </data>
+  <data name="Novel_TranslatingPages" xml:space="preserve">
+    <value>正在用 {0} 翻译… 第 {1} / {2} 页</value>
+  </data>
+  <data name="Novel_DeepLNoKey" xml:space="preserve">
+    <value>请在设置的“小说翻译”中填写 DeepL API 密钥。</value>
+  </data>
+  <data name="Novel_DeepLBadKey" xml:space="preserve">
+    <value>DeepL 不接受该 API 密钥。请在设置的“小说翻译”中检查。</value>
+  </data>
+  <data name="Novel_DeepLQuota" xml:space="preserve">
+    <value>DeepL API 密钥本月的字符额度已用完。</value>
+  </data>
+  <data name="Novel_DeepLLimited" xml:space="preserve">
+    <value>DeepL 正在限制请求。请几分钟后重试。</value>
+  </data>
+  <data name="Settings_DeepLKey" xml:space="preserve">
+    <value>DeepL API 密钥</value>
+  </data>
+  <data name="Settings_DeepLKeyHint" xml:space="preserve">
+    <value>DeepL 需要 API 密钥。免费套餐每月可翻译 50 万字符。请在 deepl.com/pro-api 创建密钥（DeepL 会要求绑定银行卡验证身份）。小说文本会发送到 DeepL。</value>
+  </data>
+  <data name="Novel_HoshiTip" xml:space="preserve">
+    <value>向 Hoshi 询问这一话</value>
+  </data>
+  <data name="Novel_HoshiHeading" xml:space="preserve">
+    <value>向 Hoshi 询问这一话</value>
+  </data>
+  <data name="Novel_HoshiStory" xml:space="preserve">
+    <value>故事</value>
+  </data>
+  <data name="Novel_HoshiCharacters" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="Novel_HoshiThemes" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Novel_HoshiAskPlaceholder" xml:space="preserve">
+    <value>就这一话提问</value>
+  </data>
+  <data name="Novel_HoshiAsk" xml:space="preserve">
+    <value>提问</value>
+  </data>
+  <data name="Novel_HoshiThinking" xml:space="preserve">
+    <value>Hoshi 正在阅读…</value>
+  </data>
+  <data name="Novel_HoshiReadingPart" xml:space="preserve">
+    <value>Hoshi 正在阅读… 第 {0} / {1} 部分</value>
+  </data>
+  <data name="Novel_HoshiNote" xml:space="preserve">
+    <value>Hoshi 在这台电脑上运行，只阅读这一话，细节可能有误。</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
-    <value>将此页翻译成应用语言</value>
+    <value>将这一话翻译成应用语言</value>
   </data>
   <data name="Novel_TranslateWith" xml:space="preserve">
     <value>翻译服务</value>
