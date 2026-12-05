@@ -151,7 +151,8 @@
                 </ScrollViewer>
 
                 <!-- Right: tab list picker + zoom label -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="6,0,4,0">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="6,0,4,0"
+                            Height="{Binding #TabStrip.Bounds.Height}">
                     <Button Name="TabListBtn" Classes="tb"
                             ToolTip.Tip="{loc:Tr Viewer_AllOpenTabs}"
                             Click="OnTabListClick">

@@ -457,7 +457,7 @@
         </Border>
 
         <!-- ── Main body: sidebar | artwork grid | inline viewer ──────────── -->
-        <!-- ── Artist tabs (shown once a second tab is open) ─────────────── -->
+        <!-- ── Artist tabs ─────────────── -->
         <Border Grid.Row="2" Padding="16,4"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"

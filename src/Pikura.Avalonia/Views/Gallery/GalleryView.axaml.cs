@@ -777,12 +777,8 @@ public partial class GalleryView : UserControl
             _ = VM.OpenArtistInNewTabAsync(userId);
             return;
         }
-        // Allow right-click to show context menu
-        if (props.IsRightButtonPressed)
-        {
-            // Context menu will show automatically
-            return;
-        }
+        // Right-click only opens the context menu; it must not select (and load) the artist.
+        if (props.IsRightButtonPressed) e.Handled = true;
     }
 
     private void OnOpenArtistGalleryMenu(object? sender, RoutedEventArgs e)

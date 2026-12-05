@@ -84,8 +84,7 @@ public partial class GalleryViewModel
     public ObservableCollection<GalleryArtistTab> ArtistTabs { get; } = [];
     [ObservableProperty] private GalleryArtistTab? _selectedArtistTab;
 
-    /// <summary>The strip only appears once a second tab is open.</summary>
-    public bool ShowArtistTabs => ArtistTabs.Count > 1;
+    public bool ShowArtistTabs => ArtistTabs.Count > 0;
     public bool CanAddArtistTab => ArtistTabs.Count < MaxArtistTabs;
     public string AddArtistTabTip => CanAddArtistTab
         ? LocalizationService.Instance["Gallery_NewArtistTabTip"]
@@ -158,8 +157,8 @@ public partial class GalleryViewModel
         foreach (var tab in ArtistTabs.Where(t => t.UserId != null && t.Avatar == null))
             if (Artists.FirstOrDefault(a => a.UserId == tab.UserId) is { } artist) BindTabAvatar(tab, artist);
         if (named) SaveArtistTabs();
-        // Reopen the last tab only when tabs are in use, so single-gallery startup is unchanged.
-        if (ShowArtistTabs && SelectedArtist == null && SelectedArtistTab is { UserId: not null } selected)
+        // Reopen the last tab only when several are open, so single-gallery startup is unchanged.
+        if (ArtistTabs.Count > 1 && SelectedArtist == null && SelectedArtistTab is { UserId: not null } selected)
             _ = ActivateArtistTabAsync(selected);
     }
 

@@ -81,7 +81,7 @@ public class GalleryArtistTabsTests
         vm.CloseOtherArtistTabs(vm.ArtistTabs[0]);
         Assert.Equal("1", Assert.Single(vm.ArtistTabs).UserId);
         Assert.Equal("1", vm.SelectedArtistTab?.UserId);
-        Assert.False(vm.ShowArtistTabs);
+        Assert.True(vm.ShowArtistTabs);
     }
 
     [Fact]
