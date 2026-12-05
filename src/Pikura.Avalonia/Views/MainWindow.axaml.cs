@@ -33,6 +33,10 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        MainContentControl.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == ContentControl.ContentProperty) UpdateActiveNav();
+        };
         // Touch mode: apply persisted mode, and "Auto" flips on first touch/pen press.
         AppServices.ApplyTouchMode(AppServices.Get<Pikura.Core.Settings.SettingsService>().Current.TouchMode);
         AddHandler(PointerPressedEvent, (_, e) =>
@@ -422,6 +426,33 @@ public partial class MainWindow : Window
             System.IO.File.WriteAllText(logPath, msg);
             MainContentControl.Content = new TextBlock { Text = string.Format(Pikura.Avalonia.Localization.LocalizationService.Instance["Main_SignInFirst"], Pikura.Avalonia.Localization.LocalizationService.Instance["Nav_Gallery"]), FontSize = 18, Foreground = Brush.Parse("#9CA3AF") };
         }
+    }
+
+    private void UpdateActiveNav()
+    {
+        var active = MainContentControl.Content switch
+        {
+            Views.Gallery.GalleryView => NavGallery,
+            Views.Library.LibraryView => NavLibrary,
+            Views.Rankings.EnhancedRankingsView => NavRankings,
+            Views.Pixivision.PixivisionView => NavPixivision,
+            Views.Dic.DicView => NavDic,
+            Views.Discover.DiscoverView => NavDiscover,
+            Views.Collections.CollectionsView => NavCollections,
+            Views.Search.SearchTabsView => NavSearch,
+            Views.Bookmarks.BookmarksView => NavBookmarks,
+            Views.Hoshi.HoshiView => NavHoshi,
+            Views.History.ViewedHistoryView => NavViewed,
+            BatchDownloadView => NavBatchDownload,
+            Views.History.HistoryView => NavJobs,
+            Views.Analytics.AnalyticsView => NavAnalytics,
+            Views.Settings.SettingsView => NavSettings,
+            _ => null,
+        };
+        if (active == null) return;
+        foreach (var b in new[] { NavGallery, NavLibrary, NavRankings, NavPixivision, NavDic, NavDiscover, NavCollections,
+                     NavSearch, NavBookmarks, NavHoshi, NavViewed, NavBatchDownload, NavJobs, NavAnalytics, NavSettings })
+            b.Classes.Set("active", b == active);
     }
 
     private void GalleryButton_Click(object? sender, RoutedEventArgs e) => LoadGalleryView();

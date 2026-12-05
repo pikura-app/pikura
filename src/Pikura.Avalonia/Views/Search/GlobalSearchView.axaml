@@ -92,7 +92,7 @@
                                                         <StackPanel Grid.Column="0" Spacing="1">
                                                             <TextBlock Text="{Binding Query}" FontSize="12"
                                                                        TextTrimming="CharacterEllipsis"/>
-                                                            <TextBlock Text="{Binding FilterSummary}" FontSize="10"
+                                                            <TextBlock Text="{Binding FilterSummary}" FontSize="11"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                        TextTrimming="CharacterEllipsis"/>
                                                         </StackPanel>
@@ -168,7 +168,7 @@
                                             <ComboBoxItem Content="{loc:Tr Search_Hide}" Tag="hide"/>
                                         </ComboBox>
                                         <TextBlock Text="{loc:Tr Search_AiHiddenBySettings}" IsVisible="{Binding AiFilterLocked}"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}" FontSize="10" TextWrapping="Wrap"/>
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}" FontSize="11" TextWrapping="Wrap"/>
                                     </StackPanel>
 
                                     <StackPanel Spacing="3">
@@ -221,7 +221,7 @@
                                             <TextBlock Text="–" Grid.Column="1" VerticalAlignment="Center" Margin="4,0"/>
                                             <NumericUpDown Value="{Binding AdvancedFilterEdit.MaxBookmarks}" Grid.Column="2" FontSize="10" Minimum="0" FormatString="0"/>
                                         </Grid>
-                                        <TextBlock Text="{loc:Tr Search_PixivPremiumRequired}" FontSize="10"
+                                        <TextBlock Text="{loc:Tr Search_PixivPremiumRequired}" FontSize="11"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </StackPanel>
 
@@ -248,7 +248,7 @@
                             Margin="-120,6,0,0"
                             IsVisible="{Binding ShowKeywordOptions}">
                     <StackPanel Orientation="Vertical" Spacing="2" Width="240">
-                        <TextBlock Text="{loc:Tr Search_IncludeAnyOfTheKeywords}" FontSize="10"
+                        <TextBlock Text="{loc:Tr Search_IncludeAnyOfTheKeywords}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                         <TextBox Text="{Binding IncludeAnyKeywords, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  PlaceholderText="{loc:Tr Search_TagExample}"
@@ -256,7 +256,7 @@
                                  KeyDown="OnSearchBoxKeyDown"/>
                     </StackPanel>
                     <StackPanel Orientation="Vertical" Spacing="2" Width="240">
-                        <TextBlock Text="{loc:Tr Search_ExcludeKeywords}" FontSize="10"
+                        <TextBlock Text="{loc:Tr Search_ExcludeKeywords}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                         <TextBox Text="{Binding ExcludeKeywords, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  PlaceholderText="{loc:Tr Search_ExcludeExample}"
@@ -343,16 +343,24 @@
 
                 <!-- View/size controls -->
                 <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                    <ToggleButton IsChecked="{Binding IsGridView}" CornerRadius="5" Padding="9,5" FontSize="11"
+                    <Border Classes="segments">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <ToggleButton IsChecked="{Binding IsGridView}" FontSize="11"
                                   Command="{Binding SetGridViewCommand}"><ctl:IconLabel Icon="GridView" Size="12" Text="{loc:Tr Gallery_Grid}"/></ToggleButton>
-                    <ToggleButton IsChecked="{Binding IsListView}" CornerRadius="5" Padding="9,5" FontSize="11"
+                            <ToggleButton IsChecked="{Binding IsListView}" FontSize="11"
                                   Command="{Binding SetListViewCommand}"><ctl:IconLabel Icon="ListView" Size="12" Text="{loc:Tr Gallery_List}"/></ToggleButton>
+                        </StackPanel>
+                    </Border>
                     <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"
                                IsVisible="{Binding IsGridView}"/>
-                    <ToggleButton IsChecked="{Binding IsFixedHeight}" CornerRadius="5" Padding="9,5" FontSize="11"
-                                  Command="{Binding SetFixedHeightCommand}" IsVisible="{Binding IsGridView}"><TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
-                    <ToggleButton IsChecked="{Binding IsNaturalHeight}" CornerRadius="5" Padding="9,5" FontSize="11"
-                                  Command="{Binding SetNaturalHeightCommand}" IsVisible="{Binding IsGridView}"><TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
+                    <Border Classes="segments" IsVisible="{Binding IsGridView}">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <ToggleButton IsChecked="{Binding IsFixedHeight}" FontSize="11"
+                                  Command="{Binding SetFixedHeightCommand}"><TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
+                            <ToggleButton IsChecked="{Binding IsNaturalHeight}" FontSize="11"
+                                  Command="{Binding SetNaturalHeightCommand}"><TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
+                        </StackPanel>
+                    </Border>
                     <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"
                                IsVisible="{Binding IsGridView}"/>
                     <Slider Value="{Binding CardSize}" Minimum="100" Maximum="320"
@@ -373,15 +381,15 @@
                             <TextBlock Text="{loc:Tr Search_HidePanel}" FontSize="11" IsVisible="{Binding ShowPreview}"/>
                         </StackPanel>
                     </ToggleButton>
-                    <ToggleButton IsChecked="{Binding ShowInfo}" CornerRadius="5" Padding="9,5" FontSize="11"><TextBlock Text="{loc:Tr Gallery_Info}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
-                    <ToggleButton IsChecked="{Binding ShowTags}" CornerRadius="5" Padding="9,5" FontSize="11"><TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
-                    <ToggleButton IsChecked="{Binding ShowBadges}" CornerRadius="5" Padding="9,5" FontSize="11"
+                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowInfo}" FontSize="11"><TextBlock Text="{loc:Tr Gallery_Info}" FontSize="{Binding $parent[ContentControl].FontSize}"/></CheckBox>
+                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowTags}" FontSize="11"><TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="{Binding $parent[ContentControl].FontSize}"/></CheckBox>
+                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowBadges}" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}" />
                             <TextBlock Text="{loc:Tr Search_Badges}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </ToggleButton>
+                    </CheckBox>
                 </StackPanel>
 
             </StackPanel>
@@ -449,7 +457,7 @@
                         Command="{Binding DownloadSelectedCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <ctl:AppIcon Icon="Download" Size="14"/>
-                        <TextBlock Text="{Binding SelectedCount, StringFormat='Download Selected ({0})'}"/>
+                        <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                     </StackPanel>
                 </Button>
                 <Button CornerRadius="6" Padding="12,6" FontSize="11"
@@ -592,7 +600,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <TextBlock Text="{loc:Tr Search_VisitRankingsOnceToPopulateThis}"
-                                       FontSize="10" IsVisible="{Binding !HasPopularTags}"
+                                       FontSize="11" IsVisible="{Binding !HasPopularTags}"
                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                        HorizontalAlignment="Center" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -695,7 +703,7 @@
                                                         </Border>
                                                     </Panel>
                                                 </Panel>
-                                                <CheckBox Grid.Row="0" ZIndex="6"
+                                                <CheckBox Classes="cardSelect" Grid.Row="0" ZIndex="6"
                                                           IsChecked="{Binding IsSelected}"
                                                           VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" MinWidth="0" MinHeight="0"
@@ -704,7 +712,7 @@
                                                             IsVisible="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).ShowInfo}">
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                    <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,1,0,0"
@@ -716,7 +724,7 @@
                                                             <DataTemplate x:DataType="x:String">
                                                                 <Border Margin="0,1,3,1" Padding="5,2" CornerRadius="3"
                                                                         Background="{DynamicResource Container2BackgroundBrush}">
-                                                                    <TextBlock Text="{Binding}" FontSize="10"
+                                                                    <TextBlock Text="{Binding}" FontSize="11"
                                                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                                 </Border>
                                                             </DataTemplate>
@@ -802,7 +810,7 @@
                                                         </Border>
                                                     </Panel>
                                                 </Panel>
-                                                <CheckBox Grid.Row="0" ZIndex="6"
+                                                <CheckBox Classes="cardSelect" Grid.Row="0" ZIndex="6"
                                                           IsChecked="{Binding IsSelected}"
                                                           VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" MinWidth="0" MinHeight="0"
@@ -811,7 +819,7 @@
                                                             IsVisible="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).ShowInfo}">
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                    <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                                 </StackPanel>
@@ -852,10 +860,10 @@
                                             <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                <TextBlock Text="{Binding UserName}" FontSize="11"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                             </StackPanel>
-                                            <TextBlock Grid.Column="2" Text="{Binding DateLabel}" FontSize="10"
+                                            <TextBlock Grid.Column="2" Text="{Binding DateLabel}" FontSize="11"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                        VerticalAlignment="Center" Margin="12,0"/>
                                         </Grid>
@@ -905,7 +913,7 @@
                                             <StackPanel Margin="8,6,8,8" Spacing="3">
                                                 <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
                                                            TextWrapping="Wrap" MaxLines="2"/>
-                                                <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                <TextBlock Text="{Binding UserName}" FontSize="11"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                                 <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding HasTags}">
@@ -916,7 +924,7 @@
                                                         <DataTemplate x:DataType="x:String">
                                                             <Border Margin="0,0,3,3" Padding="5,2" CornerRadius="3"
                                                                     Background="{DynamicResource Container2BackgroundBrush}">
-                                                                <TextBlock Text="{Binding}" FontSize="10"
+                                                                <TextBlock Text="{Binding}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                             </Border>
                                                         </DataTemplate>
@@ -967,7 +975,7 @@
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"
                                                            HorizontalAlignment="Center"/>
                                                 <TextBlock Text="{Binding RecentWorkCount, StringFormat='{}{0} recent work(s)'}"
-                                                           FontSize="10" IsVisible="{Binding HasRecentWorks}"
+                                                           FontSize="11" IsVisible="{Binding HasRecentWorks}"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                            HorizontalAlignment="Center"/>
                                                 <TextBlock Text="{loc:Tr Search_OpenGallery}" FontSize="10" HorizontalAlignment="Center"

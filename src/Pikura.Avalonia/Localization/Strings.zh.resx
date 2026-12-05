@@ -8592,4 +8592,13 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Gallery_ArtistTabLimit" xml:space="preserve">
     <value>最多可打开 {0} 个画廊标签页。</value>
   </data>
+  <data name="History_ByDay" xml:space="preserve">
+    <value>按日</value>
+  </data>
+  <data name="Settings_AiWorks" xml:space="preserve">
+    <value>AI 生成作品</value>
+  </data>
+  <data name="Settings_BlurIntensityLabel" xml:space="preserve">
+    <value>模糊强度:</value>
+  </data>
 </root>

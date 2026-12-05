@@ -211,7 +211,7 @@
                             ToolTip.Tip="{loc:Tr Gallery_DownloadOnlyTheCheckedArtworks}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
                             <ctl:AppIcon Icon="Download" Size="12" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding SelectedWorksCount, StringFormat='Download Selected ({0})'}" FontSize="11"/>
+                            <TextBlock FontSize="11"><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedWorksCount, StringFormat=' ({0})'}"/></TextBlock>
                         </StackPanel>
                     </Button>
                     <Button CornerRadius="6" Padding="10,5" FontSize="11"
@@ -371,7 +371,7 @@
                                 <DataTemplate x:DataType="x:String">
                                     <Border Background="{DynamicResource Container2BackgroundBrush}"
                                             CornerRadius="10" Padding="8,2" Margin="0,0,6,0">
-                                        <TextBlock Text="{Binding}" FontSize="10"
+                                        <TextBlock Text="{Binding}" FontSize="11"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                     </Border>
                                 </DataTemplate>
@@ -511,7 +511,7 @@
                                             </Grid>
                                             <TextBlock Text="{Binding Title}" FontSize="12" Margin="8,6,8,0"
                                                        TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                            <TextBlock Text="{Binding UserName}" FontSize="10" Margin="8,0,8,10"
+                                            <TextBlock Text="{Binding UserName}" FontSize="11" Margin="8,0,8,10"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                        TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                         </StackPanel>
@@ -629,7 +629,7 @@
                                             </Grid>
                                             <TextBlock Text="{Binding Title}" FontSize="12" Margin="8,6,8,0"
                                                        TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                            <TextBlock Text="{Binding UserName}" FontSize="10" Margin="8,0,8,10"
+                                            <TextBlock Text="{Binding UserName}" FontSize="11" Margin="8,0,8,10"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                        TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                         </StackPanel>
@@ -834,7 +834,7 @@
                                                         <PathIcon Data="{StaticResource HeartFilledIcon}" Width="9" Height="9" Foreground="White"/>
                                                     </Border>
                                                 </Panel>
-                                                <CheckBox VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                <CheckBox Classes="cardSelect" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" MinWidth="0" MinHeight="0"
                                                           IsChecked="{Binding IsSelected}" Click="OnWorkCheckboxClicked"/>
                                             </Panel>
@@ -843,7 +843,7 @@
                                                      IsVisible="{Binding $parent[UserControl].((vm:CollectionsViewModel)DataContext).ShowInfo}">
                                             <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                        TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                            <TextBlock Text="{Binding UserName}" FontSize="10"
+                                            <TextBlock Text="{Binding UserName}" FontSize="11"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                        TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                             <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,2,0,0"
@@ -855,7 +855,7 @@
                                                     <DataTemplate x:DataType="x:String">
                                                         <Border Background="{DynamicResource Container2BackgroundBrush}"
                                                                 CornerRadius="8" Padding="6,1" Margin="0,0,4,3">
-                                                            <TextBlock Text="{Binding}" FontSize="10"
+                                                            <TextBlock Text="{Binding}" FontSize="11"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                         </Border>
                                                     </DataTemplate>
@@ -906,7 +906,7 @@
                                                 <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" UseLayoutRounding="True">
                                                     <Image.Effect><BlurEffect Radius="{Binding IsBlurred, Converter={StaticResource BoolToBlurRadiusConverter}}"/></Image.Effect>
                                                 </Image>
-                                                <CheckBox VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                <CheckBox Classes="cardSelect" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" MinWidth="0" MinHeight="0"
                                                           IsChecked="{Binding IsSelected}" Click="OnWorkCheckboxClicked"/>
                                             </Panel>
@@ -914,7 +914,7 @@
                                                         IsVisible="{Binding $parent[UserControl].((vm:CollectionsViewModel)DataContext).ShowInfo}">
                                                 <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                <TextBlock Text="{Binding UserName}" FontSize="11"
                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                             </StackPanel>

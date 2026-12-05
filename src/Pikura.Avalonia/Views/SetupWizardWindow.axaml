@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui"
+﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:ctl="using:Pikura.Avalonia.Controls"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
@@ -121,7 +121,7 @@
                                     <DataTemplate x:DataType="vm:TemplatePreset">
                                         <StackPanel Spacing="1">
                                             <TextBlock Text="{Binding Example}" FontSize="12"/>
-                                            <TextBlock Text="{Binding Template}" FontSize="10"
+                                            <TextBlock Text="{Binding Template}" FontSize="11"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                         </StackPanel>
                                     </DataTemplate>
@@ -144,7 +144,7 @@
                                     <DataTemplate x:DataType="vm:TemplatePreset">
                                         <StackPanel Spacing="1">
                                             <TextBlock Text="{Binding Example}" FontSize="12"/>
-                                            <TextBlock Text="{Binding Template}" FontSize="10"
+                                            <TextBlock Text="{Binding Template}" FontSize="11"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                         </StackPanel>
                                     </DataTemplate>

@@ -177,7 +177,7 @@
                                 ToolTip.Tip="{loc:Tr Gallery_DownloadOnlyTheCheckedArtworks}">
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding SelectedCount, StringFormat='Download Selected ({0})'}" />
+                                <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                             </StackPanel>
                         </Button>
                         <Button CornerRadius="8" Padding="10,6" FontSize="11"
@@ -319,56 +319,48 @@
                     <!-- Card size + height mode + Grid/List — far right -->
                     <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
                                 IsVisible="{Binding IsGridView}">
-                        <ToggleButton IsChecked="{Binding IsFixedHeight}"
-                                      Command="{Binding SetFixedHeightCommand}"
-                                      CornerRadius="8" Padding="10,6" FontSize="11"
+                        <Border Classes="segments">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <ToggleButton IsChecked="{Binding IsFixedHeight}"
+                                      Command="{Binding SetFixedHeightCommand}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}">
-                            <ToggleButton.Styles>
-                                <Style Selector="ToggleButton:checked">
-                                    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                    <Setter Property="Foreground" Value="White"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
-                                </Style>
-                            </ToggleButton.Styles>
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <ctl:AppIcon Icon="Maximize" Size="14" VerticalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
                         </ToggleButton>
-                        <ToggleButton IsChecked="{Binding IsNaturalHeight}"
-                                      Command="{Binding SetNaturalHeightCommand}"
-                                      CornerRadius="8" Padding="10,6" FontSize="11"
+                                <ToggleButton IsChecked="{Binding IsNaturalHeight}"
+                                      Command="{Binding SetNaturalHeightCommand}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <ctl:AppIcon Icon="ResizeVertical" Size="14" VerticalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
                         </ToggleButton>
+                            </StackPanel>
+                        </Border>
                         <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-                        <ToggleButton IsChecked="{Binding ShowTags}"
-                                      CornerRadius="8" Padding="10,6" FontSize="11"
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowTags}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Gallery_ShowHideTagsOnCards}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <ctl:AppIcon Icon="Tag" Size="12" VerticalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </ToggleButton>
-                        <ToggleButton IsChecked="{Binding ShowInfo}"
-                                      CornerRadius="8" Padding="10,6" FontSize="11"
+                        </CheckBox>
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowInfo}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Gallery_ShowHideCardInfoStripTitle}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <ctl:AppIcon Icon="Info" Size="12" VerticalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </ToggleButton>
-                        <ToggleButton IsChecked="{Binding ShowBadges}"
-                                      CornerRadius="8" Padding="10,6" FontSize="11"
+                        </CheckBox>
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowBadges}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}" />
                                 <TextBlock Text="{loc:Tr Search_Badges}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </ToggleButton>
+                        </CheckBox>
                         <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
                         <TextBlock Text="{loc:Tr Gallery_Size}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
@@ -419,7 +411,7 @@
 
                 <!-- Tag include -->
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_INCLUDETAGS}" FontSize="10" FontWeight="SemiBold"
+                    <TextBlock Text="{loc:Tr Gallery_INCLUDETAGS}" FontSize="11" FontWeight="SemiBold"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                LetterSpacing="1"/>
                     <TextBox Text="{Binding TagIncludeFilter}" Width="160"
@@ -430,7 +422,7 @@
 
                 <!-- Tag exclude -->
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_EXCLUDETAGS}" FontSize="10" FontWeight="SemiBold"
+                    <TextBlock Text="{loc:Tr Gallery_EXCLUDETAGS}" FontSize="11" FontWeight="SemiBold"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                LetterSpacing="1"/>
                     <TextBox Text="{Binding TagExcludeFilter}" Width="160"
@@ -443,7 +435,7 @@
 
                 <!-- Date range -->
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_DATERANGE}" FontSize="10" FontWeight="SemiBold"
+                    <TextBlock Text="{loc:Tr Gallery_DATERANGE}" FontSize="11" FontWeight="SemiBold"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                LetterSpacing="1"/>
                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -510,7 +502,7 @@
                                                 VerticalAlignment="Center" IsVisible="{Binding !IsBlank}"
                                                 Background="{DynamicResource Container1BackgroundBrush}">
                                             <Panel>
-                                                <TextBlock Text="{Binding Initial}" FontSize="10" FontWeight="SemiBold"
+                                                <TextBlock Text="{Binding Initial}" FontSize="11" FontWeight="SemiBold"
                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"
                                                            IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNull}}"/>
@@ -520,10 +512,10 @@
                                         </Border>
                                         <TextBlock Text="{Binding Header}" FontSize="12" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="6,4,6,4"/>
-                                        <Button FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
+                                        <Button Classes="tabClose" FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
                                                 VerticalAlignment="Center" Click="OnArtistTabCloseClick"
                                                 ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
-                                            <ctl:AppIcon Icon="Close" Size="9" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                            <ctl:AppIcon Icon="Close" Tone="Gray" Size="9" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                         </Button>
                                     </StackPanel>
                                 </Border>
@@ -956,7 +948,7 @@
                                                                 </StackPanel.Styles>
                                                                 <PathIcon Data="{StaticResource ImageIcon}" Width="28" Height="28"
                                                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="10"
+                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                             </StackPanel>
                                                         </Panel>
@@ -1020,7 +1012,7 @@
                                                     </Panel>
                                                 </Panel>
                                                 <!-- Selection checkbox — top-left (always inside card bounds) -->
-                                                <CheckBox Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                <CheckBox Classes="cardSelect" Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" ZIndex="10" MinWidth="0" MinHeight="0"
                                                           IsChecked="{Binding IsSelected}" Click="OnArtworkCheckboxClicked"/>
                                                 <!-- Info strip below image -->
@@ -1029,7 +1021,7 @@
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource DefaultForegroundBrush}"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding DateLabel}" FontSize="10"
+                                                    <TextBlock Text="{Binding DateLabel}" FontSize="11"
                                                                IsVisible="{Binding HasDate}"
                                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,2,0,0"
@@ -1144,7 +1136,7 @@
                                                                 </StackPanel.Styles>
                                                                 <PathIcon Data="{StaticResource ImageIcon}" Width="28" Height="28"
                                                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="10"
+                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                             </StackPanel>
                                                         </Panel>
@@ -1220,7 +1212,7 @@
                                                     </Panel>
                                                 </Panel>
                                                 <!-- Selection checkbox — top-left (always inside card bounds) -->
-                                                <CheckBox Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                <CheckBox Classes="cardSelect" Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" ZIndex="10" MinWidth="0" MinHeight="0"
                                                           IsChecked="{Binding IsSelected}" Click="OnArtworkCheckboxClicked"/>
                                                 <!-- Info strip below image -->
@@ -1229,7 +1221,7 @@
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource DefaultForegroundBrush}"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding DateLabel}" FontSize="10"
+                                                    <TextBlock Text="{Binding DateLabel}" FontSize="11"
                                                                IsVisible="{Binding HasDate}"
                                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,2,0,0"
@@ -1363,7 +1355,7 @@
                                                                 </StackPanel.Styles>
                                                                 <PathIcon Data="{StaticResource ImageIcon}" Width="28" Height="28"
                                                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="10"
+                                                                <TextBlock Text="{loc:Tr Common_Loading}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                             </StackPanel>
                                                         </Panel>
@@ -1437,7 +1429,7 @@
                                                         </Border>
                                                     </Panel>
                                                 </Panel>
-                                                <CheckBox Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                <CheckBox Classes="cardSelect" Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" ZIndex="10" MinWidth="0" MinHeight="0"
                                                           IsChecked="{Binding IsSelected}" Click="OnArtworkCheckboxClicked"/>
                                                 <StackPanel Grid.Row="1" Margin="8,6,8,8" Spacing="2"
@@ -1445,7 +1437,7 @@
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource DefaultForegroundBrush}"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding DateLabel}" FontSize="10"
+                                                    <TextBlock Text="{Binding DateLabel}" FontSize="11"
                                                                IsVisible="{Binding HasDate}"
                                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,2,0,0"

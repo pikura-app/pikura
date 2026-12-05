@@ -4193,7 +4193,7 @@
     <value>お気に入り</value>
   </data>
   <data name="Hoshi_DL" xml:space="preserve">
-    <value>DL</value>
+    <value>ダウンロード</value>
   </data>
   <data name="Hoshi_AskHoshiAnythingDropAnImage" xml:space="preserve">
     <value>Hoshiに何でも聞く — 画像をドロップ、貼り付け、または質問を入力…</value>
@@ -8591,5 +8591,14 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Gallery_ArtistTabLimit" xml:space="preserve">
     <value>ギャラリータブは最大 {0} 個まで開けます。</value>
+  </data>
+  <data name="History_ByDay" xml:space="preserve">
+    <value>日別</value>
+  </data>
+  <data name="Settings_AiWorks" xml:space="preserve">
+    <value>AI生成作品</value>
+  </data>
+  <data name="Settings_BlurIntensityLabel" xml:space="preserve">
+    <value>ぼかしの強さ:</value>
   </data>
 </root>

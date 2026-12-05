@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
         xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
@@ -642,7 +642,7 @@
                                                     Padding="10,4" HorizontalAlignment="Stretch"
                                                     HorizontalContentAlignment="Center"
                                                     Click="OnAddOverlayUrlClick"/>
-                                            <TextBlock x:Name="OverlayAddStatus" FontSize="10"
+                                            <TextBlock x:Name="OverlayAddStatus" FontSize="11"
                                                        TextWrapping="Wrap" MaxWidth="110"
                                                        IsVisible="False"
                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
@@ -1590,11 +1590,11 @@
                                     <CheckBox Content="{loc:Tr Settings_BlurR18}"
                                               IsChecked="{Binding BlurR18Content, Mode=TwoWay}" FontSize="13"/>
                                     <StackPanel Spacing="6" IsEnabled="{Binding BlurR18Content}">
-                                        <TextBlock Text="{Binding BlurIntensity, StringFormat='Blur intensity: {0}px'}"
-                                                   FontSize="13" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                        <TextBlock FontSize="13" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"><Run Text="{loc:Tr Settings_BlurIntensityLabel}"/><Run Text="{Binding BlurIntensity, StringFormat=' {0}px'}"/></TextBlock>
                                         <Slider Value="{Binding BlurIntensity, Mode=TwoWay}"
                                                 Minimum="5" Maximum="50" TickFrequency="5" IsSnapToTickEnabled="True"/>
                                     </StackPanel>
+                                    <TextBlock Text="{loc:Tr Settings_AiWorks}" FontWeight="SemiBold" FontSize="14" Margin="0,8,0,-12"/>
                                     <CheckBox Content="{loc:Tr Settings_FilterAiContent}"
                                               IsChecked="{Binding FilterAiGenerated, Mode=TwoWay}"
                                               FontSize="13"
@@ -2277,7 +2277,7 @@
                                                                           Width="10" Height="10" Stretch="Uniform" Fill="White"/>
                                                                 </Border>
                                                             </StackPanel>
-                                                            <TextBlock FontSize="10"
+                                                            <TextBlock FontSize="11"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}">
                                                                 <Run Text="{loc:Tr Settings_Id}"/><Run Text="{Binding UserId}"/>
                                                             </TextBlock>

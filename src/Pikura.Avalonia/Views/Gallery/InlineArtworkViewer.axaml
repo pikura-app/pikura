@@ -136,12 +136,12 @@
                                                    FontSize="12" VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"
                                                    MaxWidth="150" Margin="10,5,6,5"/>
-                                        <Button Name="TabCloseBtn" FontSize="9"
+                                        <Button Classes="tabClose" Name="TabCloseBtn" FontSize="9"
                                                 Padding="4,2" Margin="0,3,4,3"
                                                 CornerRadius="3" VerticalAlignment="Center"
                                                 Click="OnTabCloseClick"
                                                 ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
-                                            <ctl:AppIcon Icon="Close" Size="10" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                            <ctl:AppIcon Icon="Close" Tone="Gray" Size="10" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                         </Button>
                                     </StackPanel>
                                 </Border>
@@ -285,10 +285,10 @@
                 Background="{DynamicResource Container1BackgroundBrush}"
                 Padding="8,5">
             <Grid ColumnDefinitions="*,Auto">
-                <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="False"
+                <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
                               VerticalAlignment="Center"
                               IsVisible="{Binding !IsCollageGridVisible}">
-                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center">
                     <!-- Zoom controls -->
                     <Button Classes="tb"
                             Name="ZoomOutBtn" Click="OnZoomOut" ToolTip.Tip="{loc:Tr Viewer_ZoomOut}">
@@ -533,7 +533,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Spacing="4" Margin="12,8">
                                         <Grid Name="ReplyingToRow" ColumnDefinitions="*,Auto" IsVisible="False">
-                                            <TextBlock Grid.Column="0" Name="ReplyingToLabel" FontSize="10"
+                                            <TextBlock Grid.Column="0" Name="ReplyingToLabel" FontSize="11"
                                                        Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                             <Button Grid.Column="1" Content="✕" FontSize="10" Padding="4,0"
                                                     Background="Transparent" BorderThickness="0"
@@ -634,7 +634,7 @@
                             <TextBlock Name="AiToggleBtnLabel" Text="Hoshi" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                </StackPanel>
+                </WrapPanel>
             </ScrollViewer>
 
             <!-- Collage-only action bar: exit or download the whole collage. -->
@@ -987,7 +987,7 @@
                             <TextBlock Text="{loc:Tr Viewer_Hoshi}" FontSize="12" FontWeight="SemiBold"
                                        VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Name="AiStatusLabel" FontSize="10"
+                        <TextBlock Name="AiStatusLabel" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
@@ -1197,7 +1197,7 @@
                                             <Setter Property="TextDecorations" Value="Underline"/>
                                         </Style>
                                     </Border.Styles>
-                                    <TextBlock Text="{Binding}" FontSize="10" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                    <TextBlock Text="{Binding}" FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

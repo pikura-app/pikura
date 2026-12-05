@@ -1,4 +1,5 @@
-﻿<Application xmlns="https://github.com/avaloniaui"
+﻿<Application xmlns:ctl="using:Pikura.Avalonia.Controls"
+             xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
              xmlns:actipro="http://schemas.actiprosoftware.com/avaloniaui"
@@ -90,7 +91,7 @@
                     <SolidColorBrush x:Key="Container4BorderBrush" Color="#3F3F46"/>
                     <SolidColorBrush x:Key="DefaultForegroundBrush" Color="#F4F4F5"/>
                     <SolidColorBrush x:Key="DefaultForegroundBrushSecondary" Color="#F4F4F5"/>
-                    <SolidColorBrush x:Key="DefaultForegroundBrushTertiary" Color="#A1A1AA"/>
+                    <SolidColorBrush x:Key="DefaultForegroundBrushTertiary" Color="#B4B4BD"/>
                     <SolidColorBrush x:Key="DefaultForegroundBrushDisabled" Color="#52525B"/>
                     <SolidColorBrush x:Key="ErrorForegroundBrush" Color="#F87171"/>
                     <SolidColorBrush x:Key="DicLinkBrush" Color="#4EA1F3"/>
@@ -192,6 +193,42 @@
             <Setter Property="FontSize" Value="{DynamicResource AccessibilityFontSize}"/>
         </Style>
         
+        <!-- Segmented switch: a pair of mutually exclusive view options (Grid/List, Fixed/Natural). -->
+        <Style Selector="Border.segments">
+            <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.segments ToggleButton">
+            <Setter Property="MinHeight" Value="26"/>
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+
+        <!-- Card selection boxes appear on hover, keyboard focus, or once checked. -->
+        <Style Selector="CheckBox.cardSelect">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+        <Style Selector=":is(Panel):pointerover > CheckBox.cardSelect, CheckBox.cardSelect:checked, CheckBox.cardSelect:focus-visible">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+
+        <!-- Tab close buttons stay quiet until hovered. -->
+        <Style Selector="Button.tabClose:pointerover ctl|AppIcon">
+            <Setter Property="Tone" Value="Red"/>
+        </Style>
+
+        <!-- Visible keyboard focus ring on interactive controls. -->
+        <Style Selector=":is(Button), CheckBox, RadioButton, ComboBox, Slider, ListBoxItem, TabItem">
+            <Setter Property="FocusAdorner">
+                <FocusAdornerTemplate>
+                    <Border BorderThickness="2" CornerRadius="6" Margin="-2"
+                            BorderBrush="{DynamicResource ControlForegroundBrushOutlineAccent}"/>
+                </FocusAdornerTemplate>
+            </Setter>
+        </Style>
+
         <!-- High Contrast Styles -->
         <Style Selector="Border">
             <Setter Property="BorderBrush" Value="{DynamicResource AccessibilityBorder}"/>

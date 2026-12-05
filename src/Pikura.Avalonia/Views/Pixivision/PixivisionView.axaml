@@ -60,7 +60,7 @@
                     <DataTemplate x:DataType="models:PixivisionTagRef">
                         <Button Classes="tagChip" Click="OnTagClicked" Tag="{Binding}"
                                 ToolTip.Tip="{loc:Tr Pixivision_ShowArticlesWithThisTag}">
-                            <TextBlock Text="{Binding Name}" FontSize="10"
+                            <TextBlock Text="{Binding Name}" FontSize="11"
                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                         </Button>
                     </DataTemplate>
@@ -108,7 +108,7 @@
                         <StackPanel Grid.Column="0" Spacing="4">
                             <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
                                        TextWrapping="Wrap" MaxLines="3"/>
-                            <TextBlock Text="{Binding DateLabel}" FontSize="10" IsVisible="{Binding HasDate}"
+                            <TextBlock Text="{Binding DateLabel}" FontSize="11" IsVisible="{Binding HasDate}"
                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ArticleTagChipsTemplate}"/>
                         </StackPanel>
@@ -144,7 +144,7 @@
                                    TextTrimming="CharacterEllipsis" MaxLines="1"/>
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ArticleTagChipsTemplate}"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="2" Text="{Binding DateLabel}" FontSize="10"
+                    <TextBlock Grid.Column="2" Text="{Binding DateLabel}" FontSize="11"
                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                VerticalAlignment="Center" Margin="12,0"/>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
@@ -506,10 +506,14 @@
                         <Slider Value="{Binding CardSize}" Minimum="100" Maximum="320"
                                 Width="90" VerticalAlignment="Center"/>
                         <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}"/>
-                        <ToggleButton IsChecked="{Binding IsFixedHeight}" CornerRadius="5" Padding="9,5" FontSize="11"
+                        <Border Classes="segments">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <ToggleButton IsChecked="{Binding IsFixedHeight}" FontSize="11"
                                       Command="{Binding SetFixedHeightCommand}"><TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
-                        <ToggleButton IsChecked="{Binding IsNaturalHeight}" CornerRadius="5" Padding="9,5" FontSize="11"
+                                <ToggleButton IsChecked="{Binding IsNaturalHeight}" FontSize="11"
                                       Command="{Binding SetNaturalHeightCommand}"><TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
+                            </StackPanel>
+                        </Border>
                         <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}"/>
                         <ToggleButton IsChecked="{Binding IsInlineArtworkLayout}" CornerRadius="5" Padding="9,5" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Pixivision_SwitchBetweenShowingEmbeddedArtworksInli}">
@@ -520,15 +524,15 @@
                             </StackPanel>
                         </ToggleButton>
                         <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}"/>
-                        <ToggleButton IsChecked="{Binding ShowInfo}" CornerRadius="5" Padding="9,5" FontSize="11"><TextBlock Text="{loc:Tr Gallery_Info}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
-                        <ToggleButton IsChecked="{Binding ShowTags}" CornerRadius="5" Padding="9,5" FontSize="11"><TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
-                        <ToggleButton IsChecked="{Binding ShowBadges}" CornerRadius="5" Padding="9,5" FontSize="11"
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowInfo}" FontSize="11"><TextBlock Text="{loc:Tr Gallery_Info}" FontSize="{Binding $parent[ContentControl].FontSize}"/></CheckBox>
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowTags}" FontSize="11"><TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="{Binding $parent[ContentControl].FontSize}"/></CheckBox>
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowBadges}" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}" />
                                 <TextBlock Text="{loc:Tr Search_Badges}" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </ToggleButton>
+                        </CheckBox>
                         <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}"/>
                         <ToggleButton IsChecked="{Binding ShowPreview}" CornerRadius="5" Padding="10,5" FontSize="11"
                                       ToolTip.Tip="{loc:Tr Rankings_ToggleTheSidePanelBrowseArtworks}">
@@ -556,7 +560,7 @@
                             Command="{Binding DownloadSelectedCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
                             <ctl:AppIcon Icon="Download" Size="14"/>
-                            <TextBlock Text="{Binding SelectedCount, StringFormat='Download Selected ({0})'}"/>
+                            <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                         </StackPanel>
                     </Button>
                     <Button CornerRadius="6" Padding="12,6" FontSize="11"
@@ -1059,7 +1063,7 @@
                                                             </Border>
                                                         </Panel>
                                                     </Panel>
-                                                    <CheckBox Grid.Row="0" ZIndex="6"
+                                                    <CheckBox Classes="cardSelect" Grid.Row="0" ZIndex="6"
                                                               IsChecked="{Binding IsSelected}"
                                                               VerticalAlignment="Top" HorizontalAlignment="Left"
                                                               Margin="6,6,0,0" MinWidth="0" MinHeight="0"
@@ -1068,7 +1072,7 @@
                                                                 IsVisible="{Binding $parent[UserControl].((vm:PixivisionViewModel)DataContext).ShowInfo}">
                                                         <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                    TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                        <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                        <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                    TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                                         <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,1,0,0"
@@ -1086,7 +1090,7 @@
                                                                 </DataTemplate>
                                                             </ItemsControl.ItemTemplate>
                                                         </ItemsControl>
-                                                        <TextBlock Text="{Binding Caption}" FontSize="10" FontStyle="Italic"
+                                                        <TextBlock Text="{Binding Caption}" FontSize="11" FontStyle="Italic"
                                                                    Margin="0,2,0,0" TextWrapping="Wrap"
                                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                    IsVisible="{Binding HasCaption}"/>
@@ -1170,7 +1174,7 @@
                                                             </Border>
                                                         </Panel>
                                                     </Panel>
-                                                    <CheckBox Grid.Row="0" ZIndex="6"
+                                                    <CheckBox Classes="cardSelect" Grid.Row="0" ZIndex="6"
                                                               IsChecked="{Binding IsSelected}"
                                                               VerticalAlignment="Top" HorizontalAlignment="Left"
                                                               Margin="6,6,0,0" MinWidth="0" MinHeight="0"
@@ -1179,7 +1183,7 @@
                                                                 IsVisible="{Binding $parent[UserControl].((vm:PixivisionViewModel)DataContext).ShowInfo}">
                                                         <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                    TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                        <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                        <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                    TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                                         <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,1,0,0"
@@ -1197,7 +1201,7 @@
                                                                 </DataTemplate>
                                                             </ItemsControl.ItemTemplate>
                                                         </ItemsControl>
-                                                        <TextBlock Text="{Binding Caption}" FontSize="10" FontStyle="Italic"
+                                                        <TextBlock Text="{Binding Caption}" FontSize="11" FontStyle="Italic"
                                                                    Margin="0,2,0,0" TextWrapping="Wrap"
                                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                    IsVisible="{Binding HasCaption}"/>
@@ -1309,7 +1313,7 @@
                                                         </Border>
                                                     </Panel>
                                                 </Panel>
-                                                <CheckBox Grid.Row="0" ZIndex="6"
+                                                <CheckBox Classes="cardSelect" Grid.Row="0" ZIndex="6"
                                                           IsChecked="{Binding IsSelected}"
                                                           VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" MinWidth="0" MinHeight="0"
@@ -1318,7 +1322,7 @@
                                                             IsVisible="{Binding $parent[UserControl].((vm:PixivisionViewModel)DataContext).ShowInfo}">
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                    <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,1,0,0"
@@ -1336,7 +1340,7 @@
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
-                                                    <TextBlock Text="{Binding Caption}" FontSize="10" FontStyle="Italic"
+                                                    <TextBlock Text="{Binding Caption}" FontSize="11" FontStyle="Italic"
                                                                Margin="0,2,0,0" TextWrapping="Wrap"
                                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                IsVisible="{Binding HasCaption}"/>
@@ -1420,7 +1424,7 @@
                                                         </Border>
                                                     </Panel>
                                                 </Panel>
-                                                <CheckBox Grid.Row="0" ZIndex="6"
+                                                <CheckBox Classes="cardSelect" Grid.Row="0" ZIndex="6"
                                                           IsChecked="{Binding IsSelected}"
                                                           VerticalAlignment="Top" HorizontalAlignment="Left"
                                                           Margin="6,6,0,0" MinWidth="0" MinHeight="0"
@@ -1429,7 +1433,7 @@
                                                             IsVisible="{Binding $parent[UserControl].((vm:PixivisionViewModel)DataContext).ShowInfo}">
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                    <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,1,0,0"
@@ -1447,7 +1451,7 @@
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
-                                                    <TextBlock Text="{Binding Caption}" FontSize="10" FontStyle="Italic"
+                                                    <TextBlock Text="{Binding Caption}" FontSize="11" FontStyle="Italic"
                                                                Margin="0,2,0,0" TextWrapping="Wrap"
                                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                IsVisible="{Binding HasCaption}"/>

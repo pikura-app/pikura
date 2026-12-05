@@ -4254,10 +4254,10 @@
     <value>Recommend artists with a similar style</value>
   </data>
   <data name="Hoshi_Fav" xml:space="preserve">
-    <value>Fav</value>
+    <value>Favorite</value>
   </data>
   <data name="Hoshi_DL" xml:space="preserve">
-    <value>DL</value>
+    <value>Download</value>
   </data>
   <data name="Hoshi_AskHoshiAnythingDropAnImage" xml:space="preserve">
     <value>Ask Hoshi a question, or drop or paste an image…</value>
@@ -8655,5 +8655,14 @@ Click Sign in to try again.</value>
   </data>
   <data name="Gallery_ArtistTabLimit" xml:space="preserve">
     <value>Up to {0} Gallery tabs can be open.</value>
+  </data>
+  <data name="History_ByDay" xml:space="preserve">
+    <value>By day</value>
+  </data>
+  <data name="Settings_AiWorks" xml:space="preserve">
+    <value>AI-generated works</value>
+  </data>
+  <data name="Settings_BlurIntensityLabel" xml:space="preserve">
+    <value>Blur intensity:</value>
   </data>
 </root>

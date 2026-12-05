@@ -261,12 +261,12 @@
                     </Button>
                     <Button CornerRadius="6" Padding="10,6" FontSize="11"
                             Classes.accent="{Binding HasSelection}"
-                            IsEnabled="{Binding HasSelection}"
+                            IsVisible="{Binding HasSelection}"
                             Command="{Binding DownloadSelectedCommand}"
                             ToolTip.Tip="{loc:Tr Rankings_DownloadSelectedArtworks}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
                             <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding SelectedCount, StringFormat='Download Selected ({0})'}" />
+                            <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                         </StackPanel>
                     </Button>
                     <Button CornerRadius="6" Padding="10,6" FontSize="11"
@@ -437,7 +437,7 @@
                                                 </Border>
                                                 <Panel Grid.Row="0" ZIndex="5">
                                                     <!-- Selection checkbox -->
-                                                    <CheckBox VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                    <CheckBox Classes="cardSelect" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                               Margin="6,6,0,0"
                                                               IsChecked="{Binding IsSelected}"
                                                               Click="OnCardCheckboxClicked"/>
@@ -495,7 +495,7 @@
                                                             IsVisible="{Binding $parent[UserControl].((vm:DiscoverViewModel)DataContext).ShowInfo}">
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                    <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                TextTrimming="CharacterEllipsis"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,1,0,0"
@@ -580,7 +580,7 @@
                                                         </MultiBinding>
                                                     </Panel.Height>
                                                     <!-- Selection checkbox -->
-                                                    <CheckBox VerticalAlignment="Top" HorizontalAlignment="Left"
+                                                    <CheckBox Classes="cardSelect" VerticalAlignment="Top" HorizontalAlignment="Left"
                                                               Margin="6,6,0,0"
                                                               IsChecked="{Binding IsSelected}"
                                                               Click="OnCardCheckboxClicked"/>
@@ -638,7 +638,7 @@
                                                             IsVisible="{Binding $parent[UserControl].((vm:DiscoverViewModel)DataContext).ShowInfo}">
                                                     <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                    <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                    <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                TextTrimming="CharacterEllipsis"/>
                                                     <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,1,0,0"
@@ -814,7 +814,7 @@
                                                                FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
                                                     <TextBlock Text="{Binding UserId, StringFormat='ID {0}'}"
-                                                               FontSize="10"
+                                                               FontSize="11"
                                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                Cursor="IBeam"
                                                                ToolTip.Tip="{loc:Tr Discover_ClickToCopyID}"
@@ -887,7 +887,7 @@
                                                 ToolTip.Tip="{loc:Tr Gallery_DownloadOnlyTheCheckedArtworks}">
                                             <StackPanel Orientation="Horizontal" Spacing="5">
                                                 <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding SelectedCount, StringFormat='Download Selected ({0})'}" />
+                                                <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                                             </StackPanel>
                                         </Button>
                                         <Button CornerRadius="6" Padding="10,6" FontSize="11"
@@ -1052,7 +1052,7 @@
                                                                         IsVisible="{Binding $parent[UserControl].((vm:DiscoverViewModel)DataContext).ShowInfo}">
                                                                 <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                                <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                                <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                            TextTrimming="CharacterEllipsis"/>
                                                                 <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,1,0,0"
@@ -1169,7 +1169,7 @@
                                                                         IsVisible="{Binding $parent[UserControl].((vm:DiscoverViewModel)DataContext).ShowInfo}">
                                                                 <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
                                                                            TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                                <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                                <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                                                            TextTrimming="CharacterEllipsis"/>
                                                                 <ItemsControl ItemsSource="{Binding TopTags}" Margin="0,1,0,0"
@@ -1236,7 +1236,7 @@
                                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                                             <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
                                                                        TextTrimming="CharacterEllipsis" MaxLines="1"/>
-                                                            <TextBlock Text="{Binding UserName}" FontSize="10"
+                                                            <TextBlock Text="{Binding UserName}" FontSize="11"
                                                                        Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                                         </StackPanel>
                                                     </Grid>
