@@ -2,6 +2,23 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.8.0]
+
+### Added
+
+- Gallery artist tabs: open in new tab from every artist context menu and middle-click; tabs append at the end and open in the background from Gallery; existing tabs are reused; per-tab page, filters, sort, artwork anchor and scroll persist across restarts.
+- Novel translation covers every page of the episode; `NovelTranslationCache` saves translations per novel, translator and language.
+- DeepL, Claude, OpenAI and Gemini novel translators; `CloudAi` for Claude/OpenAI/Gemini chat and completion.
+- Hoshi backend setting (`local`, `claude`, `openai`, `gemini`) with per-provider model; backend switcher in the Hoshi tab; cloud backends skip Ollama.
+- Novel Hoshi: Story, Characters, Themes and free-form questions in the reader; novel sessions (`ImageSource = "novel:{id}"`) in the Hoshi tab with novel quick actions; reader shows the session's history.
+- Settings › Hoshi with Chat, Translation, Tagging, Models and API keys sub-tabs; SauceNAO key moved to API keys.
+- Quick Setup step "Cloud AI & API keys" (`ApiKeysQuickSetup`); 2.8 What's New slideshow with the same key fields on its API keys page.
+
+### Fixed
+
+- Right-click on a Gallery artist no longer navigates; single artist tab is shown and restored; background tabs are named immediately.
+- Viewer tab row and ☰ alignment; context menu icon column; Bookmarks and Collections use checkboxes; tab close icon hover color; keyboard focus style; accessible names on icon-only buttons.
+
 ## [2.7.7]
 
 ### Added

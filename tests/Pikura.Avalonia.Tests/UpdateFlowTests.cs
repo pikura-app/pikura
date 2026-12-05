@@ -6,16 +6,16 @@ namespace Pikura.Avalonia.Tests;
 public class UpdateFlowTests
 {
     [Theory]
-    [InlineData("2.7.4", null, true)]
-    [InlineData("2.7.4", "", true)]
-    [InlineData("2.7.4", "2.6.9", true)]
-    [InlineData("2.7.4", "2.7.0", true)]
-    [InlineData("2.7.4", "2.7.1", true)]
-    [InlineData("2.7.4", "2.7.2", false)]
-    [InlineData("2.7.4", "2.7.3", false)]
-    [InlineData("2.7.4", "2.8.0", false)]
-    [InlineData("2.6.9", "2.7.4", false)]
-    [InlineData("2.8.0", null, false)]
+    [InlineData("2.8.0", null, true)]
+    [InlineData("2.8.0", "", true)]
+    [InlineData("2.8.0", "2.7.7", true)]
+    [InlineData("2.8.0", "2.7.2", true)]
+    [InlineData("2.8.1", "2.7.7", true)]
+    [InlineData("2.8.1", "2.8.0", false)]
+    [InlineData("2.8.0", "2.8.0", false)]
+    [InlineData("2.8.0", "2.9.0", false)]
+    [InlineData("2.7.7", "2.6.9", false)]
+    [InlineData("2.9.0", null, false)]
     public void HighlightsShownOnceFromFirstBuildWithThePages(string current, string? last, bool expected) =>
         Assert.Equal(expected, App.ShouldShowHighlights(current, last));
 

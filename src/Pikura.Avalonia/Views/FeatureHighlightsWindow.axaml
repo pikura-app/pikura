@@ -7,6 +7,7 @@
         xmlns:models="using:Pikura.Avalonia.Models"
         xmlns:conv="using:Pikura.Avalonia.Converters"
         xmlns:controls="using:Pikura.Avalonia.Controls"
+        xmlns:views="using:Pikura.Avalonia.Views.Controls"
         x:Class="Pikura.Avalonia.Views.FeatureHighlightsWindow"
         x:DataType="vm:FeatureHighlightsViewModel"
         Title="{loc:Tr WhatsNew_WhatSNewInPikura}"
@@ -109,7 +110,10 @@
                                 <TextBlock Text="{Binding Description}" FontSize="12" LineHeight="20"
                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                            TextWrapping="Wrap"/>
-                                <Panel Margin="0,16,0,0" HorizontalAlignment="Center">
+                                <Panel IsVisible="{Binding ShowsKeys}" Margin="0,10,0,0">
+                                    <views:ApiKeysQuickSetup DataContext="{Binding KeySettings}"/>
+                                </Panel>
+                                <Panel Margin="0,16,0,0" HorizontalAlignment="Center" IsVisible="{Binding !ShowsKeys}">
                                     <controls:AnimatedImage SourcePath="{Binding SelectedScreenshot, Converter={x:Static conv:AssetPathConverter.Instance}}"
                                                             MaxHeight="360" MaxWidth="620" Stretch="Uniform"
                                                             RenderOptions.BitmapInterpolationMode="HighQuality"/>

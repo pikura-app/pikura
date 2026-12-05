@@ -1,3 +1,22 @@
+## Pikura 2.8.0
+
+### New
+
+- **Artist tabs in Gallery**: open several artist galleries as tabs. Right-click an artist on any screen and choose Open artist gallery in new tab, or middle-click one in Gallery. New tabs open at the right end without leaving the gallery you're on, and an artist who already has a tab isn't opened twice. Each tab keeps its page, filters, sort and scroll position, also after a restart. Ctrl+Tab switches tabs.
+- **Whole-episode novel translation**: Translate does every page of the episode, starting with the one on screen. Translations are saved per novel and translator, so a novel you read translated opens translated next time.
+- **DeepL, Claude, ChatGPT and Gemini translators**: pick them in the reader's Translate menu or Settings › Hoshi › Translation. Each needs your own API key.
+- **Hoshi for novels**: the reader's Hoshi button has Story, Characters, Themes and a question box. Each novel gets its own chat in the Hoshi tab with novel buttons (Story, Characters, Themes, Open novel), and the reader shows earlier answers. Continue in the Hoshi tab keeps the conversation going.
+- **Hoshi on Claude, ChatGPT or Gemini**: Hoshi can run on a cloud model with your API key instead of Ollama on this PC. Pick the service at the top of the Hoshi tab and the model in Settings. Cloud replies arrive all at once, and Hoshi's built-in tools (such as library search) only work on this PC.
+- **Settings › Hoshi**: the AI settings tab is now Hoshi, split into Chat, Translation, Tagging, Models and API keys. All keys (Claude, OpenAI, Gemini, DeepL, SauceNAO) are in one place.
+- **Quick Setup, API keys step**: first-time setup has an optional step to choose where Hoshi runs, pick a novel translator and paste API keys. The What's New slideshow has the same fields for existing users.
+
+### Fixes
+
+- **Right-click on an artist** in Gallery opens the menu without opening their gallery.
+- **The current artist's tab** shows even when only one gallery is open, and reopens that artist after a restart.
+- **Viewer tabs** sit on their own row, with the ☰ button level with them.
+- **Clearer controls**: an icon on every right-click menu row, Grid/List and Fixed/Natural switches, Info/Tags/Badges checkboxes on every screen (including Bookmarks and Collections), card checkboxes on hover, larger small text, grey tab × that turns red on hover, a visible keyboard focus ring, and Favorite/Download labels in Hoshi.
+
 ## Pikura 2.7.7
 
 ### New

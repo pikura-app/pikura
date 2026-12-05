@@ -8453,69 +8453,6 @@ Saved to: {3}</value>
   <data name="Analytics_ByMonth" xml:space="preserve">
     <value>per month</value>
   </data>
-  <data name="WhatsNew27_Intro" xml:space="preserve">
-    <value>Pikura 2.7</value>
-  </data>
-  <data name="WhatsNew27_Intro_Subtitle" xml:space="preserve">
-    <value>What's new in this update</value>
-  </data>
-  <data name="WhatsNew27_Intro_Description" xml:space="preserve">
-    <value>Pikura 2.7 brings novels, pixiv Encyclopedia, a new Analytics page, and Season, Holiday and Anime themes that decorate the whole app.</value>
-  </data>
-  <data name="WhatsNew27_Themes" xml:space="preserve">
-    <value>Seasonal, holiday &amp; anime themes</value>
-  </data>
-  <data name="WhatsNew27_Themes_Subtitle" xml:space="preserve">
-    <value>Settings › Appearance</value>
-  </data>
-  <data name="WhatsNew27_Themes_Description" xml:space="preserve">
-    <value>Pick a season, holiday or anime theme, or combine several. Each one recolours the app in Light and Dark mode and adds falling decorations, corner scenery, a motif sprite and ambient effects like lightning, embers or mist. Decorations stay clear of buttons, text and artwork, and pause while the window is hidden. Dragon Ball Super includes Super Saiyan Blue and God, Ultra Instinct, Beast Gohan, Broly, Beerus and Whis. Artworks with pixiv effect tags show their effect in the viewer.</value>
-  </data>
-  <data name="WhatsNew27_Novels" xml:space="preserve">
-    <value>Novels</value>
-  </data>
-  <data name="WhatsNew27_Novels_Subtitle" xml:space="preserve">
-    <value>Rankings › Novels</value>
-  </data>
-  <data name="WhatsNew27_Novels_Description" xml:space="preserve">
-    <value>Browse daily, weekly and other novel rankings, including R-18. Novels open as tabs in the same viewer as artworks, with Series, Comments, Like, Bookmark, Favorite and Save for later. Translate a page into the app language with Google or Hoshi, and download a chapter, selected chapters or a whole series as TXT, EPUB, PDF or DOCX.</value>
-  </data>
-  <data name="WhatsNew27_Dic" xml:space="preserve">
-    <value>pixiv Encyclopedia</value>
-  </data>
-  <data name="WhatsNew27_Dic_Subtitle" xml:space="preserve">
-    <value>Dic tab</value>
-  </data>
-  <data name="WhatsNew27_Dic_Description" xml:space="preserve">
-    <value>Read pixiv Encyclopedia articles inside Pikura: popular, new and updated articles, categories, search and rankings, in English or Japanese. Save articles for later, find them again in History, and jump to any page of a list.</value>
-  </data>
-  <data name="WhatsNew27_Analytics" xml:space="preserve">
-    <value>Analytics overhaul</value>
-  </data>
-  <data name="WhatsNew27_Analytics_Subtitle" xml:space="preserve">
-    <value>Redesigned Analytics page</value>
-  </data>
-  <data name="WhatsNew27_Analytics_Description" xml:space="preserve">
-    <value>The Analytics page has been rebuilt: totals, streaks, activity over time, time of day and weekday charts, and top artists, tags and downloads. Set one period for the whole page or change each section on its own. Artworks, articles and novels are counted separately.</value>
-  </data>
-  <data name="WhatsNew27_Browsing" xml:space="preserve">
-    <value>Easier browsing</value>
-  </data>
-  <data name="WhatsNew27_Browsing_Subtitle" xml:space="preserve">
-    <value>Tabs, History, Library and fullscreen</value>
-  </data>
-  <data name="WhatsNew27_Browsing_Description" xml:space="preserve">
-    <value>Right-click a viewer tab to close the other tabs or the tabs to its right. History can hide, show only or blur R-18 works, Library dropdowns can be searched by typing, fullscreen has an artwork strip with an R-18 filter, and Pixivision has search and article history.</value>
-  </data>
-  <data name="WhatsNew27_Fixes" xml:space="preserve">
-    <value>Faster and more reliable</value>
-  </data>
-  <data name="WhatsNew27_Fixes_Subtitle" xml:space="preserve">
-    <value>Under the hood</value>
-  </data>
-  <data name="WhatsNew27_Fixes_Description" xml:space="preserve">
-    <value>Full-quality images open faster in fullscreen, large Library and Gallery collections load smoothly, update downloads are verified before install, and a downloaded update shows a single banner with release notes and Install &amp; Restart.</value>
-  </data>
   <data name="Novel_ExportTranslated" xml:space="preserve">
     <value>Translated text ({0})</value>
   </data>
@@ -8853,5 +8790,80 @@ Click Sign in to try again.</value>
   </data>
   <data name="Settings_HoshiModelsTab" xml:space="preserve">
     <value>Models</value>
+  </data>
+  <data name="WhatsNew28_Intro" xml:space="preserve">
+    <value>Pikura 2.8</value>
+  </data>
+  <data name="WhatsNew28_Intro_Subtitle" xml:space="preserve">
+    <value>What's new in this update</value>
+  </data>
+  <data name="WhatsNew28_Intro_Description" xml:space="preserve">
+    <value>Pikura 2.8 adds artist tabs in Gallery, whole-episode novel translation, Hoshi for novels, and Claude, ChatGPT and Gemini as models for Hoshi and translation.</value>
+  </data>
+  <data name="WhatsNew28_GalleryTabs" xml:space="preserve">
+    <value>Artist tabs</value>
+  </data>
+  <data name="WhatsNew28_GalleryTabs_Subtitle" xml:space="preserve">
+    <value>Gallery</value>
+  </data>
+  <data name="WhatsNew28_GalleryTabs_Description" xml:space="preserve">
+    <value>Open several artist galleries as tabs. Right-click an artist anywhere and choose Open artist gallery in new tab, or middle-click one in Gallery. New tabs open at the end without leaving the gallery you're on. Each tab keeps its page, filters, sort and scroll position, also after a restart. Ctrl+Tab switches tabs.</value>
+  </data>
+  <data name="WhatsNew28_Translation" xml:space="preserve">
+    <value>Whole-episode translation</value>
+  </data>
+  <data name="WhatsNew28_Translation_Subtitle" xml:space="preserve">
+    <value>Novel reader › Translate</value>
+  </data>
+  <data name="WhatsNew28_Translation_Description" xml:space="preserve">
+    <value>Translate now does every page of the episode, starting with the one on screen. Choose Google, DeepL, Hoshi, Claude, ChatGPT or Gemini. Translations are saved, so a novel you read translated opens translated next time.</value>
+  </data>
+  <data name="WhatsNew28_HoshiNovels" xml:space="preserve">
+    <value>Hoshi for novels</value>
+  </data>
+  <data name="WhatsNew28_HoshiNovels_Subtitle" xml:space="preserve">
+    <value>Novel reader › Hoshi</value>
+  </data>
+  <data name="WhatsNew28_HoshiNovels_Description" xml:space="preserve">
+    <value>Ask Hoshi about the story, characters or themes of an episode, or type your own question. Each novel gets its own chat in the Hoshi tab, and the reader shows its earlier answers. Continue in the Hoshi tab to keep asking.</value>
+  </data>
+  <data name="WhatsNew28_CloudAi" xml:space="preserve">
+    <value>Claude, ChatGPT and Gemini</value>
+  </data>
+  <data name="WhatsNew28_CloudAi_Subtitle" xml:space="preserve">
+    <value>Settings › Hoshi</value>
+  </data>
+  <data name="WhatsNew28_CloudAi_Description" xml:space="preserve">
+    <value>Hoshi can run on Claude, ChatGPT or Gemini instead of a model on this PC, with your own API key. Pick the service at the top of the Hoshi tab, and the model in Settings › Hoshi, now split into Chat, Translation, Tagging, Models and API keys.</value>
+  </data>
+  <data name="WhatsNew28_ApiKeys" xml:space="preserve">
+    <value>Quick setup: API keys</value>
+  </data>
+  <data name="WhatsNew28_ApiKeys_Subtitle" xml:space="preserve">
+    <value>Optional. Paste only the keys you have.</value>
+  </data>
+  <data name="WhatsNew28_ApiKeys_Description" xml:space="preserve">
+    <value>Keys are saved as you type. You can change them later in Settings › Hoshi › API keys.</value>
+  </data>
+  <data name="WhatsNew28_Polish" xml:space="preserve">
+    <value>Clearer everywhere</value>
+  </data>
+  <data name="WhatsNew28_Polish_Subtitle" xml:space="preserve">
+    <value>Menus, switches and focus</value>
+  </data>
+  <data name="WhatsNew28_Polish_Description" xml:space="preserve">
+    <value>Right-click menus have an icon on every row. Grid/List and Fixed/Natural are switches, Info, Tags and Badges are checkboxes, and card checkboxes appear on hover. Small text is larger, tab close buttons turn red on hover, the keyboard focus ring is visible, and the viewer's tabs have their own row.</value>
+  </data>
+  <data name="Setup_ApiKeys" xml:space="preserve">
+    <value>Cloud AI &amp; API keys</value>
+  </data>
+  <data name="Setup_ApiKeysIntro" xml:space="preserve">
+    <value>Optional. Hoshi runs on this PC by default. Add a key to use Claude, ChatGPT or Gemini for Hoshi and novel translation, DeepL for translation, or SauceNAO for reverse image search.</value>
+  </data>
+  <data name="Setup_KeyPlaceholder" xml:space="preserve">
+    <value>Paste key (optional)</value>
+  </data>
+  <data name="Setup_KeysHint" xml:space="preserve">
+    <value>Keys are saved on this PC and only sent to their own service. Each request is billed to your account with that service.</value>
   </data>
 </root>
