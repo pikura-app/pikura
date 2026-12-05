@@ -1487,7 +1487,7 @@
                                 BorderThickness="1" CornerRadius="8" Padding="28">
                             <StackPanel Spacing="16">
                                 <TextBlock Text="{loc:Tr Settings_Blocklist}" FontWeight="SemiBold" FontSize="14"/>
-                                <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
+                                <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                            Text="{loc:Tr Settings_BlocklistHint}"/>
 
                                 <!-- Add new rule -->
