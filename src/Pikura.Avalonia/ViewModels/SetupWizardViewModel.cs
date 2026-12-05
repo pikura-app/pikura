@@ -42,7 +42,7 @@ public sealed partial class TaggerOption : ObservableObject
 /// SettingsViewModel) so every change writes through the existing handlers.</summary>
 public partial class SetupWizardViewModel : ViewModelBase
 {
-    public const int PageCount = 8;
+    public const int PageCount = 9;
     private const int AccountPage = 1;
     private const int HoshiPage = 6;
     public const string RecommendedVisionModel = "qwen3-vl:4b-instruct";
@@ -123,6 +123,7 @@ public partial class SetupWizardViewModel : ViewModelBase
     public bool Page5 => CurrentPageIndex == 5;
     public bool Page6 => CurrentPageIndex == 6;
     public bool Page7 => CurrentPageIndex == 7;
+    public bool Page8 => CurrentPageIndex == 8;
     public bool IsAccountPage => CurrentPageIndex == AccountPage;
     /// <summary>Next is blocked only on the required sign-in page.</summary>
     public bool CanGoNext => !(IsAccountPage && !IsSignedIn);
@@ -132,12 +133,19 @@ public partial class SetupWizardViewModel : ViewModelBase
         foreach (var name in new[]
                  {
                      nameof(StepText), nameof(Page0), nameof(Page1), nameof(Page2), nameof(Page3),
-                     nameof(Page4), nameof(Page5), nameof(Page6), nameof(Page7), nameof(CanGoBack),
+                     nameof(Page4), nameof(Page5), nameof(Page6), nameof(Page7), nameof(Page8), nameof(HoshiBackendText), nameof(CanGoBack),
                      nameof(IsLastPage), nameof(IsAccountPage), nameof(CanGoNext)
                  })
             OnPropertyChanged(name);
         if (value == HoshiPage) _ = PrepareHoshiPageAsync();
     }
+
+    private static readonly string[] BackendLabels =
+        ["Settings_HoshiBackendLocal", "Settings_HoshiBackendClaude", "Settings_HoshiBackendOpenAi", "Settings_HoshiBackendGemini"];
+
+    /// <summary>Where Hoshi runs, for the summary on the last page.</summary>
+    public string HoshiBackendText =>
+        LocalizationService.Instance[BackendLabels[Math.Clamp(Settings.HoshiBackendIndex, 0, BackendLabels.Length - 1)]];
 
     partial void OnIsSignedInChanged(bool value) => OnPropertyChanged(nameof(CanGoNext));
 

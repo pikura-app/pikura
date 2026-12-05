@@ -8389,69 +8389,6 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_ByMonth" xml:space="preserve">
     <value>월별</value>
   </data>
-  <data name="WhatsNew27_Intro" xml:space="preserve">
-    <value>Pikura 2.7</value>
-  </data>
-  <data name="WhatsNew27_Intro_Subtitle" xml:space="preserve">
-    <value>이번 업데이트의 새로운 기능</value>
-  </data>
-  <data name="WhatsNew27_Intro_Description" xml:space="preserve">
-    <value>Pikura 2.7에서는 소설, 픽시브 백과사전, 새로운 분석 페이지, 그리고 앱 전체를 꾸미는 계절·기념일·애니메이션 테마가 추가되었습니다.</value>
-  </data>
-  <data name="WhatsNew27_Themes" xml:space="preserve">
-    <value>계절·기념일·애니메이션 테마</value>
-  </data>
-  <data name="WhatsNew27_Themes_Subtitle" xml:space="preserve">
-    <value>설정 › 모양</value>
-  </data>
-  <data name="WhatsNew27_Themes_Description" xml:space="preserve">
-    <value>계절, 기념일, 애니메이션 테마를 고르거나 여러 개를 함께 사용할 수 있습니다. 라이트/다크 모드에 맞춰 앱 색상이 바뀌고, 떨어지는 장식, 모서리 풍경, 모티프 스프라이트, 번개·불씨·안개 같은 효과가 더해집니다. 장식은 버튼, 텍스트, 작품을 피하고 창이 숨겨지면 멈춥니다. 드래곤볼 슈퍼에는 초사이어인 블루·갓, 울트라 인스팅트, 비스트 오반, 브로리, 비루스, 위스가 포함됩니다. pixiv 효과 태그가 있는 작품은 뷰어에서 해당 효과가 표시됩니다.</value>
-  </data>
-  <data name="WhatsNew27_Novels" xml:space="preserve">
-    <value>소설</value>
-  </data>
-  <data name="WhatsNew27_Novels_Subtitle" xml:space="preserve">
-    <value>랭킹 › 소설</value>
-  </data>
-  <data name="WhatsNew27_Novels_Description" xml:space="preserve">
-    <value>일간, 주간 등 소설 랭킹을 R-18을 포함해 볼 수 있습니다. 소설은 작품과 같은 뷰어의 탭으로 열리며 시리즈, 댓글, 좋아요, 북마크, 즐겨찾기, 나중에 보기를 지원합니다. Google 또는 Hoshi로 페이지를 앱 언어로 번역하고, 챕터·선택한 챕터·시리즈 전체를 TXT, EPUB, PDF, DOCX로 다운로드할 수 있습니다.</value>
-  </data>
-  <data name="WhatsNew27_Dic" xml:space="preserve">
-    <value>픽시브 백과사전</value>
-  </data>
-  <data name="WhatsNew27_Dic_Subtitle" xml:space="preserve">
-    <value>Dic 탭</value>
-  </data>
-  <data name="WhatsNew27_Dic_Description" xml:space="preserve">
-    <value>인기·신규·업데이트 문서, 카테고리, 검색, 랭킹을 영어 또는 일본어로 Pikura 안에서 읽을 수 있습니다. 문서를 저장하고, 기록에서 다시 열고, 목록의 원하는 페이지로 바로 이동할 수 있습니다.</value>
-  </data>
-  <data name="WhatsNew27_Analytics" xml:space="preserve">
-    <value>분석 페이지 개편</value>
-  </data>
-  <data name="WhatsNew27_Analytics_Subtitle" xml:space="preserve">
-    <value>새롭게 바뀐 분석 페이지</value>
-  </data>
-  <data name="WhatsNew27_Analytics_Description" xml:space="preserve">
-    <value>분석 페이지를 새로 만들었습니다. 합계, 연속 기록, 기간별 활동, 시간대·요일 차트, 자주 본 작가·태그·다운로드를 보여 줍니다. 페이지 전체 기간을 정하거나 섹션마다 따로 바꿀 수 있습니다. 작품, 문서, 소설은 따로 집계됩니다.</value>
-  </data>
-  <data name="WhatsNew27_Browsing" xml:space="preserve">
-    <value>더 편한 탐색</value>
-  </data>
-  <data name="WhatsNew27_Browsing_Subtitle" xml:space="preserve">
-    <value>탭, 기록, 라이브러리, 전체 화면</value>
-  </data>
-  <data name="WhatsNew27_Browsing_Description" xml:space="preserve">
-    <value>뷰어 탭을 오른쪽 클릭하면 다른 탭이나 오른쪽 탭을 닫을 수 있습니다. 기록에서 R-18 작품을 숨기기·만 보기·흐리게 할 수 있고, 라이브러리 드롭다운은 입력으로 검색되며, 전체 화면에는 R-18 필터가 있는 작품 스트립이, Pixivision에는 검색과 문서 기록이 있습니다.</value>
-  </data>
-  <data name="WhatsNew27_Fixes" xml:space="preserve">
-    <value>더 빠르고 안정적으로</value>
-  </data>
-  <data name="WhatsNew27_Fixes_Subtitle" xml:space="preserve">
-    <value>내부 개선</value>
-  </data>
-  <data name="WhatsNew27_Fixes_Description" xml:space="preserve">
-    <value>전체 화면에서 고화질 이미지가 더 빨리 열리고, 큰 라이브러리와 갤러리도 부드럽게 불러오며, 업데이트는 설치 전에 검증됩니다. 다운로드된 업데이트는 릴리스 노트와 설치 후 다시 시작이 있는 배너 하나로 표시됩니다.</value>
-  </data>
   <data name="Novel_ExportTranslated" xml:space="preserve">
     <value>번역된 텍스트 ({0})</value>
   </data>
@@ -8789,5 +8726,80 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_HoshiModelsTab" xml:space="preserve">
     <value>모델</value>
+  </data>
+  <data name="WhatsNew28_Intro" xml:space="preserve">
+    <value>Pikura 2.8</value>
+  </data>
+  <data name="WhatsNew28_Intro_Subtitle" xml:space="preserve">
+    <value>이번 업데이트의 새로운 기능</value>
+  </data>
+  <data name="WhatsNew28_Intro_Description" xml:space="preserve">
+    <value>Pikura 2.8에는 갤러리 작가 탭, 에피소드 전체 소설 번역, 소설용 Hoshi, 그리고 Hoshi와 번역에 쓸 수 있는 Claude·ChatGPT·Gemini가 추가되었습니다.</value>
+  </data>
+  <data name="WhatsNew28_GalleryTabs" xml:space="preserve">
+    <value>작가 탭</value>
+  </data>
+  <data name="WhatsNew28_GalleryTabs_Subtitle" xml:space="preserve">
+    <value>갤러리</value>
+  </data>
+  <data name="WhatsNew28_GalleryTabs_Description" xml:space="preserve">
+    <value>여러 작가 갤러리를 탭으로 열 수 있습니다. 작가를 우클릭해 '새 탭에서 작가 갤러리 열기'를 고르거나 갤러리에서 가운데 클릭하세요. 새 탭은 지금 보던 갤러리를 떠나지 않고 맨 끝에 열립니다. 각 탭은 페이지, 필터, 정렬, 스크롤 위치를 재시작 후에도 유지합니다. Ctrl+Tab으로 탭을 전환합니다.</value>
+  </data>
+  <data name="WhatsNew28_Translation" xml:space="preserve">
+    <value>에피소드 전체 번역</value>
+  </data>
+  <data name="WhatsNew28_Translation_Subtitle" xml:space="preserve">
+    <value>소설 리더 › 번역</value>
+  </data>
+  <data name="WhatsNew28_Translation_Description" xml:space="preserve">
+    <value>번역은 화면의 페이지부터 시작해 에피소드의 모든 페이지를 번역합니다. Google, DeepL, Hoshi, Claude, ChatGPT, Gemini 중에서 고르세요. 번역은 저장되므로 번역해서 읽은 소설은 다음에도 번역된 상태로 열립니다.</value>
+  </data>
+  <data name="WhatsNew28_HoshiNovels" xml:space="preserve">
+    <value>소설용 Hoshi</value>
+  </data>
+  <data name="WhatsNew28_HoshiNovels_Subtitle" xml:space="preserve">
+    <value>소설 리더 › Hoshi</value>
+  </data>
+  <data name="WhatsNew28_HoshiNovels_Description" xml:space="preserve">
+    <value>에피소드의 줄거리, 등장인물, 주제를 Hoshi에게 묻거나 직접 질문할 수 있습니다. 소설마다 Hoshi 탭에 채팅이 생기고, 리더에는 이전 답변이 표시됩니다. 'Hoshi 탭에서 계속'으로 계속 질문하세요.</value>
+  </data>
+  <data name="WhatsNew28_CloudAi" xml:space="preserve">
+    <value>Claude·ChatGPT·Gemini</value>
+  </data>
+  <data name="WhatsNew28_CloudAi_Subtitle" xml:space="preserve">
+    <value>설정 › Hoshi</value>
+  </data>
+  <data name="WhatsNew28_CloudAi_Description" xml:space="preserve">
+    <value>Hoshi는 이 PC의 모델 대신 본인의 API 키로 Claude, ChatGPT, Gemini를 사용할 수 있습니다. 서비스는 Hoshi 탭 상단에서, 모델은 설정 › Hoshi에서 고릅니다. 설정 › Hoshi는 채팅, 번역, 태그, 모델, API 키로 나뉘었습니다.</value>
+  </data>
+  <data name="WhatsNew28_ApiKeys" xml:space="preserve">
+    <value>빠른 설정: API 키</value>
+  </data>
+  <data name="WhatsNew28_ApiKeys_Subtitle" xml:space="preserve">
+    <value>선택 사항. 가진 키만 붙여넣으세요.</value>
+  </data>
+  <data name="WhatsNew28_ApiKeys_Description" xml:space="preserve">
+    <value>키는 입력하는 즉시 저장됩니다. 나중에 설정 › Hoshi › API 키에서 바꿀 수 있습니다.</value>
+  </data>
+  <data name="WhatsNew28_Polish" xml:space="preserve">
+    <value>모든 곳을 더 알기 쉽게</value>
+  </data>
+  <data name="WhatsNew28_Polish_Subtitle" xml:space="preserve">
+    <value>메뉴, 스위치, 포커스</value>
+  </data>
+  <data name="WhatsNew28_Polish_Description" xml:space="preserve">
+    <value>우클릭 메뉴의 모든 행에 아이콘이 생겼습니다. 그리드/목록과 고정/자연은 스위치로, 정보·태그·배지는 체크박스로 바뀌었고, 카드 체크박스는 마우스를 올리면 나타납니다. 작은 글자가 커지고, 탭 닫기 버튼은 마우스를 올리면 빨간색이 되며, 키보드 포커스 테두리가 보이고, 뷰어 탭은 별도의 행에 표시됩니다.</value>
+  </data>
+  <data name="Setup_ApiKeys" xml:space="preserve">
+    <value>클라우드 AI와 API 키</value>
+  </data>
+  <data name="Setup_ApiKeysIntro" xml:space="preserve">
+    <value>선택 사항. Hoshi는 기본적으로 이 PC에서 실행됩니다. 키를 추가하면 Hoshi와 소설 번역에 Claude·ChatGPT·Gemini를, 번역에 DeepL을, 이미지 역검색에 SauceNAO를 쓸 수 있습니다.</value>
+  </data>
+  <data name="Setup_KeyPlaceholder" xml:space="preserve">
+    <value>키 붙여넣기 (선택)</value>
+  </data>
+  <data name="Setup_KeysHint" xml:space="preserve">
+    <value>키는 이 PC에 저장되며 해당 서비스에만 전송됩니다. 요청 요금은 그 서비스의 계정에 청구됩니다.</value>
   </data>
 </root>

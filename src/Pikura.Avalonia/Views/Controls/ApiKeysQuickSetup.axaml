@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Pikura.Avalonia.Localization"
+             xmlns:vm="using:Pikura.Avalonia.ViewModels"
+             x:Class="Pikura.Avalonia.Views.Controls.ApiKeysQuickSetup"
+             x:DataType="vm:SettingsViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.keyLabel">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+        <Style Selector="TextBox.key">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="PasswordChar" Value="•"/>
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+              RowSpacing="8">
+            <TextBlock Grid.Row="0" Classes="keyLabel" Text="{loc:Tr Settings_HoshiBackend}"/>
+            <ComboBox Grid.Row="0" Grid.Column="1" SelectedIndex="{Binding HoshiBackendIndex}"
+                      HorizontalAlignment="Stretch" FontSize="12">
+                <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendLocal}"/>
+                <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendClaude}"/>
+                <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendOpenAi}"/>
+                <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendGemini}"/>
+            </ComboBox>
+            <TextBlock Grid.Row="1" Classes="keyLabel" Text="{loc:Tr Settings_NovelTranslator}"/>
+            <ComboBox Grid.Row="1" Grid.Column="1" SelectedIndex="{Binding NovelTranslatorIndex}"
+                      HorizontalAlignment="Stretch" FontSize="12">
+                <ComboBoxItem Content="{loc:Tr Novel_TranslatorGoogle}"/>
+                <ComboBoxItem Content="{loc:Tr Novel_TranslatorHoshi}"/>
+                <ComboBoxItem Content="{loc:Tr Novel_TranslatorDeepL}"/>
+                <ComboBoxItem Content="{loc:Tr Novel_TranslatorClaude}"/>
+                <ComboBoxItem Content="{loc:Tr Novel_TranslatorOpenAi}"/>
+                <ComboBoxItem Content="{loc:Tr Novel_TranslatorGemini}"/>
+            </ComboBox>
+            <TextBlock Grid.Row="2" Classes="keyLabel" Text="{loc:Tr Settings_ClaudeKey}"/>
+            <TextBox Grid.Row="2" Grid.Column="1" Classes="key" Text="{Binding ClaudeApiKey, Mode=TwoWay}"
+                     PlaceholderText="{loc:Tr Setup_KeyPlaceholder}"/>
+            <TextBlock Grid.Row="3" Classes="keyLabel" Text="{loc:Tr Settings_OpenAiKey}"/>
+            <TextBox Grid.Row="3" Grid.Column="1" Classes="key" Text="{Binding OpenAiApiKey, Mode=TwoWay}"
+                     PlaceholderText="{loc:Tr Setup_KeyPlaceholder}"/>
+            <TextBlock Grid.Row="4" Classes="keyLabel" Text="{loc:Tr Settings_GeminiKey}"/>
+            <TextBox Grid.Row="4" Grid.Column="1" Classes="key" Text="{Binding GeminiApiKey, Mode=TwoWay}"
+                     PlaceholderText="{loc:Tr Setup_KeyPlaceholder}"/>
+            <TextBlock Grid.Row="5" Classes="keyLabel" Text="{loc:Tr Settings_DeepLKey}"/>
+            <TextBox Grid.Row="5" Grid.Column="1" Classes="key" Text="{Binding DeepLApiKey, Mode=TwoWay}"
+                     PlaceholderText="{loc:Tr Setup_KeyPlaceholder}"/>
+            <TextBlock Grid.Row="6" Classes="keyLabel" Text="{loc:Tr Settings_SauceNaoKey}"/>
+            <TextBox Grid.Row="6" Grid.Column="1" Classes="key" Text="{Binding SauceNaoApiKey, Mode=TwoWay}"
+                     PlaceholderText="{loc:Tr Setup_KeyPlaceholder}"/>
+        </Grid>
+        <TextBlock Text="{Binding HoshiKeyMissingText}" IsVisible="{Binding !!HoshiKeyMissingText}"
+                   FontSize="11" TextWrapping="Wrap"
+                   Foreground="{DynamicResource WarningBrush}"/>
+        <TextBlock Text="{loc:Tr Setup_KeysHint}" FontSize="11" TextWrapping="Wrap"
+                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+    </StackPanel>
+</UserControl>

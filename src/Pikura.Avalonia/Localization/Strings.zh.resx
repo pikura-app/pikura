@@ -8389,69 +8389,6 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_ByMonth" xml:space="preserve">
     <value>按月</value>
   </data>
-  <data name="WhatsNew27_Intro" xml:space="preserve">
-    <value>Pikura 2.7</value>
-  </data>
-  <data name="WhatsNew27_Intro_Subtitle" xml:space="preserve">
-    <value>本次更新的新内容</value>
-  </data>
-  <data name="WhatsNew27_Intro_Description" xml:space="preserve">
-    <value>Pikura 2.7 带来了小说、pixiv 百科、全新的分析页面，以及装饰整个应用的季节、节日和动漫主题。</value>
-  </data>
-  <data name="WhatsNew27_Themes" xml:space="preserve">
-    <value>季节、节日和动漫主题</value>
-  </data>
-  <data name="WhatsNew27_Themes_Subtitle" xml:space="preserve">
-    <value>设置 › 外观</value>
-  </data>
-  <data name="WhatsNew27_Themes_Description" xml:space="preserve">
-    <value>选择季节、节日或动漫主题，也可以组合多个。主题会按浅色/深色模式为应用换色，并加入飘落装饰、角落景物、主题精灵以及闪电、火星、薄雾等氛围效果。装饰会避开按钮、文字和作品，窗口隐藏时自动暂停。龙珠超包含超级赛亚人蓝和神、自在极意功、野兽悟饭、布罗利、比鲁斯和维斯。带有 pixiv 特效标签的作品会在查看器中显示对应特效。</value>
-  </data>
-  <data name="WhatsNew27_Novels" xml:space="preserve">
-    <value>小说</value>
-  </data>
-  <data name="WhatsNew27_Novels_Subtitle" xml:space="preserve">
-    <value>排行榜 › 小说</value>
-  </data>
-  <data name="WhatsNew27_Novels_Description" xml:space="preserve">
-    <value>浏览每日、每周等小说排行榜，包括 R-18。小说在与作品相同的查看器标签页中打开，支持系列、评论、点赞、收藏、本地收藏和稍后阅读。可用 Google 或 Hoshi 将页面翻译成应用语言，并将单章、所选章节或整个系列下载为 TXT、EPUB、PDF 或 DOCX。</value>
-  </data>
-  <data name="WhatsNew27_Dic" xml:space="preserve">
-    <value>pixiv 百科</value>
-  </data>
-  <data name="WhatsNew27_Dic_Subtitle" xml:space="preserve">
-    <value>Dic 标签页</value>
-  </data>
-  <data name="WhatsNew27_Dic_Description" xml:space="preserve">
-    <value>在 Pikura 中阅读 pixiv 百科：热门、最新和更新的条目、分类、搜索和排行，支持英文和日文。可以保存条目、在历史记录中重新打开，并跳转到列表的任意页。</value>
-  </data>
-  <data name="WhatsNew27_Analytics" xml:space="preserve">
-    <value>分析页面全面改版</value>
-  </data>
-  <data name="WhatsNew27_Analytics_Subtitle" xml:space="preserve">
-    <value>重新设计的分析页面</value>
-  </data>
-  <data name="WhatsNew27_Analytics_Description" xml:space="preserve">
-    <value>分析页面已全面重做：显示总数、连续天数、各时段活动、时段和星期图表，以及常看的画师、标签和下载。可以为整页设置一个时间段，也可以单独修改每个部分。作品、条目和小说分别统计。</value>
-  </data>
-  <data name="WhatsNew27_Browsing" xml:space="preserve">
-    <value>更便捷的浏览</value>
-  </data>
-  <data name="WhatsNew27_Browsing_Subtitle" xml:space="preserve">
-    <value>标签页、历史、图库和全屏</value>
-  </data>
-  <data name="WhatsNew27_Browsing_Description" xml:space="preserve">
-    <value>右键点击查看器标签页可关闭其他标签页或右侧的标签页。历史记录可隐藏、仅显示或模糊 R-18 作品，图库下拉列表可输入筛选，全屏带有 R-18 筛选的作品条，Pixivision 支持搜索和文章历史。</value>
-  </data>
-  <data name="WhatsNew27_Fixes" xml:space="preserve">
-    <value>更快、更稳定</value>
-  </data>
-  <data name="WhatsNew27_Fixes_Subtitle" xml:space="preserve">
-    <value>底层改进</value>
-  </data>
-  <data name="WhatsNew27_Fixes_Description" xml:space="preserve">
-    <value>全屏中原图打开更快，大型图库和画廊加载更流畅，更新在安装前会经过校验。已下载的更新只显示一个横幅，包含发行说明和“安装并重启”。</value>
-  </data>
   <data name="Novel_ExportTranslated" xml:space="preserve">
     <value>翻译后的文本（{0}）</value>
   </data>
@@ -8789,5 +8726,80 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_HoshiModelsTab" xml:space="preserve">
     <value>模型</value>
+  </data>
+  <data name="WhatsNew28_Intro" xml:space="preserve">
+    <value>Pikura 2.8</value>
+  </data>
+  <data name="WhatsNew28_Intro_Subtitle" xml:space="preserve">
+    <value>本次更新的新功能</value>
+  </data>
+  <data name="WhatsNew28_Intro_Description" xml:space="preserve">
+    <value>Pikura 2.8 新增了图库作者标签页、整集小说翻译、小说版 Hoshi，以及可用于 Hoshi 和翻译的 Claude、ChatGPT 和 Gemini。</value>
+  </data>
+  <data name="WhatsNew28_GalleryTabs" xml:space="preserve">
+    <value>作者标签页</value>
+  </data>
+  <data name="WhatsNew28_GalleryTabs_Subtitle" xml:space="preserve">
+    <value>图库</value>
+  </data>
+  <data name="WhatsNew28_GalleryTabs_Description" xml:space="preserve">
+    <value>可以用标签页打开多个作者图库。右键点击作者并选择“在新标签页中打开作者图库”，或在图库中用中键点击。新标签页在末尾打开，不会离开当前图库。每个标签页都会保留页码、筛选、排序和滚动位置，重启后也一样。按 Ctrl+Tab 切换标签页。</value>
+  </data>
+  <data name="WhatsNew28_Translation" xml:space="preserve">
+    <value>整集翻译</value>
+  </data>
+  <data name="WhatsNew28_Translation_Subtitle" xml:space="preserve">
+    <value>小说阅读器 › 翻译</value>
+  </data>
+  <data name="WhatsNew28_Translation_Description" xml:space="preserve">
+    <value>翻译现在会从当前页开始，翻译本集的所有页面。可选择 Google、DeepL、Hoshi、Claude、ChatGPT 或 Gemini。译文会被保存，翻译阅读过的小说下次打开时仍是译文。</value>
+  </data>
+  <data name="WhatsNew28_HoshiNovels" xml:space="preserve">
+    <value>小说版 Hoshi</value>
+  </data>
+  <data name="WhatsNew28_HoshiNovels_Subtitle" xml:space="preserve">
+    <value>小说阅读器 › Hoshi</value>
+  </data>
+  <data name="WhatsNew28_HoshiNovels_Description" xml:space="preserve">
+    <value>可以向 Hoshi 询问本集的剧情、角色或主题，也可以输入自己的问题。每部小说在 Hoshi 标签页中都有自己的聊天，阅读器会显示之前的回答。点击“在 Hoshi 标签页中继续”可继续提问。</value>
+  </data>
+  <data name="WhatsNew28_CloudAi" xml:space="preserve">
+    <value>Claude、ChatGPT 和 Gemini</value>
+  </data>
+  <data name="WhatsNew28_CloudAi_Subtitle" xml:space="preserve">
+    <value>设置 › Hoshi</value>
+  </data>
+  <data name="WhatsNew28_CloudAi_Description" xml:space="preserve">
+    <value>Hoshi 可以使用你自己的 API 密钥，在 Claude、ChatGPT 或 Gemini 上运行，而不是本机模型。在 Hoshi 标签页顶部选择服务，在 设置 › Hoshi 中选择模型。设置 › Hoshi 现在分为聊天、翻译、标签、模型和 API 密钥。</value>
+  </data>
+  <data name="WhatsNew28_ApiKeys" xml:space="preserve">
+    <value>快速设置：API 密钥</value>
+  </data>
+  <data name="WhatsNew28_ApiKeys_Subtitle" xml:space="preserve">
+    <value>可选。只需粘贴你已有的密钥。</value>
+  </data>
+  <data name="WhatsNew28_ApiKeys_Description" xml:space="preserve">
+    <value>密钥在输入时立即保存。之后可在 设置 › Hoshi › API 密钥 中更改。</value>
+  </data>
+  <data name="WhatsNew28_Polish" xml:space="preserve">
+    <value>处处更清晰</value>
+  </data>
+  <data name="WhatsNew28_Polish_Subtitle" xml:space="preserve">
+    <value>菜单、开关和焦点</value>
+  </data>
+  <data name="WhatsNew28_Polish_Description" xml:space="preserve">
+    <value>右键菜单的每一行都有图标。网格/列表和固定/自然改为开关，信息、标签和徽章改为复选框，卡片复选框在悬停时显示。小字更大，标签页关闭按钮悬停时变红，键盘焦点框清晰可见，查看器的标签页单独占一行。</value>
+  </data>
+  <data name="Setup_ApiKeys" xml:space="preserve">
+    <value>云端 AI 与 API 密钥</value>
+  </data>
+  <data name="Setup_ApiKeysIntro" xml:space="preserve">
+    <value>可选。Hoshi 默认在本机运行。添加密钥后，可将 Claude、ChatGPT 或 Gemini 用于 Hoshi 和小说翻译，将 DeepL 用于翻译，将 SauceNAO 用于以图搜图。</value>
+  </data>
+  <data name="Setup_KeyPlaceholder" xml:space="preserve">
+    <value>粘贴密钥（可选）</value>
+  </data>
+  <data name="Setup_KeysHint" xml:space="preserve">
+    <value>密钥保存在本机，只会发送给对应的服务。每次请求都由该服务向你的账户计费。</value>
   </data>
 </root>

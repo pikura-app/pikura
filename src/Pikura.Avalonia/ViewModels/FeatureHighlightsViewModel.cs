@@ -47,7 +47,7 @@ public sealed partial class FeatureHighlightsViewModel : ViewModelBase
 
     public bool IsLastPage => Pages.Count > 0 && _currentPageIndex == Pages.Count - 1;
 
-    public string StepText => $"Step {_currentPageIndex + 1} of {Pages.Count}";
+    public string StepText => Localization.LocalizationService.F("Setup_StepOf", _currentPageIndex + 1, Pages.Count);
 
     public IRelayCommand NextCommand { get; }
     public IRelayCommand PreviousCommand { get; }

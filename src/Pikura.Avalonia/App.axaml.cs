@@ -518,9 +518,8 @@ public partial class App : Application
     }
 
     // Highlights describe a feature release, so patch updates (2.5.0 -> 2.5.1) don't re-show them.
-    private const string HighlightsRelease = "2.7";
-    // 2.7.0 and 2.7.1 shipped the old 2.6 pages, so their "shown" marker doesn't count.
-    private const string HighlightsFirstBuild = "2.7.2";
+    private const string HighlightsRelease = "2.8";
+    private const string HighlightsFirstBuild = "2.8.0";
 
     /// <summary>True when the HighlightsRelease pages should be shown to a user whose last shown marker is <paramref name="lastShown"/>.</summary>
     public static bool ShouldShowHighlights(string currentVersion, string? lastShown) =>
@@ -580,15 +579,17 @@ public partial class App : Application
     private static List<OnboardingPage> BuildOnboardingPages()
     {
         var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
-        string[] keys = ["Intro", "Themes", "Novels", "Dic", "Analytics", "Browsing", "Fixes"];
-        string[] icons = ["RefreshIcon", "PaletteIcon", "DocumentIcon", "InfoIcon", "ClockIcon", "NewTabIcon", "StarIcon"];
+        string[] keys = ["Intro", "GalleryTabs", "Translation", "HoshiNovels", "CloudAi", "ApiKeys", "Polish"];
+        string[] icons = ["RefreshIcon", "NewTabIcon", "GlobeIcon", "BookIcon", "StarIcon", "LockIcon", "CheckIcon"];
+        var settings = AppServices.Get<SettingsViewModel>();
         return keys.Select((k, i) => new OnboardingPage
         {
-            Title = loc[$"WhatsNew27_{k}"],
-            Subtitle = loc[$"WhatsNew27_{k}_Subtitle"],
-            Description = loc[$"WhatsNew27_{k}_Description"],
+            Title = loc[$"WhatsNew28_{k}"],
+            Subtitle = loc[$"WhatsNew28_{k}_Subtitle"],
+            Description = loc[$"WhatsNew28_{k}_Description"],
             IconKey = icons[i],
-            IsNew = k is "Themes" or "Novels" or "Dic"
+            IsNew = k is "GalleryTabs" or "HoshiNovels" or "CloudAi",
+            KeySettings = k == "ApiKeys" ? settings : null
         }).ToList();
     }
 

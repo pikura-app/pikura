@@ -63,4 +63,9 @@ public sealed partial class OnboardingPage : ObservableObject
     /// <summary>True for a brand-new feature (shows a "NEW" badge next to the title), as opposed
     /// to an improvement to something that already existed in Pikura.</summary>
     public bool IsNew { get; set; }
+
+    /// <summary>Settings shown as quick API-key fields on this page; null for an ordinary page.</summary>
+    public Pikura.Avalonia.ViewModels.SettingsViewModel? KeySettings { get; set; }
+
+    public bool ShowsKeys => KeySettings is not null;
 }

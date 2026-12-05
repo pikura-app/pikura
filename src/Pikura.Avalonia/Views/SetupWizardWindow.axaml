@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:Pikura.Avalonia.Localization"
         xmlns:vm="using:Pikura.Avalonia.ViewModels"
+        xmlns:views="using:Pikura.Avalonia.Views.Controls"
         x:Class="Pikura.Avalonia.Views.SetupWizardWindow"
         x:Name="WizardWindow"
         x:DataType="vm:SetupWizardViewModel"
@@ -656,8 +657,19 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- 7 · Done -->
-                <StackPanel IsVisible="{Binding Page7}" Spacing="14" VerticalAlignment="Center">
+                <!-- 7 · Cloud AI & API keys (optional) -->
+                <ScrollViewer IsVisible="{Binding Page7}" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="10" Margin="0,0,12,0" MaxWidth="620" HorizontalAlignment="Left">
+                        <TextBlock Classes="title" Text="{loc:Tr Setup_ApiKeys}"/>
+                        <TextBlock Text="{loc:Tr Setup_ApiKeysIntro}" FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                        <views:ApiKeysQuickSetup DataContext="{Binding Settings}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 8 · Done -->
+                <StackPanel IsVisible="{Binding Page8}" Spacing="14" VerticalAlignment="Center">
                     <TextBlock Classes="title" Text="{loc:Tr Setup_Done}"/>
                     <TextBlock FontSize="13" TextWrapping="Wrap">
                         <Run Text="{loc:Tr Setup_SummaryAccount}"/><Run Text=": "/><Run Text="{Binding SignedInText}"/>
@@ -683,6 +695,9 @@
                         <Run><Run.Text><MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Settings_Mode">
                             <Binding Path="Settings.R18Mode"/><Binding Path="Language" Source="{x:Static loc:LocalizationService.Instance}"/>
                         </MultiBinding></Run.Text></Run>
+                    </TextBlock>
+                    <TextBlock FontSize="13" TextWrapping="Wrap">
+                        <Run Text="{loc:Tr Settings_HoshiBackend}"/><Run Text=": "/><Run Text="{Binding HoshiBackendText}"/>
                     </TextBlock>
                     <TextBlock Classes="hint" FontSize="12" Text="{loc:Tr Setup_DoneHint}"/>
                 </StackPanel>
