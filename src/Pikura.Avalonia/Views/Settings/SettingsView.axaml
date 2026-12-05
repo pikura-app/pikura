@@ -1614,6 +1614,93 @@
                               VerticalAlignment="Stretch">
                     <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
+                        <!-- Hoshi backend, novel translator and API keys -->
+                        <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container1BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="28">
+                            <StackPanel Spacing="20">
+                                <TextBlock Text="{loc:Tr Settings_AiServices}" FontWeight="SemiBold" FontSize="14"/>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Tr Settings_HoshiBackend}" FontSize="12" FontWeight="SemiBold"/>
+                                    <ComboBox SelectedIndex="{Binding HoshiBackendIndex}" MinWidth="280">
+                                        <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendLocal}"/>
+                                        <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendClaude}"/>
+                                        <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendOpenAi}"/>
+                                        <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendGemini}"/>
+                                    </ComboBox>
+                                    <TextBlock Text="{loc:Tr Settings_HoshiBackendHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                    <TextBlock Text="{Binding HoshiKeyMissingText}" IsVisible="{Binding !!HoshiKeyMissingText}"
+                                               FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                               Foreground="{DynamicResource WarningBrush}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Tr Settings_NovelTranslator}" FontSize="12" FontWeight="SemiBold"/>
+                                    <ComboBox SelectedIndex="{Binding NovelTranslatorIndex}" MinWidth="280">
+                                        <ComboBoxItem Content="{loc:Tr Novel_TranslatorGoogle}"/>
+                                        <ComboBoxItem Content="{loc:Tr Novel_TranslatorHoshi}"/>
+                                        <ComboBoxItem Content="{loc:Tr Novel_TranslatorDeepL}"/>
+                                        <ComboBoxItem Content="{loc:Tr Novel_TranslatorClaude}"/>
+                                        <ComboBoxItem Content="{loc:Tr Novel_TranslatorOpenAi}"/>
+                                        <ComboBoxItem Content="{loc:Tr Novel_TranslatorGemini}"/>
+                                    </ComboBox>
+                                    <TextBlock Text="{loc:Tr Settings_KeyedTranslatorHint}" IsVisible="{Binding IsKeyedTranslator}"
+                                               FontSize="11" TextWrapping="Wrap" MaxWidth="520"
+                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                </StackPanel>
+                                <Border Height="1" Background="{DynamicResource Container1BorderBrush}"/>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Tr Settings_ApiKeys}" FontWeight="SemiBold" FontSize="13"/>
+                                    <TextBlock Text="{loc:Tr Settings_ApiKeysHint}" FontSize="12" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Tr Settings_ClaudeKey}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{loc:Tr Settings_ClaudeKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                    <TextBox Text="{Binding ClaudeApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_ClaudeKey}"/>
+                                    <ComboBox IsEditable="True" ItemsSource="{Binding ClaudeModels}" Text="{Binding ClaudeModel, Mode=TwoWay}"
+                                              CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                              PlaceholderText="{Binding ClaudeModelPlaceholder}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Tr Settings_OpenAiKey}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{loc:Tr Settings_OpenAiKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                    <TextBox Text="{Binding OpenAiApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_OpenAiKey}"/>
+                                    <ComboBox IsEditable="True" ItemsSource="{Binding OpenAiModels}" Text="{Binding OpenAiModel, Mode=TwoWay}"
+                                              CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                              PlaceholderText="{Binding OpenAiModelPlaceholder}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Tr Settings_GeminiKey}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{loc:Tr Settings_GeminiKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                    <TextBox Text="{Binding GeminiApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_GeminiKey}"/>
+                                    <ComboBox IsEditable="True" ItemsSource="{Binding GeminiModels}" Text="{Binding GeminiModel, Mode=TwoWay}"
+                                              CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                              PlaceholderText="{Binding GeminiModelPlaceholder}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Tr Settings_DeepLKey}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{loc:Tr Settings_DeepLKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                    <TextBox Text="{Binding DeepLApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_DeepLKey}"/>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Tr Settings_ReverseSearch}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{loc:Tr Settings_SauceNaoKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
+                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                    <TextBox Text="{Binding SauceNaoApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
+                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_SauceNaoKey}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
                         <!-- Active models -->
                         <Border Background="{DynamicResource Container1BackgroundBrush}"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
@@ -1627,20 +1714,9 @@
                                                Text="{loc:Tr Settings_ActiveModelsHint}"/>
                                 </StackPanel>
 
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{loc:Tr Settings_HoshiBackend}" FontSize="12" FontWeight="SemiBold"/>
-                                    <ComboBox SelectedIndex="{Binding HoshiBackendIndex}" MinWidth="280">
-                                        <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendLocal}"/>
-                                        <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendClaude}"/>
-                                        <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendOpenAi}"/>
-                                        <ComboBoxItem Content="{loc:Tr Settings_HoshiBackendGemini}"/>
-                                    </ComboBox>
-                                    <TextBlock Text="{loc:Tr Settings_HoshiBackendHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
-                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                </StackPanel>
 
                                 <!-- Ollama models -->
-                                <StackPanel Spacing="14">
+                                <StackPanel Spacing="14" IsVisible="{Binding IsLocalHoshi}">
                                     <TextBlock Text="Ollama" FontWeight="SemiBold" FontSize="13"/>
                                     <TextBlock FontSize="12"
                                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
@@ -1706,20 +1782,6 @@
                                     <!-- GPU for Ollama (integrated GPUs are skipped by Ollama unless enabled) -->
                                     <StackPanel Spacing="4">
                                         <CheckBox Content="{loc:Tr Hoshi_OllamaIgpu}" IsChecked="{Binding HoshiOllamaIgpu}"/>
-                                        <StackPanel Spacing="4" Margin="0,8,0,0">
-                                            <TextBlock Text="{loc:Tr Settings_NovelTranslator}" FontSize="12" FontWeight="SemiBold"/>
-                                            <ComboBox SelectedIndex="{Binding NovelTranslatorIndex}" MinWidth="280">
-                                                <ComboBoxItem Content="{loc:Tr Novel_TranslatorGoogle}"/>
-                                                <ComboBoxItem Content="{loc:Tr Novel_TranslatorHoshi}"/>
-                                                <ComboBoxItem Content="{loc:Tr Novel_TranslatorDeepL}"/>
-                                                <ComboBoxItem Content="{loc:Tr Novel_TranslatorClaude}"/>
-                                                <ComboBoxItem Content="{loc:Tr Novel_TranslatorOpenAi}"/>
-                                                <ComboBoxItem Content="{loc:Tr Novel_TranslatorGemini}"/>
-                                            </ComboBox>
-                                            <TextBlock Text="{loc:Tr Settings_KeyedTranslatorHint}" IsVisible="{Binding IsKeyedTranslator}"
-                                                       FontSize="11" TextWrapping="Wrap" MaxWidth="520"
-                                                       Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                        </StackPanel>
                                         <TextBlock Text="{loc:Tr Hoshi_OllamaIgpuHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="520"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -2122,67 +2184,6 @@
             </TabItem>
 
             <!-- ====================== ADVANCED ====================== -->
-            <!-- API keys -->
-            <TabItem Header="{loc:Tr Settings_ApiKeys}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled"
-                              VerticalAlignment="Stretch">
-                    <StackPanel Spacing="16" Margin="24,24,24,48" MaxWidth="1100" HorizontalAlignment="Stretch" VerticalAlignment="Top">
-                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="28">
-                            <StackPanel Spacing="20">
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{loc:Tr Settings_ApiKeys}" FontWeight="SemiBold" FontSize="14"/>
-                                    <TextBlock Text="{loc:Tr Settings_ApiKeysHint}" FontSize="12" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{loc:Tr Settings_ClaudeKey}" FontSize="12" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{loc:Tr Settings_ClaudeKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
-                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                    <TextBox Text="{Binding ClaudeApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
-                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_ClaudeKey}"/>
-                                    <TextBox Text="{Binding ClaudeModel, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
-                                             PlaceholderText="{Binding ClaudeModelPlaceholder}"/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{loc:Tr Settings_OpenAiKey}" FontSize="12" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{loc:Tr Settings_OpenAiKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
-                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                    <TextBox Text="{Binding OpenAiApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
-                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_OpenAiKey}"/>
-                                    <TextBox Text="{Binding OpenAiModel, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
-                                             PlaceholderText="{Binding OpenAiModelPlaceholder}"/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{loc:Tr Settings_GeminiKey}" FontSize="12" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{loc:Tr Settings_GeminiKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
-                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                    <TextBox Text="{Binding GeminiApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
-                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_GeminiKey}"/>
-                                    <TextBox Text="{Binding GeminiModel, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
-                                             PlaceholderText="{Binding GeminiModelPlaceholder}"/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{loc:Tr Settings_DeepLKey}" FontSize="12" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{loc:Tr Settings_DeepLKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
-                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                    <TextBox Text="{Binding DeepLApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
-                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_DeepLKey}"/>
-                                </StackPanel>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{loc:Tr Settings_ReverseSearch}" FontSize="12" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{loc:Tr Settings_SauceNaoKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="620"
-                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                    <TextBox Text="{Binding SauceNaoApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420" HorizontalAlignment="Left" MinWidth="320"
-                                             PasswordChar="•" PlaceholderText="{loc:Tr Settings_SauceNaoKey}"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
 
             <TabItem Header="{loc:Tr Settings_Advanced}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"

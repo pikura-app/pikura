@@ -8033,7 +8033,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>모델(비워 두면 {0})</value>
   </data>
   <data name="Settings_KeyedTranslatorHint" xml:space="preserve">
-    <value>설정 › API 키의 API 키를 사용합니다.</value>
+    <value>아래 API 키를 사용합니다.</value>
   </data>
   <data name="Settings_HoshiBackend" xml:space="preserve">
     <value>Hoshi 실행 위치</value>
@@ -8522,7 +8522,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>이미지 및 애니메이션</value>
   </data>
   <data name="Settings_HoshiTranslation" xml:space="preserve">
-    <value>Hoshi AI 및 번역</value>
+    <value>Hoshi AI 및 API 키</value>
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>설정 및 데이터</value>
@@ -8765,5 +8765,17 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_BlurIntensityLabel" xml:space="preserve">
     <value>흐림 강도:</value>
+  </data>
+  <data name="Settings_AiServices" xml:space="preserve">
+    <value>Hoshi와 번역 실행 위치</value>
+  </data>
+  <data name="Settings_CloudKeyMissing" xml:space="preserve">
+    <value>아래 API 키에 {0} 키를 입력하세요. 키가 없으면 Hoshi를 시작할 수 없습니다.</value>
+  </data>
+  <data name="Hoshi_BackendTip" xml:space="preserve">
+    <value>Hoshi가 채팅에 사용하는 모델입니다. 키와 모델은 설정 › Hoshi AI 및 API 키에서 바꿀 수 있습니다.</value>
+  </data>
+  <data name="Hoshi_BackendLocalShort" xml:space="preserve">
+    <value>이 PC</value>
   </data>
 </root>

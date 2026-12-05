@@ -76,6 +76,7 @@ public sealed class OllamaService : IDisposable, Pikura.Avalonia.Localization.IL
     /// <summary>"local" for Ollama on this PC, otherwise the cloud provider Hoshi chats through.</summary>
     public string Backend => CloudAi.IsCloud(_settings.Current.HoshiBackend) ? _settings.Current.HoshiBackend : "local";
     public bool IsCloud => Backend != "local";
+    public string ModelName => IsCloud ? CloudAi.Config(_settings.Current, Backend).Model : GetTextModel();
 
     private Task? _enableTask;
 

@@ -8033,7 +8033,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>模型（留空 = {0}）</value>
   </data>
   <data name="Settings_KeyedTranslatorHint" xml:space="preserve">
-    <value>使用“设置 › API 密钥”中的密钥。</value>
+    <value>使用下方的 API 密钥。</value>
   </data>
   <data name="Settings_HoshiBackend" xml:space="preserve">
     <value>Hoshi 运行于</value>
@@ -8522,7 +8522,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>图像与动画</value>
   </data>
   <data name="Settings_HoshiTranslation" xml:space="preserve">
-    <value>Hoshi AI 与翻译</value>
+    <value>Hoshi AI 与 API 密钥</value>
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>设置与数据</value>
@@ -8765,5 +8765,17 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_BlurIntensityLabel" xml:space="preserve">
     <value>模糊强度:</value>
+  </data>
+  <data name="Settings_AiServices" xml:space="preserve">
+    <value>Hoshi 和翻译的运行位置</value>
+  </data>
+  <data name="Settings_CloudKeyMissing" xml:space="preserve">
+    <value>请在下方“API 密钥”中填写 {0} 密钥。没有密钥，Hoshi 无法启动。</value>
+  </data>
+  <data name="Hoshi_BackendTip" xml:space="preserve">
+    <value>Hoshi 聊天使用的模型。可在“设置 › Hoshi AI 与 API 密钥”中更改密钥和模型。</value>
+  </data>
+  <data name="Hoshi_BackendLocalShort" xml:space="preserve">
+    <value>这台电脑</value>
   </data>
 </root>

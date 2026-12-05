@@ -917,6 +917,9 @@ public partial class SettingsViewModel : ViewModelBase
         OpenAiModel = s.OpenAiModel ?? "";
         GeminiApiKey = s.GeminiApiKey ?? "";
         GeminiModel = s.GeminiModel ?? "";
+        OnPropertyChanged(nameof(HoshiBackendIndex));
+        OnPropertyChanged(nameof(IsLocalHoshi));
+        OnPropertyChanged(nameof(HoshiKeyMissingText));
         EnableSSLVerification = s.EnableSSLVerification;
         UseRobots = s.UseRobots;
 
@@ -2113,28 +2116,29 @@ public partial class SettingsViewModel : ViewModelBase
 
     public bool IsKeyedTranslator => _settingsService.Current.NovelTranslator is "deepl" or "claude" or "openai" or "gemini";
 
-    private static readonly string[] HoshiBackends = ["local", "claude", "openai", "gemini"];
-
     /// <summary>Where Hoshi chats: this PC (Ollama) or a cloud model. Switching while Hoshi is on restarts it.</summary>
     public int HoshiBackendIndex
     {
-        get => Math.Max(0, Array.IndexOf(HoshiBackends, _settingsService.Current.HoshiBackend));
-        set
+        get => Math.Max(0, Array.IndexOf(AiViewModel.Backends, _settingsService.Current.HoshiBackend));
+        set => _ = AppServices.Get<AiViewModel>().SetBackendAsync(AiViewModel.Backends[Math.Clamp(value, 0, AiViewModel.Backends.Length - 1)]);
+    }
+
+    public bool IsLocalHoshi => !CloudAi.IsCloud(_settingsService.Current.HoshiBackend);
+
+    /// <summary>Shown under "Hoshi runs on" when the chosen cloud model has no key yet.</summary>
+    public string? HoshiKeyMissingText
+    {
+        get
         {
-            var backend = HoshiBackends[Math.Clamp(value, 0, HoshiBackends.Length - 1)];
-            if (backend == _settingsService.Current.HoshiBackend) return;
-            _settingsService.Update(s => s.HoshiBackend = backend);
-            OnPropertyChanged();
-            var ai = AppServices.Get<AiViewModel>();
-            if (ai.IsEnabled) _ = RestartHoshiAsync(ai);
+            var b = _settingsService.Current.HoshiBackend;
+            return CloudAi.IsCloud(b) && !CloudAi.HasKey(_settingsService.Current, b)
+                ? LocalizationService.F("Settings_CloudKeyMissing", CloudAi.DisplayName(b)) : null;
         }
     }
 
-    private static async Task RestartHoshiAsync(AiViewModel ai)
-    {
-        await ai.ToggleEnabledAsync();
-        await ai.ToggleEnabledAsync();
-    }
+    public IReadOnlyList<string> ClaudeModels { get; } = CloudAi.Models("claude");
+    public IReadOnlyList<string> OpenAiModels { get; } = CloudAi.Models("openai");
+    public IReadOnlyList<string> GeminiModels { get; } = CloudAi.Models("gemini");
 
     [ObservableProperty] private string _deepLApiKey = "";
     partial void OnDeepLApiKeyChanged(string value)

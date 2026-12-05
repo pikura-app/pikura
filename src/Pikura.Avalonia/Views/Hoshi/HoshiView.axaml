@@ -220,6 +220,13 @@
                                 </MultiBinding>
                             </Button.IsVisible>
                         </Button>
+                        <ComboBox SelectedIndex="{Binding BackendIndex}" FontSize="11" Padding="6,2" MinHeight="24"
+                                  VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Hoshi_BackendTip}">
+                            <ComboBoxItem Content="{loc:Tr Hoshi_BackendLocalShort}"/>
+                            <ComboBoxItem Content="Claude"/>
+                            <ComboBoxItem Content="ChatGPT"/>
+                            <ComboBoxItem Content="Gemini"/>
+                        </ComboBox>
                         <TextBlock Text="{Binding ActiveModelName}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center"/>
                     </StackPanel>

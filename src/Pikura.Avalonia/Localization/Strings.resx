@@ -8097,7 +8097,7 @@ Saved to: {3}</value>
     <value>Model (blank = {0})</value>
   </data>
   <data name="Settings_KeyedTranslatorHint" xml:space="preserve">
-    <value>Uses the API key from Settings › API keys.</value>
+    <value>Uses the API key below.</value>
   </data>
   <data name="Settings_HoshiBackend" xml:space="preserve">
     <value>Hoshi runs on</value>
@@ -8586,7 +8586,7 @@ Saved to: {3}</value>
     <value>Image &amp; Animation</value>
   </data>
   <data name="Settings_HoshiTranslation" xml:space="preserve">
-    <value>Hoshi AI &amp; Translation</value>
+    <value>Hoshi AI &amp; API keys</value>
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>Settings &amp; data</value>
@@ -8829,5 +8829,17 @@ Click Sign in to try again.</value>
   </data>
   <data name="Settings_BlurIntensityLabel" xml:space="preserve">
     <value>Blur intensity:</value>
+  </data>
+  <data name="Settings_AiServices" xml:space="preserve">
+    <value>Where Hoshi and translation run</value>
+  </data>
+  <data name="Settings_CloudKeyMissing" xml:space="preserve">
+    <value>Add your {0} key under API keys below. Hoshi can't start without it.</value>
+  </data>
+  <data name="Hoshi_BackendTip" xml:space="preserve">
+    <value>Which model Hoshi chats with. Change keys and models in Settings › Hoshi AI &amp; API keys.</value>
+  </data>
+  <data name="Hoshi_BackendLocalShort" xml:space="preserve">
+    <value>This PC</value>
   </data>
 </root>

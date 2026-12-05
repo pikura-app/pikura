@@ -358,6 +358,11 @@ public partial class AiViewModel : ViewModelBase
         _tagger        = tagger;
         _dialogs       = dialogs;
         _ollama.StateChanged += (_, _) => Dispatcher.UIThread.Post(SyncOllamaState);
+        _settings.Changed += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            OnPropertyChanged(nameof(BackendIndex));
+            OnPropertyChanged(nameof(ActiveModelName));
+        });
         SyncOllamaState();
         // Restore Hoshi enabled state from settings. If Ollama isn't installed, skip
         // silently — never prompt or auto-install on startup (issue #23).
@@ -939,6 +944,29 @@ public partial class AiViewModel : ViewModelBase
             }
         }
     }
+    public static readonly string[] Backends = ["local", "claude", "openai", "gemini"];
+
+    /// <summary>Where Hoshi chats: this PC (Ollama) or a cloud model. Shared by Settings and the Hoshi tab.</summary>
+    public int BackendIndex
+    {
+        get => Math.Max(0, Array.IndexOf(Backends, _ollama.Backend));
+        set => _ = SetBackendAsync(Backends[Math.Clamp(value, 0, Backends.Length - 1)]);
+    }
+
+    public string ActiveModelName => _ollama.ModelName;
+
+    /// <summary>Saves the backend and, if Hoshi is on, restarts it on the new one.</summary>
+    public async Task SetBackendAsync(string backend)
+    {
+        if (backend == _ollama.Backend) return;
+        _settings.Update(s => s.HoshiBackend = backend);
+        OnPropertyChanged(nameof(BackendIndex));
+        OnPropertyChanged(nameof(ActiveModelName));
+        if (!IsEnabled) return;
+        Disable();
+        await ToggleEnabledAsync();
+    }
+
     public void Disable()
     {
         _ollama.Disable();

@@ -8033,7 +8033,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>モデル（空欄 = {0}）</value>
   </data>
   <data name="Settings_KeyedTranslatorHint" xml:space="preserve">
-    <value>設定 › API キーの API キーを使います。</value>
+    <value>下の API キーを使います。</value>
   </data>
   <data name="Settings_HoshiBackend" xml:space="preserve">
     <value>Hoshi の実行先</value>
@@ -8522,7 +8522,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>画像とアニメーション</value>
   </data>
   <data name="Settings_HoshiTranslation" xml:space="preserve">
-    <value>Hoshi AI と翻訳</value>
+    <value>Hoshi AI と API キー</value>
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>設定とデータ</value>
@@ -8765,5 +8765,17 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Settings_BlurIntensityLabel" xml:space="preserve">
     <value>ぼかしの強さ:</value>
+  </data>
+  <data name="Settings_AiServices" xml:space="preserve">
+    <value>Hoshi と翻訳の実行先</value>
+  </data>
+  <data name="Settings_CloudKeyMissing" xml:space="preserve">
+    <value>下の「API キー」に {0} のキーを入力してください。キーがないと Hoshi は起動できません。</value>
+  </data>
+  <data name="Hoshi_BackendTip" xml:space="preserve">
+    <value>Hoshi がチャットに使うモデル。キーとモデルは 設定 › Hoshi AI と API キー で変更できます。</value>
+  </data>
+  <data name="Hoshi_BackendLocalShort" xml:space="preserve">
+    <value>この PC</value>
   </data>
 </root>

@@ -35,6 +35,14 @@ public static class CloudAi
         _ => "gemini-2.5-flash",
     };
 
+    /// <summary>Suggested models for the Settings picker; any other model name can still be typed.</summary>
+    public static IReadOnlyList<string> Models(string provider) => provider switch
+    {
+        "claude" => ["claude-sonnet-4-5", "claude-opus-4-5", "claude-haiku-4-5"],
+        "openai" => ["gpt-4.1-mini", "gpt-4.1", "gpt-4o", "gpt-5-mini", "gpt-5"],
+        _ => ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite"],
+    };
+
     internal static (string? Key, string Model) Config(AppSettings s, string provider)
     {
         var (key, model) = provider switch
