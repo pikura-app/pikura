@@ -73,6 +73,10 @@ public sealed class OllamaService : IDisposable, Pikura.Avalonia.Localization.IL
 
     public event EventHandler? StateChanged;
 
+    /// <summary>"local" for Ollama on this PC, otherwise the cloud provider Hoshi chats through.</summary>
+    public string Backend => CloudAi.IsCloud(_settings.Current.HoshiBackend) ? _settings.Current.HoshiBackend : "local";
+    public bool IsCloud => Backend != "local";
+
     private Task? _enableTask;
 
     public OllamaService(ILogger<OllamaService> logger, SettingsService settings)
@@ -113,6 +117,25 @@ public sealed class OllamaService : IDisposable, Pikura.Avalonia.Localization.IL
         IsEnabled = true;
         SetStatusText("Hoshi_WakingUpHoshi");
         NotifyState();
+
+        if (IsCloud)
+        {
+            // Cloud models need no local server or model download, only a key.
+            if (!CloudAi.HasKey(_settings.Current, Backend))
+            {
+                IsEnabled = false;
+                IsReady = false;
+                _enableTask = null;
+                StatusText = Pikura.Avalonia.Localization.LocalizationService.F("Ai_NoApiKey", CloudAi.DisplayName(Backend));
+            }
+            else
+            {
+                IsReady = true;
+                SetStatusText("Hoshi_ReadyCloud", CloudAi.DisplayName(Backend));
+            }
+            NotifyState();
+            return;
+        }
 
         try
         {
@@ -317,11 +340,13 @@ public sealed class OllamaService : IDisposable, Pikura.Avalonia.Localization.IL
 
     /// <summary>True when the configured vision model advertises the "vision" capability.</summary>
     public async Task<bool> SupportsVisionAsync(CancellationToken ct = default)
-        => (await GetCapabilitiesAsync(GetVisionModel(), ct)).Contains("vision");
+        => IsCloud || (await GetCapabilitiesAsync(GetVisionModel(), ct)).Contains("vision");
 
     /// <summary>True when the model that would handle a request supports tools.</summary>
     public async Task<bool> SupportsToolsAsync(bool withImage, CancellationToken ct = default)
     {
+        // Cloud chats use Pikura's keyword actions instead of model tool calls.
+        if (IsCloud) return false;
         var model = withImage ? GetVisionModel() : GetTextModel();
         return (await GetCapabilitiesAsync(model, ct)).Contains("tools");
     }
@@ -330,6 +355,7 @@ public sealed class OllamaService : IDisposable, Pikura.Avalonia.Localization.IL
     public async Task<string> CompleteAsync(string systemPrompt, string userMessage, CancellationToken ct = default)
     {
         EnsureReady();
+        if (IsCloud) return await CloudAi.CompleteAsync(Backend, systemPrompt, userMessage, ct);
         var model = GetTextModel();
         var caps = await GetCapabilitiesAsync(model, ct);
         var req = new OllamaSharp.Models.Chat.ChatRequest
@@ -368,6 +394,11 @@ public sealed class OllamaService : IDisposable, Pikura.Avalonia.Localization.IL
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
     {
         EnsureReady();
+        if (IsCloud)
+        {
+            yield return await CloudSendAsync(userMessage, image, systemPrompt, remember, ct);
+            yield break;
+        }
         var model = image != null ? GetVisionModel() : GetTextModel();
         var caps = await GetCapabilitiesAsync(model, ct);
         var vision = caps.Contains("vision");
@@ -498,6 +529,27 @@ public sealed class OllamaService : IDisposable, Pikura.Avalonia.Localization.IL
                     OllamaSharp.Models.Chat.ChatRole.Assistant, allText + StripThink(sb.ToString()), null));
             }
         }
+    }
+
+    private async Task<string> CloudSendAsync(string userMessage, byte[]? image, string systemPrompt, bool remember, CancellationToken ct)
+    {
+        var history = Pikura.Core.Services.Hoshi.HoshiContextBudget.Select(
+                _history.Select(m => (m.Role.ToString() ?? "user", m.Content ?? "")))
+            .Select(t => (t.Item1 == "assistant" ? "assistant" : "user", t.Item2)).ToList();
+        var jpeg = image == null ? null : await Task.Run(() => ResizeForVision(image), ct).ConfigureAwait(false);
+        var userMsg = new OllamaSharp.Models.Chat.Message(OllamaSharp.Models.Chat.ChatRole.User, userMessage, null);
+        if (jpeg != null) userMsg.Images = [Convert.ToBase64String(jpeg)];
+        var answer = "";
+        try { answer = await CloudAi.ChatAsync(Backend, systemPrompt, history, userMessage, jpeg, ct).ConfigureAwait(false); }
+        finally
+        {
+            if (remember)
+            {
+                _history.Add(userMsg);
+                _history.Add(new OllamaSharp.Models.Chat.Message(OllamaSharp.Models.Chat.ChatRole.Assistant, answer, null));
+            }
+        }
+        return answer;
     }
 
     private static string StripThink(string s)
@@ -868,7 +920,7 @@ public sealed class OllamaService : IDisposable, Pikura.Avalonia.Localization.IL
 
     private void EnsureReady()
     {
-        if (!IsReady || _client == null)
+        if (!IsReady || (_client == null && !IsCloud))
             throw new InvalidOperationException("OllamaService is not ready.");
     }
 

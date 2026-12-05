@@ -7925,10 +7925,10 @@ https://www.pixiv.net/en/artworks/12345678
     <value>{0}(으)로 번역 중… {1} / {2} 페이지</value>
   </data>
   <data name="Novel_DeepLNoKey" xml:space="preserve">
-    <value>설정의 소설 번역에 DeepL API 키를 입력하세요.</value>
+    <value>설정 › API 키에 DeepL API 키를 입력하세요.</value>
   </data>
   <data name="Novel_DeepLBadKey" xml:space="preserve">
-    <value>DeepL이 API 키를 거부했습니다. 설정의 소설 번역에서 확인하세요.</value>
+    <value>DeepL이 API 키를 거부했습니다. 설정 › API 키에서 확인하세요.</value>
   </data>
   <data name="Novel_DeepLQuota" xml:space="preserve">
     <value>DeepL API 키의 이번 달 글자 수 한도를 모두 사용했습니다.</value>
@@ -7970,7 +7970,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>Hoshi가 읽는 중… {0} / {1}</value>
   </data>
   <data name="Novel_HoshiNote" xml:space="preserve">
-    <value>Hoshi는 이 PC에서 실행되며 이 에피소드만 읽기 때문에 세부 내용이 틀릴 수 있습니다.</value>
+    <value>Hoshi는 이 에피소드만 읽기 때문에 세부 내용이 틀릴 수 있습니다.</value>
   </data>
   <data name="Novel_HoshiOpenChat" xml:space="preserve">
     <value>Hoshi 탭에서 계속하기</value>
@@ -8004,6 +8004,78 @@ https://www.pixiv.net/en/artworks/12345678
   </data>
   <data name="Hoshi_NovelChatHint" xml:space="preserve">
     <value>pixiv 소설 · Hoshi는 에피소드 본문을 바탕으로 답합니다</value>
+  </data>
+  <data name="Settings_ApiKeys" xml:space="preserve">
+    <value>API 키</value>
+  </data>
+  <data name="Settings_ApiKeysHint" xml:space="preserve">
+    <value>키는 이 PC의 Pikura 설정에 저장되며 해당 서비스로만 전송됩니다.</value>
+  </data>
+  <data name="Settings_ClaudeKey" xml:space="preserve">
+    <value>Claude(Anthropic) API 키</value>
+  </data>
+  <data name="Settings_ClaudeKeyHint" xml:space="preserve">
+    <value>console.anthropic.com에서 키를 만드세요. Claude를 선택하면 Hoshi 채팅과 소설 번역에 사용됩니다.</value>
+  </data>
+  <data name="Settings_OpenAiKey" xml:space="preserve">
+    <value>OpenAI API 키</value>
+  </data>
+  <data name="Settings_OpenAiKeyHint" xml:space="preserve">
+    <value>platform.openai.com에서 키를 만드세요. ChatGPT를 선택하면 Hoshi 채팅과 소설 번역에 사용됩니다.</value>
+  </data>
+  <data name="Settings_GeminiKey" xml:space="preserve">
+    <value>Gemini(Google) API 키</value>
+  </data>
+  <data name="Settings_GeminiKeyHint" xml:space="preserve">
+    <value>aistudio.google.com에서 키를 만드세요. Gemini를 선택하면 Hoshi 채팅과 소설 번역에 사용됩니다.</value>
+  </data>
+  <data name="Settings_ModelDefault" xml:space="preserve">
+    <value>모델(비워 두면 {0})</value>
+  </data>
+  <data name="Settings_KeyedTranslatorHint" xml:space="preserve">
+    <value>설정 › API 키의 API 키를 사용합니다.</value>
+  </data>
+  <data name="Settings_HoshiBackend" xml:space="preserve">
+    <value>Hoshi 실행 위치</value>
+  </data>
+  <data name="Settings_HoshiBackendLocal" xml:space="preserve">
+    <value>이 PC(Ollama, 비공개)</value>
+  </data>
+  <data name="Settings_HoshiBackendClaude" xml:space="preserve">
+    <value>Claude(Anthropic, API 키 필요)</value>
+  </data>
+  <data name="Settings_HoshiBackendOpenAi" xml:space="preserve">
+    <value>ChatGPT(OpenAI, API 키 필요)</value>
+  </data>
+  <data name="Settings_HoshiBackendGemini" xml:space="preserve">
+    <value>Gemini(Google, API 키 필요)</value>
+  </data>
+  <data name="Settings_HoshiBackendHint" xml:space="preserve">
+    <value>클라우드 모델은 메시지, 이미지, 소설 본문을 해당 회사로 보냅니다. pixiv 검색이나 뷰어 열기 같은 Hoshi 자체 동작은 이 PC의 모델에서만 작동합니다.</value>
+  </data>
+  <data name="Novel_TranslatorClaude" xml:space="preserve">
+    <value>Claude(API 키 필요, 텍스트를 Anthropic으로 전송)</value>
+  </data>
+  <data name="Novel_TranslatorOpenAi" xml:space="preserve">
+    <value>ChatGPT(API 키 필요, 텍스트를 OpenAI로 전송)</value>
+  </data>
+  <data name="Novel_TranslatorGemini" xml:space="preserve">
+    <value>Gemini(API 키 필요, 텍스트를 Google로 전송)</value>
+  </data>
+  <data name="Ai_NoApiKey" xml:space="preserve">
+    <value>설정 › API 키에 {0} API 키를 입력하세요.</value>
+  </data>
+  <data name="Ai_BadApiKey" xml:space="preserve">
+    <value>{0}이(가) API 키를 거부했습니다. 설정 › API 키에서 확인하세요.</value>
+  </data>
+  <data name="Ai_RateLimited" xml:space="preserve">
+    <value>{0}이(가) 요청을 제한하고 있습니다. 잠시 후 다시 시도하세요.</value>
+  </data>
+  <data name="Ai_RequestFailed" xml:space="preserve">
+    <value>{0} 요청 실패: {1}</value>
+  </data>
+  <data name="Hoshi_ReadyCloud" xml:space="preserve">
+    <value>Hoshi 준비 완료({0})</value>
   </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
     <value>이 에피소드를 앱 언어로 번역</value>

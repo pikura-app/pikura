@@ -209,6 +209,9 @@ public partial class NovelReaderViewModel : ObservableObject
     public bool UseGoogle { get => Translator == "google"; set { if (value) SetTranslator("google"); } }
     public bool UseDeepL { get => Translator == "deepl"; set { if (value) SetTranslator("deepl"); } }
     public bool UseHoshi { get => Translator == "hoshi"; set { if (value) SetTranslator("hoshi"); } }
+    public bool UseClaude { get => Translator == "claude"; set { if (value) SetTranslator("claude"); } }
+    public bool UseOpenAi { get => Translator == "openai"; set { if (value) SetTranslator("openai"); } }
+    public bool UseGemini { get => Translator == "gemini"; set { if (value) SetTranslator("gemini"); } }
     private static string TargetLanguage => LocalizationService.Instance.Culture.TwoLetterISOLanguageName;
     private string EpisodeKey => $"{Novel?.Id}|{Translator}|{TargetLanguage}";
     private static string PageKey(string episode, int page) => $"{episode}|{page}";
@@ -224,6 +227,9 @@ public partial class NovelReaderViewModel : ObservableObject
         OnPropertyChanged(nameof(UseGoogle));
         OnPropertyChanged(nameof(UseDeepL));
         OnPropertyChanged(nameof(UseHoshi));
+        OnPropertyChanged(nameof(UseClaude));
+        OnPropertyChanged(nameof(UseOpenAi));
+        OnPropertyChanged(nameof(UseGemini));
         OnPropertyChanged(nameof(TranslatorName));
         OnPropertyChanged(nameof(ExportTranslatedLabel));
         PageContentChanged();
@@ -316,7 +322,7 @@ public partial class NovelReaderViewModel : ObservableObject
         HoshiAnswer = "";
         try
         {
-            var source = await NovelHoshiContext.GetSourceAsync(novel, ollama, HoshiWholeTextMax,
+            var source = await NovelHoshiContext.GetSourceAsync(novel, ollama, ollama.IsCloud ? AiViewModel.CloudWholeTextMax : HoshiWholeTextMax,
                 (i, n) => HoshiStatus = LocalizationService.F("Novel_HoshiReadingPart", i, n), cts.Token);
             var task = topic switch
             {

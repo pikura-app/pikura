@@ -911,6 +911,12 @@ public partial class SettingsViewModel : ViewModelBase
         ProxyAddress = s.ProxyAddress ?? "";
         SauceNaoApiKey = s.SauceNaoApiKey ?? "";
         DeepLApiKey = s.DeepLApiKey ?? "";
+        ClaudeApiKey = s.ClaudeApiKey ?? "";
+        ClaudeModel = s.ClaudeModel ?? "";
+        OpenAiApiKey = s.OpenAiApiKey ?? "";
+        OpenAiModel = s.OpenAiModel ?? "";
+        GeminiApiKey = s.GeminiApiKey ?? "";
+        GeminiModel = s.GeminiModel ?? "";
         EnableSSLVerification = s.EnableSSLVerification;
         UseRobots = s.UseRobots;
 
@@ -2091,23 +2097,65 @@ public partial class SettingsViewModel : ViewModelBase
         set { _settingsService.Update(s => s.AnalyticsDefaultPeriod = SectionPeriod.CodeAt(value)); OnPropertyChanged(); }
     }
 
-    /// <summary>0 = Google Translate, 1 = Hoshi, 2 = DeepL, for the novel reader's Translate button.</summary>
+    private static readonly string[] NovelTranslators = ["google", "hoshi", "deepl", "claude", "openai", "gemini"];
+
+    /// <summary>Index into <see cref="NovelTranslators"/>, for the novel reader's Translate button.</summary>
     public int NovelTranslatorIndex
     {
-        get => _settingsService.Current.NovelTranslator switch { "hoshi" => 1, "deepl" => 2, _ => 0 };
+        get => Math.Max(0, Array.IndexOf(NovelTranslators, _settingsService.Current.NovelTranslator));
         set
         {
-            _settingsService.Update(s => s.NovelTranslator = value switch { 1 => "hoshi", 2 => "deepl", _ => "google" });
+            _settingsService.Update(s => s.NovelTranslator = NovelTranslators[Math.Clamp(value, 0, NovelTranslators.Length - 1)]);
             OnPropertyChanged();
-            OnPropertyChanged(nameof(IsDeepLTranslator));
+            OnPropertyChanged(nameof(IsKeyedTranslator));
         }
     }
 
-    public bool IsDeepLTranslator => _settingsService.Current.NovelTranslator == "deepl";
+    public bool IsKeyedTranslator => _settingsService.Current.NovelTranslator is "deepl" or "claude" or "openai" or "gemini";
+
+    private static readonly string[] HoshiBackends = ["local", "claude", "openai", "gemini"];
+
+    /// <summary>Where Hoshi chats: this PC (Ollama) or a cloud model. Switching while Hoshi is on restarts it.</summary>
+    public int HoshiBackendIndex
+    {
+        get => Math.Max(0, Array.IndexOf(HoshiBackends, _settingsService.Current.HoshiBackend));
+        set
+        {
+            var backend = HoshiBackends[Math.Clamp(value, 0, HoshiBackends.Length - 1)];
+            if (backend == _settingsService.Current.HoshiBackend) return;
+            _settingsService.Update(s => s.HoshiBackend = backend);
+            OnPropertyChanged();
+            var ai = AppServices.Get<AiViewModel>();
+            if (ai.IsEnabled) _ = RestartHoshiAsync(ai);
+        }
+    }
+
+    private static async Task RestartHoshiAsync(AiViewModel ai)
+    {
+        await ai.ToggleEnabledAsync();
+        await ai.ToggleEnabledAsync();
+    }
 
     [ObservableProperty] private string _deepLApiKey = "";
     partial void OnDeepLApiKeyChanged(string value)
-        => _settingsService.Update(s => s.DeepLApiKey = string.IsNullOrWhiteSpace(value) ? null : value.Trim());
+        => _settingsService.Update(s => s.DeepLApiKey = Blank(value));
+    [ObservableProperty] private string _claudeApiKey = "";
+    partial void OnClaudeApiKeyChanged(string value) => _settingsService.Update(s => s.ClaudeApiKey = Blank(value));
+    [ObservableProperty] private string _claudeModel = "";
+    partial void OnClaudeModelChanged(string value) => _settingsService.Update(s => s.ClaudeModel = Blank(value));
+    [ObservableProperty] private string _openAiApiKey = "";
+    partial void OnOpenAiApiKeyChanged(string value) => _settingsService.Update(s => s.OpenAiApiKey = Blank(value));
+    [ObservableProperty] private string _openAiModel = "";
+    partial void OnOpenAiModelChanged(string value) => _settingsService.Update(s => s.OpenAiModel = Blank(value));
+    [ObservableProperty] private string _geminiApiKey = "";
+    partial void OnGeminiApiKeyChanged(string value) => _settingsService.Update(s => s.GeminiApiKey = Blank(value));
+    [ObservableProperty] private string _geminiModel = "";
+    partial void OnGeminiModelChanged(string value) => _settingsService.Update(s => s.GeminiModel = Blank(value));
+    private static string? Blank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    public string ClaudeModelPlaceholder => LocalizationService.F("Settings_ModelDefault", CloudAi.DefaultModel("claude"));
+    public string OpenAiModelPlaceholder => LocalizationService.F("Settings_ModelDefault", CloudAi.DefaultModel("openai"));
+    public string GeminiModelPlaceholder => LocalizationService.F("Settings_ModelDefault", CloudAi.DefaultModel("gemini"));
 
     public bool HoshiOllamaIgpu
     {

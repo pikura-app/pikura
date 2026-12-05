@@ -366,7 +366,7 @@ public partial class AiViewModel : ViewModelBase
             _ = Task.Run(async () =>
             {
                 await Task.Delay(500); // Small delay to ensure services are ready
-                if (await _ollama.IsOllamaAvailableAsync())
+                if (_ollama.IsCloud || await _ollama.IsOllamaAvailableAsync())
                 {
                     await _ollama.EnableAsync();
                     Dispatcher.UIThread.Post(SyncOllamaState);
@@ -615,6 +615,9 @@ public partial class AiViewModel : ViewModelBase
         }];
         await SendAsync();
     }
+
+    /// <summary>Cloud models have large context windows, so they read the whole episode.</summary>
+    internal const int CloudWholeTextMax = 150_000;
 
     private async Task<NovelText?> GetNovelAsync(string novelId, CancellationToken ct)
     {
@@ -897,7 +900,7 @@ public partial class AiViewModel : ViewModelBase
         else
         {
             // If Ollama isn't installed, ask first — never install unprompted (#23).
-            if (!await _ollama.IsOllamaAvailableAsync())
+            if (!_ollama.IsCloud && !await _ollama.IsOllamaAvailableAsync())
             {
                 var install = false;
                 if (OperatingSystem.IsWindows())
@@ -1166,7 +1169,7 @@ public partial class AiViewModel : ViewModelBase
         catch (Exception ex) when (ex is not OperationCanceledException) { /* answer without the text */ }
         if (novel is not { Content.Length: > 0 }) return prompt;
         // Chat history shares the 8K window, so only short episodes go in whole.
-        var source = await NovelHoshiContext.GetSourceAsync(novel, _ollama, 3000,
+        var source = await NovelHoshiContext.GetSourceAsync(novel, _ollama, _ollama.IsCloud ? CloudWholeTextMax : 3000,
             (i, n) => Dispatcher.UIThread.Post(() =>
                 StatusText = Pikura.Avalonia.Localization.LocalizationService.F("Novel_HoshiReadingPart", i, n)), ct);
         return prompt + "\n\nThe user is asking about this pixiv novel episode. Answer from its text below; " +

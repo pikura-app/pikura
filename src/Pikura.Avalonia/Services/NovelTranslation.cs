@@ -22,12 +22,14 @@ public static class NovelTranslation
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
     /// <summary>The saved translator setting as a provider id: "google", "deepl" or "hoshi".</summary>
-    public static string Provider(string? setting) => setting is "hoshi" or "deepl" ? setting : "google";
+    public static string Provider(string? setting) =>
+        setting is "hoshi" or "deepl" || CloudAi.IsCloud(setting) ? setting! : "google";
 
     public static string DisplayName(string provider) => provider switch
     {
         "hoshi" => "Hoshi",
         "deepl" => "DeepL",
+        "claude" or "openai" or "gemini" => CloudAi.DisplayName(provider),
         _ => "Google Translate",
     };
 
@@ -40,7 +42,8 @@ public static class NovelTranslation
         // Long paragraphs are split into sentence pieces: Google's free endpoint stops partway
         // through very long input, and a small model loses track of long lines.
         var pieceMax = hoshi ? 600 : 1200;
-        var budget = hoshi ? 1500 : deepl ? 6000 : 3000;
+        var cloud = CloudAi.IsCloud(provider);
+        var budget = hoshi ? 1500 : deepl ? 6000 : cloud ? 4000 : 3000;
         // DeepL takes at most 50 texts per request.
         var maxPieces = deepl ? 50 : int.MaxValue;
         var pieces = new List<(int Line, string Text)>();
@@ -63,6 +66,7 @@ public static class NovelTranslation
         Task<List<string>> TranslateBatchAsync(List<string> input) =>
             hoshi ? HoshiAsync(input, targetLang, ct)
             : deepl ? DeepLAsync(input, targetLang, ct, googleAttempts)
+            : cloud ? CloudTranslateAsync(input, provider, targetLang, ct)
             : GoogleAsync(input, targetLang, ct, googleAttempts);
 
         async Task RunBatchAsync(List<int> batch)
@@ -287,6 +291,26 @@ public static class NovelTranslation
         }
         return Encoding.UTF8.GetString(stream.ToArray());
     }
+
+    private static readonly ConcurrentDictionary<string, List<string>> CloudCache = new();
+
+    private static async Task<List<string>> CloudTranslateAsync(List<string> lines, string provider, string target, CancellationToken ct)
+    {
+        var key = provider + "\u0001" + target + "\u0001" + string.Join("\n", lines);
+        if (CloudCache.TryGetValue(key, out var hit)) return hit;
+        var output = Split(await CloudAi.CompleteAsync(provider, TranslatorPrompt(target), string.Join("\n", lines), ct), lines.Count);
+        if (output.Count == lines.Count)
+        {
+            if (CloudCache.Count >= 4000) CloudCache.Clear();
+            CloudCache[key] = output;
+        }
+        return output;
+    }
+
+    private static string TranslatorPrompt(string target) =>
+        $"You are a literary translator. Translate the user's novel text into {new CultureInfo(target).EnglishName}. " +
+        "Keep the meaning, tone and names. The input has one paragraph per line; output exactly one translated line per input line, " +
+        "in the same order, with no numbering, notes or extra text.";
 
     private static async Task<List<string>> HoshiAsync(List<string> lines, string target, CancellationToken ct)
     {

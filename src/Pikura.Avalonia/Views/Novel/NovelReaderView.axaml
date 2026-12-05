@@ -111,6 +111,9 @@
                                 <RadioButton Content="{loc:Tr Novel_TranslatorGoogle}" IsChecked="{Binding UseGoogle}" Padding="8,2"/>
                                 <RadioButton Content="{loc:Tr Novel_TranslatorDeepL}" IsChecked="{Binding UseDeepL}" Padding="8,2"/>
                                 <RadioButton Content="{loc:Tr Novel_TranslatorHoshi}" IsChecked="{Binding UseHoshi}" Padding="8,2"/>
+                                <RadioButton Content="{loc:Tr Novel_TranslatorClaude}" IsChecked="{Binding UseClaude}" Padding="8,2"/>
+                                <RadioButton Content="{loc:Tr Novel_TranslatorOpenAi}" IsChecked="{Binding UseOpenAi}" Padding="8,2"/>
+                                <RadioButton Content="{loc:Tr Novel_TranslatorGemini}" IsChecked="{Binding UseGemini}" Padding="8,2"/>
                                 <TextBlock Text="{loc:Tr Novel_TranslateTip}" FontSize="11" TextWrapping="Wrap"
                                            Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                             </StackPanel>
