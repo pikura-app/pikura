@@ -7978,6 +7978,33 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_HoshiOpenChatTip" xml:space="preserve">
     <value>在 Hoshi 标签页中打开这部小说的聊天，包含在这里提出的所有问题</value>
   </data>
+  <data name="Hoshi_Prompt_NovelStory" xml:space="preserve">
+    <value>概括这一话的故事：背景、从开始到结尾发生了什么，以及结局。</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelCharacters" xml:space="preserve">
+    <value>这一话有哪些角色？请介绍每个角色的身份、性格以及与其他角色的关系。</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelThemes" xml:space="preserve">
+    <value>这一话的主题、基调和类型是什么？有什么特别之处？如有读者需要事先了解的内容也请说明。</value>
+  </data>
+  <data name="Hoshi_NovelStoryTip" xml:space="preserve">
+    <value>让 Hoshi 概括故事</value>
+  </data>
+  <data name="Hoshi_NovelCharactersTip" xml:space="preserve">
+    <value>向 Hoshi 询问角色</value>
+  </data>
+  <data name="Hoshi_NovelThemesTip" xml:space="preserve">
+    <value>向 Hoshi 询问主题和基调</value>
+  </data>
+  <data name="Hoshi_OpenNovel" xml:space="preserve">
+    <value>打开小说</value>
+  </data>
+  <data name="Hoshi_OpenNovelTip" xml:space="preserve">
+    <value>在阅读器中打开这部小说</value>
+  </data>
+  <data name="Hoshi_NovelChatHint" xml:space="preserve">
+    <value>pixiv 小说 · Hoshi 根据这一话的正文回答</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
     <value>将这一话翻译成应用语言</value>
   </data>

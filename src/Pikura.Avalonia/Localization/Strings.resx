@@ -8042,6 +8042,33 @@ Saved to: {3}</value>
   <data name="Novel_HoshiOpenChatTip" xml:space="preserve">
     <value>Open this novel's chat in the Hoshi tab, with every question asked here</value>
   </data>
+  <data name="Hoshi_Prompt_NovelStory" xml:space="preserve">
+    <value>Summarize the story of this episode: the setting, what happens from beginning to end, and how it ends.</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelCharacters" xml:space="preserve">
+    <value>Who are the characters in this episode? For each, tell me who they are, their personality, and how they relate to the others.</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelThemes" xml:space="preserve">
+    <value>What are the themes, tone and genre of this episode, and what makes it distinctive? Mention anything a reader may want to know beforehand.</value>
+  </data>
+  <data name="Hoshi_NovelStoryTip" xml:space="preserve">
+    <value>Ask Hoshi to summarize the story</value>
+  </data>
+  <data name="Hoshi_NovelCharactersTip" xml:space="preserve">
+    <value>Ask Hoshi about the characters</value>
+  </data>
+  <data name="Hoshi_NovelThemesTip" xml:space="preserve">
+    <value>Ask Hoshi about the themes and tone</value>
+  </data>
+  <data name="Hoshi_OpenNovel" xml:space="preserve">
+    <value>Open novel</value>
+  </data>
+  <data name="Hoshi_OpenNovelTip" xml:space="preserve">
+    <value>Open this novel in the reader</value>
+  </data>
+  <data name="Hoshi_NovelChatHint" xml:space="preserve">
+    <value>pixiv novel · Hoshi answers from the episode's text</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
     <value>Translate this episode into the app language</value>
   </data>

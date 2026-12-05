@@ -146,7 +146,10 @@ public partial class AiViewModel : ViewModelBase
     /// <summary>The active standalone session, or null when bound to the inline viewer's transient context.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsThinking))]
+    [NotifyPropertyChangedFor(nameof(IsNovelChat))]
     private HoshiSession? _currentSession;
+    /// <summary>True when the open chat is about a pixiv novel rather than an image.</summary>
+    public bool IsNovelChat => NovelIdOf(CurrentSession) != null;
     /// <summary>All persisted sessions (sorted most-recent-first).</summary>
     public ObservableCollection<HoshiSession> Sessions => _sessions.Sessions;
     /// <summary>Sessions grouped by date for the sidebar.</summary>
@@ -597,6 +600,20 @@ public partial class AiViewModel : ViewModelBase
         s.Messages.Add(new PersistedMessage { Role = "assistant", Content = answer });
         await _sessions.SaveAsync(s);
         _sessions.Touch(s);
+    }
+
+    /// <summary>Novel chat quick actions: "story", "characters" or "themes".</summary>
+    [RelayCommand]
+    private async Task AskNovelAsync(string topic)
+    {
+        if (!IsNovelChat || IsThinking) return;
+        InputText = Pikura.Avalonia.Localization.LocalizationService.Instance[topic switch
+        {
+            "story" => "Hoshi_Prompt_NovelStory",
+            "characters" => "Hoshi_Prompt_NovelCharacters",
+            _ => "Hoshi_Prompt_NovelThemes",
+        }];
+        await SendAsync();
     }
 
     private async Task<NovelText?> GetNovelAsync(string novelId, CancellationToken ct)

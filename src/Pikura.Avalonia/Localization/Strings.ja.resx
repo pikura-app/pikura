@@ -7978,6 +7978,33 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Novel_HoshiOpenChatTip" xml:space="preserve">
     <value>ここでの質問をすべて含む、この小説のチャットを Hoshi タブで開く</value>
   </data>
+  <data name="Hoshi_Prompt_NovelStory" xml:space="preserve">
+    <value>このエピソードのあらすじを教えて。舞台、始まりから終わりまでの出来事、結末をまとめてください。</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelCharacters" xml:space="preserve">
+    <value>このエピソードの登場人物は？それぞれの人物像、性格、他の人物との関係を教えてください。</value>
+  </data>
+  <data name="Hoshi_Prompt_NovelThemes" xml:space="preserve">
+    <value>このエピソードのテーマ、雰囲気、ジャンル、特徴を教えて。読む前に知っておきたい内容があれば教えてください。</value>
+  </data>
+  <data name="Hoshi_NovelStoryTip" xml:space="preserve">
+    <value>Hoshi にあらすじをまとめてもらう</value>
+  </data>
+  <data name="Hoshi_NovelCharactersTip" xml:space="preserve">
+    <value>Hoshi に登場人物について聞く</value>
+  </data>
+  <data name="Hoshi_NovelThemesTip" xml:space="preserve">
+    <value>Hoshi にテーマと雰囲気について聞く</value>
+  </data>
+  <data name="Hoshi_OpenNovel" xml:space="preserve">
+    <value>小説を開く</value>
+  </data>
+  <data name="Hoshi_OpenNovelTip" xml:space="preserve">
+    <value>この小説をリーダーで開く</value>
+  </data>
+  <data name="Hoshi_NovelChatHint" xml:space="preserve">
+    <value>pixiv 小説 · Hoshi はエピソードの本文をもとに答えます</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
     <value>このエピソードをアプリの言語に翻訳</value>
   </data>
