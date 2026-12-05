@@ -920,6 +920,13 @@ public partial class SettingsViewModel : ViewModelBase
         OnPropertyChanged(nameof(HoshiBackendIndex));
         OnPropertyChanged(nameof(IsLocalHoshi));
         OnPropertyChanged(nameof(HoshiKeyMissingText));
+        OnPropertyChanged(nameof(HoshiOnClaude));
+        OnPropertyChanged(nameof(HoshiOnOpenAi));
+        OnPropertyChanged(nameof(HoshiOnGemini));
+        OnPropertyChanged(nameof(TranslatorDeepL));
+        OnPropertyChanged(nameof(TranslatorClaude));
+        OnPropertyChanged(nameof(TranslatorOpenAi));
+        OnPropertyChanged(nameof(TranslatorGemini));
         EnableSSLVerification = s.EnableSSLVerification;
         UseRobots = s.UseRobots;
 
@@ -2122,6 +2129,14 @@ public partial class SettingsViewModel : ViewModelBase
         get => Math.Max(0, Array.IndexOf(AiViewModel.Backends, _settingsService.Current.HoshiBackend));
         set => _ = AppServices.Get<AiViewModel>().SetBackendAsync(AiViewModel.Backends[Math.Clamp(value, 0, AiViewModel.Backends.Length - 1)]);
     }
+
+    public bool HoshiOnClaude => _settingsService.Current.HoshiBackend == "claude";
+    public bool HoshiOnOpenAi => _settingsService.Current.HoshiBackend == "openai";
+    public bool HoshiOnGemini => _settingsService.Current.HoshiBackend == "gemini";
+    public bool TranslatorDeepL => _settingsService.Current.NovelTranslator == "deepl";
+    public bool TranslatorClaude => _settingsService.Current.NovelTranslator == "claude";
+    public bool TranslatorOpenAi => _settingsService.Current.NovelTranslator == "openai";
+    public bool TranslatorGemini => _settingsService.Current.NovelTranslator == "gemini";
 
     public bool IsLocalHoshi => !CloudAi.IsCloud(_settingsService.Current.HoshiBackend);
 

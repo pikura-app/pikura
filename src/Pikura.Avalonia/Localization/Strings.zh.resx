@@ -8522,7 +8522,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>图像与动画</value>
   </data>
   <data name="Settings_HoshiTranslation" xml:space="preserve">
-    <value>Hoshi AI 与 API 密钥</value>
+    <value>Hoshi</value>
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>设置与数据</value>
@@ -8773,9 +8773,21 @@ https://www.pixiv.net/en/artworks/12345678
     <value>请在下方“API 密钥”中填写 {0} 密钥。没有密钥，Hoshi 无法启动。</value>
   </data>
   <data name="Hoshi_BackendTip" xml:space="preserve">
-    <value>Hoshi 聊天使用的模型。可在“设置 › Hoshi AI 与 API 密钥”中更改密钥和模型。</value>
+    <value>Hoshi 聊天使用的模型。可在“设置 › Hoshi”中更改密钥和模型。</value>
   </data>
   <data name="Hoshi_BackendLocalShort" xml:space="preserve">
     <value>这台电脑</value>
+  </data>
+  <data name="Settings_HoshiChatTab" xml:space="preserve">
+    <value>聊天</value>
+  </data>
+  <data name="Settings_HoshiTranslationTab" xml:space="preserve">
+    <value>翻译</value>
+  </data>
+  <data name="Settings_HoshiTaggingTab" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Settings_HoshiModelsTab" xml:space="preserve">
+    <value>模型</value>
   </data>
 </root>

@@ -8522,7 +8522,7 @@ https://www.pixiv.net/en/artworks/12345678
     <value>画像とアニメーション</value>
   </data>
   <data name="Settings_HoshiTranslation" xml:space="preserve">
-    <value>Hoshi AI と API キー</value>
+    <value>Hoshi</value>
   </data>
   <data name="Settings_DataSection" xml:space="preserve">
     <value>設定とデータ</value>
@@ -8773,9 +8773,21 @@ https://www.pixiv.net/en/artworks/12345678
     <value>下の「API キー」に {0} のキーを入力してください。キーがないと Hoshi は起動できません。</value>
   </data>
   <data name="Hoshi_BackendTip" xml:space="preserve">
-    <value>Hoshi がチャットに使うモデル。キーとモデルは 設定 › Hoshi AI と API キー で変更できます。</value>
+    <value>Hoshi がチャットに使うモデル。キーとモデルは 設定 › Hoshi で変更できます。</value>
   </data>
   <data name="Hoshi_BackendLocalShort" xml:space="preserve">
     <value>この PC</value>
+  </data>
+  <data name="Settings_HoshiChatTab" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="Settings_HoshiTranslationTab" xml:space="preserve">
+    <value>翻訳</value>
+  </data>
+  <data name="Settings_HoshiTaggingTab" xml:space="preserve">
+    <value>タグ付け</value>
+  </data>
+  <data name="Settings_HoshiModelsTab" xml:space="preserve">
+    <value>モデル</value>
   </data>
 </root>
