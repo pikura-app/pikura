@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Pikura.Avalonia.ViewModels;
+using Pikura.Core.Models;
 using Pikura.Core.Settings;
 using Xunit;
 
@@ -142,6 +143,20 @@ public class GalleryArtistTabsTests
         await vm.OpenArtistInNewTabAsync("1", activate: false);
         Assert.Equal(4, vm.ArtistTabs.Count);
         Assert.Equal("2", vm.SelectedArtistTab?.UserId);
+    }
+
+    [Fact]
+    public void PickingAnArtistWhoHasAnotherTabSwitchesToIt()
+    {
+        var vm = VmWithTabs("1", "2");
+        vm.SelectedArtistTab = vm.ArtistTabs[0];
+        var artist = new ArtistCardViewModel(new FollowedArtist { UserId = "2", UserName = "Two" });
+
+        typeof(GalleryViewModel).GetMethod("SyncArtistTab", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(vm, [artist]);
+
+        Assert.Equal(["1", "2"], vm.ArtistTabs.Select(t => t.UserId));
+        Assert.Same(vm.ArtistTabs[1], vm.SelectedArtistTab);
     }
 
     [Fact]

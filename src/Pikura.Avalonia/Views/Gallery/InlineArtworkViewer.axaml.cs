@@ -533,7 +533,7 @@ public partial class InlineArtworkViewer : UserControl
             {
                 Header = Pikura.Avalonia.Localization.LocalizationService.Instance["Gallery_OpenArtistGalleryNewTab"]
             };
-            galleryNewTab.Click += (_, _) => ArtistGalleryLinks.OpenInNewTab(this, tabCard.UserId);
+            galleryNewTab.Click += (_, _) => ArtistGalleryLinks.OpenInNewTab(this, tabCard.UserId, tabCard.UserName);
             menu.Items.Add(galleryNewTab);
         }
         var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
@@ -2368,7 +2368,7 @@ if (result != null && presetWindow.DownloadClicked)
 
     private void OnGoToArtistNewTab(object? sender, RoutedEventArgs e)
     {
-        if (_currentCard != null) ArtistGalleryLinks.OpenInNewTab(this, _currentCard.UserId);
+        if (_currentCard != null) ArtistGalleryLinks.OpenInNewTab(this, _currentCard.UserId, _currentCard.UserName);
     }
 
     private async void NavigateToArtistGallery(string userId, string? artworkId = null)

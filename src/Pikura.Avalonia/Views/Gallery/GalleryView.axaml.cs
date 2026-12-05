@@ -414,7 +414,7 @@ public partial class GalleryView : UserControl
 
     private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
     {
-        if (GetCardFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId);
+        if (GetCardFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId, item.UserName);
     }
 
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)

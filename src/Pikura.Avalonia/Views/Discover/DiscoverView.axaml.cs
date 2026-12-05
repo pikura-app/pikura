@@ -436,7 +436,7 @@ public partial class DiscoverView : UserControl
 
     private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
     {
-        if (GetCardFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId);
+        if (GetCardFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId, item.UserName);
     }
 
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)
@@ -507,7 +507,7 @@ public partial class DiscoverView : UserControl
 
     private void OnContextUserOpenGalleryNewTab(object? sender, RoutedEventArgs e)
     {
-        if (GetUserFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId);
+        if (GetUserFromMenu(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId, item.UserName);
     }
 
     private void OnContextUserOpenGallery(object? sender, RoutedEventArgs e)

@@ -157,8 +157,8 @@ public partial class GalleryViewModel
         foreach (var tab in ArtistTabs.Where(t => t.UserId != null && t.Avatar == null))
             if (Artists.FirstOrDefault(a => a.UserId == tab.UserId) is { } artist) BindTabAvatar(tab, artist);
         if (named) SaveArtistTabs();
-        // Reopen the last tab only when several are open, so single-gallery startup is unchanged.
-        if (ArtistTabs.Count > 1 && SelectedArtist == null && SelectedArtistTab is { UserId: not null } selected)
+        // The selected tab is always on screen, so it reopens its artist instead of showing an empty gallery.
+        if (SelectedArtist == null && SelectedArtistTab is { UserId: not null } selected)
             _ = ActivateArtistTabAsync(selected);
     }
 
@@ -198,6 +198,12 @@ public partial class GalleryViewModel
     private void SyncArtistTab(ArtistCardViewModel artist)
     {
         if (SelectedArtistTab is not { } tab) return;
+        // Picking an artist who already has another tab switches to that tab instead of duplicating it.
+        if (tab.UserId != artist.UserId && ArtistTabs.FirstOrDefault(t => t.UserId == artist.UserId) is { } open)
+        {
+            SelectedArtistTab = open;
+            return;
+        }
         if (tab.UserId != artist.UserId)
         {
             tab.UserId = artist.UserId;
@@ -274,10 +280,11 @@ public partial class GalleryViewModel
     /// Opens an artist in a new Gallery tab at the end of the strip. With <paramref name="activate"/> false the tab
     /// opens in the background and the current gallery stays on screen.
     /// </summary>
-    public async Task OpenArtistInNewTabAsync(string userId, bool activate = true)
+    public async Task OpenArtistInNewTabAsync(string userId, bool activate = true, string? name = null)
     {
         if (string.IsNullOrWhiteSpace(userId)) return;
         var artist = Artists.FirstOrDefault(a => a.UserId == userId);
+        if (string.IsNullOrWhiteSpace(name)) name = artist?.Name;
         if (ArtistTabs.FirstOrDefault(t => t.UserId == userId) is { } open)
         {
             if (!activate)
@@ -296,7 +303,7 @@ public partial class GalleryViewModel
         {
             CaptureArtistTab(blank, includeScroll: false);
             blank.UserId = userId;
-            blank.Name = artist?.Name;
+            blank.Name = name;
             await ActivateArtistTabAsync(blank);
             SaveArtistTabs();
             return;
@@ -307,7 +314,7 @@ public partial class GalleryViewModel
             return;
         }
         // New tabs keep the current sort but start without the previous artist's tag and date filters.
-        var tab = new GalleryArtistTab { UserId = userId, Name = artist?.Name, SortMode = SortMode };
+        var tab = new GalleryArtistTab { UserId = userId, Name = name, SortMode = SortMode };
         ArtistTabs.Add(tab);
         if (activate)
         {
@@ -318,7 +325,7 @@ public partial class GalleryViewModel
         tab.ThumbnailsReleased = true;
         if (artist != null) BindTabAvatar(tab, artist);
         SaveArtistTabs();
-        SetStatus("Gallery_ArtistOpenedInBackground", artist?.Name ?? userId);
+        SetStatus("Gallery_ArtistOpenedInBackground", name ?? userId);
     }
 
     [RelayCommand]

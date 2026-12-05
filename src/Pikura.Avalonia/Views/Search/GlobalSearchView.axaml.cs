@@ -365,7 +365,7 @@ public partial class GlobalSearchView : UserControl
 
     private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
     {
-        if (CardFrom(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId);
+        if (CardFrom(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId, item.UserName);
     }
 
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)

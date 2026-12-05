@@ -542,7 +542,7 @@ public partial class CollectionsView : UserControl
 
     private void OnContextOpenArtistGalleryNewTab(object? sender, RoutedEventArgs e)
     {
-        if (GetCard(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId);
+        if (GetCard(sender) is { } item) ArtistGalleryLinks.OpenInNewTab(this, item.UserId, item.UserName);
     }
 
     private void OnContextOpenArtistGallery(object? sender, RoutedEventArgs e)
