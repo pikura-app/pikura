@@ -11,24 +11,38 @@ using System.Threading;
 using System.Threading.Tasks;
 using Pikura.Avalonia.Localization;
 using Pikura.Core.Models;
+using Pikura.Core.Settings;
 
 namespace Pikura.Avalonia.Services;
 
-/// <summary>Translates novel paragraphs with Google Translate or Hoshi (local Ollama),
+/// <summary>Translates novel paragraphs with Google Translate, DeepL or Hoshi (local Ollama),
 /// keeping one output line per input line.</summary>
 public static class NovelTranslation
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
+
+    /// <summary>The saved translator setting as a provider id: "google", "deepl" or "hoshi".</summary>
+    public static string Provider(string? setting) => setting is "hoshi" or "deepl" ? setting : "google";
+
+    public static string DisplayName(string provider) => provider switch
+    {
+        "hoshi" => "Hoshi",
+        "deepl" => "DeepL",
+        _ => "Google Translate",
+    };
 
     /// <param name="parallel">Google batches sent at once; downloads use 1 so long series don't hit Google's rate limit.</param>
     /// <param name="googleAttempts">Requests per Google batch before giving up while it's limiting requests.</param>
     public static async Task<IReadOnlyList<string>> TranslateAsync(IReadOnlyList<string> lines, string provider, string targetLang, CancellationToken ct, int parallel = 3, int googleAttempts = 6)
     {
         var hoshi = provider == "hoshi";
+        var deepl = provider == "deepl";
         // Long paragraphs are split into sentence pieces: Google's free endpoint stops partway
         // through very long input, and a small model loses track of long lines.
         var pieceMax = hoshi ? 600 : 1200;
-        var budget = hoshi ? 1500 : 3000;
+        var budget = hoshi ? 1500 : deepl ? 6000 : 3000;
+        // DeepL takes at most 50 texts per request.
+        var maxPieces = deepl ? 50 : int.MaxValue;
         var pieces = new List<(int Line, string Text)>();
         for (var i = 0; i < lines.Count; i++)
             if (!string.IsNullOrWhiteSpace(lines[i]))
@@ -40,16 +54,21 @@ public static class NovelTranslation
         var size = 0;
         for (var k = 0; k < pieces.Count; k++)
         {
-            if (current.Count > 0 && size + pieces[k].Text.Length > budget) { batches.Add(current); current = []; size = 0; }
+            if (current.Count > 0 && (size + pieces[k].Text.Length > budget || current.Count >= maxPieces)) { batches.Add(current); current = []; size = 0; }
             current.Add(k);
             size += pieces[k].Text.Length + 1;
         }
         if (current.Count > 0) batches.Add(current);
 
+        Task<List<string>> TranslateBatchAsync(List<string> input) =>
+            hoshi ? HoshiAsync(input, targetLang, ct)
+            : deepl ? DeepLAsync(input, targetLang, ct, googleAttempts)
+            : GoogleAsync(input, targetLang, ct, googleAttempts);
+
         async Task RunBatchAsync(List<int> batch)
         {
             var input = batch.Select(k => pieces[k].Text).ToList();
-            var output = hoshi ? await HoshiAsync(input, targetLang, ct) : await GoogleAsync(input, targetLang, ct, googleAttempts);
+            var output = await TranslateBatchAsync(input);
             if (output.Count == input.Count)
             {
                 for (var j = 0; j < batch.Count; j++) translated[batch[j]] = output[j];
@@ -58,7 +77,7 @@ public static class NovelTranslation
             // Line count didn't survive: translate each piece on its own so nothing is left untranslated.
             for (var j = 0; j < batch.Count; j++)
             {
-                var single = hoshi ? await HoshiAsync([input[j]], targetLang, ct) : await GoogleAsync([input[j]], targetLang, ct, googleAttempts);
+                var single = await TranslateBatchAsync([input[j]]);
                 translated[batch[j]] = string.Join(" ", single);
             }
         }
@@ -205,6 +224,68 @@ public static class NovelTranslation
         if (GoogleCache.Count >= 4000) GoogleCache.Clear();
         GoogleCache[key] = output;
         return output;
+    }
+
+    private static readonly ConcurrentDictionary<string, List<string>> DeepLCache = new();
+
+    private static async Task<List<string>> DeepLAsync(List<string> lines, string target, CancellationToken ct, int attempts)
+    {
+        var apiKey = AppServices.Get<SettingsService>().Current.DeepLApiKey?.Trim();
+        if (string.IsNullOrEmpty(apiKey)) throw new InvalidOperationException(LocalizationService.Instance["Novel_DeepLNoKey"]);
+        var tl = target switch { "en" => "EN-US", "zh" => "ZH-HANS", "pt" => "PT-BR", _ => target.ToUpperInvariant() };
+        var key = tl + "\u0001" + string.Join("\n", lines);
+        if (DeepLCache.TryGetValue(key, out var hit)) return hit;
+        // Free API keys end in ":fx" and use a separate host.
+        var url = apiKey.EndsWith(":fx", StringComparison.Ordinal)
+            ? "https://api-free.deepl.com/v2/translate" : "https://api.deepl.com/v2/translate";
+        var body = BuildDeepLBody(lines, tl);
+        string json;
+        for (var attempt = 0; ; attempt++)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = new StringContent(body, Encoding.UTF8, "application/json"),
+            };
+            req.Headers.TryAddWithoutValidation("Authorization", "DeepL-Auth-Key " + apiKey);
+            using var resp = await Http.SendAsync(req, ct);
+            switch ((int)resp.StatusCode)
+            {
+                case 401 or 403:
+                    throw new InvalidOperationException(LocalizationService.Instance["Novel_DeepLBadKey"]);
+                case 456:
+                    throw new InvalidOperationException(LocalizationService.Instance["Novel_DeepLQuota"]);
+                case 429 or 503 or 529:
+                    if (attempt >= attempts - 1)
+                        throw new HttpRequestException(LocalizationService.Instance["Novel_DeepLLimited"], null, System.Net.HttpStatusCode.TooManyRequests);
+                    await Task.Delay(resp.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(2 << attempt), ct);
+                    continue;
+            }
+            resp.EnsureSuccessStatusCode();
+            json = await resp.Content.ReadAsStringAsync(ct);
+            break;
+        }
+        using var doc = JsonDocument.Parse(json);
+        var output = doc.RootElement.GetProperty("translations").EnumerateArray()
+            .Select(t => t.GetProperty("text").GetString()?.Replace("\r", "").Replace("\n", " ").Trim() ?? "").ToList();
+        if (DeepLCache.Count >= 4000) DeepLCache.Clear();
+        DeepLCache[key] = output;
+        return output;
+    }
+
+    internal static string BuildDeepLBody(IReadOnlyList<string> lines, string targetLang)
+    {
+        using var stream = new System.IO.MemoryStream();
+        using (var w = new Utf8JsonWriter(stream))
+        {
+            w.WriteStartObject();
+            w.WriteStartArray("text");
+            foreach (var line in lines) w.WriteStringValue(line);
+            w.WriteEndArray();
+            w.WriteString("target_lang", targetLang);
+            w.WriteBoolean("preserve_formatting", true);
+            w.WriteEndObject();
+        }
+        return Encoding.UTF8.GetString(stream.ToArray());
     }
 
     private static async Task<List<string>> HoshiAsync(List<string> lines, string target, CancellationToken ct)

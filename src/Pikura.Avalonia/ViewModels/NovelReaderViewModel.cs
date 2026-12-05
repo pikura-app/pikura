@@ -187,6 +187,10 @@ public partial class NovelReaderViewModel : ObservableObject
                      nameof(BlurCover), nameof(Meta), nameof(HasPrevEpisode), nameof(HasNextEpisode), nameof(Url) })
             OnPropertyChanged(p);
         NotifyHeader();
+        _hoshiCts?.Cancel();
+        HoshiAnswer = "";
+        HoshiStatus = "";
+        HoshiQuestion = "";
     }
 
     partial void OnPagesChanged(IReadOnlyList<IReadOnlyList<NovelBlock>> value) { NotifyPaging(); PageContentChanged(); }
@@ -200,12 +204,15 @@ public partial class NovelReaderViewModel : ObservableObject
     public string TranslateLabel => LocalizationService.Instance[IsTranslated ? "Novel_ShowOriginal" : "Novel_Translate"];
     private readonly Dictionary<string, IReadOnlyList<NovelBlock>> _translated = new();
     private CancellationTokenSource? _translateCts;
-    private string Translator => _settings.Current.NovelTranslator == "hoshi" ? "hoshi" : "google";
-    public string TranslatorName => Translator == "hoshi" ? "Hoshi" : "Google Translate";
+    private string Translator => NovelTranslation.Provider(_settings.Current.NovelTranslator);
+    public string TranslatorName => NovelTranslation.DisplayName(Translator);
     public bool UseGoogle { get => Translator == "google"; set { if (value) SetTranslator("google"); } }
+    public bool UseDeepL { get => Translator == "deepl"; set { if (value) SetTranslator("deepl"); } }
     public bool UseHoshi { get => Translator == "hoshi"; set { if (value) SetTranslator("hoshi"); } }
     private static string TargetLanguage => LocalizationService.Instance.Culture.TwoLetterISOLanguageName;
-    private string TranslationKey => $"{Novel?.Id}|{PageIndex}|{Translator}|{TargetLanguage}";
+    private string EpisodeKey => $"{Novel?.Id}|{Translator}|{TargetLanguage}";
+    private static string PageKey(string episode, int page) => $"{episode}|{page}";
+    private string TranslationKey => PageKey(EpisodeKey, PageIndex);
 
     /// <summary>The current page's blocks, translated when translation is on and ready.</summary>
     public IReadOnlyList<NovelBlock> DisplayPage => Pages.Count == 0 ? []
@@ -215,6 +222,7 @@ public partial class NovelReaderViewModel : ObservableObject
     {
         _settings.Update(s => s.NovelTranslator = provider);
         OnPropertyChanged(nameof(UseGoogle));
+        OnPropertyChanged(nameof(UseDeepL));
         OnPropertyChanged(nameof(UseHoshi));
         OnPropertyChanged(nameof(TranslatorName));
         OnPropertyChanged(nameof(ExportTranslatedLabel));
@@ -257,7 +265,7 @@ public partial class NovelReaderViewModel : ObservableObject
         OnPropertyChanged(nameof(DisplayPage));
         NotifyHeader();
         if (IsTranslated) _ = TranslateHeaderAsync();
-        if (IsTranslated) _ = TranslateCurrentPageAsync();
+        if (IsTranslated) _ = TranslateEpisodeAsync();
     }
 
     [RelayCommand] private void ToggleTranslate() => IsTranslated = !IsTranslated;
@@ -269,14 +277,163 @@ public partial class NovelReaderViewModel : ObservableObject
         PageContentChanged();
     }
 
-    private async Task TranslateCurrentPageAsync()
+    // ── Hoshi: story, characters, themes and questions about the episode ──
+    [ObservableProperty] private bool _showHoshi;
+    [ObservableProperty] private bool _isAskingHoshi;
+    [ObservableProperty] private string _hoshiAnswer = "";
+    [ObservableProperty] private string _hoshiStatus = "";
+    [ObservableProperty] private string _hoshiQuestion = "";
+    public bool HasHoshiAnswer => HoshiAnswer.Length > 0;
+    public bool HasHoshiStatus => HoshiStatus.Length > 0;
+    partial void OnHoshiAnswerChanged(string value) => OnPropertyChanged(nameof(HasHoshiAnswer));
+    partial void OnHoshiStatusChanged(string value) => OnPropertyChanged(nameof(HasHoshiStatus));
+    private readonly Dictionary<string, string> _hoshiAnswers = new();
+    private readonly Dictionary<string, IReadOnlyList<string>> _hoshiNotes = new();
+    private CancellationTokenSource? _hoshiCts;
+
+    // A small local model has an 8K-token window, so long episodes are read part by part into notes first.
+    private const int HoshiWholeTextMax = 5000;
+    private const int HoshiPartSize = 4500;
+
+    [RelayCommand] private Task AskHoshiAbout(string topic) => AskHoshiAsync(topic, null);
+    [RelayCommand] private Task AskHoshiQuestion() =>
+        string.IsNullOrWhiteSpace(HoshiQuestion) ? Task.CompletedTask : AskHoshiAsync("question", HoshiQuestion.Trim());
+    [RelayCommand] private void CancelHoshi() => _hoshiCts?.Cancel();
+
+    private async Task AskHoshiAsync(string topic, string? question)
+    {
+        if (Novel is not { Content.Length: > 0 } novel) return;
+        var ollama = AppServices.Get<OllamaService>();
+        if (!ollama.IsReady) { HoshiAnswer = ""; HoshiStatus = LocalizationService.Instance["Novel_HoshiOff"]; return; }
+        var language = new System.Globalization.CultureInfo(TargetLanguage).EnglishName;
+        var cacheKey = $"{novel.Id}|{topic}|{question}|{language}";
+        if (_hoshiAnswers.TryGetValue(cacheKey, out var cached)) { HoshiAnswer = cached; HoshiStatus = ""; return; }
+
+        _hoshiCts?.Cancel();
+        var cts = _hoshiCts = new CancellationTokenSource();
+        IsAskingHoshi = true;
+        HoshiAnswer = "";
+        try
+        {
+            var text = string.Join("\n", NovelTranslation.PrepareContent(novel.Content).Texts);
+            var source = text.Length <= HoshiWholeTextMax
+                ? "Novel text:\n" + text
+                : "Notes on the episode, part by part:\n" + string.Join("\n\n", await GetHoshiNotesAsync(novel.Id, text, ollama, cts.Token));
+            var task = topic switch
+            {
+                "story" => "Summarize the story of this episode: the setting, what happens from beginning to end, and how it ends. Use a few short paragraphs.",
+                "characters" => "List the characters who appear in this episode. For each one give their name, who they are, their personality, and how they relate to the other characters.",
+                "themes" => "Describe the themes, tone and genre of this episode and what makes it distinctive. Mention any content a reader may want to know about beforehand.",
+                _ => question ?? "",
+            };
+            var header = $"Title: {novel.Title}\nAuthor: {novel.UserName}\n" +
+                         (string.IsNullOrEmpty(novel.SeriesTitle) ? "" : $"Series: {novel.SeriesTitle}\n") +
+                         (novel.Tags.Count > 0 ? $"Tags: {string.Join(", ", novel.Tags)}\n" : "");
+            var system = $"You are Hoshi, a reading companion in the Pikura app. Answer in {language}, using only the novel text and details provided. " +
+                         "If the text doesn't say, say so instead of guessing. Write plain text without markdown headings or tables.";
+            HoshiStatus = LocalizationService.Instance["Novel_HoshiThinking"];
+            var answer = await ollama.CompleteAsync(system, $"{header}\n{source}\n\nTask: {task}", cts.Token);
+            if (cts.IsCancellationRequested) return;
+            _hoshiAnswers[cacheKey] = answer;
+            HoshiAnswer = answer;
+            HoshiStatus = "";
+        }
+        catch (OperationCanceledException) { if (_hoshiCts == cts) HoshiStatus = ""; }
+        catch (Exception ex) { if (!cts.IsCancellationRequested) HoshiStatus = ex.Message; }
+        finally
+        {
+            if (_hoshiCts == cts) { IsAskingHoshi = false; _hoshiCts = null; }
+        }
+    }
+
+    /// <summary>Notes on each part of a long episode, read once per novel and reused for every question.</summary>
+    private async Task<IReadOnlyList<string>> GetHoshiNotesAsync(string novelId, string text, OllamaService ollama, CancellationToken ct)
+    {
+        if (_hoshiNotes.TryGetValue(novelId, out var cached)) return cached;
+        var parts = new List<string>();
+        var sb = new System.Text.StringBuilder();
+        foreach (var line in text.Split('\n'))
+        {
+            if (sb.Length > 0 && sb.Length + line.Length > HoshiPartSize) { parts.Add(sb.ToString()); sb.Clear(); }
+            foreach (var piece in NovelTranslation.SplitLong(line, HoshiPartSize)) sb.Append(piece).Append('\n');
+        }
+        if (sb.Length > 0) parts.Add(sb.ToString());
+
+        const string system = "You read one part of a novel and write concise notes in English for someone who will answer questions about it. " +
+                              "Cover, in order: the events, every character named (who they are, what they do, relationships), and the mood or themes. " +
+                              "At most 200 words. No introduction.";
+        var notes = new List<string>();
+        for (var i = 0; i < parts.Count; i++)
+        {
+            HoshiStatus = LocalizationService.F("Novel_HoshiReadingPart", i + 1, parts.Count);
+            notes.Add($"Part {i + 1}: " + await ollama.CompleteAsync(system, parts[i], ct));
+        }
+        _hoshiNotes[novelId] = notes;
+        return notes;
+    }
+
+    private string? _translatingEpisode;
+    private int _translatingPage = -1;
+
+    /// <summary>Translates every page of the episode, starting with the one on screen, so turning the
+    /// page doesn't wait for a new translation.</summary>
+    private async Task TranslateEpisodeAsync()
     {
         if (!IsTranslated || Pages.Count == 0 || Novel is null) return;
-        var key = TranslationKey;
-        if (_translated.ContainsKey(key)) return;
+        var episode = EpisodeKey;
+        var pages = Pages;
+        var start = Math.Clamp(PageIndex, 0, pages.Count - 1);
+        var running = _translateCts is { IsCancellationRequested: false } && _translatingEpisode == episode;
+        // Already working through this episode: only restart when the page on screen isn't next in line.
+        if (running && (_translated.ContainsKey(PageKey(episode, start)) || _translatingPage == start)) return;
+        var order = Enumerable.Range(start, pages.Count - start).Concat(Enumerable.Range(0, start))
+            .Where(p => !_translated.ContainsKey(PageKey(episode, p))).ToList();
+        if (order.Count == 0)
+        {
+            if (!running) TranslateStatus = LocalizationService.F("Novel_TranslatedBy", TranslatorName);
+            return;
+        }
         _translateCts?.Cancel();
         var cts = _translateCts = new CancellationTokenSource();
-        var page = Pages[Math.Clamp(PageIndex, 0, Pages.Count - 1)];
+        _translatingEpisode = episode;
+        var name = TranslatorName;
+        IsTranslating = true;
+        try
+        {
+            var done = pages.Count - order.Count;
+            foreach (var p in order)
+            {
+                if (cts.IsCancellationRequested) return;
+                _translatingPage = p;
+                TranslateStatus = pages.Count > 1
+                    ? LocalizationService.F("Novel_TranslatingPages", name, done + 1, pages.Count)
+                    : LocalizationService.F("Novel_Translating", name);
+                var blocks = await TranslatePageAsync(pages[p], cts.Token);
+                _translated[PageKey(episode, p)] = blocks;
+                done++;
+                if (cts.IsCancellationRequested) return;
+                if (p == PageIndex) OnPropertyChanged(nameof(DisplayPage));
+            }
+            TranslateStatus = LocalizationService.F("Novel_TranslatedBy", name);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            if (!cts.IsCancellationRequested) TranslateStatus = ex.Message;
+        }
+        finally
+        {
+            if (_translateCts == cts)
+            {
+                IsTranslating = false;
+                _translatingPage = -1;
+                _translateCts = null;
+            }
+        }
+    }
+
+    private async Task<IReadOnlyList<NovelBlock>> TranslatePageAsync(IReadOnlyList<NovelBlock> page, CancellationToken ct)
+    {
         var idx = Enumerable.Range(0, page.Count).Where(i => page[i].Kind is NovelBlockKind.Text or NovelBlockKind.Chapter).ToList();
         // A text block holds many lines: translate line by line so paragraphs, blank lines and
         // indentation (e.g. a leading full-width space) come back where they were.
@@ -289,34 +446,17 @@ public partial class NovelReaderViewModel : ObservableObject
             indents.Add(line[..(line.Length - body.Length)]);
             lines.Add(body.TrimEnd());
         }
-        IsTranslating = true;
-        TranslateStatus = LocalizationService.F("Novel_Translating", TranslatorName);
-        try
+        var result = await NovelTranslation.TranslateAsync(lines, Translator, TargetLanguage, ct);
+        var blocks = page.ToList();
+        var pos = 0;
+        for (var k = 0; k < idx.Count; k++)
         {
-            var result = await NovelTranslation.TranslateAsync(lines, Translator, TargetLanguage, cts.Token);
-            var blocks = page.ToList();
-            var pos = 0;
-            for (var k = 0; k < idx.Count; k++)
-            {
-                var parts = new string[blockLines[k].Length];
-                for (var j = 0; j < parts.Length; j++, pos++)
-                    parts[j] = lines[pos].Length > 0 && result[pos].Length > 0 ? indents[pos] + result[pos] : blockLines[k][j];
-                blocks[idx[k]] = page[idx[k]] with { Spans = [new NovelSpan(string.Join("\n", parts))] };
-            }
-            _translated[key] = blocks;
-            if (cts.IsCancellationRequested) return;
-            TranslateStatus = LocalizationService.F("Novel_TranslatedBy", TranslatorName);
-            OnPropertyChanged(nameof(DisplayPage));
+            var parts = new string[blockLines[k].Length];
+            for (var j = 0; j < parts.Length; j++, pos++)
+                parts[j] = lines[pos].Length > 0 && result[pos].Length > 0 ? indents[pos] + result[pos] : blockLines[k][j];
+            blocks[idx[k]] = page[idx[k]] with { Spans = [new NovelSpan(string.Join("\n", parts))] };
         }
-        catch (OperationCanceledException) { }
-        catch (Exception ex)
-        {
-            if (!cts.IsCancellationRequested) TranslateStatus = ex.Message;
-        }
-        finally
-        {
-            if (_translateCts == cts) IsTranslating = false;
-        }
+        return blocks;
     }
     partial void OnStatusChanged(string value) => OnPropertyChanged(nameof(HasStatus));
     partial void OnDownloadStatusChanged(string value) => OnPropertyChanged(nameof(HasDownloadStatus));

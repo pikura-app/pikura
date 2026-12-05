@@ -1699,7 +1699,15 @@
                                             <ComboBox SelectedIndex="{Binding NovelTranslatorIndex}" MinWidth="280">
                                                 <ComboBoxItem Content="{loc:Tr Novel_TranslatorGoogle}"/>
                                                 <ComboBoxItem Content="{loc:Tr Novel_TranslatorHoshi}"/>
+                                                <ComboBoxItem Content="{loc:Tr Novel_TranslatorDeepL}"/>
                                             </ComboBox>
+                                            <StackPanel Spacing="4" IsVisible="{Binding IsDeepLTranslator}">
+                                                <TextBox Text="{Binding DeepLApiKey, Mode=TwoWay}" CornerRadius="5" FontSize="12" MaxWidth="420"
+                                                         HorizontalAlignment="Left" MinWidth="280"
+                                                         PasswordChar="•" PlaceholderText="{loc:Tr Settings_DeepLKey}"/>
+                                                <TextBlock Text="{loc:Tr Settings_DeepLKeyHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="520"
+                                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                            </StackPanel>
                                         </StackPanel>
                                         <TextBlock Text="{loc:Tr Hoshi_OllamaIgpuHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="520"
                                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>

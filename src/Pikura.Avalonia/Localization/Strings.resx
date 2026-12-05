@@ -7982,8 +7982,62 @@ Saved to: {3}</value>
   <data name="Novel_ShowOriginal" xml:space="preserve">
     <value>Show original</value>
   </data>
+  <data name="Novel_TranslatorDeepL" xml:space="preserve">
+    <value>DeepL (needs an API key, sends text to DeepL)</value>
+  </data>
+  <data name="Novel_TranslatingPages" xml:space="preserve">
+    <value>Translating with {0}… page {1} of {2}</value>
+  </data>
+  <data name="Novel_DeepLNoKey" xml:space="preserve">
+    <value>Add your DeepL API key in Settings, under Novel translation.</value>
+  </data>
+  <data name="Novel_DeepLBadKey" xml:space="preserve">
+    <value>DeepL didn't accept the API key. Check it in Settings, under Novel translation.</value>
+  </data>
+  <data name="Novel_DeepLQuota" xml:space="preserve">
+    <value>Your DeepL API key has used up its monthly character limit.</value>
+  </data>
+  <data name="Novel_DeepLLimited" xml:space="preserve">
+    <value>DeepL is limiting requests. Try again in a few minutes.</value>
+  </data>
+  <data name="Settings_DeepLKey" xml:space="preserve">
+    <value>DeepL API key</value>
+  </data>
+  <data name="Settings_DeepLKeyHint" xml:space="preserve">
+    <value>DeepL needs an API key. The free plan translates up to 500,000 characters a month. Create a key at deepl.com/pro-api (DeepL asks for a card to verify you). Novel text is sent to DeepL.</value>
+  </data>
+  <data name="Novel_HoshiTip" xml:space="preserve">
+    <value>Ask Hoshi about this episode</value>
+  </data>
+  <data name="Novel_HoshiHeading" xml:space="preserve">
+    <value>Ask Hoshi about this episode</value>
+  </data>
+  <data name="Novel_HoshiStory" xml:space="preserve">
+    <value>Story</value>
+  </data>
+  <data name="Novel_HoshiCharacters" xml:space="preserve">
+    <value>Characters</value>
+  </data>
+  <data name="Novel_HoshiThemes" xml:space="preserve">
+    <value>Themes</value>
+  </data>
+  <data name="Novel_HoshiAskPlaceholder" xml:space="preserve">
+    <value>Ask a question about this episode</value>
+  </data>
+  <data name="Novel_HoshiAsk" xml:space="preserve">
+    <value>Ask</value>
+  </data>
+  <data name="Novel_HoshiThinking" xml:space="preserve">
+    <value>Hoshi is reading…</value>
+  </data>
+  <data name="Novel_HoshiReadingPart" xml:space="preserve">
+    <value>Hoshi is reading part {0} of {1}…</value>
+  </data>
+  <data name="Novel_HoshiNote" xml:space="preserve">
+    <value>Hoshi runs on this PC and only reads this episode, so it can get details wrong.</value>
+  </data>
   <data name="Novel_TranslateTip" xml:space="preserve">
-    <value>Translate this page into the app language</value>
+    <value>Translate this episode into the app language</value>
   </data>
   <data name="Novel_TranslateWith" xml:space="preserve">
     <value>Translate with</value>
