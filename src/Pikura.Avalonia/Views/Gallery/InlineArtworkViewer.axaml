@@ -49,9 +49,9 @@
         <Border Grid.Row="0"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 Padding="6,4">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <!-- Browse gallery alongside tabs -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" Margin="0,0,8,0">
+            <!-- Tabs get their own full-width row so titles aren't squeezed beside the panel buttons. -->
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
                     <Button x:Name="BrowsePanelButton"
                             Classes="tb"
                             Click="OnBrowseButtonClicked"
@@ -97,7 +97,7 @@
                 </StackPanel>
 
                 <!-- Scrollable tab list -->
-                <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto"
+                <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Disabled"
                               IsVisible="{Binding HasTabs}">
                     <ItemsControl Name="TabStrip" ItemsSource="{Binding ViewerTabs}">
@@ -151,7 +151,7 @@
                 </ScrollViewer>
 
                 <!-- Right: tab list picker + zoom label -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="6,0,4,0">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="6,0,4,0">
                     <Button Name="TabListBtn" Classes="tb"
                             ToolTip.Tip="{loc:Tr Viewer_AllOpenTabs}"
                             Click="OnTabListClick">
