@@ -54,6 +54,17 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
         </Style>
+        <Style Selector="Button.tb-chip, ToggleButton.tb-chip, SplitButton.tb-chip">
+            <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Container1BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+        <Style Selector="Button.tb-chip:pointerover /template/ ContentPresenter, ToggleButton.tb-chip:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Container2BorderBrush}"/>
+        </Style>
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,Auto,*">
@@ -120,8 +131,8 @@
                     </WrapPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                        <ToggleButton IsChecked="{Binding ShowUrlInput, Mode=TwoWay}"
-                                      CornerRadius="6" Padding="9,5" FontSize="11"
+                        <ToggleButton Classes="tb-chip" IsChecked="{Binding ShowUrlInput, Mode=TwoWay}"
+                                      Padding="9,5"
                                       IsVisible="{Binding HasLoaded}"
                                       ToolTip.Tip="{loc:Tr Collections_PasteAPixivNetCollectionsId}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
@@ -129,11 +140,11 @@
                                 <TextBlock Text="{loc:Tr Preset_Load}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
                         </ToggleButton>
-                        <ToggleButton IsChecked="{Binding IsCollectionBookmarked}"
+                        <ToggleButton Classes="tb-chip" IsChecked="{Binding IsCollectionBookmarked}"
                                       Command="{Binding ToggleCollectionBookmarkCommand}"
                                       IsVisible="{Binding HasLoaded}"
                                       IsEnabled="{Binding !IsTogglingBookmark}"
-                                      CornerRadius="6" Padding="9,5" FontSize="11"
+                                      Padding="9,5"
                                       ToolTip.Tip="{loc:Tr Collections_BookmarkThisCollectionOnPixivSeparate}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <ctl:AppIcon Icon="BookmarkFilled" Size="12"/>
@@ -141,7 +152,7 @@
                                 <TextBlock Text="{loc:Tr Viewer_Bookmark}" FontSize="11" IsVisible="{Binding !IsCollectionBookmarked}"/>
                             </StackPanel>
                         </ToggleButton>
-                        <CheckBox Content="{loc:Tr Collections_KeepAsOneCollectionFolder}" FontSize="11"
+                        <CheckBox Content="Single folder" FontSize="11"
                                   IsChecked="{Binding UseCollectionFolder, Mode=TwoWay}"
                                   IsVisible="{Binding HasLoaded}" VerticalAlignment="Center" Margin="2,0"
                                   ToolTip.Tip="{loc:Tr Collections_OnAllWorksGoIntoOne}"/>
@@ -249,13 +260,13 @@
 
                 <!-- Detail-mode bulk action toolbar (selecting individual works in the open collection) -->
                 <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" IsVisible="{Binding HasLoaded}">
-                    <Button CornerRadius="6" Padding="9,4" FontSize="11" Command="{Binding SelectAllWorksCommand}">
+                    <Button Classes="tb-chip" Padding="9,4" Command="{Binding SelectAllWorksCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
                             <ctl:AppIcon Icon="Check" Size="12" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_SelectAll}" FontSize="11"/>
                         </StackPanel>
                     </Button>
-                    <Button CornerRadius="6" Padding="9,4" FontSize="11"
+                    <Button Classes="tb-chip" Padding="9,4"
                             Command="{Binding ClearWorksSelectionCommand}" IsVisible="{Binding HasWorksSelection}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
                             <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center"/>
@@ -264,7 +275,7 @@
                     </Button>
                     <TextBlock Text="{Binding SelectedWorksCount, StringFormat='{}{0} selected'}" FontSize="11" VerticalAlignment="Center"
                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}" IsVisible="{Binding HasWorksSelection}"/>
-                    <Button CornerRadius="6" Padding="9,4" FontSize="11" IsVisible="{Binding CanViewSelectedWorksAsCollage}"
+                    <Button Classes="tb-chip" Padding="9,4" IsVisible="{Binding CanViewSelectedWorksAsCollage}"
                             Command="{Binding ViewSelectedWorksAsCollageCommand}"
                             ToolTip.Tip="{loc:Tr Gallery_ShowTheCheckedArtworksInA}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
@@ -272,7 +283,7 @@
                             <TextBlock Text="{loc:Tr Collage_ViewAsCollage}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <SplitButton CornerRadius="6" Padding="9,4" FontSize="11" IsVisible="{Binding CanAddSelectedWorksToCollage}"
+                    <SplitButton Classes="tb-chip" Padding="9,4" IsVisible="{Binding CanAddSelectedWorksToCollage}"
                             Command="{Binding AddSelectedWorksToCollageCommand}"
                             ToolTip.Tip="{loc:Tr Gallery_AddTheCheckedArtworksToThe}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
@@ -286,7 +297,7 @@
                             </MenuFlyout>
                         </SplitButton.Flyout>
                     </SplitButton>
-                    <Button CornerRadius="6" Padding="9,4" FontSize="11" IsVisible="{Binding CanViewAllWorksAsCollage}"
+                    <Button Classes="tb-chip" Padding="9,4" IsVisible="{Binding CanViewAllWorksAsCollage}"
                             Command="{Binding ViewAllWorksAsCollageCommand}"
                             ToolTip.Tip="{loc:Tr Collections_ShowEveryArtworkInThisCollection}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
@@ -294,7 +305,7 @@
                             <TextBlock Text="{loc:Tr Collage_ViewAllAsCollage}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <SplitButton CornerRadius="6" Padding="9,4" FontSize="11" IsVisible="{Binding CanAddAllWorksToCollage}"
+                    <SplitButton Classes="tb-chip" Padding="9,4" IsVisible="{Binding CanAddAllWorksToCollage}"
                             Command="{Binding AddAllWorksToCollageCommand}"
                             ToolTip.Tip="{loc:Tr Collections_AddEveryArtworkInThisCollection}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
@@ -308,7 +319,7 @@
                             </MenuFlyout>
                         </SplitButton.Flyout>
                     </SplitButton>
-                    <Button CornerRadius="6" Padding="9,4" FontSize="11" IsVisible="{Binding CanViewSelectedWorksInNewTabs}"
+                    <Button Classes="tb-chip" Padding="9,4" IsVisible="{Binding CanViewSelectedWorksInNewTabs}"
                             Command="{Binding ViewSelectedWorksInNewTabsCommand}"
                             ToolTip.Tip="{loc:Tr Search_OpenEachSelectedArtworkInIts}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
@@ -325,7 +336,7 @@
                             <TextBlock FontSize="11"><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedWorksCount, StringFormat=' ({0})'}"/></TextBlock>
                         </StackPanel>
                     </Button>
-                    <Button CornerRadius="6" Padding="9,4" FontSize="11"
+                    <Button Classes="tb-chip" Padding="9,4"
                             Command="{Binding DownloadSelectedWorksWithPresetCommand}"
                             IsEnabled="{Binding !IsDownloading}"
                             ToolTip.Tip="{loc:Tr Collections_DownloadSelectedArtworksOrAllIf}">
@@ -334,9 +345,9 @@
                             <TextBlock Text="{loc:Tr Collections_DownloadWithPreset}" FontSize="11"/>
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding TogglePreviewCommand}"
+                    <Button Classes="tb-chip" Command="{Binding TogglePreviewCommand}"
                             IsVisible="{Binding !ShowPreview}"
-                            CornerRadius="6" Padding="9,4" FontSize="11"
+                            Padding="9,4"
                             ToolTip.Tip="{loc:Tr Discover_ToggleTheSidePanel}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ctl:AppIcon Icon="ShowPanel" Size="14"/>
