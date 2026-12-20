@@ -321,21 +321,23 @@ public partial class GalleryViewModel : ViewModelBase
     }
 
     /// <summary>Create a brand-new collage tab, wire its change events, and add it to the tab strip.
-    /// The header is auto-numbered (Collage, Collage 2, Collage 3…) so multiple collages are easy
-    /// to tell apart.</summary>
-    private ViewerTab CreateCollageTab()
+    /// Uses <paramref name="preferredHeader"/> when provided (e.g. a collection's title), or
+    /// auto-numbers (Collage, Collage 2, Collage 3…) when omitted or when a tab with the same name
+    /// already exists.</summary>
+    private ViewerTab CreateCollageTab(string? preferredHeader = null)
     {
         var existing = new HashSet<string>(ViewerTabs.Where(t => t.IsCollage).Select(t => t.Header), StringComparer.OrdinalIgnoreCase);
+        var baseName = string.IsNullOrWhiteSpace(preferredHeader) ? "Collage" : preferredHeader.Trim();
         var number = 1;
-        while (existing.Contains(GetCollageHeader(number))) number++;
-        var header = GetCollageHeader(number);
+        while (existing.Contains(GetCollageHeader(baseName, number))) number++;
+        var header = GetCollageHeader(baseName, number);
         var tab = new ViewerTab(null, [], 0, null, header, header: header, isCollage: true);
         tab.CollageItems.CollectionChanged += OnCollageItemsChanged;
         ViewerTabs.Add(tab);
         return tab;
     }
 
-    private static string GetCollageHeader(int number) => number == 1 ? "Collage" : $"Collage {number}";
+    internal static string GetCollageHeader(string baseName, int number) => number == 1 ? baseName : $"{baseName} {number}";
 
     /// <summary>True when the currently selected tab is the collage tab.</summary>
     public bool IsCollageMode => SelectedViewerTab is { IsCollage: true };
@@ -396,13 +398,13 @@ public partial class GalleryViewModel : ViewModelBase
     public bool CanReturnToCollage => IsViewingCollageImage;
 
     /// <summary>Create a new collage tab and fill it with the given items.</summary>
-    public void ShowCollage(IEnumerable<ArtworkCardViewModel> items)
+    public void ShowCollage(IEnumerable<ArtworkCardViewModel> items, string? title = null)
     {
-        var tab = CreateCollageTab();
+        var tab = CreateCollageTab(title);
         tab.CollageItems.Clear();
         AddToCollage(items, tab);
         SelectedViewerTab = tab;
-ShowPreview = true;
+        ShowPreview = true;
         _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
     }
 
@@ -431,16 +433,22 @@ ShowPreview = true;
             OnPropertyChanged(nameof(SelectedViewerTab));
     }
 
+    internal static string SanitizeCollageFolderName(string? rawName)
+    {
+        var trimmed = rawName?.Trim();
+        if (string.IsNullOrWhiteSpace(trimmed)) return "Collage";
+        var invalid = Path.GetInvalidFileNameChars();
+        var safeName = string.Concat(trimmed.Select(c => invalid.Contains(c) ? '_' : c)).Trim().TrimEnd('.');
+        return string.IsNullOrWhiteSpace(safeName) ? "Collage" : safeName;
+    }
+
     [RelayCommand]
     public async Task DownloadCollageAsync()
     {
         if (CollageItems is not { Count: > 0 } items) return;
 
         var baseRoot = _accountService?.GetEffectiveDownloadRoot() ?? _settingsService.Current.DownloadRoot;
-        var rawName = SelectedViewerTab?.Header?.Trim();
-        if (string.IsNullOrWhiteSpace(rawName)) rawName = "Collage";
-        var safeName = string.Concat(rawName.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
-        if (string.IsNullOrWhiteSpace(safeName)) safeName = "Collage";
+        var safeName = SanitizeCollageFolderName(SelectedViewerTab?.Header);
 
         string folder;
         int suffix = 0;
@@ -2828,7 +2836,7 @@ ShowPreview = true;
     /// <summary>Shows the collage picker and appends <paramref name="items"/> to every collage the
     /// user checked, plus a brand-new collage when requested. Never changes the selected tab, so
     /// the user stays where they are. Returns a status summary, or null when cancelled.</summary>
-    public async Task<string?> AddItemsToCollageWithPickerAsync(IReadOnlyList<ArtworkCardViewModel> items)
+    public async Task<string?> AddItemsToCollageWithPickerAsync(IReadOnlyList<ArtworkCardViewModel> items, string? defaultNewName = null)
     {
         if (items.Count == 0) return null;
 
@@ -2838,10 +2846,8 @@ ShowPreview = true;
         var targets = new List<ViewerTab>(result.Targets);
         if (result.CreateNew)
         {
-            var fresh = CreateCollageTab();
-            // Blank name falls back to the auto-numbered header CreateCollageTab already assigned.
-            if (!string.IsNullOrWhiteSpace(result.NewName))
-                fresh.Header = result.NewName.Trim();
+            var preferred = !string.IsNullOrWhiteSpace(result.NewName) ? result.NewName.Trim() : defaultNewName;
+            var fresh = CreateCollageTab(preferred);
             targets.Add(fresh);
         }
 

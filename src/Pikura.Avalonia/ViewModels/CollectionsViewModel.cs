@@ -73,6 +73,8 @@ public partial class CollectionsViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(ShowCollectionDetail));
         OnPropertyChanged(nameof(HasNoWorks));
+        OnPropertyChanged(nameof(ShowUrlBar));
+        OnPropertyChanged(nameof(HasCollectionExtras));
     }
 
     /// <summary>True while showing the Featured/All collage; false while viewing one specific
@@ -82,7 +84,12 @@ public partial class CollectionsViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(ShowCollectionDetail));
         OnPropertyChanged(nameof(HasNoWorks));
+        OnPropertyChanged(nameof(ShowUrlBar));
+        OnPropertyChanged(nameof(HasCollectionExtras));
     }
+    [ObservableProperty] private bool _showUrlInput;
+    partial void OnShowUrlInputChanged(bool value) => OnPropertyChanged(nameof(ShowUrlBar));
+    public bool ShowUrlBar => IsBrowsing || ShowUrlInput || !HasLoaded;
     [ObservableProperty] private bool _isBrowseLoading;
 
     /// <summary>True once a specific collection has finished loading and turned out to have no
@@ -117,6 +124,7 @@ public partial class CollectionsViewModel : ViewModelBase
     /// once a specific collection has finished loading AND we're not back on the browse collage.
     /// Prevents the previous collection's header from lingering after "← Back to Browse".</summary>
     public bool ShowCollectionDetail => HasLoaded && !IsBrowsing;
+    public bool HasCollectionExtras => ShowCollectionDetail && (!string.IsNullOrWhiteSpace(Caption) || TagsList.Count > 0 || SiblingCollections.Count > 0);
 
     /// <summary>Whether the "Caption, tags & more from this creator" section is expanded.
     /// Replaces a plain Expander control, which rendered with clipped corners and low-contrast
@@ -746,8 +754,9 @@ public partial class CollectionsViewModel : ViewModelBase
                 return;
             }
 
-            GalleryVm.ShowCollage(cards);
-ShowPreview = true;
+            var collageTitle = selected.Count == 1 ? selected[0].Title : null;
+            GalleryVm.ShowCollage(cards, collageTitle);
+            ShowPreview = true;
             _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
             SetStatus("Collections_Status_CollageOpened", cards.Count, selected.Count);
         }
@@ -849,7 +858,10 @@ ShowPreview = true;
                 return;
             }
 
-            var summary = await GalleryVm.AddItemsToCollageWithPickerAsync(cards);
+            var selectedTitles = AllCollections.Concat(FeaturedCollections)
+                .Where(t => t.IsSelected).DistinctBy(t => t.Id).Select(t => t.Title).ToList();
+            var defaultName = selectedTitles.Count == 1 ? selectedTitles[0] : null;
+            var summary = await GalleryVm.AddItemsToCollageWithPickerAsync(cards, defaultName);
             StatusMessage = summary ?? Pikura.Avalonia.Localization.LocalizationService.Instance["Collections_AddToCollageCancelled"];
         }
         catch (Exception ex)
@@ -1013,7 +1025,9 @@ ShowPreview = true;
     {
         var selected = Works.Where(w => w.IsSelected).ToList();
         if (selected.Count == 0) return;
-        GalleryVm.ShowCollage(selected.Take(GalleryViewModel.MaxCollageItems));
+        GalleryVm.ShowCollage(selected.Take(GalleryViewModel.MaxCollageItems), Title);
+        ShowPreview = true;
+        _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
     }
 
     /// <summary>True when the checked artworks can be sent to a collage. Only requires that a collage
@@ -1039,7 +1053,7 @@ ShowPreview = true;
     private async Task AddSelectedWorksToCollagePickAsync()
     {
         var selected = Works.Where(w => w.IsSelected).ToList();
-        var summary = await GalleryVm.AddItemsToCollageWithPickerAsync(selected);
+        var summary = await GalleryVm.AddItemsToCollageWithPickerAsync(selected, Title);
         if (summary != null) StatusMessage = summary;
     }
 
@@ -1051,7 +1065,9 @@ ShowPreview = true;
     private void ViewAllWorksAsCollage()
     {
         if (Works.Count == 0) return;
-        GalleryVm.ShowCollage(Works.Take(GalleryViewModel.MaxCollageItems));
+        GalleryVm.ShowCollage(Works.Take(GalleryViewModel.MaxCollageItems), Title);
+        ShowPreview = true;
+        _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
     }
 
     /// <summary>Whether all artworks in the open collection can be sent to a collage. Only requires
@@ -1075,7 +1091,7 @@ ShowPreview = true;
     private async Task AddAllWorksToCollagePickAsync()
     {
         if (Works.Count == 0) return;
-        var summary = await GalleryVm.AddItemsToCollageWithPickerAsync(Works.ToList());
+        var summary = await GalleryVm.AddItemsToCollageWithPickerAsync(Works.ToList(), Title);
         if (summary != null) StatusMessage = summary;
     }
 
@@ -1168,6 +1184,8 @@ ShowPreview = true;
             }
 
             HasLoaded = true;
+            ShowUrlInput = false;
+            OnPropertyChanged(nameof(HasCollectionExtras));
             SetStatus("Collections_Status_WorksIn", Works.Count);
 
             _ = LoadCollectionCommentsAsync(id);

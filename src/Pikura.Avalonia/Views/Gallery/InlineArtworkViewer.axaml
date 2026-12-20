@@ -78,7 +78,7 @@
                             <TextBlock x:Name="RestoreLabel" Text="{loc:Tr Viewer_Restore}" FontSize="12" VerticalAlignment="Center" IsVisible="False"/>
                         </StackPanel>
                     </Button>
-                    <Button Classes="tb accent"
+                    <Button Classes="tb"
                             Click="OnFullscreen"
                             ToolTip.Tip="{loc:Tr Viewer_OpenInFullscreenWindowF11}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
@@ -92,6 +92,17 @@
                         <StackPanel Orientation="Horizontal" Spacing="5">
                             <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
                             <TextBlock Text="{loc:Tr Viewer_CloseAll}" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"
+                               VerticalAlignment="Center" IsVisible="{Binding IsCollageGridVisible}"/>
+                    <Button Classes="tb"
+                            Command="{Binding DownloadCollageCommand}"
+                            IsVisible="{Binding IsCollageGridVisible}"
+                            ToolTip.Tip="{loc:Tr Viewer_DownloadAllCollageArtworksIntoA}">
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <ctl:AppIcon Icon="Download" Size="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Collage_Download}" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -166,7 +177,8 @@
                     </Button>
                     <TextBlock Name="ZoomLabel" FontSize="12"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                               VerticalAlignment="Center"/>
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding !IsCollageGridVisible}"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -281,10 +293,11 @@
             </WrapPanel>
         </Border>
 
-        <!-- ── Action bar (scrollable so it never clips) ── -->
+        <!-- ── Action bar (scrollable so it never clips; hidden in collage grid mode where Download Collage lives in the top bar) ── -->
         <Border Grid.Row="2"
                 Background="{DynamicResource Container1BackgroundBrush}"
-                Padding="8,5">
+                Padding="8,5"
+                IsVisible="{Binding !IsCollageGridVisible}">
             <Grid ColumnDefinitions="*,Auto">
                 <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
                               VerticalAlignment="Center"
@@ -594,18 +607,6 @@
                     </Panel>
                     </StackPanel>
 
-                    <!-- Collage mode is entered via a "View as Collage" button in each tab's own
-                         multi-select toolbar (Gallery/Bookmarks/Collections/etc.) for 2–10
-                         selected artworks — once IN it, this button exits back to normal tabs. -->
-                    <Button Classes="tb"
-                            Click="OnExitCollageClicked"
-                            IsVisible="{Binding IsCollageGridVisible}"
-                            ToolTip.Tip="{loc:Tr Viewer_ExitCollageView}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Collage_Exit}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
                     <Button Classes="tb"
                             Command="{Binding ReturnToCollageCommand}"
                             IsVisible="{Binding CanReturnToCollage}"
@@ -613,15 +614,6 @@
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Collage_Return}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb"
-                            Command="{Binding DownloadCollageCommand}"
-                            IsVisible="{Binding IsCollageGridVisible}"
-                            ToolTip.Tip="{loc:Tr Viewer_DownloadAllCollageArtworksIntoA}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Download" Size="12" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Collage_Download}" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"/>
@@ -637,27 +629,6 @@
                     </Button>
                 </WrapPanel>
             </ScrollViewer>
-
-            <!-- Collage-only action bar: exit or download the whole collage. -->
-            <StackPanel Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="4"
-                        VerticalAlignment="Center" IsVisible="{Binding IsCollageGridVisible}">
-                <Button Classes="tb"
-                        Click="OnExitCollageClicked"
-                        ToolTip.Tip="{loc:Tr Viewer_CloseTheCollageTab}">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center"/>
-                        <TextBlock Text="{loc:Tr Collage_Exit}" FontSize="12" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-                <Button Classes="tb"
-                        Command="{Binding DownloadCollageCommand}"
-                        ToolTip.Tip="{loc:Tr Viewer_DownloadAllCollageArtworksIntoA}">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ctl:AppIcon Icon="Download" Size="12" VerticalAlignment="Center"/>
-                        <TextBlock Text="{loc:Tr Collage_Download}" FontSize="12" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-            </StackPanel>
 
             </Grid>
         </Border>
