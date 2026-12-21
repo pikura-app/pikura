@@ -20,10 +20,10 @@ jobs:
       # and these are configured. secrets can't be used in step-level if: directly.
       SIGNPATH_CONFIGURED: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4.3.1
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: '10.0.x'
 
@@ -51,7 +51,7 @@ jobs:
 
       - name: Upload unsigned app binaries for signing
         if: env.SIGNPATH_CONFIGURED == 'true'
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         id: upload-unsigned-app
         with:
           name: win-unsigned
@@ -110,7 +110,7 @@ jobs:
 
       - name: Upload unsigned installers for signing
         if: env.SIGNPATH_CONFIGURED == 'true'
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         id: upload-unsigned-installers
         with:
           name: win-installers-unsigned
@@ -146,7 +146,7 @@ jobs:
         shell: pwsh
 
       - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: windows
           path: |
@@ -162,7 +162,7 @@ jobs:
   build-macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
 
       - name: Free disk space
         run: |
@@ -173,7 +173,7 @@ jobs:
           df -h
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4.3.1
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: '10.0.x'
 
@@ -247,7 +247,7 @@ jobs:
           zip -j publish/Pikura-${{ env.VERSION }}-macos-arm64.zip publish/osx-arm64/Pikura
 
       - name: Upload macOS artifacts
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: macos
           path: |
@@ -258,10 +258,10 @@ jobs:
   build-linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4.3.1
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: '10.0.x'
 
@@ -315,7 +315,7 @@ jobs:
           ARCH=x86_64 ./appimagetool AppDir publish/Pikura-${{ env.VERSION }}-linux-x86_64.AppImage
 
       - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: linux
           path: |
@@ -328,10 +328,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout (for RELEASE_NOTES.md)
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v4.3.0
+        uses: actions/download-artifact@v8.0.2
         with:
           path: artifacts
           merge-multiple: true
