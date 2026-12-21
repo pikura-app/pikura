@@ -591,7 +591,15 @@ public partial class App : Application
                 IconKey = icons[i],
                 IsNew = k is "WorkspaceTabs" or "SplitView" or "CollectionsCollage",
             };
-            if (k == "CollectionsCollage")
+            if (k == "WorkspaceTabs")
+            {
+                page.Screenshot = "avares://Pikura/Assets/FeatureHighlights/workspace-tabs-29.gif";
+            }
+            else if (k == "SplitView")
+            {
+                page.Screenshot = "avares://Pikura/Assets/FeatureHighlights/split-view-29.gif";
+            }
+            else if (k == "CollectionsCollage")
             {
                 page.Screenshots =
                 [
