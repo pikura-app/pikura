@@ -1043,7 +1043,7 @@ public partial class PixivisionViewModel : ViewModelBase
         IsViewingArticle = true;
         _currentArticleSummary = summary;
         CurrentArticleId = summary.Id;
-        RegisterOpenArticleTab(summary);
+        SyncActiveArticleTabHighlight(summary.Id);
         ArticleTitle = summary.Title;
         ArticleEyecatch = summary.Thumbnail;
         OnPropertyChanged(nameof(IsCurrentArticleSaved));

@@ -132,12 +132,19 @@ public partial class PixivisionViewModel
         RefreshArticleTabGroupLayout();
     }
 
+    internal void SyncActiveArticleTabHighlight(long articleId)
+    {
+        if (OpenArticleTabs == null || OpenArticleTabs.Count == 0) return;
+        foreach (var t in OpenArticleTabs)
+            t.IsSelected = t.ArticleId == articleId;
+        RefreshArticleTabGroupLayout();
+    }
+
     public void OpenArticleInNewTab(PixivisionArticleCardViewModel summary, bool activate)
     {
+        RegisterOpenArticleTab(summary, select: activate);
         if (activate)
             _ = OpenArticleAsync(summary);
-        else
-            RegisterOpenArticleTab(summary, select: false);
     }
 
     public void SelectArticleTab(PixivisionArticleTab tab)
