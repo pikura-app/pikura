@@ -513,7 +513,7 @@
                  Empty trailing space stays non-hit-testable so window dragging still works. -->
             <Grid x:Name="WorkspaceTabBar"
                   Grid.Column="1"
-                  Height="32" VerticalAlignment="Top" ZIndex="15"
+                  Height="32" VerticalAlignment="Top" HorizontalAlignment="Left" ZIndex="15"
                   Margin="46,0,196,0"
                   ColumnDefinitions="*,Auto">
                 <ScrollViewer Grid.Column="0"

@@ -172,10 +172,9 @@
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1" Padding="20,7">
-            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <!-- LEFT: content type tabs -->
-                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,12,2">
                     <Button    CornerRadius="6" Padding="14,5" FontSize="12"
               Command="{Binding SelectContentCommand}" CommandParameter="all"
               Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=all}"><ctl:IconLabel Icon="Star" Optional="True" Text="{loc:Tr Rankings_Overall}"/></Button>
@@ -191,11 +190,9 @@
                     <Button     CornerRadius="6" Padding="14,5" FontSize="12"
               Command="{Binding SelectContentCommand}" CommandParameter="novel"
               Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel}"><ctl:IconLabel Icon="Document" Optional="True" Text="{loc:Tr Search_Novels}"/></Button>
-                </StackPanel>
-                <!-- Spacer — visually separates content-type tabs from the view controls -->
-                <Rectangle Width="32" Fill="Transparent"/>
+                </WrapPanel>
                 <!-- RIGHT: grid/list | fixed/natural | size slider | info/tags -->
-                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
                     <!-- Grid/List -->
                     <Border Classes="segments">
                         <StackPanel Orientation="Horizontal" Spacing="2">
@@ -252,9 +249,8 @@
                             <TextBlock Text="{loc:Tr Search_Badges}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </CheckBox>
-                </StackPanel>
-            </StackPanel>
-            </ScrollViewer>
+                </WrapPanel>
+            </WrapPanel>
         </Border>
 
         <!-- ══ Row 2: Mode pills ══ -->

@@ -39,8 +39,8 @@
                     <Setter Property="Padding" Value="10,3"/>
                 </Style>
             </Border.Styles>
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                <Border Classes="segments">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Classes="segments" Margin="0,2,10,2">
                     <StackPanel Orientation="Horizontal" Spacing="2">
                         <Button Content="{loc:Tr Library_Browse}" Click="BrowseTab_Click"
                                 Classes.accent="{Binding IsBrowseTab}"/>
@@ -48,16 +48,16 @@
                                 Classes.accent="{Binding IsDuplicatesTab}"/>
                     </StackPanel>
                 </Border>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,2,10,2">
                     <TextBlock Text="{Binding StatusLine}" FontSize="12" VerticalAlignment="Center"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                     <TextBlock Text="{Binding LastScanText}" FontSize="12" VerticalAlignment="Center"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                IsVisible="{Binding LastScanText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBrowseTab}">
-                        <Border Classes="segments">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" IsVisible="{Binding IsBrowseTab}">
+                        <Border Classes="segments" Margin="0,2,8,2">
                             <StackPanel Orientation="Horizontal" Spacing="2">
                                 <Button Command="{Binding SetGridViewCommand}" Classes.accent="{Binding IsGridView}"
                                         ToolTip.Tip="{loc:Tr Gallery_GridView}">
@@ -69,7 +69,7 @@
                                 </Button>
                             </StackPanel>
                         </Border>
-                        <Border Classes="segments" IsEnabled="{Binding IsGridView}">
+                        <Border Classes="segments" IsEnabled="{Binding IsGridView}" Margin="0,2,8,2">
                             <StackPanel Orientation="Horizontal" Spacing="2">
                                 <Button Content="{loc:Tr Gallery_Fixed}"
                                         Command="{Binding SetFixedHeightCommand}" Classes.accent="{Binding IsFixedHeight}"
@@ -79,16 +79,16 @@
                                         ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}"/>
                             </StackPanel>
                         </Border>
-                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,2,8,2">
                             <TextBlock Text="{loc:Tr Gallery_Size}" FontSize="12" VerticalAlignment="Center"
                                        Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                             <Slider Minimum="100" Maximum="320" Value="{Binding CardSize, Mode=TwoWay}"
                                     Width="90" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <CheckBox Content="{loc:Tr Gallery_Info}" IsChecked="{Binding ShowInfo}" VerticalAlignment="Center"/>
-                        <CheckBox Content="{loc:Tr Gallery_Tags}" IsChecked="{Binding ShowTags}" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <Button ToolTip.Tip="{loc:Tr Library_SubfoldersIncluded}">
+                        <CheckBox Content="{loc:Tr Gallery_Info}" IsChecked="{Binding ShowInfo}" VerticalAlignment="Center" Margin="0,2,8,2"/>
+                        <CheckBox Content="{loc:Tr Gallery_Tags}" IsChecked="{Binding ShowTags}" VerticalAlignment="Center" Margin="0,2,8,2"/>
+                    </WrapPanel>
+                    <Button ToolTip.Tip="{loc:Tr Library_SubfoldersIncluded}" Margin="0,2,8,2">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <ctl:AppIcon Icon="Folder" Size="14" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding FoldersLabel}" VerticalAlignment="Center"/>
@@ -143,7 +143,7 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
-                    <Button IsVisible="{Binding IsBrowseTab}" ToolTip.Tip="{loc:Tr Library_MoreActions}">
+                    <Button IsVisible="{Binding IsBrowseTab}" ToolTip.Tip="{loc:Tr Library_MoreActions}" Margin="0,2,8,2">
                         <ctl:IconLabel Icon="More" Text="{loc:Tr Library_MoreActions}"/>
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
@@ -167,7 +167,7 @@
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
-                    <ToggleButton IsChecked="{Binding ShowPreview, Mode=TwoWay}">
+                    <ToggleButton IsChecked="{Binding ShowPreview, Mode=TwoWay}" Margin="0,2,0,2">
                         <ToggleButton.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                 <Binding Path="IsBrowseTab"/>
@@ -179,8 +179,8 @@
                             <TextBlock Text="{loc:Tr Search_ShowPanel}"/>
                         </StackPanel>
                     </ToggleButton>
-                </StackPanel>
-            </Grid>
+                </WrapPanel>
+            </WrapPanel>
         </Border>
 
         <!-- Status bar: only while there is a multi-selection, a running job or a message. -->
