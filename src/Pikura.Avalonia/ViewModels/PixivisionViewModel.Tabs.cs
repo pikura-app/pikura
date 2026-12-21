@@ -40,7 +40,7 @@ public partial class PixivisionViewModel
 
     public bool HasOpenArticleTabs => OpenArticleTabs.Count > 0;
 
-    internal void RegisterOpenArticleTab(PixivisionArticleCardViewModel summary)
+    internal void RegisterOpenArticleTab(PixivisionArticleCardViewModel summary, bool select = true)
     {
         var existing = OpenArticleTabs.FirstOrDefault(t => t.ArticleId == summary.Id);
         if (existing == null)
@@ -59,9 +59,20 @@ public partial class PixivisionViewModel
             existing.Title = summary.Title;
         }
 
-        foreach (var t in OpenArticleTabs)
-            t.IsSelected = ReferenceEquals(t, existing);
+        if (select)
+        {
+            foreach (var t in OpenArticleTabs)
+                t.IsSelected = ReferenceEquals(t, existing);
+        }
         RefreshArticleTabGroupLayout();
+    }
+
+    public void OpenArticleInNewTab(PixivisionArticleCardViewModel summary, bool activate)
+    {
+        if (activate)
+            _ = OpenArticleAsync(summary);
+        else
+            RegisterOpenArticleTab(summary, select: false);
     }
 
     public void SelectArticleTab(PixivisionArticleTab tab)

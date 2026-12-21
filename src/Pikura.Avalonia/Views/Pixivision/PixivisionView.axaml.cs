@@ -328,6 +328,19 @@ public partial class PixivisionView : UserControl
         ArticleDetailScrollViewer.Offset = new Vector(ArticleDetailScrollViewer.Offset.X, Math.Max(0, targetY));
     }
 
+    private void OnContextOpenArticleInNewTab(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem mi) return;
+        PixivisionArticleCardViewModel? article = mi.DataContext as PixivisionArticleCardViewModel;
+        if (article == null)
+        {
+            var cm = mi.Parent as ContextMenu ?? mi.GetLogicalParent<ContextMenu>();
+            article = (cm?.PlacementTarget as Control)?.DataContext as PixivisionArticleCardViewModel;
+        }
+        if (article == null || VM == null) return;
+        VM.OpenArticleInNewTab(article, activate: VM.SettingsService?.Current.AutoSwitchToNewTab ?? true);
+    }
+
     private void OnContextOpenArticlePixivision(object? sender, RoutedEventArgs e)
     {
         if (sender is not MenuItem mi) return;

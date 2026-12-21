@@ -44,6 +44,8 @@
         </ContextMenu>
 
         <ContextMenu x:Key="ArticleCardContextMenu" x:DataType="vm:PixivisionArticleCardViewModel">
+            <MenuItem Header="{loc:Tr Search_OpenInNewTab}" Click="OnContextOpenArticleInNewTab"><MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon></MenuItem>
+            <Separator/>
             <MenuItem Header="{loc:Tr Pixivision_SaveForLater}" Click="OnContextToggleSaveArticle" IsVisible="{Binding !IsSaved}"><MenuItem.Icon><ctl:AppIcon Icon="BookmarkFilled" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Pixivision_RemoveFromSaved}" Click="OnContextToggleSaveArticle" IsVisible="{Binding IsSaved}"><MenuItem.Icon><ctl:AppIcon Icon="BookmarkFilled" Size="14"/></MenuItem.Icon></MenuItem>
             <Separator/>
