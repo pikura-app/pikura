@@ -402,14 +402,9 @@ public partial class GalleryViewModel : ViewModelBase
     {
         var tab = CreateCollageTab(title);
         tab.CollageItems.Clear();
-        AddToCollage(items, tab);
-        SelectedViewerTab = tab;
+        AddToCollage(items, tab, activate: false);
+        ActivateCollage(tab, openGalleryPanel);
         Pikura.Avalonia.Services.AppServices.RecordFeatureActivity(Pikura.Core.Services.ActivityKind.Collage, tab.Header);
-        if (openGalleryPanel)
-        {
-            ShowPreview = true;
-            _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
-        }
     }
 
     /// <summary>Collage a cross-tab selection: append to the active collage tab when one is

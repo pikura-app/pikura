@@ -28,6 +28,7 @@ public partial class GalleryView : UserControl
     {
         InitializeComponent();
         LayoutUpdated += OnLayoutUpdated;
+        SizeChanged += (_, _) => UpdateResponsiveSidePanel();
         DataContextChanged += OnDataContextChanged;
         Unloaded += OnUnloaded;
         // Any scroll, click or key in the artist list cancels pending programmatic centering.
@@ -170,6 +171,8 @@ public partial class GalleryView : UserControl
 
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(GalleryViewModel.ShowPreview))
+            Dispatcher.UIThread.Post(UpdateResponsiveSidePanel, DispatcherPriority.Background);
         if (e.PropertyName == nameof(GalleryViewModel.SelectedArtist))
             ScrollSelectedArtistIntoView(center: false);
         if (e.PropertyName == nameof(GalleryViewModel.SelectedArtistTab))

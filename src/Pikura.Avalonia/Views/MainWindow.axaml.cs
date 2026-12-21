@@ -414,6 +414,7 @@ public partial class MainWindow : Window
     private Pikura.Avalonia.Views.Bookmarks.BookmarksView? _bookmarksView;
     private Pikura.Avalonia.Views.Hoshi.HoshiView? _hoshiView;
     private Pikura.Avalonia.Views.Analytics.AnalyticsView? _analyticsView;
+    private BatchDownloadView? _batchView;
     private Pikura.Avalonia.Views.History.HistoryView? _historyView;
     private Pikura.Avalonia.Views.History.ViewedHistoryView? _viewedHistoryView;
     private Pikura.Avalonia.Views.Pixivision.PixivisionView? _pixivisionView;
@@ -664,7 +665,8 @@ public partial class MainWindow : Window
                 }
                 case "Batch":
                 {
-                    return new BatchDownloadView { DataContext = AppServices.Get<BatchDownloadViewModel>() };
+                    _batchView ??= new BatchDownloadView { DataContext = AppServices.Get<BatchDownloadViewModel>() };
+                    return _batchView;
                 }
                 case "Jobs":
                 {
@@ -817,7 +819,32 @@ public partial class MainWindow : Window
         if (_activeSectionKey == key)
         {
             var next = _workspaceTabs[Math.Clamp(idx, 0, _workspaceTabs.Count - 1)];
-            ActivateWorkspaceSection(next.Key);
+            if (_splitSectionKey == next.Key)
+            {
+                // Promote the docked secondary view into the primary host without swapping
+                // the just-closed view back into the secondary pane.
+                var splitContent = SecondaryContentControl.Content;
+                var savedTransition = MainContentControl.PageTransition;
+                _suppressWorkspaceSync = true;
+                try
+                {
+                    MainContentControl.PageTransition = null;
+                    SecondaryContentControl.Content = null;
+                    MainContentControl.Content = null;
+                    MainContentControl.Content = splitContent;
+                }
+                finally
+                {
+                    MainContentControl.PageTransition = savedTransition;
+                    _suppressWorkspaceSync = false;
+                }
+                CloseSplitView();
+                UpdateActiveNav();
+            }
+            else
+            {
+                ActivateWorkspaceSection(next.Key);
+            }
         }
         else
         {
@@ -1019,6 +1046,7 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Tab)
         {
+            if (_workspaceTabs.Count <= 1) return;
             var idx = _workspaceTabs.FindIndex(t => t.Key == _activeSectionKey);
             if (idx < 0) idx = 0;
             var step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1;
@@ -1330,8 +1358,8 @@ public partial class MainWindow : Window
     {
         try
         {
-            var vm = AppServices.Get<BatchDownloadViewModel>();
-            MainContentControl.Content = new BatchDownloadView { DataContext = vm };
+            _batchView ??= new BatchDownloadView { DataContext = AppServices.Get<BatchDownloadViewModel>() };
+            MainContentControl.Content = _batchView;
             SetSectionTitle(Pikura.Avalonia.Localization.LocalizationService.Instance["Nav_BatchDownload"]);
         }
         catch (Exception ex)

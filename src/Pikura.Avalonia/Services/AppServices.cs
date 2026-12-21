@@ -54,6 +54,16 @@ public static class AppServices
         catch { /* non-fatal analytics logging */ }
     }
 
+    public static void ClearFeatureActivity(Pikura.Core.Services.ActivityKind kind)
+    {
+        try
+        {
+            if (_serviceProvider is null) return;
+            _serviceProvider.GetService<Pikura.Core.Services.FeatureActivityLog>()?.ClearKind(kind);
+        }
+        catch { /* non-fatal analytics cleanup */ }
+    }
+
     private static IServiceProvider? _serviceProvider;
     private static IHost? _host;
 

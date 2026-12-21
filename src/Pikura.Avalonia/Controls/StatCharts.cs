@@ -245,8 +245,13 @@ public sealed class TimelineChart : StatChart
         if (_hover >= 0 && _hover < n)
         {
             var tip = StatPalette.Text(this, $"{(_hover < labels.Length ? labels[_hover] : "")}: {values[_hover].ToString("N0", CultureInfo.CurrentCulture)}", 12, fg);
-            var x = Math.Clamp(Left + _hover * slot + slot / 2 - tip.Width / 2, Left, Bounds.Width - tip.Width);
-            ctx.DrawText(tip, new Point(x, 2));
+            var maxX = Bounds.Width - tip.Width;
+            if (maxX >= 0)
+            {
+                var preferred = Left + _hover * slot + slot / 2 - tip.Width / 2;
+                var x = maxX >= Left ? Math.Clamp(preferred, Left, maxX) : Math.Clamp(preferred, 0, maxX);
+                ctx.DrawText(tip, new Point(x, 2));
+            }
         }
     }
 }

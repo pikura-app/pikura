@@ -326,14 +326,11 @@ public partial class AnalyticsViewModel : ViewModelBase
     private List<FeatureActivityEntry> BuildFeatureEvents(IReadOnlyList<DicLibraryEntry> dicHistory)
     {
         var list = _featureLog.GetAll().ToList();
-        var loggedDicLabels = new HashSet<string>(
-            list.Where(e => e.Kind == ActivityKind.Dic && !string.IsNullOrWhiteSpace(e.Label)).Select(e => e.Label!),
-            StringComparer.OrdinalIgnoreCase);
 
-        // Backfill pre-2.9 Dic history entries that haven't been logged yet
-        foreach (var d in dicHistory)
+        // Backfill pre-2.9 Dic history entries only when no Dic events have been logged yet
+        if (list.All(e => e.Kind != ActivityKind.Dic))
         {
-            if (!loggedDicLabels.Contains(d.Title))
+            foreach (var d in dicHistory)
                 list.Add(new FeatureActivityEntry(d.Time.UtcDateTime, ActivityKind.Dic, d.Title));
         }
 

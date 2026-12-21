@@ -167,14 +167,16 @@
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
-                    <ToggleButton IsChecked="{Binding ShowPreview, Mode=TwoWay}" IsVisible="{Binding IsBrowseTab}">
+                    <ToggleButton IsChecked="{Binding ShowPreview, Mode=TwoWay}">
+                        <ToggleButton.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="IsBrowseTab"/>
+                                <Binding Path="!ShowPreview"/>
+                            </MultiBinding>
+                        </ToggleButton.IsVisible>
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
-                                  IsVisible="{Binding !ShowPreview}"/>
-                            <ctl:AppIcon Icon="HidePanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
-                                  IsVisible="{Binding ShowPreview}"/>
-                            <TextBlock Text="{loc:Tr Search_ShowPanel}" IsVisible="{Binding !ShowPreview}"/>
-                            <TextBlock Text="{loc:Tr Search_HidePanel}" IsVisible="{Binding ShowPreview}"/>
+                            <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                            <TextBlock Text="{loc:Tr Search_ShowPanel}"/>
                         </StackPanel>
                     </ToggleButton>
                 </StackPanel>

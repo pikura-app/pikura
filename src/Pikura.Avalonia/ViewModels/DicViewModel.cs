@@ -387,6 +387,7 @@ public partial class DicViewModel : ObservableObject
     private void ClearHistory()
     {
         _library.ClearHistory();
+        Pikura.Avalonia.Services.AppServices.ClearFeatureActivity(Pikura.Core.Services.ActivityKind.Dic);
         if (IsHistoryTopic) LoadLocalList();
     }
 
@@ -576,8 +577,12 @@ public partial class DicViewModel : ObservableObject
             using (doc) Article = doc.RootElement.Clone();
             OnPropertyChanged(nameof(PixivTag));
             var dicEntry = CurrentEntry();
-            _library.AddHistory(dicEntry);
-            Pikura.Avalonia.Services.AppServices.RecordFeatureActivity(Pikura.Core.Services.ActivityKind.Dic, dicEntry.Title);
+            var incognito = Pikura.Avalonia.Services.AppServices.Get<Pikura.Core.Settings.SettingsService>().Current.IncognitoModeEnabled;
+            if (!incognito)
+            {
+                _library.AddHistory(dicEntry);
+                Pikura.Avalonia.Services.AppServices.RecordFeatureActivity(Pikura.Core.Services.ActivityKind.Dic, dicEntry.Title);
+            }
             IsArticleSaved = _library.IsSaved(tag, lang);
             if ((lang, view) != (attempts[0].Item1, attempts[0].Item2))
             {

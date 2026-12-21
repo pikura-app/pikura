@@ -47,6 +47,15 @@ public sealed class FeatureActivityLog
         }
     }
 
+    public void ClearKind(ActivityKind kind)
+    {
+        lock (_gate)
+        {
+            if (_entries.RemoveAll(e => e.Kind == kind) > 0)
+                Save();
+        }
+    }
+
     public void Clear()
     {
         lock (_gate)

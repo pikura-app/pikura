@@ -724,6 +724,7 @@ ShowPreview = true;
     {
         var query = SearchQuery.Trim();
         if (string.IsNullOrEmpty(query)) return;
+        if (_settingsService.Current.IncognitoModeEnabled) return;
 
         for (int i = SearchHistory.Count - 1; i >= 0; i--)
             if (SearchHistory[i].Query.Equals(query, StringComparison.OrdinalIgnoreCase)
@@ -775,6 +776,7 @@ ShowPreview = true;
         SearchHistory.Clear();
         OnPropertyChanged(nameof(HasSearchHistory));
         _settingsService.Update(s => s.SearchHistory = SearchHistory.ToList());
+        Pikura.Avalonia.Services.AppServices.ClearFeatureActivity(Pikura.Core.Services.ActivityKind.Search);
     }
 
     /// <summary>Tags related to the current search keyword, from Pixiv's own search response —
