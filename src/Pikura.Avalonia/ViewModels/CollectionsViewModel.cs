@@ -755,7 +755,7 @@ public partial class CollectionsViewModel : ViewModelBase
             }
 
             var collageTitle = selected.Count == 1 ? selected[0].Title : null;
-            GalleryVm.ShowCollage(cards, collageTitle);
+            GalleryVm.ShowCollage(cards, collageTitle, openGalleryPanel: false);
             ShowPreview = true;
             _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
             SetStatus("Collections_Status_CollageOpened", cards.Count, selected.Count);
@@ -1025,7 +1025,7 @@ ShowPreview = true;
     {
         var selected = Works.Where(w => w.IsSelected).ToList();
         if (selected.Count == 0) return;
-        GalleryVm.ShowCollage(selected.Take(GalleryViewModel.MaxCollageItems), Title);
+        GalleryVm.ShowCollage(selected.Take(GalleryViewModel.MaxCollageItems), Title, openGalleryPanel: false);
         ShowPreview = true;
         _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
     }
@@ -1065,7 +1065,7 @@ ShowPreview = true;
     private void ViewAllWorksAsCollage()
     {
         if (Works.Count == 0) return;
-        GalleryVm.ShowCollage(Works.Take(GalleryViewModel.MaxCollageItems), Title);
+        GalleryVm.ShowCollage(Works.Take(GalleryViewModel.MaxCollageItems), Title, openGalleryPanel: false);
         ShowPreview = true;
         _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
     }

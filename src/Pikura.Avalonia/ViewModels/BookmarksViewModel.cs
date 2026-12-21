@@ -193,7 +193,8 @@ public partial class BookmarksViewModel : ViewModelBase
     {
         var selected = ActiveCollection.Where(c => c.IsSelected).ToList();
         if (selected.Count == 0) return;
-        GalleryVm.ShowCollage(selected.Take(GalleryViewModel.MaxCollageItems));
+        GalleryVm.ShowCollage(selected.Take(GalleryViewModel.MaxCollageItems), openGalleryPanel: false);
+        ShowPreview = true;
     }
 
     /// <summary>Only requires that a collage exists — not that one is selected, and not that it has

@@ -269,7 +269,8 @@ public partial class DiscoverViewModel : ViewModelBase
         var works = IsWorksTab ? RecommendedWorks : ArtistWorks;
         var selected = works.Where(c => c.IsSelected).ToList();
         if (selected.Count == 0) return;
-        GalleryVm.ShowCollage(selected.Take(GalleryViewModel.MaxCollageItems));
+        GalleryVm.ShowCollage(selected.Take(GalleryViewModel.MaxCollageItems), openGalleryPanel: false);
+        ShowPreview = true;
     }
 
     /// <summary>Only requires that a collage exists — not that one is selected, and not that it has

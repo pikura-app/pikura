@@ -398,14 +398,17 @@ public partial class GalleryViewModel : ViewModelBase
     public bool CanReturnToCollage => IsViewingCollageImage;
 
     /// <summary>Create a new collage tab and fill it with the given items.</summary>
-    public void ShowCollage(IEnumerable<ArtworkCardViewModel> items, string? title = null)
+    public void ShowCollage(IEnumerable<ArtworkCardViewModel> items, string? title = null, bool openGalleryPanel = true)
     {
         var tab = CreateCollageTab(title);
         tab.CollageItems.Clear();
         AddToCollage(items, tab);
         SelectedViewerTab = tab;
-        ShowPreview = true;
-        _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
+        if (openGalleryPanel)
+        {
+            ShowPreview = true;
+            _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
+        }
     }
 
     /// <summary>Collage a cross-tab selection: append to the active collage tab when one is
@@ -506,7 +509,7 @@ public partial class GalleryViewModel : ViewModelBase
     /// it displayed that one image instead of the grid — so the add looked like it did nothing.
     /// </para>
     /// </summary>
-    public void ActivateCollage(ViewerTab tab)
+    public void ActivateCollage(ViewerTab tab, bool openGalleryPanel = true)
     {
         if (!ReferenceEquals(SelectedViewerTab, tab))
             SelectedViewerTab = tab;
@@ -522,8 +525,11 @@ public partial class GalleryViewModel : ViewModelBase
             InlineViewerCardList = null;
         }
 
-ShowPreview = true;
-        _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
+        if (openGalleryPanel)
+        {
+            ShowPreview = true;
+            _settingsService.Update(s => s.ViewerBrowsePanelHidden = false);
+        }
 
         // Raise explicitly: when the tab was already selected, assigning it above is a no-op and
         // OnSelectedViewerTabChanged never fires, leaving the grid-visibility flags stale.
