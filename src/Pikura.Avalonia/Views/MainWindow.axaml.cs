@@ -456,7 +456,13 @@ public partial class MainWindow : Window
     private readonly System.Collections.Generic.List<WorkspaceTabEntry> _workspaceTabs = new();
     private string? _activeSectionKey;
     private string? _splitSectionKey;
+    private string? _splitPrimaryKey;
+    private string? _splitSecondaryKey;
+    private bool _splitStacked;
     private bool _suppressWorkspaceSync;
+
+    private bool HasSplitPair => _splitPrimaryKey != null && _splitSecondaryKey != null;
+    private bool IsInSplitPair(string? key) => key != null && HasSplitPair && (key == _splitPrimaryKey || key == _splitSecondaryKey);
 
     private static readonly (string Key, string ResourceKey, string FallbackTitle, string IconResourceKey, string Tone)[] AllWorkspaceSections =
     [
@@ -707,58 +713,113 @@ public partial class MainWindow : Window
     private void ActivateWorkspaceSection(string key)
     {
         EnsureWorkspaceTab(key);
-        if (_splitSectionKey == key)
+
+        // Clicking either half of an existing merged 2-tab split pair restores/displays both panes.
+        if (IsInSplitPair(key))
         {
-            // Swapping the split pane into primary: temporarily disable PageTransition so
-            // TransitioningContentControl detaches prevPrimaryContent synchronously before
-            // SecondaryContentControl adopts it.
-            var prevPrimaryKey = _activeSectionKey;
-            var prevPrimaryContent = MainContentControl.Content;
-            var splitContent = SecondaryContentControl.Content;
-            var savedTransition = MainContentControl.PageTransition;
-            _suppressWorkspaceSync = true;
-            try
+            if (_splitSectionKey != null && key == _splitSecondaryKey)
             {
-                MainContentControl.PageTransition = null;
-                SecondaryContentControl.Content = null;
-                MainContentControl.Content = null;
-                MainContentControl.Content = splitContent;
-                if (prevPrimaryKey != null && prevPrimaryKey != key && prevPrimaryContent != null)
-                {
-                    SecondaryContentControl.Content = prevPrimaryContent;
-                    _splitSectionKey = prevPrimaryKey;
-                }
-                else
-                {
-                    CloseSplitView();
-                }
+                ReverseSplitViews();
+                return;
             }
-            finally
-            {
-                MainContentControl.PageTransition = savedTransition;
-                _suppressWorkspaceSync = false;
-            }
-            UpdateActiveNav();
+            ShowSplitPair(_splitPrimaryKey!, _splitSecondaryKey!);
             return;
         }
+
+        // Switching to a standalone tab hides the split host while preserving the merged pair pill.
+        if (_splitSectionKey != null)
+            HideSplitHostOnly();
 
         NavigateToSectionCore(key);
     }
 
     private bool _sidebarWasOpenBeforeSplit;
 
-    private void OpenSectionInSplit(string key)
+    private void ApplySplitHostLayout(bool showSplit)
     {
-        if (_activeSectionKey == key)
+        if (WorkspaceHostGrid == null) return;
+        if (!showSplit)
         {
-            var other = _workspaceTabs.FirstOrDefault(t => t.Key != key)?.Key
-                        ?? (key == "Rankings" ? "Gallery" : "Rankings");
-            key = other;
+            if (WorkspaceSplitter != null) WorkspaceSplitter.IsVisible = false;
+            if (SecondaryPaneBorder != null) SecondaryPaneBorder.IsVisible = false;
+            WorkspaceHostGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+            WorkspaceHostGrid.ColumnDefinitions[1].Width = new GridLength(0, GridUnitType.Pixel);
+            WorkspaceHostGrid.ColumnDefinitions[2].Width = new GridLength(0, GridUnitType.Pixel);
+            WorkspaceHostGrid.RowDefinitions[0].Height = new GridLength(1, GridUnitType.Star);
+            WorkspaceHostGrid.RowDefinitions[1].Height = new GridLength(0, GridUnitType.Pixel);
+            WorkspaceHostGrid.RowDefinitions[2].Height = new GridLength(0, GridUnitType.Pixel);
+            Grid.SetRow(MainContentControl, 0);
+            Grid.SetColumn(MainContentControl, 0);
+            return;
         }
 
-        EnsureWorkspaceTab(key);
-        var splitContent = GetOrCreateSectionView(key);
-        if (splitContent == null || ReferenceEquals(splitContent, MainContentControl.Content))
+        if (_splitStacked)
+        {
+            WorkspaceHostGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+            WorkspaceHostGrid.ColumnDefinitions[1].Width = new GridLength(0, GridUnitType.Pixel);
+            WorkspaceHostGrid.ColumnDefinitions[2].Width = new GridLength(0, GridUnitType.Pixel);
+            WorkspaceHostGrid.RowDefinitions[0].Height = new GridLength(1, GridUnitType.Star);
+            WorkspaceHostGrid.RowDefinitions[1].Height = new GridLength(5, GridUnitType.Pixel);
+            WorkspaceHostGrid.RowDefinitions[2].Height = new GridLength(1, GridUnitType.Star);
+
+            Grid.SetRow(MainContentControl, 0);
+            Grid.SetColumn(MainContentControl, 0);
+            if (WorkspaceSplitter != null)
+            {
+                Grid.SetRow(WorkspaceSplitter, 1);
+                Grid.SetColumn(WorkspaceSplitter, 0);
+                WorkspaceSplitter.ResizeDirection = GridResizeDirection.Rows;
+                WorkspaceSplitter.Width = double.NaN;
+                WorkspaceSplitter.Height = 5;
+                WorkspaceSplitter.IsVisible = true;
+            }
+            if (SecondaryPaneBorder != null)
+            {
+                Grid.SetRow(SecondaryPaneBorder, 2);
+                Grid.SetColumn(SecondaryPaneBorder, 0);
+                SecondaryPaneBorder.BorderThickness = new Thickness(0, 1, 0, 0);
+                SecondaryPaneBorder.IsVisible = true;
+            }
+        }
+        else
+        {
+            WorkspaceHostGrid.RowDefinitions[0].Height = new GridLength(1, GridUnitType.Star);
+            WorkspaceHostGrid.RowDefinitions[1].Height = new GridLength(0, GridUnitType.Pixel);
+            WorkspaceHostGrid.RowDefinitions[2].Height = new GridLength(0, GridUnitType.Pixel);
+            WorkspaceHostGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+            WorkspaceHostGrid.ColumnDefinitions[1].Width = new GridLength(5, GridUnitType.Pixel);
+            WorkspaceHostGrid.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star);
+
+            Grid.SetRow(MainContentControl, 0);
+            Grid.SetColumn(MainContentControl, 0);
+            if (WorkspaceSplitter != null)
+            {
+                Grid.SetRow(WorkspaceSplitter, 0);
+                Grid.SetColumn(WorkspaceSplitter, 1);
+                WorkspaceSplitter.ResizeDirection = GridResizeDirection.Columns;
+                WorkspaceSplitter.Width = 5;
+                WorkspaceSplitter.Height = double.NaN;
+                WorkspaceSplitter.IsVisible = true;
+            }
+            if (SecondaryPaneBorder != null)
+            {
+                Grid.SetRow(SecondaryPaneBorder, 0);
+                Grid.SetColumn(SecondaryPaneBorder, 2);
+                SecondaryPaneBorder.BorderThickness = new Thickness(1, 0, 0, 0);
+                SecondaryPaneBorder.IsVisible = true;
+            }
+        }
+    }
+
+    private void ShowSplitPair(string primaryKey, string secondaryKey)
+    {
+        if (primaryKey == secondaryKey) return;
+        EnsureWorkspaceTab(primaryKey);
+        EnsureWorkspaceTab(secondaryKey);
+
+        var primaryContent = GetOrCreateSectionView(primaryKey);
+        var secondaryContent = GetOrCreateSectionView(secondaryKey);
+        if (primaryContent == null || secondaryContent == null || ReferenceEquals(primaryContent, secondaryContent))
             return;
 
         // Auto-collapse the main left navigation sidebar when entering Split View so both
@@ -770,33 +831,93 @@ public partial class MainWindow : Window
             if (SidebarBorder != null) SidebarBorder.IsVisible = false;
         }
 
-        SecondaryContentControl.Content = null;
-        SecondaryContentControl.Content = splitContent;
-        _splitSectionKey = key;
-
-        if (WorkspaceHostGrid != null)
+        var savedTransition = MainContentControl.PageTransition;
+        _suppressWorkspaceSync = true;
+        try
         {
-            WorkspaceHostGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
-            WorkspaceHostGrid.ColumnDefinitions[1].Width = new GridLength(5, GridUnitType.Pixel);
-            WorkspaceHostGrid.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star);
+            MainContentControl.PageTransition = null;
+            SecondaryContentControl.Content = null;
+            MainContentControl.Content = null;
+            MainContentControl.Content = primaryContent;
+            SecondaryContentControl.Content = secondaryContent;
         }
-        if (WorkspaceSplitter != null) WorkspaceSplitter.IsVisible = true;
-        if (SecondaryPaneBorder != null) SecondaryPaneBorder.IsVisible = true;
+        finally
+        {
+            MainContentControl.PageTransition = savedTransition;
+            _suppressWorkspaceSync = false;
+        }
+
+        _splitPrimaryKey = primaryKey;
+        _splitSecondaryKey = secondaryKey;
+        _splitSectionKey = secondaryKey;
+        _activeSectionKey = primaryKey;
+        ApplySplitHostLayout(showSplit: true);
+        UpdateActiveNavHighlightOnly();
         RebuildWorkspaceTabStrip();
+    }
+
+    private void HideSplitHostOnly()
+    {
+        SecondaryContentControl.Content = null;
+        _splitSectionKey = null;
+        ApplySplitHostLayout(showSplit: false);
+    }
+
+    private void OpenSectionInSplit(string key)
+    {
+        var primary = _activeSectionKey ?? _workspaceTabs.FirstOrDefault()?.Key ?? "Gallery";
+        if (primary == key)
+        {
+            key = _workspaceTabs.FirstOrDefault(t => t.Key != primary)?.Key
+                  ?? (primary == "Rankings" ? "Gallery" : "Rankings");
+        }
+        ShowSplitPair(primary, key);
+    }
+
+    private void ReverseSplitViews()
+    {
+        if (!HasSplitPair) return;
+        ShowSplitPair(_splitSecondaryKey!, _splitPrimaryKey!);
+    }
+
+    private void ToggleSplitOrientation()
+    {
+        if (!HasSplitPair) return;
+        _splitStacked = !_splitStacked;
+        if (_splitSectionKey == null)
+            ShowSplitPair(_splitPrimaryKey!, _splitSecondaryKey!);
+        else
+        {
+            ApplySplitHostLayout(showSplit: true);
+            RebuildWorkspaceTabStrip();
+        }
+    }
+
+    private void CloseSplitPane(bool closeFirst)
+    {
+        if (!HasSplitPair) return;
+        var doomed = closeFirst ? _splitPrimaryKey! : _splitSecondaryKey!;
+        var survivor = closeFirst ? _splitSecondaryKey! : _splitPrimaryKey!;
+        SeparateSplitViews(focusKey: survivor);
+        CloseWorkspaceTab(doomed);
+    }
+
+    private void SeparateSplitViews(string? focusKey = null)
+    {
+        var target = focusKey ?? _activeSectionKey ?? _splitPrimaryKey;
+        _splitPrimaryKey = null;
+        _splitSecondaryKey = null;
+        _splitStacked = false;
+        CloseSplitView();
+        if (target != null && target != _activeSectionKey)
+            ActivateWorkspaceSection(target);
     }
 
     private void CloseSplitView()
     {
         SecondaryContentControl.Content = null;
         _splitSectionKey = null;
-        if (WorkspaceSplitter != null) WorkspaceSplitter.IsVisible = false;
-        if (SecondaryPaneBorder != null) SecondaryPaneBorder.IsVisible = false;
-        if (WorkspaceHostGrid != null)
-        {
-            WorkspaceHostGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
-            WorkspaceHostGrid.ColumnDefinitions[1].Width = new GridLength(0, GridUnitType.Pixel);
-            WorkspaceHostGrid.ColumnDefinitions[2].Width = new GridLength(0, GridUnitType.Pixel);
-        }
+        ApplySplitHostLayout(showSplit: false);
         if (_sidebarWasOpenBeforeSplit)
         {
             _sidebarWasOpenBeforeSplit = false;
@@ -813,17 +934,17 @@ public partial class MainWindow : Window
         var idx = _workspaceTabs.FindIndex(t => t.Key == key);
         if (idx < 0 || _workspaceTabs[idx].IsPinned) return;
 
-        if (_splitSectionKey == key) CloseSplitView();
-        _workspaceTabs.RemoveAt(idx);
-
-        if (_activeSectionKey == key)
+        if (IsInSplitPair(key))
         {
-            var next = _workspaceTabs[Math.Clamp(idx, 0, _workspaceTabs.Count - 1)];
-            if (_splitSectionKey == next.Key)
+            var survivor = key == _splitPrimaryKey ? _splitSecondaryKey! : _splitPrimaryKey!;
+            var wasShowingSplit = _splitSectionKey != null;
+            _splitPrimaryKey = null;
+            _splitSecondaryKey = null;
+            _splitStacked = false;
+            _workspaceTabs.RemoveAt(idx);
+            if (wasShowingSplit)
             {
-                // Promote the docked secondary view into the primary host without swapping
-                // the just-closed view back into the secondary pane.
-                var splitContent = SecondaryContentControl.Content;
+                var survivorContent = GetOrCreateSectionView(survivor);
                 var savedTransition = MainContentControl.PageTransition;
                 _suppressWorkspaceSync = true;
                 try
@@ -831,7 +952,7 @@ public partial class MainWindow : Window
                     MainContentControl.PageTransition = null;
                     SecondaryContentControl.Content = null;
                     MainContentControl.Content = null;
-                    MainContentControl.Content = splitContent;
+                    MainContentControl.Content = survivorContent;
                 }
                 finally
                 {
@@ -839,12 +960,21 @@ public partial class MainWindow : Window
                     _suppressWorkspaceSync = false;
                 }
                 CloseSplitView();
-                UpdateActiveNav();
+                _activeSectionKey = survivor;
+                UpdateActiveNavHighlightOnly();
+                RebuildWorkspaceTabStrip();
+                return;
             }
-            else
-            {
-                ActivateWorkspaceSection(next.Key);
-            }
+        }
+        else
+        {
+            _workspaceTabs.RemoveAt(idx);
+        }
+
+        if (_activeSectionKey == key)
+        {
+            var next = _workspaceTabs[Math.Clamp(idx, 0, _workspaceTabs.Count - 1)];
+            ActivateWorkspaceSection(next.Key);
         }
         else
         {
@@ -866,87 +996,180 @@ public partial class MainWindow : Window
         RebuildWorkspaceTabStrip();
     }
 
+    private StackPanel BuildTabSegment(WorkspaceTabEntry tab, bool isHighlighted, bool showClose)
+    {
+        var meta = AllWorkspaceSections.FirstOrDefault(s => s.Key == tab.Key);
+        var title = GetSectionDisplayName(tab.Key);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
+        if (!string.IsNullOrEmpty(meta.IconResourceKey) &&
+            this.TryFindResource(meta.IconResourceKey, out var geoObj) &&
+            geoObj is StreamGeometry geo)
+        {
+            row.Children.Add(new Pikura.Avalonia.Controls.AppIcon
+            {
+                Data = geo,
+                Tone = meta.Tone,
+                Size = 13,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+        }
+
+        if (!tab.IsPinned)
+        {
+            var fgKey = isHighlighted ? "DefaultForegroundBrush" : "DefaultForegroundBrushSecondary";
+            var label = new TextBlock
+            {
+                Text = title,
+                FontSize = 11.5,
+                FontWeight = isHighlighted ? FontWeight.SemiBold : FontWeight.Normal,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxWidth = 100
+            };
+            if (this.TryFindResource(fgKey, ActualThemeVariant, out var fgObj) && fgObj is IBrush fgBrush)
+                label.Foreground = fgBrush;
+            row.Children.Add(label);
+        }
+
+        if (showClose && !tab.IsPinned && _workspaceTabs.Count > 1)
+        {
+            var closeBtn = new Button
+            {
+                Content = new Pikura.Avalonia.Controls.AppIcon
+                {
+                    Icon = "Close",
+                    Size = 9,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+            };
+            closeBtn.Classes.Add("ws-close");
+            var keyCopy = tab.Key;
+            closeBtn.Click += (_, ev) =>
+            {
+                ev.Handled = true;
+                CloseWorkspaceTab(keyCopy);
+            };
+            row.Children.Add(closeBtn);
+        }
+        return row;
+    }
+
+    private ContextMenu BuildSplitPairContextMenu()
+    {
+        var menu = new ContextMenu();
+
+        var arrange = new MenuItem { Header = "Arrange split view" };
+
+        var separateItem = new MenuItem { Header = "Separate views" };
+        separateItem.Click += (_, _) => SeparateSplitViews();
+        arrange.Items.Add(separateItem);
+
+        arrange.Items.Add(new Separator());
+
+        var closeFirst = new MenuItem { Header = _splitStacked ? "Close top view" : "Close left view" };
+        closeFirst.Click += (_, _) => CloseSplitPane(closeFirst: true);
+        arrange.Items.Add(closeFirst);
+
+        var closeSecond = new MenuItem { Header = _splitStacked ? "Close bottom view" : "Close right view" };
+        closeSecond.Click += (_, _) => CloseSplitPane(closeFirst: false);
+        arrange.Items.Add(closeSecond);
+
+        arrange.Items.Add(new Separator());
+
+        var toggleStack = new MenuItem { Header = _splitStacked ? "Show side-by-side" : "Show stacked" };
+        toggleStack.Click += (_, _) => ToggleSplitOrientation();
+        arrange.Items.Add(toggleStack);
+
+        var reverseItem = new MenuItem { Header = "Reverse views" };
+        reverseItem.Click += (_, _) => ReverseSplitViews();
+        arrange.Items.Add(reverseItem);
+
+        menu.Items.Add(arrange);
+
+        if (_workspaceTabs.Count > 2)
+        {
+            menu.Items.Add(new Separator());
+            var closeOthers = new MenuItem { Header = "Close Other Tabs" };
+            closeOthers.Click += (_, _) =>
+            {
+                foreach (var other in _workspaceTabs.Where(t => !IsInSplitPair(t.Key) && !t.IsPinned).Select(t => t.Key).ToList())
+                    CloseWorkspaceTab(other);
+            };
+            menu.Items.Add(closeOthers);
+        }
+        return menu;
+    }
+
     private void RebuildWorkspaceTabStrip()
     {
         if (WorkspaceTabsPanel == null) return;
         WorkspaceTabsPanel.Children.Clear();
 
+        var renderedSplitPair = false;
         foreach (var tab in _workspaceTabs)
         {
-            var meta = AllWorkspaceSections.FirstOrDefault(s => s.Key == tab.Key);
-            var title = GetSectionDisplayName(tab.Key);
-            var isActive = tab.Key == _activeSectionKey;
-            var isSplit = tab.Key == _splitSectionKey;
-
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
-            if (!string.IsNullOrEmpty(meta.IconResourceKey) &&
-                this.TryFindResource(meta.IconResourceKey, out var geoObj) &&
-                geoObj is StreamGeometry geo)
+            // Render the merged 2-tab split pair as a single Chrome-style paired pill.
+            if (IsInSplitPair(tab.Key))
             {
-                row.Children.Add(new Pikura.Avalonia.Controls.AppIcon
-                {
-                    Data = geo,
-                    Tone = meta.Tone,
-                    Size = 13,
-                    VerticalAlignment = VerticalAlignment.Center
-                });
-            }
+                if (renderedSplitPair) continue;
+                renderedSplitPair = true;
 
-            if (!tab.IsPinned)
-            {
-                var fgKey = isActive ? "DefaultForegroundBrush" : "DefaultForegroundBrushSecondary";
-                var label = new TextBlock
+                var firstTab = _workspaceTabs.FirstOrDefault(t => t.Key == _splitPrimaryKey);
+                var secondTab = _workspaceTabs.FirstOrDefault(t => t.Key == _splitSecondaryKey);
+                if (firstTab != null && secondTab != null)
                 {
-                    Text = title,
-                    FontSize = 11.5,
-                    FontWeight = isActive ? FontWeight.SemiBold : FontWeight.Normal,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    MaxWidth = 110
-                };
-                if (this.TryFindResource(fgKey, ActualThemeVariant, out var fgObj) && fgObj is IBrush fgBrush)
-                    label.Foreground = fgBrush;
-                row.Children.Add(label);
-            }
+                    var pairIsActive = _splitSectionKey != null;
+                    var pairRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
 
-            if (isSplit)
-            {
-                row.Children.Add(new Border
-                {
-                    Width = 5,
-                    Height = 5,
-                    CornerRadius = new CornerRadius(3),
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Background = this.TryFindResource("ControlForegroundBrushOutlineAccent", out var acc) && acc is IBrush b ? b : Brushes.CornflowerBlue
-                });
-            }
-
-            if (!tab.IsPinned && _workspaceTabs.Count > 1)
-            {
-                var closeBtn = new Button
-                {
-                    Content = new Pikura.Avalonia.Controls.AppIcon
+                    var firstSeg = BuildTabSegment(firstTab, isHighlighted: pairIsActive, showClose: true);
+                    var firstHit = new Border { Child = firstSeg, Background = Brushes.Transparent };
+                    firstHit.PointerPressed += (_, ev) =>
                     {
-                        Icon = "Close",
-                        Size = 9,
-                        VerticalAlignment = VerticalAlignment.Center
-                    }
-                };
-                closeBtn.Classes.Add("ws-close");
-                var keyCopy = tab.Key;
-                closeBtn.Click += (_, ev) =>
-                {
-                    ev.Handled = true;
-                    CloseWorkspaceTab(keyCopy);
-                };
-                row.Children.Add(closeBtn);
+                        var pt = ev.GetCurrentPoint(firstHit);
+                        if (pt.Properties.IsMiddleButtonPressed) { CloseWorkspaceTab(firstTab.Key); ev.Handled = true; }
+                        else if (pt.Properties.IsLeftButtonPressed) { ShowSplitPair(firstTab.Key, secondTab.Key); ev.Handled = true; }
+                    };
+                    pairRow.Children.Add(firstHit);
+
+                    var divBrush = this.TryFindResource("Container1BorderBrush", ActualThemeVariant, out var db) && db is IBrush b ? b : Brushes.Gray;
+                    pairRow.Children.Add(new Border { Width = 1, Height = 14, Background = divBrush, VerticalAlignment = VerticalAlignment.Center });
+
+                    var secondSeg = BuildTabSegment(secondTab, isHighlighted: pairIsActive, showClose: true);
+                    var secondHit = new Border { Child = secondSeg, Background = Brushes.Transparent };
+                    secondHit.PointerPressed += (_, ev) =>
+                    {
+                        var pt = ev.GetCurrentPoint(secondHit);
+                        if (pt.Properties.IsMiddleButtonPressed) { CloseWorkspaceTab(secondTab.Key); ev.Handled = true; }
+                        else if (pt.Properties.IsLeftButtonPressed)
+                        {
+                            if (pairIsActive) ReverseSplitViews();
+                            else ShowSplitPair(firstTab.Key, secondTab.Key);
+                            ev.Handled = true;
+                        }
+                    };
+                    pairRow.Children.Add(secondHit);
+
+                    var pairBorder = new Border { Child = pairRow };
+                    pairBorder.Classes.Add("ws-tab");
+                    pairBorder.Classes.Add("split");
+                    if (pairIsActive) pairBorder.Classes.Add("active");
+                    var t1 = GetSectionDisplayName(firstTab.Key);
+                    var t2 = GetSectionDisplayName(secondTab.Key);
+                    ToolTip.SetTip(pairBorder, $"{t1} | {t2} (Split View — right-click to arrange)");
+                    pairBorder.ContextMenu = BuildSplitPairContextMenu();
+                    WorkspaceTabsPanel.Children.Add(pairBorder);
+                    continue;
+                }
             }
+
+            var title = GetSectionDisplayName(tab.Key);
+            var isActive = tab.Key == _activeSectionKey && _splitSectionKey == null;
+            var row = BuildTabSegment(tab, isHighlighted: isActive, showClose: true);
 
             var border = new Border { Child = row };
             border.Classes.Add("ws-tab");
             if (isActive) border.Classes.Add("active");
-            if (isSplit) border.Classes.Add("split");
-            ToolTip.SetTip(border, isSplit ? $"{title} (Split View — click to swap)" : tab.IsPinned ? $"{title} (Pinned)" : title);
+            ToolTip.SetTip(border, tab.IsPinned ? $"{title} (Pinned)" : title);
 
             var tabKey = tab.Key;
             border.PointerPressed += (_, ev) =>
@@ -969,12 +1192,8 @@ public partial class MainWindow : Window
             pinItem.Click += (_, _) => TogglePinWorkspaceTab(tabKey);
             menu.Items.Add(pinItem);
 
-            var splitItem = new MenuItem { Header = isSplit ? "Close Split View" : "Open in Split View" };
-            splitItem.Click += (_, _) =>
-            {
-                if (_splitSectionKey == tabKey) CloseSplitView();
-                else OpenSectionInSplit(tabKey);
-            };
+            var splitItem = new MenuItem { Header = "Open in Split View" };
+            splitItem.Click += (_, _) => OpenSectionInSplit(tabKey);
             menu.Items.Add(splitItem);
 
             if (!tab.IsPinned && _workspaceTabs.Count > 1)
@@ -1013,7 +1232,11 @@ public partial class MainWindow : Window
         {
             var key = s.Key;
             var item = new MenuItem { Header = GetSectionDisplayName(key) };
-            item.Click += (_, _) => ActivateWorkspaceSection(key);
+            item.Click += (_, _) =>
+            {
+                EnsureWorkspaceTab(key);
+                ActivateWorkspaceSection(key);
+            };
             flyout.Items.Add(item);
         }
         flyout.ShowAt(AddWorkspaceTabBtn, showAtPointer: false);
@@ -1023,7 +1246,7 @@ public partial class MainWindow : Window
     {
         if (_splitSectionKey != null)
         {
-            CloseSplitView();
+            SeparateSplitViews();
             return;
         }
         if (SplitViewBtn == null) return;
@@ -1067,7 +1290,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void UpdateActiveNav()
+    private void UpdateActiveNavHighlightOnly()
     {
         var active = MainContentControl.Content switch
         {
@@ -1092,12 +1315,17 @@ public partial class MainWindow : Window
         foreach (var b in new[] { NavGallery, NavLibrary, NavRankings, NavPixivision, NavDic, NavDiscover, NavCollections,
                      NavSearch, NavBookmarks, NavHoshi, NavViewed, NavBatchDownload, NavJobs, NavAnalytics, NavSettings })
             b.Classes.Set("active", b == active);
+    }
+
+    private void UpdateActiveNav()
+    {
+        UpdateActiveNavHighlightOnly();
 
         var key = GetSectionKeyForContent(MainContentControl.Content);
         if (key != null)
         {
-            if (_splitSectionKey == key)
-                CloseSplitView();
+            if (_splitSectionKey != null && !IsInSplitPair(key))
+                HideSplitHostOnly();
             var prevKey = _activeSectionKey;
             _activeSectionKey = key;
             if (_workspaceTabs.Count == 0)
@@ -1108,8 +1336,8 @@ public partial class MainWindow : Window
             {
                 // Left-clicking sidebar items navigates in place rather than spawning new tabs;
                 // new tabs are created explicitly via the '+' button or sidebar right-click menu.
-                var replace = _workspaceTabs.FirstOrDefault(t => t.Key == prevKey && !t.IsPinned)
-                              ?? _workspaceTabs.FirstOrDefault(t => !t.IsPinned && t.Key != _splitSectionKey);
+                var replace = _workspaceTabs.FirstOrDefault(t => t.Key == prevKey && !t.IsPinned && !IsInSplitPair(t.Key))
+                              ?? _workspaceTabs.FirstOrDefault(t => !t.IsPinned && !IsInSplitPair(t.Key));
                 if (replace != null)
                     replace.Key = key;
             }

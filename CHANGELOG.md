@@ -2,6 +2,13 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.9.2]
+
+### Added
+
+- Chrome-style merged 2-tab Split View pills in the titlebar: splitting two tabs pairs them into a single merged tab pill so switching to another standalone tab preserves your split pair intact.
+- Right-click **Arrange split view** submenu on merged split tabs: **Separate views**, **Close left/top view**, **Close right/bottom view**, **Show stacked / Show side-by-side**, and **Reverse views**.
+
 ## [2.9.1]
 
 ### Changed

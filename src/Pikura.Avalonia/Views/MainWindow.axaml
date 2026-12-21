@@ -425,13 +425,13 @@
                         </Grid>
                     </Border>
                     </StackPanel>
-                    <Grid x:Name="WorkspaceHostGrid" Grid.Row="1" ColumnDefinitions="*,0,0">
-                        <TransitioningContentControl x:Name="MainContentControl" Grid.Column="0"
+                    <Grid x:Name="WorkspaceHostGrid" Grid.Row="1" ColumnDefinitions="*,0,0" RowDefinitions="*,0,0">
+                        <TransitioningContentControl x:Name="MainContentControl" Grid.Row="0" Grid.Column="0"
                                                      PageTransition="{StaticResource MainPageTransition}"/>
-                        <GridSplitter x:Name="WorkspaceSplitter" Grid.Column="1" Width="5"
+                        <GridSplitter x:Name="WorkspaceSplitter" Grid.Row="0" Grid.Column="1" Width="5"
                                       Background="{DynamicResource Container1BorderBrush}"
                                       ResizeDirection="Columns" IsVisible="False"/>
-                        <Border x:Name="SecondaryPaneBorder" Grid.Column="2" IsVisible="False"
+                        <Border x:Name="SecondaryPaneBorder" Grid.Row="0" Grid.Column="2" IsVisible="False"
                                 BorderBrush="{DynamicResource Container1BorderBrush}"
                                 BorderThickness="1,0,0,0">
                             <ContentControl x:Name="SecondaryContentControl"/>
