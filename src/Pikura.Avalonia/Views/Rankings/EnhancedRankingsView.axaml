@@ -227,15 +227,16 @@
                             Width="90" VerticalAlignment="Center"
                             IsVisible="{Binding IsGridView}"
                             ToolTip.Tip="{loc:Tr Rankings_CardSize}"/>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"/>
-                    <!-- Side panel toggle -->
+                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"
+                               IsVisible="{Binding !ShowPreview}"/>
+                    <!-- Side panel toggle (only shown when panel is hidden; open viewer has Hide Panel) -->
                     <ToggleButton IsChecked="{Binding ShowPreview}"
-                                  CornerRadius="5" Padding="10,5" FontSize="11"
+                                  IsVisible="{Binding !ShowPreview}"
+                                  CornerRadius="6" Padding="10,5" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Rankings_ToggleTheSidePanelBrowseArtworks}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="Panel" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding !ShowPreview}"/>
-                            <TextBlock Text="{loc:Tr Search_HidePanel}" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding ShowPreview}"/>
+                            <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
                     <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"/>
@@ -487,7 +488,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Draggable splitter (only when preview is on) -->
-                <GridSplitter Grid.Column="1" Width="4"
+                <GridSplitter Grid.Column="1" Width="4" Name="RankingsSplitter"
                               Background="{DynamicResource Container1BorderBrush}"
                               IsVisible="{Binding ShowPreview}"
                               ResizeBehavior="PreviousAndNext"

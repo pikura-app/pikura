@@ -1,3 +1,20 @@
+## Pikura 2.9.0
+
+### New
+
+- **Workspace tabs in the titlebar**: open Gallery, Rankings, Collections, Search, or any other section as compact tabs right in the titlebar. Use `+` to open a section, middle-click or `×` to close, right-click to Pin/Unpin or Close Others, and switch instantly with `Ctrl+Tab` / `Ctrl+Shift+Tab` or `Ctrl+1..9` even with the sidebar collapsed.
+- **Side-by-side Split View**: click **Split** in the titlebar (or right-click any tab → **Open in Split View**) to compare two sections side-by-side with a draggable divider. Entering Split View automatically collapses the main left sidebar for extra breathing room and restores it when you **Unsplit**.
+- **Independent & responsive side panels**: each workspace section's **Show/Hide Panel** button now works independently so hiding the viewer in one split pane leaves the other untouched. Gallery's Followed Artists rail now collapses in one click, and narrow split panes automatically expand the open viewer to full pane width so it never clips into a tiny sliver.
+- **Collection-named collages & downloads**: opening a collection as a collage names the collage tab after the collection (with `2`, `3` numbering for duplicates), and **Download Collage** saves into a folder with the collection's name.
+- **Streamlined Collections & Collage layout**: the collection title, creator, Bookmark, Single folder toggle, and Download Collection CTA now share one top row while the URL/ID bar tucks behind a compact **Load** button. Collage tabs show a grid icon and item count badge, and **Download Collage** sits cleanly on the main viewer toolbar.
+- **Expanded Analytics**: Analytics now tracks **Collages**, **Dic encyclopedia terms** (separated from Pixivision articles, with repeat-visit tracking and a **Top Dic terms** card), **Collections**, **Hoshi AI**, **Novel translations**, and **Searches**, with new breakdown cards and Total bar segments.
+
+### Fixes
+
+- **Badges & Tags in Collections**: toggling **Badges** and **Tags** now works across Fixed, Natural, and List layouts, and R-18/AI badges no longer overlap in List mode.
+- **Less duplicate chrome**: removed the duplicate **Download Loaded** button in Collections, removed duplicate toolbar **Hide Panel** buttons in Gallery, Rankings, and Collections when the viewer panel is already open, and hid the single-image zoom `%` readout while in Collage grid mode.
+- **Scoped collage opening**: opening a collage from Collections, Rankings, Pixivision, Search, Discover, or Bookmarks opens only that pane's side panel instead of also forcing Gallery's panel open.
+
 ## Pikura 2.8.0
 
 ### New

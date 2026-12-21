@@ -8802,4 +8802,88 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Setup_KeysHint" xml:space="preserve">
     <value>密钥保存在本机，只会发送给对应的服务。每次请求都由该服务向你的账户计费。</value>
   </data>
+  <data name="WhatsNew29_Intro" xml:space="preserve">
+    <value>Pikura 2.9</value>
+  </data>
+  <data name="WhatsNew29_Intro_Subtitle" xml:space="preserve">
+    <value>本次更新的新功能</value>
+  </data>
+  <data name="WhatsNew29_Intro_Description" xml:space="preserve">
+    <value>Pikura 2.9 新增了标题栏工作区标签、支持独立自适应面板的分屏视图、按合集命名的拼图标签与下载，以及更精简的合集页面布局。</value>
+  </data>
+  <data name="WhatsNew29_WorkspaceTabs" xml:space="preserve">
+    <value>工作区标签</value>
+  </data>
+  <data name="WhatsNew29_WorkspaceTabs_Subtitle" xml:space="preserve">
+    <value>标题栏快速切换</value>
+  </data>
+  <data name="WhatsNew29_WorkspaceTabs_Description" xml:space="preserve">
+    <value>可在标题栏中以紧凑标签打开画廊、排行榜、合集、搜索等页面。点击 + 打开新页面，中键或 × 关闭，右键可固定或关闭其他标签；即使折叠侧边栏，也能通过 Ctrl+Tab 或 Ctrl+1–9 瞬间切换。</value>
+  </data>
+  <data name="WhatsNew29_SplitView" xml:space="preserve">
+    <value>分屏视图与独立面板</value>
+  </data>
+  <data name="WhatsNew29_SplitView_Subtitle" xml:space="preserve">
+    <value>并排对比两个页面</value>
+  </data>
+  <data name="WhatsNew29_SplitView_Description" xml:space="preserve">
+    <value>点击标题栏的 Split（或右键标签 → 在分屏中打开）即可通过可拖动分隔条并排查看两个页面。每个分屏的显示/隐藏面板相互独立，进入分屏时会自动折叠左侧主栏，画廊画师列表也可一键收起，窄分屏下查看器会自动全宽展开。</value>
+  </data>
+  <data name="WhatsNew29_CollectionsCollage" xml:space="preserve">
+    <value>合集与自动命名拼图</value>
+  </data>
+  <data name="WhatsNew29_CollectionsCollage_Subtitle" xml:space="preserve">
+    <value>更高效的整理与下载</value>
+  </data>
+  <data name="WhatsNew29_CollectionsCollage_Description" xml:space="preserve">
+    <value>从合集打开拼图时，标签名和下载文件夹会自动使用合集名称。顶部整合为单行主标题并支持折叠 URL 输入栏，拼图标签显示网格图标与数量徽章，固定、瀑布流与列表视图均已完整支持徽章和标签开关。</value>
+  </data>
+  <data name="WhatsNew29_Polish" xml:space="preserve">
+    <value>更简洁的工具栏与控件</value>
+  </data>
+  <data name="WhatsNew29_Polish_Subtitle" xml:space="preserve">
+    <value>减少干扰，聚焦作品</value>
+  </data>
+  <data name="WhatsNew29_Polish_Description" xml:space="preserve">
+    <value>移除了重复的下载按钮和面板隐藏按钮，在拼图网格模式下隐藏了不适用的缩放百分比，将下载拼图整合到主查看器栏，并统一了各页面按钮样式。</value>
+  </data>
+  <data name="Analytics_DicTerms" xml:space="preserve">
+    <value>百科词条</value>
+  </data>
+  <data name="Analytics_Collages" xml:space="preserve">
+    <value>拼贴</value>
+  </data>
+  <data name="Analytics_Collections" xml:space="preserve">
+    <value>合集</value>
+  </data>
+  <data name="Analytics_Hoshi" xml:space="preserve">
+    <value>Hoshi AI</value>
+  </data>
+  <data name="Analytics_Translations" xml:space="preserve">
+    <value>翻译</value>
+  </data>
+  <data name="Analytics_Searches" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="Analytics_FeatureActivity" xml:space="preserve">
+    <value>功能活动</value>
+  </data>
+  <data name="Analytics_TopDicTerms" xml:space="preserve">
+    <value>常看百科词条</value>
+  </data>
+  <data name="Analytics_TopCollagesAndCollections" xml:space="preserve">
+    <value>常用拼贴与合集</value>
+  </data>
+  <data name="Analytics_TopSearches" xml:space="preserve">
+    <value>热门搜索</value>
+  </data>
+  <data name="WhatsNew29_Analytics" xml:space="preserve">
+    <value>扩展统计分析</value>
+  </data>
+  <data name="WhatsNew29_Analytics_Subtitle" xml:space="preserve">
+    <value>支持拼贴、百科词条/文章、合集、Hoshi AI、翻译与搜索</value>
+  </data>
+  <data name="WhatsNew29_Analytics_Description" xml:space="preserve">
+    <value>统计分析现已涵盖拼贴、百科文章与词条（与 pixivision 分离并记录重复访问）、合集、Hoshi AI、小说翻译与搜索，并新增总览色块和按时间段筛选的明细卡片。</value>
+  </data>
 </root>

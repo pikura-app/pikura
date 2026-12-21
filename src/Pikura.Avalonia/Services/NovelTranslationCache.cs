@@ -56,6 +56,8 @@ public static class NovelTranslationCache
             var tmp = path + ".tmp";
             await File.WriteAllTextAsync(tmp, JsonSerializer.Serialize(entry)).ConfigureAwait(false);
             File.Move(tmp, path, overwrite: true);
+            if (entry.Pages.Count > 0)
+                AppServices.RecordFeatureActivity(Pikura.Core.Services.ActivityKind.Translation, $"{provider} → {language}");
             var files = new DirectoryInfo(Dir).GetFiles("*.json");
             if (files.Length > MaxFiles)
                 foreach (var old in files.OrderBy(f => f.LastWriteTimeUtc).Take(files.Length - MaxFiles))

@@ -575,7 +575,9 @@ public partial class DicViewModel : ObservableObject
             }
             using (doc) Article = doc.RootElement.Clone();
             OnPropertyChanged(nameof(PixivTag));
-            _library.AddHistory(CurrentEntry());
+            var dicEntry = CurrentEntry();
+            _library.AddHistory(dicEntry);
+            Pikura.Avalonia.Services.AppServices.RecordFeatureActivity(Pikura.Core.Services.ActivityKind.Dic, dicEntry.Title);
             IsArticleSaved = _library.IsSaved(tag, lang);
             if ((lang, view) != (attempts[0].Item1, attempts[0].Item2))
             {

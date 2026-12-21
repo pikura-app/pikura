@@ -256,20 +256,73 @@ public partial class GalleryView : UserControl
         VM.BrowsePanelWidth = w;          // restore exact value (and persist)
     }
 
-    private void OnLayoutUpdated(object? sender, EventArgs e)
+    private bool _narrowFullViewerMode;
+
+    private void UpdateResponsiveSidePanel()
     {
-        // Clamp persisted BrowsePanelWidth to current container width so it can't exceed window
-        if (VM is { } vm0)
+        if (VM is not { } vm0) return;
+        var contentGrid = this.FindControl<Grid>("ContentGrid");
+        if (contentGrid == null || contentGrid.ColumnDefinitions.Count < 3) return;
+        var available = contentGrid.Bounds.Width;
+        if (available <= 0) return;
+
+        var splitter = this.FindControl<Border>("GallerySplitter");
+        var panelHost = this.FindControl<Border>("GallerySidePanelHost");
+        var panelBox = this.FindControl<Border>("GallerySidePanelBox");
+
+        // When the pane is too narrow to show both a >=280px grid and >=300px side panel,
+        // give the open viewer full pane width instead of clipping it to an unusable sliver.
+        var wantNarrow = vm0.ShowPreview && available < 620;
+        if (wantNarrow)
         {
-            var contentGrid = this.FindControl<Grid>("ContentGrid");
-            var available = contentGrid?.Bounds.Width ?? 0;
-            if (available > 400)
+            if (!_narrowFullViewerMode)
             {
-                var maxAllowed = available - 300;
-                if (vm0.BrowsePanelWidth > maxAllowed)
-                    vm0.BrowsePanelWidth = maxAllowed;
+                _narrowFullViewerMode = true;
+                contentGrid.ColumnDefinitions[0].MinWidth = 0;
+                contentGrid.ColumnDefinitions[0].Width = new GridLength(0);
+                contentGrid.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star);
+                if (splitter != null) splitter.IsVisible = false;
+                if (panelHost != null) panelHost.Margin = new Thickness(0);
+                if (panelBox != null)
+                {
+                    panelBox.MinWidth = 0;
+                    panelBox.Width = double.NaN;
+                }
+            }
+            return;
+        }
+
+        if (_narrowFullViewerMode)
+        {
+            _narrowFullViewerMode = false;
+            contentGrid.ColumnDefinitions[0].MinWidth = 280;
+            contentGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+            contentGrid.ColumnDefinitions[2].Width = GridLength.Auto;
+            if (splitter != null) splitter.IsVisible = vm0.ShowPreview;
+            if (panelHost != null) panelHost.Margin = new Thickness(6, 0, 0, 0);
+            if (panelBox != null)
+            {
+                panelBox.MinWidth = 300;
+                panelBox.ClearValue(global::Avalonia.Layout.Layoutable.WidthProperty);
             }
         }
+        else if (splitter != null && splitter.IsVisible != vm0.ShowPreview)
+        {
+            splitter.IsVisible = vm0.ShowPreview;
+        }
+
+        // Clamp persisted BrowsePanelWidth to current container width so it can't overflow
+        if (available >= 620)
+        {
+            var maxAllowed = available - 300;
+            if (vm0.BrowsePanelWidth > maxAllowed)
+                vm0.BrowsePanelWidth = Math.Max(300, maxAllowed);
+        }
+    }
+
+    private void OnLayoutUpdated(object? sender, EventArgs e)
+    {
+        UpdateResponsiveSidePanel();
 
         if (_scrollHooked) return;
         var gs = this.FindControl<ScrollViewer>("GridScroll");

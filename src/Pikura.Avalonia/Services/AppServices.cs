@@ -40,6 +40,20 @@ public static class AppServices
         var mode = Get<Pikura.Core.Settings.SettingsService>().Current.TouchMode;
         if (mode == "Auto") ApplyTouchMode(mode);
     }
+    /// <summary>Appends a non-artwork feature event (Collage, Dic, Collection, Hoshi, Translation, Search)
+    /// to the persistent <see cref="FeatureActivityLog"/> unless Incognito mode is enabled.</summary>
+    public static void RecordFeatureActivity(Pikura.Core.Services.ActivityKind kind, string? label = null)
+    {
+        try
+        {
+            if (_serviceProvider is null) return;
+            var settings = _serviceProvider.GetService<SettingsService>();
+            if (settings?.Current.IncognitoModeEnabled == true) return;
+            _serviceProvider.GetService<Pikura.Core.Services.FeatureActivityLog>()?.Record(kind, label);
+        }
+        catch { /* non-fatal analytics logging */ }
+    }
+
     private static IServiceProvider? _serviceProvider;
     private static IHost? _host;
 
@@ -271,6 +285,7 @@ public static class AppServices
                 services.AddSingleton<DicService>();
                 services.AddSingleton<Pikura.Core.Services.DicLibraryService>();
                 services.AddSingleton<Pikura.Core.Services.NovelLibraryService>();
+                services.AddSingleton<Pikura.Core.Services.FeatureActivityLog>();
                 services.AddSingleton<DicViewModel>();
                 services.AddTransient<NovelReaderViewModel>();
                 services.AddSingleton<PixivisionViewModel>(provider =>

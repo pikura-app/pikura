@@ -8802,4 +8802,88 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Setup_KeysHint" xml:space="preserve">
     <value>キーはこの PC に保存され、それぞれのサービスにだけ送信されます。リクエストはそのサービスのアカウントに課金されます。</value>
   </data>
+  <data name="WhatsNew29_Intro" xml:space="preserve">
+    <value>Pikura 2.9</value>
+  </data>
+  <data name="WhatsNew29_Intro_Subtitle" xml:space="preserve">
+    <value>このアップデートの主な変更点</value>
+  </data>
+  <data name="WhatsNew29_Intro_Description" xml:space="preserve">
+    <value>Pikura 2.9 では、タイトルバーのワークスペースタブ、独立して開閉できるパネルを備えた分割ビュー、コレクション名ベースのコラージュ作成・保存、すっきりしたコレクション画面を追加しました。</value>
+  </data>
+  <data name="WhatsNew29_WorkspaceTabs" xml:space="preserve">
+    <value>ワークスペースタブ</value>
+  </data>
+  <data name="WhatsNew29_WorkspaceTabs_Subtitle" xml:space="preserve">
+    <value>タイトルバーからの素早い切替</value>
+  </data>
+  <data name="WhatsNew29_WorkspaceTabs_Description" xml:space="preserve">
+    <value>ギャラリー・ランキング・コレクション・検索などをタイトルバーのタブとして開けます。+ で追加、中クリックや × で閉じ、右クリックで固定や他のタブを閉じられます。サイドバーを閉じていても Ctrl+Tab や Ctrl+1〜9 ですぐに切り替えられます。</value>
+  </data>
+  <data name="WhatsNew29_SplitView" xml:space="preserve">
+    <value>分割ビューと独立パネル</value>
+  </data>
+  <data name="WhatsNew29_SplitView_Subtitle" xml:space="preserve">
+    <value>2つの画面を並べて表示</value>
+  </data>
+  <data name="WhatsNew29_SplitView_Description" xml:space="preserve">
+    <value>タイトルバーの Split（またはタブの右クリック → 分割ビューで開く）で2つの画面を並べて表示できます。各ペインのパネル表示は独立して動作し、分割時は左サイドバーが自動で折りたたまれ、ギャラリーの絵師リストも開閉できます。幅が狭いペインではビューアが自動で全幅表示になります。</value>
+  </data>
+  <data name="WhatsNew29_CollectionsCollage" xml:space="preserve">
+    <value>コレクションとコラージュ名</value>
+  </data>
+  <data name="WhatsNew29_CollectionsCollage_Subtitle" xml:space="preserve">
+    <value>整理とダウンロードをもっと快適に</value>
+  </data>
+  <data name="WhatsNew29_CollectionsCollage_Description" xml:space="preserve">
+    <value>コレクションからコラージュを開くと、タブ名とダウンロードフォルダ名にコレクション名が自動設定されます。ヘッダーを1行に整理し URL 入力欄を折りたたみ式に改善。コラージュタブには件数バッジが付き、固定・ナチュラル・リストのすべてでバッジとタグ表示が機能します。</value>
+  </data>
+  <data name="WhatsNew29_Polish" xml:space="preserve">
+    <value>よりすっきりしたツールバー</value>
+  </data>
+  <data name="WhatsNew29_Polish_Subtitle" xml:space="preserve">
+    <value>余計なUIを減らして作品を広く</value>
+  </data>
+  <data name="WhatsNew29_Polish_Description" xml:space="preserve">
+    <value>重複していたダウンロードボタンやパネル非表示ボタンを整理し、コラージュ表示中の不要なズーム率を非表示にしました。コラージュのダウンロードをメインバーに統合し、ボタンの見た目も統一しています。</value>
+  </data>
+  <data name="Analytics_DicTerms" xml:space="preserve">
+    <value>百科事典</value>
+  </data>
+  <data name="Analytics_Collages" xml:space="preserve">
+    <value>コラージュ</value>
+  </data>
+  <data name="Analytics_Collections" xml:space="preserve">
+    <value>コレクション</value>
+  </data>
+  <data name="Analytics_Hoshi" xml:space="preserve">
+    <value>Hoshi AI</value>
+  </data>
+  <data name="Analytics_Translations" xml:space="preserve">
+    <value>翻訳</value>
+  </data>
+  <data name="Analytics_Searches" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="Analytics_FeatureActivity" xml:space="preserve">
+    <value>機能アクティビティ</value>
+  </data>
+  <data name="Analytics_TopDicTerms" xml:space="preserve">
+    <value>よく見る百科事典の用語</value>
+  </data>
+  <data name="Analytics_TopCollagesAndCollections" xml:space="preserve">
+    <value>よく開くコラージュ・コレクション</value>
+  </data>
+  <data name="Analytics_TopSearches" xml:space="preserve">
+    <value>よく検索するワード</value>
+  </data>
+  <data name="WhatsNew29_Analytics" xml:space="preserve">
+    <value>アナリティクスの拡張</value>
+  </data>
+  <data name="WhatsNew29_Analytics_Subtitle" xml:space="preserve">
+    <value>コラージュ・百科事典の記事/用語・コレクション・Hoshi AI・翻訳・検索に対応</value>
+  </data>
+  <data name="WhatsNew29_Analytics_Description" xml:space="preserve">
+    <value>コラージュ、ピクシブ百科事典の記事・用語（pixivisionと分離・再訪回数も記録）、コレクション、Hoshi AI、小説翻訳、検索がアナリティクスに追加され、合計バーと期間別の内訳カードで確認できます。</value>
+  </data>
 </root>
