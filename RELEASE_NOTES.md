@@ -1,3 +1,10 @@
+## Pikura 2.9.1
+
+### Changes
+
+- **Explicit workspace tab creation**: left-clicking items in the left sidebar now navigates in place instead of piling up new titlebar tabs. Open additional workspace tabs intentionally via the **`+`** button in the titlebar or by right-clicking any sidebar item (**Open in New Tab** or **Open in Split View**).
+- **Updated documentation**: refreshed `README.md` and the Pikura Wiki with v2.9 features (Workspace Tabs, Split View, Collections/Collage, and Expanded Analytics).
+
 ## Pikura 2.9.0
 
 ### New

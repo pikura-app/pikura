@@ -33,6 +33,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AttachSidebarContextMenus();
         MainContentControl.PropertyChanged += (_, e) =>
         {
             if (e.Property == ContentControl.ContentProperty && !_suppressWorkspaceSync)
@@ -447,7 +448,7 @@ public partial class MainWindow : Window
     // ── Titlebar Workspace Tabs & Split View ─────────────────────────────────────────────
     private sealed class WorkspaceTabEntry
     {
-        public required string Key { get; init; }
+        public required string Key { get; set; }
         public bool IsPinned { get; set; }
     }
 
@@ -547,6 +548,29 @@ public partial class MainWindow : Window
             case "Jobs":        JobsButton_Click(null, args); break;
             case "Analytics":   AnalyticsButton_Click(null, args); break;
             case "Settings":    SettingsButton_Click(null, args); break;
+        }
+    }
+
+    private void AttachSidebarContextMenus()
+    {
+        var navButtons = new[]
+        {
+            NavGallery, NavLibrary, NavRankings, NavPixivision, NavDic, NavDiscover, NavCollections,
+            NavSearch, NavBookmarks, NavHoshi, NavViewed, NavBatchDownload, NavJobs, NavAnalytics, NavSettings
+        };
+        foreach (var btn in navButtons)
+        {
+            var key = GetSectionKeyForNavButton(btn);
+            if (key == null) continue;
+            var openTab = new MenuItem { Header = "Open in New Tab" };
+            openTab.Click += (_, _) =>
+            {
+                EnsureWorkspaceTab(key);
+                ActivateWorkspaceSection(key);
+            };
+            var openSplit = new MenuItem { Header = "Open in Split View" };
+            openSplit.Click += (_, _) => OpenSectionInSplit(key);
+            btn.ContextMenu = new ContextMenu { Items = { openTab, openSplit } };
         }
     }
 
@@ -1046,8 +1070,21 @@ public partial class MainWindow : Window
         {
             if (_splitSectionKey == key)
                 CloseSplitView();
+            var prevKey = _activeSectionKey;
             _activeSectionKey = key;
-            EnsureWorkspaceTab(key);
+            if (_workspaceTabs.Count == 0)
+            {
+                EnsureWorkspaceTab(key);
+            }
+            else if (!_workspaceTabs.Any(t => t.Key == key))
+            {
+                // Left-clicking sidebar items navigates in place rather than spawning new tabs;
+                // new tabs are created explicitly via the '+' button or sidebar right-click menu.
+                var replace = _workspaceTabs.FirstOrDefault(t => t.Key == prevKey && !t.IsPinned)
+                              ?? _workspaceTabs.FirstOrDefault(t => !t.IsPinned && t.Key != _splitSectionKey);
+                if (replace != null)
+                    replace.Key = key;
+            }
             RebuildWorkspaceTabStrip();
         }
     }

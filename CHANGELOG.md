@@ -2,6 +2,13 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.9.1]
+
+### Changed
+
+- Left-clicking sidebar navigation items now switches the active workspace view in place instead of automatically spawning a new titlebar tab; create new tabs explicitly via the titlebar `+` picker or by right-clicking any sidebar item (**Open in New Tab** / **Open in Split View**).
+- Updated `README.md` and Pikura Wiki for v2.9 features.
+
 ## [2.9.0]
 
 ### Added

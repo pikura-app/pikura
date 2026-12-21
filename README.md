@@ -25,15 +25,17 @@
 
 ## Features
 
-- **Gallery browser**: browse your Pixiv feed and followed artists with grid or list view; expand any artwork inline via the side panel with metadata, tags, and quick actions (Prev/Next, Artist, Popup, Copy, Favorite, Hoshi)
+- **Workspace Tabs & Split View**: open any section (Gallery, Rankings, Collections, Search, etc.) as compact titlebar tabs with Pin/Unpin and `Ctrl+Tab` / `Ctrl+1..9` switching, or dock two sections side-by-side in **Split View** with independent & responsive side panels
+- **Gallery browser**: browse your Pixiv feed and followed artists with a collapsible Artists rail, grid or list view, and an inline side-panel viewer with metadata, tags, and quick actions (Prev/Next, Artist, Popup, Copy, Favorite, Hoshi)
 - **Bookmarks**: browse and manage your Pixiv bookmarks (public and private) in one place
-- **Rankings**: browse daily/weekly/AI/male/female Pixiv rankings
+- **Rankings**: browse daily/weekly/AI/male/female Pixiv artwork and novel rankings
 - **Discover**: explore recommended and trending artwork from Pixiv
 - **Library**: search everything you've downloaded by title, artist, pixiv tags and AI tags; filter by character and series; find duplicates; reverse-search images
-- **Collections & Collage**: browse and download Pixiv collections, or combine any artworks into a collage tab
-- **Pixivision, Search & Viewed history**: read Pixivision articles, search artworks/artists/users globally, and revisit everything you've opened
+- **Collections & Collage**: browse and download Pixiv collections with a streamlined header, Badges/Tags across Fixed/Natural/List layouts, and collection-named Collage tabs & downloads
+- **Novels & Dic**: built-in novel reader with whole-episode translation (Google, DeepL, Claude, OpenAI, Gemini), novel downloads, Hoshi Q&A, and pixiv Encyclopedia (Dic) articles & terms
+- **Pixivision, Search & Viewed history**: read Pixivision articles, search artworks/novels/users in separate Search tabs, and revisit everything you've opened
 - **History**: view your previously downloaded artworks with timestamps
-- **Analytics**: charts and stats for your download history and collection
+- **Analytics**: period-filterable charts, heatmaps, and breakdowns for views, manga, ugoira, downloads, pixivision articles, Dic articles & terms, collages, collections, Hoshi AI, novel translations, and searches
 - **Image editor**: non-destructive adjustments (brightness, contrast, saturation, hue, temperature, tint, highlights, shadows, blur, sharpness), color overlay, opacity slider, and live GPU-accelerated preview; export to PNG with alpha preserved
 - **Batch download**: download entire artist galleries, bookmark collections, or search results; paginates through Pixiv's API to honour your Max Results setting
 - **Schedules**: set recurring auto-downloads with per-schedule content filters and tag rules
@@ -64,18 +66,15 @@
 >
 > **Windows note:** the legacy `Pikura-*-Setup.exe` (Inno Setup) still ships only so older versions can auto-update once; new installs should use `Pikura-*-windows.exe` (Velopack: delta updates, per-user install).
 
-## What's New in v2.5
+## What's New in v2.9
 
-- **Library**: every file you download (plus your existing download folders) is indexed and searchable by title, artist, pixiv tags and AI tags, with folders, Character/Series filters, a duplicate finder and reverse image search. Untagged images are tagged automatically in the background.
-- **A smarter Hoshi**: chats open instantly and can be searched, pinned, archived, filtered and sorted into folders; each artwork keeps its own chat and image (downloaded files included); Hoshi can search, download and find similar art for you; a Stop button cancels long answers.
-- **GPU acceleration**: the anime tagger runs on your GPU via DirectML (about 3× faster in testing) with automatic CPU fallback, and Hoshi can optionally use integrated GPUs such as Intel Arc.
-- **Touch and pen support**: tap vs. scroll, pinch to zoom, free drag, page flicking, and a dedicated touch mode.
-- **Reliable downloads**: interrupted downloads resume where they left off, pixiv rate limits are waited out with a visible countdown, and unreliable networks are handled gracefully.
-- **Metadata export**: save artwork details as CSV, TSV, JSON or text, with or without downloading.
-- **Fully translated**: the whole interface is available in English, Japanese, Chinese and Korean, and switches language instantly.
-- **Faster Windows updates**: Velopack installer with small delta updates.
+- **Workspace tabs in the titlebar**: open Gallery, Rankings, Collections, Search, or any other left-menu section as compact titlebar tabs (`+` picker, Pin/Unpin, Close Others, middle-click close, and `Ctrl+Tab` / `Ctrl+Shift+Tab` / `Ctrl+1..9` switching even with the sidebar collapsed).
+- **Side-by-side Split View**: dock any two workspace sections side-by-side with a draggable divider, pane swapping, and automatic main-sidebar collapse (restored on **Unsplit**).
+- **Independent & responsive side panels**: each workspace pane's **Show/Hide Panel** button works independently, Gallery's Followed Artists rail collapses in one click, and narrow split panes (`< 620px`) expand the open viewer to full pane width instead of clipping into a sliver.
+- **Collections & named Collages**: opening a collection as a collage names the collage tab (with duplicate numbering) and **Download Collage** folder after the collection; streamlined Collections header with a collapsible **Load** toggle, **Single folder** option, grid icon + count badge on Collage tabs, and working **Badges** / **Tags** toggles across Fixed, Natural, and List layouts.
+- **Expanded Analytics**: tracks **Collages**, **Dic articles & terms** (separate from pixivision, with repeat-visit timestamps), **Collections**, **Hoshi AI**, **Novel translations**, and **Searches**, with new Total bar segments and period-filterable breakdown cards.
 
-**2.5.1** fixed the Pixivision tab after a pixivision.net site change; **2.5.2** fixed overlapping cards in Natural-height layouts. See the [full release notes](RELEASE_NOTES.md).
+See the [full release notes](RELEASE_NOTES.md) and the [Pikura Wiki](https://github.com/pikura-app/pikura/wiki).
 
 ## Requirements
 
