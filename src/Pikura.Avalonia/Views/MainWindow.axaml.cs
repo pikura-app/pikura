@@ -68,6 +68,7 @@ public partial class MainWindow : Window
         Loaded += OnLoaded;
         Closing += OnClosing;
         PropertyChanged += OnWindowPropertyChanged;
+        ActualThemeVariantChanged += (_, _) => RebuildWorkspaceTabStrip();
     }
 
     private void OnWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -555,19 +556,146 @@ public partial class MainWindow : Window
         _workspaceTabs.Add(new WorkspaceTabEntry { Key = key });
     }
 
+    private Control? GetOrCreateSectionView(string key)
+    {
+        try
+        {
+            switch (key)
+            {
+                case "Gallery":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.GalleryViewModel>();
+                    _galleryView ??= new Pikura.Avalonia.Views.Gallery.GalleryView { DataContext = vm };
+                    return _galleryView;
+                }
+                case "Library":
+                {
+                    _libraryView ??= new Views.Library.LibraryView
+                    {
+                        DataContext = AppServices.Get<Pikura.Avalonia.ViewModels.LibraryViewModel>()
+                    };
+                    return _libraryView;
+                }
+                case "Rankings":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.EnhancedRankingsViewModel>();
+                    _rankingsView ??= new Pikura.Avalonia.Views.Rankings.EnhancedRankingsView { DataContext = vm };
+                    vm.RefreshLikedBookmarkedFavoriteFlags();
+                    return _rankingsView;
+                }
+                case "Pixivision":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.PixivisionViewModel>();
+                    _pixivisionView ??= new Pikura.Avalonia.Views.Pixivision.PixivisionView { DataContext = vm };
+                    return _pixivisionView;
+                }
+                case "Dic":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.DicViewModel>();
+                    _dicView ??= new Pikura.Avalonia.Views.Dic.DicView { DataContext = vm };
+                    return _dicView;
+                }
+                case "Discover":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.DiscoverViewModel>();
+                    _discoverView ??= new Pikura.Avalonia.Views.Discover.DiscoverView { DataContext = vm };
+                    vm.OnNavigatedTo();
+                    vm.RefreshLikedBookmarkedFavoriteFlags();
+                    return _discoverView;
+                }
+                case "Collections":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.CollectionsViewModel>();
+                    _collectionsView ??= new Pikura.Avalonia.Views.Collections.CollectionsView { DataContext = vm };
+                    return _collectionsView;
+                }
+                case "Search":
+                {
+                    var tabs = AppServices.Get<Pikura.Avalonia.ViewModels.SearchTabsViewModel>();
+                    _searchView ??= new Pikura.Avalonia.Views.Search.SearchTabsView { DataContext = tabs };
+                    tabs.EnsureLoaded();
+                    tabs.Active.RefreshPopularTags();
+                    return _searchView;
+                }
+                case "Bookmarks":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.BookmarksViewModel>();
+                    _bookmarksView ??= new Pikura.Avalonia.Views.Bookmarks.BookmarksView { DataContext = vm };
+                    vm.OnNavigatedTo();
+                    return _bookmarksView;
+                }
+                case "Hoshi":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.AiViewModel>();
+                    _hoshiView ??= new Pikura.Avalonia.Views.Hoshi.HoshiView { DataContext = vm };
+                    return _hoshiView;
+                }
+                case "Viewed":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.ViewedHistoryViewModel>();
+                    var isFirst = _viewedHistoryView == null;
+                    _viewedHistoryView ??= new Pikura.Avalonia.Views.History.ViewedHistoryView { DataContext = vm };
+                    if (!isFirst) _ = vm.RefreshOnActivateAsync();
+                    return _viewedHistoryView;
+                }
+                case "Batch":
+                {
+                    return new BatchDownloadView { DataContext = AppServices.Get<BatchDownloadViewModel>() };
+                }
+                case "Jobs":
+                {
+                    var vm = AppServices.Get<HistoryViewModel>();
+                    var isFirst = _historyView == null;
+                    _historyView ??= new History.HistoryView { DataContext = vm };
+                    if (isFirst) _ = vm.ReloadAsync();
+                    return _historyView;
+                }
+                case "Analytics":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.AnalyticsViewModel>();
+                    _analyticsView ??= new Pikura.Avalonia.Views.Analytics.AnalyticsView { DataContext = vm };
+                    return _analyticsView;
+                }
+                case "Settings":
+                {
+                    var vm = AppServices.Get<Pikura.Avalonia.ViewModels.SettingsViewModel>();
+                    _settingsView ??= new Pikura.Avalonia.Views.Settings.SettingsView { DataContext = vm };
+                    return _settingsView;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            return new TextBlock
+            {
+                Text = ex.Message,
+                FontSize = 14,
+                Foreground = Brush.Parse("#9CA3AF"),
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+        }
+        return null;
+    }
+
     private void ActivateWorkspaceSection(string key)
     {
         EnsureWorkspaceTab(key);
         if (_splitSectionKey == key)
         {
-            // Swapping the split pane into primary: detach both first so Avalonia never sees a duplicate parent.
+            // Swapping the split pane into primary: temporarily disable PageTransition so
+            // TransitioningContentControl detaches prevPrimaryContent synchronously before
+            // SecondaryContentControl adopts it.
             var prevPrimaryKey = _activeSectionKey;
             var prevPrimaryContent = MainContentControl.Content;
             var splitContent = SecondaryContentControl.Content;
+            var savedTransition = MainContentControl.PageTransition;
             _suppressWorkspaceSync = true;
             try
             {
+                MainContentControl.PageTransition = null;
                 SecondaryContentControl.Content = null;
+                MainContentControl.Content = null;
                 MainContentControl.Content = splitContent;
                 if (prevPrimaryKey != null && prevPrimaryKey != key && prevPrimaryContent != null)
                 {
@@ -581,6 +709,7 @@ public partial class MainWindow : Window
             }
             finally
             {
+                MainContentControl.PageTransition = savedTransition;
                 _suppressWorkspaceSync = false;
             }
             UpdateActiveNav();
@@ -594,40 +723,28 @@ public partial class MainWindow : Window
     {
         if (_activeSectionKey == key)
         {
-            // Pick a useful companion section if the user splits the active tab directly.
             var other = _workspaceTabs.FirstOrDefault(t => t.Key != key)?.Key
                         ?? (key == "Rankings" ? "Gallery" : "Rankings");
             key = other;
         }
 
         EnsureWorkspaceTab(key);
-        var prevPrimaryKey = _activeSectionKey;
-        var prevPrimaryContent = MainContentControl.Content;
+        var splitContent = GetOrCreateSectionView(key);
+        if (splitContent == null || ReferenceEquals(splitContent, MainContentControl.Content))
+            return;
 
-        _suppressWorkspaceSync = true;
-        try
-        {
-            SecondaryContentControl.Content = null;
-            NavigateToSectionCore(key);
-            var splitContent = MainContentControl.Content;
-            MainContentControl.Content = prevPrimaryContent;
-            SecondaryContentControl.Content = splitContent;
-            _activeSectionKey = prevPrimaryKey;
-            _splitSectionKey = key;
+        SecondaryContentControl.Content = null;
+        SecondaryContentControl.Content = splitContent;
+        _splitSectionKey = key;
 
-            if (WorkspaceHostGrid != null)
-            {
-                WorkspaceHostGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
-                WorkspaceHostGrid.ColumnDefinitions[1].Width = new GridLength(5, GridUnitType.Pixel);
-                WorkspaceHostGrid.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star);
-            }
-            if (WorkspaceSplitter != null) WorkspaceSplitter.IsVisible = true;
-            if (SecondaryPaneBorder != null) SecondaryPaneBorder.IsVisible = true;
-        }
-        finally
+        if (WorkspaceHostGrid != null)
         {
-            _suppressWorkspaceSync = false;
+            WorkspaceHostGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+            WorkspaceHostGrid.ColumnDefinitions[1].Width = new GridLength(5, GridUnitType.Pixel);
+            WorkspaceHostGrid.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star);
         }
+        if (WorkspaceSplitter != null) WorkspaceSplitter.IsVisible = true;
+        if (SecondaryPaneBorder != null) SecondaryPaneBorder.IsVisible = true;
         RebuildWorkspaceTabStrip();
     }
 
@@ -708,7 +825,8 @@ public partial class MainWindow : Window
 
             if (!tab.IsPinned)
             {
-                row.Children.Add(new TextBlock
+                var fgKey = isActive ? "DefaultForegroundBrush" : "DefaultForegroundBrushSecondary";
+                var label = new TextBlock
                 {
                     Text = title,
                     FontSize = 11.5,
@@ -716,7 +834,10 @@ public partial class MainWindow : Window
                     VerticalAlignment = VerticalAlignment.Center,
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     MaxWidth = 110
-                });
+                };
+                if (this.TryFindResource(fgKey, ActualThemeVariant, out var fgObj) && fgObj is IBrush fgBrush)
+                    label.Foreground = fgBrush;
+                row.Children.Add(label);
             }
 
             if (isSplit)
