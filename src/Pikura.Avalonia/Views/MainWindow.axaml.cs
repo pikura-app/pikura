@@ -1193,7 +1193,24 @@ public partial class MainWindow : Window
             menu.Items.Add(pinItem);
 
             var splitItem = new MenuItem { Header = "Open in Split View" };
-            splitItem.Click += (_, _) => OpenSectionInSplit(tabKey);
+            var openOtherKeys = _workspaceTabs.Where(t => t.Key != tabKey).Select(t => t.Key).ToList();
+            foreach (var otherKey in openOtherKeys)
+            {
+                var partner = otherKey;
+                var mi = new MenuItem { Header = GetSectionDisplayName(partner) };
+                mi.Click += (_, _) => ShowSplitPair(tabKey, partner);
+                splitItem.Items.Add(mi);
+            }
+            if (openOtherKeys.Count > 0)
+                splitItem.Items.Add(new Separator());
+            foreach (var s in AllWorkspaceSections)
+            {
+                if (s.Key == tabKey || openOtherKeys.Contains(s.Key)) continue;
+                var partner = s.Key;
+                var mi = new MenuItem { Header = $"New: {GetSectionDisplayName(partner)}" };
+                mi.Click += (_, _) => ShowSplitPair(tabKey, partner);
+                splitItem.Items.Add(mi);
+            }
             menu.Items.Add(splitItem);
 
             if (!tab.IsPinned && _workspaceTabs.Count > 1)
