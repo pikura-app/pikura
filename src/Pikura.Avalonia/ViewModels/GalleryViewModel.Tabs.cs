@@ -31,6 +31,23 @@ public partial class GalleryArtistTab : ObservableObject
 
     [ObservableProperty] private bool _isSelected;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGroup))]
+    [NotifyPropertyChangedFor(nameof(GroupBrush))]
+    private TabGroup? _group;
+
+    [ObservableProperty] private bool _isGroupFirst;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsVisibleInStrip))]
+    private bool _isHiddenByCollapse;
+
+    public string? GroupId { get; set; }
+    public bool HasGroup => Group != null;
+    public global::Avalonia.Media.IBrush? GroupBrush => Group?.Brush;
+    public bool IsVisibleInStrip => !IsHiddenByCollapse;
+    internal void NotifyGroupBrushChanged() => OnPropertyChanged(nameof(GroupBrush));
+
     public string Header => !string.IsNullOrWhiteSpace(Name) ? Name!
         : UserId ?? LocalizationService.Instance["Gallery_NewArtistTab"];
     public string Initial => string.IsNullOrEmpty(Name) ? "+" : Name[0].ToString().ToUpperInvariant();
@@ -52,6 +69,7 @@ public partial class GalleryArtistTab : ObservableObject
     {
         UserId = string.IsNullOrWhiteSpace(e.UserId) ? null : e.UserId,
         Name = e.Name,
+        GroupId = string.IsNullOrWhiteSpace(e.GroupId) ? null : e.GroupId,
         TagInclude = e.TagInclude ?? string.Empty,
         TagExclude = e.TagExclude ?? string.Empty,
         DateFrom = e.DateFrom,
@@ -66,6 +84,7 @@ public partial class GalleryArtistTab : ObservableObject
     {
         UserId = UserId,
         Name = Name,
+        GroupId = Group?.Id ?? GroupId,
         TagInclude = TagInclude,
         TagExclude = TagExclude,
         DateFrom = DateFrom,
@@ -82,6 +101,7 @@ public partial class GalleryViewModel
     public const int MaxArtistTabs = 10;
 
     public ObservableCollection<GalleryArtistTab> ArtistTabs { get; } = [];
+    public ObservableCollection<TabGroup> ArtistTabGroups { get; } = [];
     [ObservableProperty] private GalleryArtistTab? _selectedArtistTab;
 
     public bool ShowArtistTabs => ArtistTabs.Count > 0;
@@ -100,9 +120,17 @@ public partial class GalleryViewModel
     {
         var settings = _settingsService?.Current;
         if (settings != null)
+        {
+            foreach (var g in settings.GalleryTabGroups)
+            {
+                if (!string.IsNullOrWhiteSpace(g.Id))
+                    ArtistTabGroups.Add(new TabGroup { Id = g.Id, Name = g.Name, ColorHex = g.ColorHex, IsCollapsed = g.IsCollapsed });
+            }
             foreach (var entry in settings.GalleryTabs.Take(MaxArtistTabs))
                 ArtistTabs.Add(GalleryArtistTab.FromEntry(entry));
+        }
         if (ArtistTabs.Count == 0) ArtistTabs.Add(new GalleryArtistTab { SortMode = SortMode });
+        RefreshArtistTabGroupLayout();
 
         var index = Math.Clamp(settings?.SelectedGalleryTab ?? 0, 0, ArtistTabs.Count - 1);
         // Set the backing field so startup doesn't load the tab before followed artists are known.
@@ -175,6 +203,7 @@ public partial class GalleryViewModel
         newValue.IsSelected = true;
         newValue.HiddenAt = DateTime.MaxValue;
         newValue.ThumbnailsReleased = false;
+        RefreshArtistTabGroupLayout();
         _ = ActivateArtistTabAsync(newValue);
         SaveArtistTabs();
     }
@@ -369,8 +398,134 @@ public partial class GalleryViewModel
             next = new GalleryArtistTab { SortMode = SortMode };
             ArtistTabs.Add(next);
         }
+        RefreshArtistTabGroupLayout();
         if (next != null) SelectedArtistTab = next;
         else SaveArtistTabs();
+    }
+
+    public TabGroup CreateArtistTabGroup(GalleryArtistTab tab, string? name = null, string? colorHex = null)
+    {
+        var color = colorHex ?? TabGroup.Palette[ArtistTabGroups.Count % TabGroup.Palette.Length].Hex;
+        var group = new TabGroup
+        {
+            Name = string.IsNullOrWhiteSpace(name) ? $"Group {ArtistTabGroups.Count + 1}" : name.Trim(),
+            ColorHex = color,
+        };
+        ArtistTabGroups.Add(group);
+        tab.GroupId = group.Id;
+        tab.Group = group;
+        RefreshArtistTabGroupLayout();
+        SaveArtistTabs();
+        return group;
+    }
+
+    public void AddArtistTabToGroup(GalleryArtistTab tab, TabGroup group)
+    {
+        tab.GroupId = group.Id;
+        tab.Group = group;
+        // Move tab next to existing members of the group so Chrome-style pill wraps them contiguously.
+        var lastMemberIdx = -1;
+        for (int i = 0; i < ArtistTabs.Count; i++)
+            if (!ReferenceEquals(ArtistTabs[i], tab) && ArtistTabs[i].GroupId == group.Id)
+                lastMemberIdx = i;
+        var curIdx = ArtistTabs.IndexOf(tab);
+        if (lastMemberIdx >= 0 && curIdx >= 0 && curIdx != lastMemberIdx + 1)
+        {
+            var target = curIdx < lastMemberIdx ? lastMemberIdx : lastMemberIdx + 1;
+            ArtistTabs.Move(curIdx, target);
+        }
+        RefreshArtistTabGroupLayout();
+        SaveArtistTabs();
+    }
+
+    public void RemoveArtistTabFromGroup(GalleryArtistTab tab)
+    {
+        tab.GroupId = null;
+        tab.Group = null;
+        RefreshArtistTabGroupLayout();
+        SaveArtistTabs();
+    }
+
+    public void ToggleArtistTabGroupCollapse(TabGroup group)
+    {
+        group.IsCollapsed = !group.IsCollapsed;
+        RefreshArtistTabGroupLayout();
+        SaveArtistTabs();
+    }
+
+    public void RenameArtistTabGroup(TabGroup group, string newName)
+    {
+        if (string.IsNullOrWhiteSpace(newName)) return;
+        group.Name = newName.Trim();
+        SaveArtistTabs();
+    }
+
+    public void RecolorArtistTabGroup(TabGroup group, string colorHex)
+    {
+        group.ColorHex = colorHex;
+        foreach (var t in ArtistTabs.Where(t => ReferenceEquals(t.Group, group)))
+            t.NotifyGroupBrushChanged();
+        SaveArtistTabs();
+    }
+
+    public void UngroupArtistTabGroup(TabGroup group)
+    {
+        foreach (var t in ArtistTabs.Where(t => t.GroupId == group.Id))
+        {
+            t.GroupId = null;
+            t.Group = null;
+        }
+        ArtistTabGroups.Remove(group);
+        RefreshArtistTabGroupLayout();
+        SaveArtistTabs();
+    }
+
+    public void CloseArtistTabGroup(TabGroup group)
+    {
+        var members = ArtistTabs.Where(t => t.GroupId == group.Id).ToList();
+        ArtistTabGroups.Remove(group);
+        if (members.Count > 0) CloseArtistTabs(members, members[0]);
+        else SaveArtistTabs();
+    }
+
+    internal void RefreshArtistTabGroupLayout()
+    {
+        if (ArtistTabGroups == null || ArtistTabs == null) return;
+        var byId = ArtistTabGroups.ToDictionary(g => g.Id);
+        var seen = new HashSet<string>();
+        var counts = new Dictionary<string, int>();
+        foreach (var t in ArtistTabs)
+        {
+            if (t.GroupId != null && byId.TryGetValue(t.GroupId, out var g))
+            {
+                t.Group = g;
+                counts[g.Id] = counts.TryGetValue(g.Id, out var c) ? c + 1 : 1;
+            }
+            else
+            {
+                t.GroupId = null;
+                t.Group = null;
+            }
+        }
+        // Drop empty groups
+        foreach (var empty in ArtistTabGroups.Where(g => !counts.ContainsKey(g.Id)).ToList())
+            ArtistTabGroups.Remove(empty);
+        foreach (var g in ArtistTabGroups)
+            g.MemberCount = counts.TryGetValue(g.Id, out var c) ? c : 0;
+
+        foreach (var t in ArtistTabs)
+        {
+            if (t.Group is { } g)
+            {
+                t.IsGroupFirst = seen.Add(g.Id);
+                t.IsHiddenByCollapse = g.IsCollapsed && !t.IsSelected;
+            }
+            else
+            {
+                t.IsGroupFirst = false;
+                t.IsHiddenByCollapse = false;
+            }
+        }
     }
 
     private void SaveArtistTabs()
@@ -378,10 +533,15 @@ public partial class GalleryViewModel
         if (_settingsService == null || ArtistTabs.Count == 0) return;
         if (SelectedArtistTab is { } current) CaptureArtistTab(current, includeScroll: false);
         var entries = ArtistTabs.Select(t => t.ToEntry()).ToList();
+        var groups = (ArtistTabGroups ?? []).Select(g => new TabGroupEntry
+        {
+            Id = g.Id, Name = g.Name, ColorHex = g.ColorHex, IsCollapsed = g.IsCollapsed
+        }).ToList();
         var selected = SelectedArtistTab is { } sel ? Math.Max(0, ArtistTabs.IndexOf(sel)) : 0;
         _settingsService.Update(s =>
         {
             s.GalleryTabs = entries;
+            s.GalleryTabGroups = groups;
             s.SelectedGalleryTab = selected;
         });
     }

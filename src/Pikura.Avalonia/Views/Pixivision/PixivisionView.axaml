@@ -196,12 +196,12 @@
     <!-- header | category tabs | view controls | actions | content | status -->
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
 
-        <!-- ══ Row 0: Title / article header ══ -->
-        <Border Classes="toolbar" Grid.Row="0"
+        <!-- ══ Row 0: Title / article header + open article tabs strip ══ -->
+        <StackPanel Grid.Row="0" Margin="0,32,0,0">
+        <Border Classes="toolbar"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="20,10"
-                Margin="0,32,0,0">
+                BorderThickness="0,0,0,1" Padding="20,10">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
                             IsVisible="{Binding ShowFeedControls}">
@@ -404,6 +404,69 @@
                 </StackPanel>
             </Grid>
         </Border>
+        <!-- Open Pixivision article tabs + Chrome-style Tab Groups -->
+        <Border Padding="16,4"
+                Background="{DynamicResource Container1BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1"
+                IsVisible="{Binding HasOpenArticleTabs}">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding OpenArticleTabs}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="4"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PixivisionArticleTab">
+                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Border CornerRadius="6" Padding="8,3" Cursor="Hand" VerticalAlignment="Center"
+                                        Background="{Binding GroupBrush}"
+                                        IsVisible="{Binding IsGroupFirst}"
+                                        PointerPressed="OnArticleGroupPillPressed"
+                                        ToolTip.Tip="Click to collapse/expand group · Right-click to rename, recolor, or ungroup">
+                                    <TextBlock Text="{Binding Group.DisplayName}" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="White" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border CornerRadius="6" Padding="6,3" MinWidth="80" MaxWidth="220" Cursor="Hand"
+                                        Background="{DynamicResource Container2BackgroundBrush}"
+                                        BorderBrush="Transparent" BorderThickness="0,0,0,2"
+                                        Classes.selected="{Binding IsSelected}"
+                                        IsVisible="{Binding IsVisibleInStrip}"
+                                        ToolTip.Tip="{Binding Title}"
+                                        PointerPressed="OnArticleTabPressed">
+                                    <Border.Styles>
+                                        <Style Selector="Border">
+                                            <Setter Property="Opacity" Value="0.65"/>
+                                        </Style>
+                                        <Style Selector="Border:pointerover">
+                                            <Setter Property="Opacity" Value="0.9"/>
+                                        </Style>
+                                        <Style Selector="Border.selected">
+                                            <Setter Property="Opacity" Value="1"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
+                                        </Style>
+                                    </Border.Styles>
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <Border Width="3" Height="14" CornerRadius="2" VerticalAlignment="Center"
+                                                Background="{Binding GroupBrush}"
+                                                IsVisible="{Binding HasGroup}"/>
+                                        <TextBlock Text="{Binding Title}" FontSize="12" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="165"/>
+                                        <Button FontSize="9" Padding="4,2" CornerRadius="3" Background="Transparent" BorderThickness="0"
+                                                VerticalAlignment="Center" Click="OnArticleTabCloseClick"
+                                                ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
+                                            <ctl:AppIcon Icon="Close" Size="9" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+        </StackPanel>
 
         <!-- ══ Row 1: Category tabs (list mode only) ══ -->
         <Border Classes="toolbar" Grid.Row="1"

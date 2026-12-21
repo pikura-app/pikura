@@ -453,16 +453,23 @@ public partial class MainWindow : Window
         public bool IsPinned { get; set; }
     }
 
+    private sealed class SplitPair
+    {
+        public string PrimaryKey { get; set; } = "";
+        public string SecondaryKey { get; set; } = "";
+        public bool IsStacked { get; set; }
+        public bool Contains(string? key) => key != null && (PrimaryKey == key || SecondaryKey == key);
+    }
+
     private readonly System.Collections.Generic.List<WorkspaceTabEntry> _workspaceTabs = new();
+    private readonly System.Collections.Generic.List<SplitPair> _splitPairs = new();
+    private SplitPair? _activeSplitPair;
     private string? _activeSectionKey;
     private string? _splitSectionKey;
-    private string? _splitPrimaryKey;
-    private string? _splitSecondaryKey;
-    private bool _splitStacked;
     private bool _suppressWorkspaceSync;
 
-    private bool HasSplitPair => _splitPrimaryKey != null && _splitSecondaryKey != null;
-    private bool IsInSplitPair(string? key) => key != null && HasSplitPair && (key == _splitPrimaryKey || key == _splitSecondaryKey);
+    private SplitPair? FindSplitPair(string? key) => key == null ? null : _splitPairs.FirstOrDefault(p => p.Contains(key));
+    private bool IsInSplitPair(string? key) => FindSplitPair(key) != null;
 
     private static readonly (string Key, string ResourceKey, string FallbackTitle, string IconResourceKey, string Tone)[] AllWorkspaceSections =
     [
@@ -714,20 +721,21 @@ public partial class MainWindow : Window
     {
         EnsureWorkspaceTab(key);
 
-        // Clicking either half of an existing merged 2-tab split pair restores/displays both panes.
-        if (IsInSplitPair(key))
+        // Clicking either half of any merged 2-tab split pair switches directly to that pair.
+        var pair = FindSplitPair(key);
+        if (pair != null)
         {
-            if (_splitSectionKey != null && key == _splitSecondaryKey)
+            if (ReferenceEquals(pair, _activeSplitPair) && key == pair.SecondaryKey)
             {
-                ReverseSplitViews();
+                ReverseSplitViews(pair);
                 return;
             }
-            ShowSplitPair(_splitPrimaryKey!, _splitSecondaryKey!);
+            ShowSplitPair(pair.PrimaryKey, pair.SecondaryKey);
             return;
         }
 
-        // Switching to a standalone tab hides the split host while preserving the merged pair pill.
-        if (_splitSectionKey != null)
+        // Switching to a standalone tab hides the split host while preserving all merged pairs.
+        if (_activeSplitPair != null)
             HideSplitHostOnly();
 
         NavigateToSectionCore(key);
@@ -735,7 +743,7 @@ public partial class MainWindow : Window
 
     private bool _sidebarWasOpenBeforeSplit;
 
-    private void ApplySplitHostLayout(bool showSplit)
+    private void ApplySplitHostLayout(bool showSplit, bool isStacked = false)
     {
         if (WorkspaceHostGrid == null) return;
         if (!showSplit)
@@ -753,7 +761,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_splitStacked)
+        if (isStacked)
         {
             WorkspaceHostGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
             WorkspaceHostGrid.ColumnDefinitions[1].Width = new GridLength(0, GridUnitType.Pixel);
@@ -824,11 +832,25 @@ public partial class MainWindow : Window
 
         // Auto-collapse the main left navigation sidebar when entering Split View so both
         // panes get maximum horizontal space (Titlebar Workspace Tabs handle navigation).
-        if (_splitSectionKey == null && RootGrid?.ColumnDefinitions.Count > 0 && RootGrid.ColumnDefinitions[0].Width.Value > 0)
+        if (_activeSplitPair == null && RootGrid?.ColumnDefinitions.Count > 0 && RootGrid.ColumnDefinitions[0].Width.Value > 0)
         {
             _sidebarWasOpenBeforeSplit = true;
             RootGrid.ColumnDefinitions[0].Width = new GridLength(0);
             if (SidebarBorder != null) SidebarBorder.IsVisible = false;
+        }
+
+        // Reuse an existing pair if both keys already match; otherwise detach either key from any prior pair.
+        var existing = _splitPairs.FirstOrDefault(p => p.Contains(primaryKey) && p.Contains(secondaryKey));
+        if (existing != null)
+        {
+            existing.PrimaryKey = primaryKey;
+            existing.SecondaryKey = secondaryKey;
+        }
+        else
+        {
+            _splitPairs.RemoveAll(p => p.Contains(primaryKey) || p.Contains(secondaryKey));
+            existing = new SplitPair { PrimaryKey = primaryKey, SecondaryKey = secondaryKey };
+            _splitPairs.Add(existing);
         }
 
         var savedTransition = MainContentControl.PageTransition;
@@ -847,11 +869,10 @@ public partial class MainWindow : Window
             _suppressWorkspaceSync = false;
         }
 
-        _splitPrimaryKey = primaryKey;
-        _splitSecondaryKey = secondaryKey;
+        _activeSplitPair = existing;
         _splitSectionKey = secondaryKey;
         _activeSectionKey = primaryKey;
-        ApplySplitHostLayout(showSplit: true);
+        ApplySplitHostLayout(showSplit: true, isStacked: existing.IsStacked);
         UpdateActiveNavHighlightOnly();
         RebuildWorkspaceTabStrip();
     }
@@ -859,6 +880,7 @@ public partial class MainWindow : Window
     private void HideSplitHostOnly()
     {
         SecondaryContentControl.Content = null;
+        _activeSplitPair = null;
         _splitSectionKey = null;
         ApplySplitHostLayout(showSplit: false);
     }
@@ -868,54 +890,66 @@ public partial class MainWindow : Window
         var primary = _activeSectionKey ?? _workspaceTabs.FirstOrDefault()?.Key ?? "Gallery";
         if (primary == key)
         {
-            key = _workspaceTabs.FirstOrDefault(t => t.Key != primary)?.Key
+            key = _workspaceTabs.FirstOrDefault(t => t.Key != primary && !IsInSplitPair(t.Key))?.Key
+                  ?? _workspaceTabs.FirstOrDefault(t => t.Key != primary)?.Key
                   ?? (primary == "Rankings" ? "Gallery" : "Rankings");
         }
         ShowSplitPair(primary, key);
     }
 
-    private void ReverseSplitViews()
+    private void ReverseSplitViews(SplitPair? pair = null)
     {
-        if (!HasSplitPair) return;
-        ShowSplitPair(_splitSecondaryKey!, _splitPrimaryKey!);
+        pair ??= _activeSplitPair;
+        if (pair == null) return;
+        ShowSplitPair(pair.SecondaryKey, pair.PrimaryKey);
     }
 
-    private void ToggleSplitOrientation()
+    private void ToggleSplitOrientation(SplitPair? pair = null)
     {
-        if (!HasSplitPair) return;
-        _splitStacked = !_splitStacked;
-        if (_splitSectionKey == null)
-            ShowSplitPair(_splitPrimaryKey!, _splitSecondaryKey!);
+        pair ??= _activeSplitPair;
+        if (pair == null) return;
+        pair.IsStacked = !pair.IsStacked;
+        if (!ReferenceEquals(pair, _activeSplitPair))
+            ShowSplitPair(pair.PrimaryKey, pair.SecondaryKey);
         else
         {
-            ApplySplitHostLayout(showSplit: true);
+            ApplySplitHostLayout(showSplit: true, isStacked: pair.IsStacked);
             RebuildWorkspaceTabStrip();
         }
     }
 
-    private void CloseSplitPane(bool closeFirst)
+    private void CloseSplitPane(SplitPair pair, bool closeFirst)
     {
-        if (!HasSplitPair) return;
-        var doomed = closeFirst ? _splitPrimaryKey! : _splitSecondaryKey!;
-        var survivor = closeFirst ? _splitSecondaryKey! : _splitPrimaryKey!;
-        SeparateSplitViews(focusKey: survivor);
+        var doomed = closeFirst ? pair.PrimaryKey : pair.SecondaryKey;
+        var survivor = closeFirst ? pair.SecondaryKey : pair.PrimaryKey;
+        SeparateSplitViews(pair, focusKey: survivor);
         CloseWorkspaceTab(doomed);
     }
 
-    private void SeparateSplitViews(string? focusKey = null)
+    private void SeparateSplitViews(SplitPair? pair = null, string? focusKey = null)
     {
-        var target = focusKey ?? _activeSectionKey ?? _splitPrimaryKey;
-        _splitPrimaryKey = null;
-        _splitSecondaryKey = null;
-        _splitStacked = false;
-        CloseSplitView();
-        if (target != null && target != _activeSectionKey)
-            ActivateWorkspaceSection(target);
+        pair ??= _activeSplitPair;
+        if (pair == null) return;
+        var wasActive = ReferenceEquals(pair, _activeSplitPair);
+        var target = focusKey ?? (wasActive ? _activeSectionKey ?? pair.PrimaryKey : null);
+        _splitPairs.Remove(pair);
+        if (wasActive)
+        {
+            _activeSplitPair = null;
+            CloseSplitView();
+            if (target != null && target != _activeSectionKey)
+                ActivateWorkspaceSection(target);
+        }
+        else
+        {
+            RebuildWorkspaceTabStrip();
+        }
     }
 
     private void CloseSplitView()
     {
         SecondaryContentControl.Content = null;
+        _activeSplitPair = null;
         _splitSectionKey = null;
         ApplySplitHostLayout(showSplit: false);
         if (_sidebarWasOpenBeforeSplit)
@@ -934,15 +968,14 @@ public partial class MainWindow : Window
         var idx = _workspaceTabs.FindIndex(t => t.Key == key);
         if (idx < 0 || _workspaceTabs[idx].IsPinned) return;
 
-        if (IsInSplitPair(key))
+        var pair = FindSplitPair(key);
+        if (pair != null)
         {
-            var survivor = key == _splitPrimaryKey ? _splitSecondaryKey! : _splitPrimaryKey!;
-            var wasShowingSplit = _splitSectionKey != null;
-            _splitPrimaryKey = null;
-            _splitSecondaryKey = null;
-            _splitStacked = false;
+            var survivor = key == pair.PrimaryKey ? pair.SecondaryKey : pair.PrimaryKey;
+            var wasShowingThisPair = ReferenceEquals(pair, _activeSplitPair);
+            _splitPairs.Remove(pair);
             _workspaceTabs.RemoveAt(idx);
-            if (wasShowingSplit)
+            if (wasShowingThisPair)
             {
                 var survivorContent = GetOrCreateSectionView(survivor);
                 var savedTransition = MainContentControl.PageTransition;
@@ -1054,34 +1087,34 @@ public partial class MainWindow : Window
         return row;
     }
 
-    private ContextMenu BuildSplitPairContextMenu()
+    private ContextMenu BuildSplitPairContextMenu(SplitPair pair)
     {
         var menu = new ContextMenu();
 
         var arrange = new MenuItem { Header = "Arrange split view" };
 
         var separateItem = new MenuItem { Header = "Separate views" };
-        separateItem.Click += (_, _) => SeparateSplitViews();
+        separateItem.Click += (_, _) => SeparateSplitViews(pair);
         arrange.Items.Add(separateItem);
 
         arrange.Items.Add(new Separator());
 
-        var closeFirst = new MenuItem { Header = _splitStacked ? "Close top view" : "Close left view" };
-        closeFirst.Click += (_, _) => CloseSplitPane(closeFirst: true);
+        var closeFirst = new MenuItem { Header = pair.IsStacked ? "Close top view" : "Close left view" };
+        closeFirst.Click += (_, _) => CloseSplitPane(pair, closeFirst: true);
         arrange.Items.Add(closeFirst);
 
-        var closeSecond = new MenuItem { Header = _splitStacked ? "Close bottom view" : "Close right view" };
-        closeSecond.Click += (_, _) => CloseSplitPane(closeFirst: false);
+        var closeSecond = new MenuItem { Header = pair.IsStacked ? "Close bottom view" : "Close right view" };
+        closeSecond.Click += (_, _) => CloseSplitPane(pair, closeFirst: false);
         arrange.Items.Add(closeSecond);
 
         arrange.Items.Add(new Separator());
 
-        var toggleStack = new MenuItem { Header = _splitStacked ? "Show side-by-side" : "Show stacked" };
-        toggleStack.Click += (_, _) => ToggleSplitOrientation();
+        var toggleStack = new MenuItem { Header = pair.IsStacked ? "Show side-by-side" : "Show stacked" };
+        toggleStack.Click += (_, _) => ToggleSplitOrientation(pair);
         arrange.Items.Add(toggleStack);
 
         var reverseItem = new MenuItem { Header = "Reverse views" };
-        reverseItem.Click += (_, _) => ReverseSplitViews();
+        reverseItem.Click += (_, _) => ReverseSplitViews(pair);
         arrange.Items.Add(reverseItem);
 
         menu.Items.Add(arrange);
@@ -1092,7 +1125,7 @@ public partial class MainWindow : Window
             var closeOthers = new MenuItem { Header = "Close Other Tabs" };
             closeOthers.Click += (_, _) =>
             {
-                foreach (var other in _workspaceTabs.Where(t => !IsInSplitPair(t.Key) && !t.IsPinned).Select(t => t.Key).ToList())
+                foreach (var other in _workspaceTabs.Where(t => !pair.Contains(t.Key) && !t.IsPinned).Select(t => t.Key).ToList())
                     CloseWorkspaceTab(other);
             };
             menu.Items.Add(closeOthers);
@@ -1105,20 +1138,20 @@ public partial class MainWindow : Window
         if (WorkspaceTabsPanel == null) return;
         WorkspaceTabsPanel.Children.Clear();
 
-        var renderedSplitPair = false;
+        var renderedPairs = new System.Collections.Generic.HashSet<SplitPair>();
         foreach (var tab in _workspaceTabs)
         {
-            // Render the merged 2-tab split pair as a single Chrome-style paired pill.
-            if (IsInSplitPair(tab.Key))
+            // Render each merged 2-tab split pair as a single Chrome-style paired pill.
+            var pair = FindSplitPair(tab.Key);
+            if (pair != null)
             {
-                if (renderedSplitPair) continue;
-                renderedSplitPair = true;
+                if (!renderedPairs.Add(pair)) continue;
 
-                var firstTab = _workspaceTabs.FirstOrDefault(t => t.Key == _splitPrimaryKey);
-                var secondTab = _workspaceTabs.FirstOrDefault(t => t.Key == _splitSecondaryKey);
+                var firstTab = _workspaceTabs.FirstOrDefault(t => t.Key == pair.PrimaryKey);
+                var secondTab = _workspaceTabs.FirstOrDefault(t => t.Key == pair.SecondaryKey);
                 if (firstTab != null && secondTab != null)
                 {
-                    var pairIsActive = _splitSectionKey != null;
+                    var pairIsActive = ReferenceEquals(pair, _activeSplitPair);
                     var pairRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
 
                     var firstSeg = BuildTabSegment(firstTab, isHighlighted: pairIsActive, showClose: true);
@@ -1142,7 +1175,7 @@ public partial class MainWindow : Window
                         if (pt.Properties.IsMiddleButtonPressed) { CloseWorkspaceTab(secondTab.Key); ev.Handled = true; }
                         else if (pt.Properties.IsLeftButtonPressed)
                         {
-                            if (pairIsActive) ReverseSplitViews();
+                            if (pairIsActive) ReverseSplitViews(pair);
                             else ShowSplitPair(firstTab.Key, secondTab.Key);
                             ev.Handled = true;
                         }
@@ -1156,7 +1189,7 @@ public partial class MainWindow : Window
                     var t1 = GetSectionDisplayName(firstTab.Key);
                     var t2 = GetSectionDisplayName(secondTab.Key);
                     ToolTip.SetTip(pairBorder, $"{t1} | {t2} (Split View — right-click to arrange)");
-                    pairBorder.ContextMenu = BuildSplitPairContextMenu();
+                    pairBorder.ContextMenu = BuildSplitPairContextMenu(pair);
                     WorkspaceTabsPanel.Children.Add(pairBorder);
                     continue;
                 }

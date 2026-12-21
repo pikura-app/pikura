@@ -76,6 +76,7 @@ public sealed class AppSettings
 
     /// <summary>Open Gallery artist tabs (artist, filters, sort, page and scroll position), restored on startup.</summary>
     public List<GalleryTabEntry> GalleryTabs { get; set; } = new();
+    public List<TabGroupEntry> GalleryTabGroups { get; set; } = new();
     public int SelectedGalleryTab { get; set; }
 
     /// <summary>Absolute path to the download root folder.</summary>
@@ -1171,10 +1172,19 @@ public sealed class OverlayImageEntry
 /// <summary>One entry in the Search tab's search history — the query plus enough of the active
 /// filter state to both display a summary (e.g. "Illustrations · Hide AI-generated work") and
 /// exactly re-run the search later, mirroring Pixiv's own search-history dropdown.</summary>
+public sealed class TabGroupEntry
+{
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = "Group";
+    public string ColorHex { get; set; } = "#4C8BF5";
+    public bool IsCollapsed { get; set; }
+}
+
 public sealed class GalleryTabEntry
 {
     public string? UserId { get; set; }
     public string? Name { get; set; }
+    public string? GroupId { get; set; }
     public string TagInclude { get; set; } = string.Empty;
     public string TagExclude { get; set; } = string.Empty;
     public DateTime? DateFrom { get; set; }

@@ -2,8 +2,10 @@
 
 ### New
 
-- **Merged 2-tab Split View pills**: splitting two tabs now merges them into a single paired tab pill in the titlebar (Chrome-style, capped at 2 tabs), so switching to another standalone tab keeps your split pair intact for 1-click return.
-- **Arrange split view menu**: right-click a merged split tab for **Separate views**, **Close left/top view**, **Close right/bottom view**, **Show stacked** / **Show side-by-side**, and **Reverse views**.
+- **Multiple merged 2-tab Split View pills**: split any two tabs into a merged Chrome-style pill and keep multiple independent split-view pairs open simultaneously for 1-click switching.
+- **Split View menus**: right-click any tab for **Open in Split View** (pick any open tab or a new section) and right-click any merged split pill for **Arrange split view** (**Separate views**, **Close left/top view**, **Close right/bottom view**, **Show stacked / side-by-side**, and **Reverse views**).
+- **Tab Groups in Gallery & Pixivision**: organize Gallery artist tabs (persisted across restarts) and Pixivision open-article tabs into colored, collapsible Chrome-style groups (left-click pill to collapse/expand; right-click to rename, recolor, ungroup, or close group).
+- **Responsive Split View toolbars**: Library, Gallery, and Rankings toolbars auto-wrap when cramped, `+` / `Split` stay beside the latest tab, and the active tab is clearly highlighted.
 
 ## Pikura 2.9.1
 

@@ -709,4 +709,108 @@ public partial class PixivisionView : UserControl
         if (sender is not Control c || c.DataContext is not ArtworkCardViewModel card) return;
         var blur = VM?.SettingsService?.Current.BlurR18Content == true && card.IsR18 && card.IsBlurred; if (blur) card.IsBlurred = false; else VM?.OpenCard(card);
     }
+
+    private void OnArticleTabPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Control { DataContext: PixivisionArticleTab tab } border || VM is not { } vm) return;
+        var props = e.GetCurrentPoint(border).Properties;
+        e.Handled = true;
+        if (props.IsMiddleButtonPressed) { vm.CloseArticleTab(tab); return; }
+        if (props.IsLeftButtonPressed) { vm.SelectArticleTab(tab); return; }
+        if (!props.IsRightButtonPressed) return;
+
+        var loc = LocalizationService.Instance;
+        var menu = new ContextMenu();
+
+        var groupMenu = new MenuItem { Header = "Add tab to group" };
+        var newGroup = new MenuItem { Header = "New group" };
+        newGroup.Click += (_, _) => vm.CreateArticleTabGroup(tab);
+        groupMenu.Items.Add(newGroup);
+        if (vm.ArticleTabGroups.Count > 0)
+        {
+            groupMenu.Items.Add(new Separator());
+            foreach (var g in vm.ArticleTabGroups)
+            {
+                var grp = g;
+                var mi = new MenuItem { Header = grp.Name };
+                mi.Icon = new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = grp.Brush };
+                mi.Click += (_, _) => vm.AddArticleTabToGroup(tab, grp);
+                groupMenu.Items.Add(mi);
+            }
+        }
+        menu.Items.Add(groupMenu);
+        if (tab.HasGroup)
+        {
+            var removeGrp = new MenuItem { Header = "Remove from group" };
+            removeGrp.Click += (_, _) => vm.RemoveArticleTabFromGroup(tab);
+            menu.Items.Add(removeGrp);
+        }
+        menu.Items.Add(new Separator());
+
+        var close = new MenuItem { Header = loc["Viewer_CloseThisTab"] };
+        close.Click += (_, _) => vm.CloseArticleTab(tab);
+        menu.Items.Add(close);
+        if (vm.OpenArticleTabs.Count > 1)
+        {
+            var others = new MenuItem { Header = loc["Viewer_CloseOtherTabs"] };
+            others.Click += (_, _) => vm.CloseOtherArticleTabs(tab);
+            menu.Items.Add(others);
+        }
+        menu.Open(border);
+    }
+
+    private void OnArticleTabCloseClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: PixivisionArticleTab tab }) VM?.CloseArticleTab(tab);
+    }
+
+    private void OnArticleGroupPillPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Control { DataContext: PixivisionArticleTab { Group: { } group } } pill || VM is not { } vm) return;
+        var props = e.GetCurrentPoint(pill).Properties;
+        e.Handled = true;
+        if (props.IsLeftButtonPressed)
+        {
+            vm.ToggleArticleTabGroupCollapse(group);
+            return;
+        }
+        if (!props.IsRightButtonPressed) return;
+
+        var menu = new ContextMenu();
+        var toggle = new MenuItem { Header = group.IsCollapsed ? "Expand group" : "Collapse group" };
+        toggle.Click += (_, _) => vm.ToggleArticleTabGroupCollapse(group);
+        menu.Items.Add(toggle);
+
+        var rename = new MenuItem { Header = "Rename group..." };
+        rename.Click += async (_, _) =>
+        {
+            var top = TopLevel.GetTopLevel(this) as Window;
+            if (top == null) return;
+            var name = await Views.Gallery.GalleryView.ShowGroupRenameDialogAsync(top, group.Name);
+            if (!string.IsNullOrWhiteSpace(name)) vm.RenameArticleTabGroup(group, name);
+        };
+        menu.Items.Add(rename);
+
+        var colorMenu = new MenuItem { Header = "Color" };
+        foreach (var (cName, hex) in TabGroup.Palette)
+        {
+            var cHex = hex;
+            var ci = new MenuItem { Header = cName };
+            ci.Icon = new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = global::Avalonia.Media.Brush.Parse(cHex) };
+            ci.Click += (_, _) => vm.RecolorArticleTabGroup(group, cHex);
+            colorMenu.Items.Add(ci);
+        }
+        menu.Items.Add(colorMenu);
+
+        menu.Items.Add(new Separator());
+        var ungroup = new MenuItem { Header = "Ungroup" };
+        ungroup.Click += (_, _) => vm.UngroupArticleTabGroup(group);
+        menu.Items.Add(ungroup);
+
+        var closeGrp = new MenuItem { Header = "Close group" };
+        closeGrp.Click += (_, _) => vm.CloseArticleTabGroup(group);
+        menu.Items.Add(closeGrp);
+
+        menu.Open(pill);
+    }
 }

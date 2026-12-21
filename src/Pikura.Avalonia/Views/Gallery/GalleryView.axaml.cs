@@ -858,6 +858,33 @@ public partial class GalleryView : UserControl
 
         var loc = LocalizationService.Instance;
         var menu = new ContextMenu();
+
+        // Tab Groups submenu (Chrome-style)
+        var groupMenu = new MenuItem { Header = "Add tab to group" };
+        var newGroup = new MenuItem { Header = "New group" };
+        newGroup.Click += (_, _) => vm.CreateArtistTabGroup(tab);
+        groupMenu.Items.Add(newGroup);
+        if (vm.ArtistTabGroups.Count > 0)
+        {
+            groupMenu.Items.Add(new Separator());
+            foreach (var g in vm.ArtistTabGroups)
+            {
+                var grp = g;
+                var mi = new MenuItem { Header = grp.Name };
+                mi.Icon = new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = grp.Brush };
+                mi.Click += (_, _) => vm.AddArtistTabToGroup(tab, grp);
+                groupMenu.Items.Add(mi);
+            }
+        }
+        menu.Items.Add(groupMenu);
+        if (tab.HasGroup)
+        {
+            var removeGrp = new MenuItem { Header = "Remove from group" };
+            removeGrp.Click += (_, _) => vm.RemoveArtistTabFromGroup(tab);
+            menu.Items.Add(removeGrp);
+        }
+        menu.Items.Add(new Separator());
+
         var close = new MenuItem { Header = loc["Viewer_CloseThisTab"] };
         close.Click += (_, _) => vm.CloseArtistTab(tab);
         menu.Items.Add(close);
@@ -874,6 +901,92 @@ public partial class GalleryView : UserControl
             menu.Items.Add(right);
         }
         menu.Open(border);
+    }
+
+    private void OnArtistGroupPillPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Control { DataContext: GalleryArtistTab { Group: { } group } } pill || VM is not { } vm) return;
+        var props = e.GetCurrentPoint(pill).Properties;
+        e.Handled = true;
+        if (props.IsLeftButtonPressed)
+        {
+            vm.ToggleArtistTabGroupCollapse(group);
+            return;
+        }
+        if (!props.IsRightButtonPressed) return;
+
+        var menu = new ContextMenu();
+        var toggle = new MenuItem { Header = group.IsCollapsed ? "Expand group" : "Collapse group" };
+        toggle.Click += (_, _) => vm.ToggleArtistTabGroupCollapse(group);
+        menu.Items.Add(toggle);
+
+        var rename = new MenuItem { Header = "Rename group..." };
+        rename.Click += async (_, _) =>
+        {
+            var top = TopLevel.GetTopLevel(this) as Window;
+            if (top == null) return;
+            var name = await ShowGroupRenameDialogAsync(top, group.Name);
+            if (!string.IsNullOrWhiteSpace(name)) vm.RenameArtistTabGroup(group, name);
+        };
+        menu.Items.Add(rename);
+
+        var colorMenu = new MenuItem { Header = "Color" };
+        foreach (var (cName, hex) in TabGroup.Palette)
+        {
+            var cHex = hex;
+            var ci = new MenuItem { Header = cName };
+            ci.Icon = new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = global::Avalonia.Media.Brush.Parse(cHex) };
+            ci.Click += (_, _) => vm.RecolorArtistTabGroup(group, cHex);
+            colorMenu.Items.Add(ci);
+        }
+        menu.Items.Add(colorMenu);
+
+        menu.Items.Add(new Separator());
+        var ungroup = new MenuItem { Header = "Ungroup" };
+        ungroup.Click += (_, _) => vm.UngroupArtistTabGroup(group);
+        menu.Items.Add(ungroup);
+
+        var closeGrp = new MenuItem { Header = "Close group" };
+        closeGrp.Click += (_, _) => vm.CloseArtistTabGroup(group);
+        menu.Items.Add(closeGrp);
+
+        menu.Open(pill);
+    }
+
+    internal static async Task<string?> ShowGroupRenameDialogAsync(Window owner, string currentName)
+    {
+        var box = new TextBox { Text = currentName, MinWidth = 240, PlaceholderText = "Group name" };
+        string? result = null;
+        var ok = new Button { Content = "OK", Classes = { "accent" }, IsDefault = true, MinWidth = 72 };
+        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 72 };
+        var dlg = new Window
+        {
+            Title = "Rename Tab Group",
+            SizeToContent = SizeToContent.WidthAndHeight,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(16),
+                Spacing = 12,
+                Children =
+                {
+                    box,
+                    new StackPanel
+                    {
+                        Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                        HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right,
+                        Spacing = 8,
+                        Children = { cancel, ok }
+                    }
+                }
+            }
+        };
+        ok.Click += (_, _) => { result = box.Text?.Trim(); dlg.Close(); };
+        cancel.Click += (_, _) => dlg.Close();
+        dlg.Opened += (_, _) => { box.Focus(); box.SelectAll(); };
+        await dlg.ShowDialog(owner);
+        return result;
     }
 
     private TopLevel? _keyTopLevel;
