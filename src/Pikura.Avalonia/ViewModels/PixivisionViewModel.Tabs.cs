@@ -142,6 +142,9 @@ public partial class PixivisionViewModel
 
     public void OpenArticleInNewTab(PixivisionArticleCardViewModel summary, bool activate)
     {
+        // Preserve the currently open article as a tab too so you don't lose it when opening a related article in a new tab.
+        if (IsViewingArticle && _currentArticleSummary != null && _currentArticleSummary.Id != summary.Id)
+            RegisterOpenArticleTab(_currentArticleSummary, select: !activate);
         RegisterOpenArticleTab(summary, select: activate);
         if (activate)
             _ = OpenArticleAsync(summary);
