@@ -99,9 +99,33 @@
                                 <Border Width="12" Height="12" CornerRadius="2" Background="#EC4899"/>
                                 <TextBlock Text="{Binding MangaLegend}" FontSize="13"/>
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,24,4">
                                 <Border Width="12" Height="12" CornerRadius="2" Background="#06B6D4"/>
                                 <TextBlock Text="{Binding UgoiraLegend}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,24,4">
+                                <Border Width="12" Height="12" CornerRadius="2" Background="#8B5CF6"/>
+                                <TextBlock Text="{Binding DicLegend}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,24,4">
+                                <Border Width="12" Height="12" CornerRadius="2" Background="#14B8A6"/>
+                                <TextBlock Text="{Binding CollagesLegend}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,24,4" IsVisible="{Binding HasCollections}">
+                                <Border Width="12" Height="12" CornerRadius="2" Background="#F43F5E"/>
+                                <TextBlock Text="{Binding CollectionsLegend}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,24,4" IsVisible="{Binding HasHoshi}">
+                                <Border Width="12" Height="12" CornerRadius="2" Background="#6366F1"/>
+                                <TextBlock Text="{Binding HoshiLegend}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,24,4" IsVisible="{Binding HasTranslations}">
+                                <Border Width="12" Height="12" CornerRadius="2" Background="#F59E0B"/>
+                                <TextBlock Text="{Binding TranslationsLegend}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,24,4" IsVisible="{Binding HasSearches}">
+                                <Border Width="12" Height="12" CornerRadius="2" Background="#64748B"/>
+                                <TextBlock Text="{Binding SearchesLegend}" FontSize="13"/>
                             </StackPanel>
                         </WrapPanel>
                     </StackPanel>
@@ -318,6 +342,32 @@
                     <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{loc:Tr Analytics_DownloadJobs}" Classes="cardTitle" VerticalAlignment="Center"/><ComboBox Grid.Column="1" ItemsSource="{Binding JobsPeriod.Options}" SelectedIndex="{Binding JobsPeriod.Index}" FontSize="11" MinHeight="26" Padding="8,2" VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Analytics_SectionPeriodTip}"/></Grid>
                     <ItemsControl ItemsSource="{Binding DownloadJobs}"/>
                     <TextBlock Text="{loc:Tr Analytics_NoDataYet}" Classes="note" IsVisible="{Binding !DownloadJobs.Count}"/>
+                </StackPanel></Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,14,*">
+                <Border Classes="card"><StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{loc:Tr Analytics_FeatureActivity}" Classes="cardTitle" VerticalAlignment="Center"/><ComboBox Grid.Column="1" ItemsSource="{Binding FeaturesPeriod.Options}" SelectedIndex="{Binding FeaturesPeriod.Index}" FontSize="11" MinHeight="26" Padding="8,2" VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Analytics_SectionPeriodTip}"/></Grid>
+                    <ItemsControl ItemsSource="{Binding FeatureBreakdown}"/>
+                    <TextBlock Text="{loc:Tr Analytics_NoDataYet}" Classes="note" IsVisible="{Binding !FeatureBreakdown.Count}"/>
+                </StackPanel></Border>
+                <Border Grid.Column="2" Classes="card"><StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{loc:Tr Analytics_TopDicTerms}" Classes="cardTitle" VerticalAlignment="Center"/><ComboBox Grid.Column="1" ItemsSource="{Binding DicPeriod.Options}" SelectedIndex="{Binding DicPeriod.Index}" FontSize="11" MinHeight="26" Padding="8,2" VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Analytics_SectionPeriodTip}"/></Grid>
+                    <ItemsControl ItemsSource="{Binding TopDicTerms}"/>
+                    <TextBlock Text="{loc:Tr Analytics_NoDataYet}" Classes="note" IsVisible="{Binding !TopDicTerms.Count}"/>
+                </StackPanel></Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,14,*">
+                <Border Classes="card"><StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{loc:Tr Analytics_TopCollagesAndCollections}" Classes="cardTitle" VerticalAlignment="Center"/><ComboBox Grid.Column="1" ItemsSource="{Binding CollagesPeriod.Options}" SelectedIndex="{Binding CollagesPeriod.Index}" FontSize="11" MinHeight="26" Padding="8,2" VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Analytics_SectionPeriodTip}"/></Grid>
+                    <ItemsControl ItemsSource="{Binding TopCollagesAndCollections}"/>
+                    <TextBlock Text="{loc:Tr Analytics_NoDataYet}" Classes="note" IsVisible="{Binding !TopCollagesAndCollections.Count}"/>
+                </StackPanel></Border>
+                <Border Grid.Column="2" Classes="card"><StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{loc:Tr Analytics_TopSearches}" Classes="cardTitle" VerticalAlignment="Center"/><ComboBox Grid.Column="1" ItemsSource="{Binding SearchesPeriod.Options}" SelectedIndex="{Binding SearchesPeriod.Index}" FontSize="11" MinHeight="26" Padding="8,2" VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Analytics_SectionPeriodTip}"/></Grid>
+                    <ItemsControl ItemsSource="{Binding TopSearches}"/>
+                    <TextBlock Text="{loc:Tr Analytics_NoDataYet}" Classes="note" IsVisible="{Binding !TopSearches.Count}"/>
                 </StackPanel></Border>
             </Grid>
         </StackPanel>

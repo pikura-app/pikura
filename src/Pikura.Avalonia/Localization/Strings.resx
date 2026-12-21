@@ -8375,6 +8375,36 @@ Saved to: {3}</value>
   <data name="Analytics_ArticlesRead" xml:space="preserve">
     <value>Articles read</value>
   </data>
+  <data name="Analytics_DicTerms" xml:space="preserve">
+    <value>Dic terms</value>
+  </data>
+  <data name="Analytics_Collages" xml:space="preserve">
+    <value>Collages</value>
+  </data>
+  <data name="Analytics_Collections" xml:space="preserve">
+    <value>Collections</value>
+  </data>
+  <data name="Analytics_Hoshi" xml:space="preserve">
+    <value>Hoshi AI</value>
+  </data>
+  <data name="Analytics_Translations" xml:space="preserve">
+    <value>Translations</value>
+  </data>
+  <data name="Analytics_Searches" xml:space="preserve">
+    <value>Searches</value>
+  </data>
+  <data name="Analytics_FeatureActivity" xml:space="preserve">
+    <value>Feature activity</value>
+  </data>
+  <data name="Analytics_TopDicTerms" xml:space="preserve">
+    <value>Top Dic terms</value>
+  </data>
+  <data name="Analytics_TopCollagesAndCollections" xml:space="preserve">
+    <value>Top collages &amp; collections</value>
+  </data>
+  <data name="Analytics_TopSearches" xml:space="preserve">
+    <value>Top searches</value>
+  </data>
   <data name="Analytics_RecentlyViewed" xml:space="preserve">
     <value>Recently viewed artworks</value>
   </data>

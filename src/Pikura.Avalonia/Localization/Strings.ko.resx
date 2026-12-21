@@ -8847,4 +8847,34 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="WhatsNew29_Polish_Description" xml:space="preserve">
     <value>중복된 다운로드 및 패널 숨기기 버튼을 제거하고, 콜라주 그리드 모드에서 불필요한 확대 비율 표시를 숨겼습니다. 콜라주 다운로드를 기본 뷰어 바로 옮기고 버튼 스타일을 통일했습니다.</value>
   </data>
+  <data name="Analytics_DicTerms" xml:space="preserve">
+    <value>백과사전 용어</value>
+  </data>
+  <data name="Analytics_Collages" xml:space="preserve">
+    <value>콜라주</value>
+  </data>
+  <data name="Analytics_Collections" xml:space="preserve">
+    <value>컬렉션</value>
+  </data>
+  <data name="Analytics_Hoshi" xml:space="preserve">
+    <value>Hoshi AI</value>
+  </data>
+  <data name="Analytics_Translations" xml:space="preserve">
+    <value>번역</value>
+  </data>
+  <data name="Analytics_Searches" xml:space="preserve">
+    <value>검색</value>
+  </data>
+  <data name="Analytics_FeatureActivity" xml:space="preserve">
+    <value>기능 활동</value>
+  </data>
+  <data name="Analytics_TopDicTerms" xml:space="preserve">
+    <value>자주 본 백과사전 용어</value>
+  </data>
+  <data name="Analytics_TopCollagesAndCollections" xml:space="preserve">
+    <value>자주 연 콜라주 및 컬렉션</value>
+  </data>
+  <data name="Analytics_TopSearches" xml:space="preserve">
+    <value>자주 검색한 키워드</value>
+  </data>
 </root>

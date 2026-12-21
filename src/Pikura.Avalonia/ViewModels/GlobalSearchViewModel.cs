@@ -746,6 +746,7 @@ ShowPreview = true;
 
         OnPropertyChanged(nameof(HasSearchHistory));
         _settingsService.Update(s => s.SearchHistory = SearchHistory.ToList());
+        Pikura.Avalonia.Services.AppServices.RecordFeatureActivity(Pikura.Core.Services.ActivityKind.Search, query);
     }
 
     [RelayCommand]

@@ -12,6 +12,7 @@ All notable changes to Pikura are documented in this file.
 - Collection-named collages: opening a collection as a collage names the collage tab (with duplicate numbering) and `Download Collage` output folder after the collection.
 - Streamlined Collections & Collage layout: consolidated single-row primary header, collapsible `Load` URL/ID bar, subtle segmented `Fixed`/`Natural` and `Grid`/`List` switches, unified button borders, distinct collection tag pills, ghost caption/tags disclosure, and grid icon + item count badge on Collage tabs.
 - 2.9 What's New feature highlights slideshow (`WhatsNew29_*`) with visual previews.
+- Expanded Analytics tracking: dedicated activity kinds, Total bar segments/legends, and breakdown cards for Collages, Dic encyclopedia terms (separated from Pixivision articles with per-visit timestamps), Collections, Hoshi AI sessions, Novel translations, and Searches via `FeatureActivityLog`.
 
 ### Fixed
 

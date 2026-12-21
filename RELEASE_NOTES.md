@@ -7,6 +7,7 @@
 - **Independent & responsive side panels**: each workspace section's **Show/Hide Panel** button now works independently so hiding the viewer in one split pane leaves the other untouched. Gallery's Followed Artists rail now collapses in one click, and narrow split panes automatically expand the open viewer to full pane width so it never clips into a tiny sliver.
 - **Collection-named collages & downloads**: opening a collection as a collage names the collage tab after the collection (with `2`, `3` numbering for duplicates), and **Download Collage** saves into a folder with the collection's name.
 - **Streamlined Collections & Collage layout**: the collection title, creator, Bookmark, Single folder toggle, and Download Collection CTA now share one top row while the URL/ID bar tucks behind a compact **Load** button. Collage tabs show a grid icon and item count badge, and **Download Collage** sits cleanly on the main viewer toolbar.
+- **Expanded Analytics**: Analytics now tracks **Collages**, **Dic encyclopedia terms** (separated from Pixivision articles, with repeat-visit tracking and a **Top Dic terms** card), **Collections**, **Hoshi AI**, **Novel translations**, and **Searches**, with new breakdown cards and Total bar segments.
 
 ### Fixes
 

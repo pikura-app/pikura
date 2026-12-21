@@ -8847,4 +8847,34 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="WhatsNew29_Polish_Description" xml:space="preserve">
     <value>重複していたダウンロードボタンやパネル非表示ボタンを整理し、コラージュ表示中の不要なズーム率を非表示にしました。コラージュのダウンロードをメインバーに統合し、ボタンの見た目も統一しています。</value>
   </data>
+  <data name="Analytics_DicTerms" xml:space="preserve">
+    <value>百科事典</value>
+  </data>
+  <data name="Analytics_Collages" xml:space="preserve">
+    <value>コラージュ</value>
+  </data>
+  <data name="Analytics_Collections" xml:space="preserve">
+    <value>コレクション</value>
+  </data>
+  <data name="Analytics_Hoshi" xml:space="preserve">
+    <value>Hoshi AI</value>
+  </data>
+  <data name="Analytics_Translations" xml:space="preserve">
+    <value>翻訳</value>
+  </data>
+  <data name="Analytics_Searches" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="Analytics_FeatureActivity" xml:space="preserve">
+    <value>機能アクティビティ</value>
+  </data>
+  <data name="Analytics_TopDicTerms" xml:space="preserve">
+    <value>よく見る百科事典の用語</value>
+  </data>
+  <data name="Analytics_TopCollagesAndCollections" xml:space="preserve">
+    <value>よく開くコラージュ・コレクション</value>
+  </data>
+  <data name="Analytics_TopSearches" xml:space="preserve">
+    <value>よく検索するワード</value>
+  </data>
 </root>

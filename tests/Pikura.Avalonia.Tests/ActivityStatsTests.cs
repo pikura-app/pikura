@@ -112,4 +112,63 @@ public class ActivityStatsTests
         Assert.Equal(3, stats.TodayViews);
         Assert.Equal(3, stats.HoursViews[9]);
     }
+
+    [Fact]
+    public void Feature_Activities_Are_Counted_Separately_And_In_Total()
+    {
+        var today = new DateOnly(2026, 11, 28);
+        var at = today.ToDateTime(new TimeOnly(15, 0));
+        var events = new ActivityEvent[]
+        {
+            new(at, ActivityKind.Dic),
+            new(at, ActivityKind.Dic),
+            new(at, ActivityKind.Collage),
+            new(at, ActivityKind.Collection),
+            new(at, ActivityKind.Hoshi),
+            new(at, ActivityKind.Translation),
+            new(at, ActivityKind.Search),
+            new(at, ActivityKind.Search),
+            new(at, ActivityKind.Search),
+        };
+        var stats = ActivityStats.Compute(events, today);
+        Assert.Equal(9, stats.Total);
+        Assert.Equal(2, stats.Dic);
+        Assert.Equal(2, stats.TodayDic);
+        Assert.Equal(1, stats.Collages);
+        Assert.Equal(1, stats.TodayCollages);
+        Assert.Equal(1, stats.Collections);
+        Assert.Equal(1, stats.TodayCollections);
+        Assert.Equal(1, stats.Hoshi);
+        Assert.Equal(1, stats.TodayHoshi);
+        Assert.Equal(1, stats.Translations);
+        Assert.Equal(1, stats.TodayTranslations);
+        Assert.Equal(3, stats.Searches);
+        Assert.Equal(3, stats.TodaySearches);
+        Assert.Equal(0, stats.TodayViews);
+        Assert.Equal(9, stats.HoursAll[15]);
+    }
+
+    [Fact]
+    public void FeatureActivityLog_Persists_And_Reloads_Entries()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"pikura-feature-log-{Guid.NewGuid():N}.json");
+        try
+        {
+            var log = new FeatureActivityLog(path);
+            log.Record(ActivityKind.Collage, "Birthday Collection");
+            log.Record(ActivityKind.Dic, "初音ミク");
+
+            var reloaded = new FeatureActivityLog(path);
+            var all = reloaded.GetAll();
+            Assert.Equal(2, all.Count);
+            Assert.Equal(ActivityKind.Collage, all[0].Kind);
+            Assert.Equal("Birthday Collection", all[0].Label);
+            Assert.Equal(ActivityKind.Dic, all[1].Kind);
+            Assert.Equal("初音ミク", all[1].Label);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
 }

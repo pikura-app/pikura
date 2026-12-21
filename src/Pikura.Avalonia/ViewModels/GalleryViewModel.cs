@@ -404,6 +404,7 @@ public partial class GalleryViewModel : ViewModelBase
         tab.CollageItems.Clear();
         AddToCollage(items, tab);
         SelectedViewerTab = tab;
+        Pikura.Avalonia.Services.AppServices.RecordFeatureActivity(Pikura.Core.Services.ActivityKind.Collage, tab.Header);
         if (openGalleryPanel)
         {
             ShowPreview = true;

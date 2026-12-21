@@ -1,6 +1,21 @@
 namespace Pikura.Core.Services;
 
-public enum ActivityKind { View, ViewR18, Download, Article, Novel, Manga, Ugoira }
+public enum ActivityKind
+{
+    View,
+    ViewR18,
+    Download,
+    Article,
+    Novel,
+    Manga,
+    Ugoira,
+    Dic,
+    Collage,
+    Collection,
+    Hoshi,
+    Translation,
+    Search
+}
 
 public readonly record struct ActivityEvent(DateTime Local, ActivityKind Kind);
 
@@ -23,6 +38,18 @@ public sealed class ActivityStats
     /// <summary>Ugoira views (any rating); not counted in <see cref="Views"/> or <see cref="ViewsR18"/>.</summary>
     public int Ugoira { get; private init; }
     public int TodayUgoira { get; private init; }
+    public int Dic { get; private init; }
+    public int TodayDic { get; private init; }
+    public int Collages { get; private init; }
+    public int TodayCollages { get; private init; }
+    public int Collections { get; private init; }
+    public int TodayCollections { get; private init; }
+    public int Hoshi { get; private init; }
+    public int TodayHoshi { get; private init; }
+    public int Translations { get; private init; }
+    public int TodayTranslations { get; private init; }
+    public int Searches { get; private init; }
+    public int TodaySearches { get; private init; }
     public int Today { get; private init; }
     public int TodayViews { get; private init; }
     public int TodayDownloads { get; private init; }
@@ -88,6 +115,18 @@ public sealed class ActivityStats
             TodayManga = todayEvents.Count(e => e.Kind == ActivityKind.Manga),
             Ugoira = list.Count(e => e.Kind == ActivityKind.Ugoira),
             TodayUgoira = todayEvents.Count(e => e.Kind == ActivityKind.Ugoira),
+            Dic = list.Count(e => e.Kind == ActivityKind.Dic),
+            TodayDic = todayEvents.Count(e => e.Kind == ActivityKind.Dic),
+            Collages = list.Count(e => e.Kind == ActivityKind.Collage),
+            TodayCollages = todayEvents.Count(e => e.Kind == ActivityKind.Collage),
+            Collections = list.Count(e => e.Kind == ActivityKind.Collection),
+            TodayCollections = todayEvents.Count(e => e.Kind == ActivityKind.Collection),
+            Hoshi = list.Count(e => e.Kind == ActivityKind.Hoshi),
+            TodayHoshi = todayEvents.Count(e => e.Kind == ActivityKind.Hoshi),
+            Translations = list.Count(e => e.Kind == ActivityKind.Translation),
+            TodayTranslations = todayEvents.Count(e => e.Kind == ActivityKind.Translation),
+            Searches = list.Count(e => e.Kind == ActivityKind.Search),
+            TodaySearches = todayEvents.Count(e => e.Kind == ActivityKind.Search),
             Today = todayEvents.Count,
             TodayViews = todayEvents.Count(e => e.Kind is ActivityKind.View or ActivityKind.ViewR18 or ActivityKind.Manga or ActivityKind.Ugoira),
             TodayDownloads = todayEvents.Count(e => e.Kind == ActivityKind.Download),

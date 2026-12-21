@@ -1185,6 +1185,7 @@ ShowPreview = true;
 
             HasLoaded = true;
             ShowUrlInput = false;
+            Pikura.Avalonia.Services.AppServices.RecordFeatureActivity(Pikura.Core.Services.ActivityKind.Collection, Title);
             OnPropertyChanged(nameof(HasCollectionExtras));
             SetStatus("Collections_Status_WorksIn", Works.Count);
 

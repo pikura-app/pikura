@@ -55,6 +55,8 @@ public partial class AnalyticsViewModel : ViewModelBase
     private readonly Pikura.Core.Settings.SettingsService _settings;
     private readonly DicLibraryService _dicLibrary;
     private readonly PixivisionHistoryService _pixivisionHistory;
+    private readonly FeatureActivityLog _featureLog;
+    private readonly Pikura.Avalonia.Services.HoshiSessionService _hoshiSessions;
     public ObservableCollection<AnalyticsArtwork> RecentArtworks { get; } = [];
     public ObservableCollection<AnalyticsArtwork> MostViewedArtworks { get; } = [];
     public ObservableCollection<AnalyticsArticle> RecentArticles { get; } = [];
@@ -63,11 +65,24 @@ public partial class AnalyticsViewModel : ViewModelBase
     [ObservableProperty] private string _novelsLegend = "";
     [ObservableProperty] private string _mangaLegend = "";
     [ObservableProperty] private string _ugoiraLegend = "";
+    [ObservableProperty] private string _dicLegend = "";
+    [ObservableProperty] private string _collagesLegend = "";
+    [ObservableProperty] private string _collectionsLegend = "";
+    [ObservableProperty] private string _hoshiLegend = "";
+    [ObservableProperty] private string _translationsLegend = "";
+    [ObservableProperty] private string _searchesLegend = "";
+    [ObservableProperty] private bool _hasCollages;
+    [ObservableProperty] private bool _hasCollections;
+    [ObservableProperty] private bool _hasHoshi;
+    [ObservableProperty] private bool _hasTranslations;
+    [ObservableProperty] private bool _hasSearches;
     [ObservableProperty] private bool _isLoading;
     private readonly NovelLibraryService _novelLibrary;
     private List<DateTime> _novelTimes = [];
+    private List<FeatureActivityEntry> _featureEvents = [];
+    private List<(string Name, int Views)> _legacyDicTerms = [];
     private bool _bulkPeriod;
-    private SectionPeriod[] Sections => [TimelinePeriod, HoursPeriod, WeekdayPeriod, ArtistsPeriod, TagsPeriod, TypesPeriod, DownloadedPeriod, JobsPeriod];
+    private SectionPeriod[] Sections => [TimelinePeriod, HoursPeriod, WeekdayPeriod, ArtistsPeriod, TagsPeriod, TypesPeriod, DownloadedPeriod, JobsPeriod, FeaturesPeriod, DicPeriod, CollagesPeriod, SearchesPeriod];
     private string DefaultPeriod => SectionPeriod.IsValid(_settings.Current.AnalyticsDefaultPeriod) ? _settings.Current.AnalyticsDefaultPeriod : "7d";
 
     /// <summary>Puts the page and every section back on the default period (called when the tab opens).</summary>
@@ -125,6 +140,10 @@ public partial class AnalyticsViewModel : ViewModelBase
     public SectionPeriod TypesPeriod { get; } = new();
     public SectionPeriod DownloadedPeriod { get; } = new();
     public SectionPeriod JobsPeriod { get; } = new();
+    public SectionPeriod FeaturesPeriod { get; } = new();
+    public SectionPeriod DicPeriod { get; } = new();
+    public SectionPeriod CollagesPeriod { get; } = new();
+    public SectionPeriod SearchesPeriod { get; } = new();
 
     public ObservableCollection<StatRow> Weekdays { get; } = [];
     public ObservableCollection<StatRow> MostViewedArtists { get; } = [];
@@ -132,10 +151,14 @@ public partial class AnalyticsViewModel : ViewModelBase
     public ObservableCollection<StatRow> ContentTypes { get; } = [];
     public ObservableCollection<StatRow> MostDownloadedArtists { get; } = [];
     public ObservableCollection<StatRow> DownloadJobs { get; } = [];
+    public ObservableCollection<StatRow> FeatureBreakdown { get; } = [];
+    public ObservableCollection<StatRow> TopDicTerms { get; } = [];
+    public ObservableCollection<StatRow> TopCollagesAndCollections { get; } = [];
+    public ObservableCollection<StatRow> TopSearches { get; } = [];
 
     public AnalyticsViewModel(DownloadJobRepository jobRepository, ViewedHistoryRepository historyRepository, PixivImageLoader imageLoader,
         Pikura.Core.Settings.SettingsService settings, DicLibraryService dicLibrary, PixivisionHistoryService pixivisionHistory,
-        NovelLibraryService novelLibrary)
+        NovelLibraryService novelLibrary, FeatureActivityLog featureLog, Pikura.Avalonia.Services.HoshiSessionService hoshiSessions)
     {
         _jobRepository = jobRepository;
         _historyRepository = historyRepository;
@@ -144,6 +167,8 @@ public partial class AnalyticsViewModel : ViewModelBase
         _dicLibrary = dicLibrary;
         _pixivisionHistory = pixivisionHistory;
         _novelLibrary = novelLibrary;
+        _featureLog = featureLog;
+        _hoshiSessions = hoshiSessions;
         Period = DefaultPeriod;
         foreach (var section in Sections)
             section.Changed += () => { if (!_bulkPeriod) _ = ApplyPeriodAsync(); };
@@ -206,14 +231,15 @@ public partial class AnalyticsViewModel : ViewModelBase
         var version = ++_periodVersion;
         var period = Period;
         var today = DateOnly.FromDateTime(DateTime.Now);
-        var (views, jobs, articles, novels, first) = (_views, _jobs, _articleTimes, _novelTimes, FirstDay);
+        var (views, jobs, articles, novels, featureEvents, legacyDic, first) = (_views, _jobs, _articleTimes, _novelTimes, _featureEvents, _legacyDicTerms, FirstDay);
         var timelinePeriod = Effective(TimelinePeriod);
         var (unit, buckets) = TimelineShape(timelinePeriod, today, first);
         var needed = new[] { period, timelinePeriod, Effective(HoursPeriod), Effective(WeekdayPeriod), Effective(ArtistsPeriod),
-            Effective(TagsPeriod), Effective(TypesPeriod), Effective(DownloadedPeriod), Effective(JobsPeriod) }.Distinct().ToList();
+            Effective(TagsPeriod), Effective(TypesPeriod), Effective(DownloadedPeriod), Effective(JobsPeriod),
+            Effective(FeaturesPeriod), Effective(DicPeriod), Effective(CollagesPeriod), Effective(SearchesPeriod) }.Distinct().ToList();
         var (results, timeline) = await Task.Run(() =>
         {
-            var r = needed.ToDictionary(p => p, p => Compute(views, jobs, articles, novels, today, Cutoff(p, today)));
+            var r = needed.ToDictionary(p => p, p => Compute(views, jobs, articles, novels, featureEvents, legacyDic, today, Cutoff(p, today)));
             return (r, ActivityStats.Timeline(r[timelinePeriod].Item3, today, unit, buckets));
         });
         if (version != _periodVersion) return;
@@ -233,6 +259,11 @@ public partial class AnalyticsViewModel : ViewModelBase
         Fill(MostDownloadedArtists, results[Effective(DownloadedPeriod)].Item2.Downloaded, n => N(n));
         var jobTable = results[Effective(JobsPeriod)].Item2.Jobs;
         Fill(DownloadJobs, jobTable, null, jobTable.Sum(j => j.Item2));
+        var featTable = results[Effective(FeaturesPeriod)].Item2.Features;
+        Fill(FeatureBreakdown, featTable, null, featTable.Sum(f => f.Item2));
+        Fill(TopDicTerms, results[Effective(DicPeriod)].Item2.DicTerms, n => N(n));
+        Fill(TopCollagesAndCollections, results[Effective(CollagesPeriod)].Item2.CollagesAndCollections, n => N(n));
+        Fill(TopSearches, results[Effective(SearchesPeriod)].Item2.Searches, n => N(n));
     }
 
     private ActivityStats? _hoursStats;
@@ -263,12 +294,14 @@ public partial class AnalyticsViewModel : ViewModelBase
             List<ViewedHistoryRepository.MostViewedArtwork> most;
             try { recent = await _historyRepository.GetRecentAsync(0, 12); } catch { recent = []; }
             try { most = await _historyRepository.GetMostViewedAsync(12); } catch { most = []; }
-            var articleTimes = dicHistory.Select(d => d.Time.LocalDateTime).Concat(pvHistory.Select(p => p.ViewedAt.LocalDateTime)).ToList();
+            var articleTimes = pvHistory.Select(p => p.ViewedAt.LocalDateTime).ToList();
             var today = DateOnly.FromDateTime(DateTime.Now);
             var novelHistory = _novelLibrary.History;
             var novelTimes = novelHistory.Select(n => n.Time.LocalDateTime).ToList();
-            var (global, _, _) = await Task.Run(() => Compute(views, jobs, articleTimes, novelTimes, today, null));
-            (_views, _jobs, _articleTimes, _novelTimes) = (views, jobs, articleTimes, novelTimes);
+            var featureEvents = BuildFeatureEvents(dicHistory);
+            var legacyDic = dicHistory.Select(d => (Name: d.Title, Views: Math.Max(1, d.Views))).ToList();
+            var (global, _, _) = await Task.Run(() => Compute(views, jobs, articleTimes, novelTimes, featureEvents, legacyDic, today, null));
+            (_views, _jobs, _articleTimes, _novelTimes, _featureEvents, _legacyDicTerms) = (views, jobs, articleTimes, novelTimes, featureEvents, legacyDic);
             RecentNovels.Clear();
             var r18Off = _settings.Current.R18Mode == Pikura.Core.Settings.R18Mode.Off;
             foreach (var n in novelHistory.Where(n => !(r18Off && n.XRestrict > 0)).Take(8))
@@ -290,23 +323,80 @@ public partial class AnalyticsViewModel : ViewModelBase
         }
     }
 
+    private List<FeatureActivityEntry> BuildFeatureEvents(IReadOnlyList<DicLibraryEntry> dicHistory)
+    {
+        var list = _featureLog.GetAll().ToList();
+        var loggedDicLabels = new HashSet<string>(
+            list.Where(e => e.Kind == ActivityKind.Dic && !string.IsNullOrWhiteSpace(e.Label)).Select(e => e.Label!),
+            StringComparer.OrdinalIgnoreCase);
+
+        // Backfill pre-2.9 Dic history entries that haven't been logged yet
+        foreach (var d in dicHistory)
+        {
+            if (!loggedDicLabels.Contains(d.Title))
+                list.Add(new FeatureActivityEntry(d.Time.UtcDateTime, ActivityKind.Dic, d.Title));
+        }
+
+        // Backfill persisted Hoshi chat sessions
+        var loggedHoshiCount = list.Count(e => e.Kind == ActivityKind.Hoshi);
+        if (loggedHoshiCount == 0)
+        {
+            foreach (var s in _hoshiSessions.Sessions.ToList())
+                list.Add(new FeatureActivityEntry(s.CreatedAt.Kind == DateTimeKind.Utc ? s.CreatedAt : s.CreatedAt.ToUniversalTime(), ActivityKind.Hoshi, s.Title));
+        }
+
+        // Backfill persisted novel translation cache files
+        var loggedTransCount = list.Count(e => e.Kind == ActivityKind.Translation);
+        if (loggedTransCount == 0)
+        {
+            try
+            {
+                var dir = Pikura.Avalonia.Services.NovelTranslationCache.Dir;
+                if (System.IO.Directory.Exists(dir))
+                {
+                    foreach (var f in new System.IO.DirectoryInfo(dir).GetFiles("*.json"))
+                        list.Add(new FeatureActivityEntry(f.LastWriteTimeUtc, ActivityKind.Translation, System.IO.Path.GetFileNameWithoutExtension(f.Name)));
+                }
+            }
+            catch { }
+        }
+
+        // Backfill persisted search history if no searches logged yet
+        var loggedSearchCount = list.Count(e => e.Kind == ActivityKind.Search);
+        if (loggedSearchCount == 0)
+        {
+            foreach (var sh in _settings.Current.SearchHistory)
+            {
+                if (!string.IsNullOrWhiteSpace(sh.Query))
+                    list.Add(new FeatureActivityEntry(sh.SavedAt.ToUniversalTime(), ActivityKind.Search, sh.Query));
+            }
+        }
+
+        return list;
+    }
+
     private sealed record Tables(
         List<(string, int)> Artists, List<(string, int)> Tags, List<(string, int)> Types,
-        List<(string, int)> Downloaded, List<(string, int)> Jobs);
+        List<(string, int)> Downloaded, List<(string, int)> Jobs,
+        List<(string, int)> Features, List<(string, int)> DicTerms,
+        List<(string, int)> CollagesAndCollections, List<(string, int)> Searches);
 
     private static DateTime TargetTime(DownloadJob job, DownloadTarget t) => (t.ProcessedAt ?? job.CompletedAt ?? job.CreatedAt).ToLocalTime();
 
     private static (ActivityStats, Tables, List<ActivityEvent>) Compute(List<ViewedHistoryRepository.ViewActivity> allViews, List<DownloadJob> allJobs,
-        List<DateTime> articleTimes, List<DateTime> novelTimes, DateOnly today, DateTime? cutoff)
+        List<DateTime> articleTimes, List<DateTime> novelTimes, List<FeatureActivityEntry> allFeatures, List<(string Name, int Views)> legacyDicTerms,
+        DateOnly today, DateTime? cutoff)
     {
         var from = cutoff ?? DateTime.MinValue;
         var views = cutoff is null ? allViews : allViews.Where(v => v.ViewedAtUtc.ToLocalTime() >= from).ToList();
         var targets = allJobs.SelectMany(j => j.Targets.Where(t => t.Status == TargetStatus.Completed).Select(t => (Job: j, Target: t, At: TargetTime(j, t))))
             .Where(x => x.At >= from).ToList();
         var jobs = cutoff is null ? allJobs : allJobs.Where(j => j.CreatedAt.ToLocalTime() >= from).ToList();
-        var events = new List<ActivityEvent>(views.Count + articleTimes.Count);
+        var features = cutoff is null ? allFeatures : allFeatures.Where(f => f.TimeUtc.ToLocalTime() >= from).ToList();
+        var events = new List<ActivityEvent>(views.Count + articleTimes.Count + features.Count);
         foreach (var t in articleTimes) if (t >= from) events.Add(new ActivityEvent(t, ActivityKind.Article));
         foreach (var t in novelTimes) if (t >= from) events.Add(new ActivityEvent(t, ActivityKind.Novel));
+        foreach (var f in features) events.Add(new ActivityEvent(f.TimeUtc.ToLocalTime(), f.Kind));
         foreach (var v in views)
             events.Add(new ActivityEvent(v.ViewedAtUtc.ToLocalTime(), v.IllustType == 1 ? ActivityKind.Manga : v.IllustType == 2 ? ActivityKind.Ugoira : v.XRestrict >= 1 ? ActivityKind.ViewR18 : ActivityKind.View));
         foreach (var x in targets)
@@ -318,7 +408,7 @@ public partial class AnalyticsViewModel : ViewModelBase
         var stats = ActivityStats.Compute(events, today);
 
         List<(string, int)> Top(IEnumerable<string> keys, int n = 8) => keys.Where(k => !string.IsNullOrWhiteSpace(k))
-            .GroupBy(k => k).Select(g => (g.Key, g.Count())).OrderByDescending(x => x.Item2).Take(n).ToList();
+            .GroupBy(k => k, StringComparer.OrdinalIgnoreCase).Select(g => (g.First(), g.Count())).OrderByDescending(x => x.Item2).Take(n).ToList();
 
         var types = new List<(string, int)>
         {
@@ -334,7 +424,40 @@ public partial class AnalyticsViewModel : ViewModelBase
             .GroupBy(t => t.Name).Select(g => (g.Key, g.Sum(t => t.Items)))
             .OrderByDescending(t => t.Item2).Take(8).ToList();
         var jobRows = jobs.GroupBy(j => j.Status).Select(g => (StatusName(g.Key), g.Count())).OrderByDescending(x => x.Item2).ToList();
-        return (stats, new Tables(Top(views.Select(v => v.UserName)), Top(views.SelectMany(v => v.Tags)), types, downloaded, jobRows), events);
+
+        var featureRows = new List<(string, int)>
+        {
+            (L("Analytics_DicTerms"), stats.Dic),
+            (L("Analytics_Collages"), stats.Collages),
+            (L("Analytics_Collections"), stats.Collections),
+            (L("Analytics_Hoshi"), stats.Hoshi),
+            (L("Analytics_Translations"), stats.Translations),
+            (L("Analytics_Searches"), stats.Searches),
+        }.Where(x => x.Item2 > 0).OrderByDescending(x => x.Item2).ToList();
+
+        // Top Dic terms: prefer per-event counts, falling back to legacy DicLibrary.Views when larger
+        var dicCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in features.Where(e => e.Kind == ActivityKind.Dic && !string.IsNullOrWhiteSpace(e.Label)))
+            dicCounts[f.Label!] = dicCounts.GetValueOrDefault(f.Label!) + 1;
+        if (cutoff is null)
+        {
+            foreach (var (name, viewsCount) in legacyDicTerms)
+                if (!string.IsNullOrWhiteSpace(name) && viewsCount > dicCounts.GetValueOrDefault(name))
+                    dicCounts[name] = viewsCount;
+        }
+        var topDic = dicCounts.OrderByDescending(kv => kv.Value).Take(8).Select(kv => (kv.Key, kv.Value)).ToList();
+
+        // Top Collages & Collections (activity log + Collection: download jobs)
+        var colKeys = features
+            .Where(e => e.Kind is ActivityKind.Collage or ActivityKind.Collection && !string.IsNullOrWhiteSpace(e.Label))
+            .Select(e => e.Label!)
+            .Concat(jobs.Where(j => !string.IsNullOrWhiteSpace(j.Name) && j.Name.StartsWith("Collection:", StringComparison.OrdinalIgnoreCase))
+                .Select(j => j.Name["Collection:".Length..].Trim()));
+        var topCol = Top(colKeys);
+
+        var topSearches = Top(features.Where(e => e.Kind == ActivityKind.Search && !string.IsNullOrWhiteSpace(e.Label)).Select(e => e.Label!));
+
+        return (stats, new Tables(Top(views.Select(v => v.UserName)), Top(views.SelectMany(v => v.Tags)), types, downloaded, jobRows, featureRows, topDic, topCol, topSearches), events);
     }
 
     private void FillArtworks(ObservableCollection<AnalyticsArtwork> target, IEnumerable<(ViewedHistoryEntry Entry, string Caption)> rows)
@@ -427,12 +550,23 @@ public partial class AnalyticsViewModel : ViewModelBase
         TotalText = N(s.Total);
         var weeks = Math.Max(1, s.DaysTracked / 7.0);
         TotalSub = s.Total == 0 ? "" : F("Analytics_PerWeek", N(Math.Round(s.Total / weeks)));
-        TotalSegments = [s.Views, s.ViewsR18, s.Downloads, s.Articles, s.Novels, s.Manga, s.Ugoira];
-        NovelsLegend = $"{L("Analytics_NovelsRead")}  {N(s.Novels)}  {Pct(s.Novels * 100.0 / Math.Max(1, s.Total))}";
-        MangaLegend = $"{L("Analytics_MangaRead")}  {N(s.Manga)}  {Pct(s.Manga * 100.0 / Math.Max(1, s.Total))}";
-        UgoiraLegend = $"{L("Analytics_UgoiraViewed")}  {N(s.Ugoira)}  {Pct(s.Ugoira * 100.0 / Math.Max(1, s.Total))}";
-        ArticlesLegend = $"{L("Analytics_ArticlesRead")}  {N(s.Articles)}  {Pct(s.Articles * 100.0 / Math.Max(1, s.Total))}";
+        TotalSegments = [s.Views, s.ViewsR18, s.Downloads, s.Articles, s.Novels, s.Manga, s.Ugoira, s.Dic, s.Collages, s.Collections, s.Hoshi, s.Translations, s.Searches];
         var total = Math.Max(1, s.Total);
+        NovelsLegend = $"{L("Analytics_NovelsRead")}  {N(s.Novels)}  {Pct(s.Novels * 100.0 / total)}";
+        MangaLegend = $"{L("Analytics_MangaRead")}  {N(s.Manga)}  {Pct(s.Manga * 100.0 / total)}";
+        UgoiraLegend = $"{L("Analytics_UgoiraViewed")}  {N(s.Ugoira)}  {Pct(s.Ugoira * 100.0 / total)}";
+        ArticlesLegend = $"{L("Analytics_ArticlesRead")}  {N(s.Articles)}  {Pct(s.Articles * 100.0 / total)}";
+        DicLegend = $"{L("Analytics_DicTerms")}  {N(s.Dic)}  {Pct(s.Dic * 100.0 / total)}";
+        CollagesLegend = $"{L("Analytics_Collages")}  {N(s.Collages)}  {Pct(s.Collages * 100.0 / total)}";
+        CollectionsLegend = $"{L("Analytics_Collections")}  {N(s.Collections)}  {Pct(s.Collections * 100.0 / total)}";
+        HoshiLegend = $"{L("Analytics_Hoshi")}  {N(s.Hoshi)}  {Pct(s.Hoshi * 100.0 / total)}";
+        TranslationsLegend = $"{L("Analytics_Translations")}  {N(s.Translations)}  {Pct(s.Translations * 100.0 / total)}";
+        SearchesLegend = $"{L("Analytics_Searches")}  {N(s.Searches)}  {Pct(s.Searches * 100.0 / total)}";
+        HasCollages = s.Collages > 0;
+        HasCollections = s.Collections > 0;
+        HasHoshi = s.Hoshi > 0;
+        HasTranslations = s.Translations > 0;
+        HasSearches = s.Searches > 0;
         ViewsLegend = $"{L("Analytics_Views")}  {N(s.Views)}  {Pct(s.Views * 100.0 / total)}";
         R18Legend = $"{L("Analytics_ViewsR18")}  {N(s.ViewsR18)}  {Pct(s.ViewsR18 * 100.0 / total)}";
         DownloadsLegend = $"{L("Analytics_Downloads")}  {N(s.Downloads)}  {Pct(s.Downloads * 100.0 / total)}";

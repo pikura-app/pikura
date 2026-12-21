@@ -8847,4 +8847,34 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="WhatsNew29_Polish_Description" xml:space="preserve">
     <value>移除了重复的下载按钮和面板隐藏按钮，在拼图网格模式下隐藏了不适用的缩放百分比，将下载拼图整合到主查看器栏，并统一了各页面按钮样式。</value>
   </data>
+  <data name="Analytics_DicTerms" xml:space="preserve">
+    <value>百科词条</value>
+  </data>
+  <data name="Analytics_Collages" xml:space="preserve">
+    <value>拼贴</value>
+  </data>
+  <data name="Analytics_Collections" xml:space="preserve">
+    <value>合集</value>
+  </data>
+  <data name="Analytics_Hoshi" xml:space="preserve">
+    <value>Hoshi AI</value>
+  </data>
+  <data name="Analytics_Translations" xml:space="preserve">
+    <value>翻译</value>
+  </data>
+  <data name="Analytics_Searches" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="Analytics_FeatureActivity" xml:space="preserve">
+    <value>功能活动</value>
+  </data>
+  <data name="Analytics_TopDicTerms" xml:space="preserve">
+    <value>常看百科词条</value>
+  </data>
+  <data name="Analytics_TopCollagesAndCollections" xml:space="preserve">
+    <value>常用拼贴与合集</value>
+  </data>
+  <data name="Analytics_TopSearches" xml:space="preserve">
+    <value>热门搜索</value>
+  </data>
 </root>
