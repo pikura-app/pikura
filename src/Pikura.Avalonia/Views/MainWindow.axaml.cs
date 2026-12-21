@@ -719,6 +719,8 @@ public partial class MainWindow : Window
         NavigateToSectionCore(key);
     }
 
+    private bool _sidebarWasOpenBeforeSplit;
+
     private void OpenSectionInSplit(string key)
     {
         if (_activeSectionKey == key)
@@ -732,6 +734,15 @@ public partial class MainWindow : Window
         var splitContent = GetOrCreateSectionView(key);
         if (splitContent == null || ReferenceEquals(splitContent, MainContentControl.Content))
             return;
+
+        // Auto-collapse the main left navigation sidebar when entering Split View so both
+        // panes get maximum horizontal space (Titlebar Workspace Tabs handle navigation).
+        if (_splitSectionKey == null && RootGrid?.ColumnDefinitions.Count > 0 && RootGrid.ColumnDefinitions[0].Width.Value > 0)
+        {
+            _sidebarWasOpenBeforeSplit = true;
+            RootGrid.ColumnDefinitions[0].Width = new GridLength(0);
+            if (SidebarBorder != null) SidebarBorder.IsVisible = false;
+        }
 
         SecondaryContentControl.Content = null;
         SecondaryContentControl.Content = splitContent;
@@ -759,6 +770,13 @@ public partial class MainWindow : Window
             WorkspaceHostGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
             WorkspaceHostGrid.ColumnDefinitions[1].Width = new GridLength(0, GridUnitType.Pixel);
             WorkspaceHostGrid.ColumnDefinitions[2].Width = new GridLength(0, GridUnitType.Pixel);
+        }
+        if (_sidebarWasOpenBeforeSplit)
+        {
+            _sidebarWasOpenBeforeSplit = false;
+            if (RootGrid?.ColumnDefinitions.Count > 0)
+                RootGrid.ColumnDefinitions[0].Width = new GridLength(200);
+            if (SidebarBorder != null) SidebarBorder.IsVisible = true;
         }
         RebuildWorkspaceTabStrip();
     }

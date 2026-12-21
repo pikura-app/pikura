@@ -46,8 +46,16 @@
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
 
-                <!-- LEFT: title + count + Refresh + Copy All + Recent Works -->
+                <!-- LEFT: Artists rail toggle + title + count + Refresh + Copy All + Recent Works -->
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button CornerRadius="6" Padding="7,6" FontSize="11"
+                            Command="{Binding ToggleSidebarCommand}"
+                            ToolTip.Tip="Show/Hide Followed Artists sidebar">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ctl:AppIcon Icon="HidePanel" Size="13" VerticalAlignment="Center" IsVisible="{Binding ShowSidebar}"/>
+                            <ctl:AppIcon Icon="ShowPanel" Size="13" VerticalAlignment="Center" IsVisible="{Binding !ShowSidebar}"/>
+                        </StackPanel>
+                    </Button>
                     <TextBlock Text="{loc:Tr Gallery_FollowedArtists}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"
                                AutomationProperties.Name="Gallery Header"
                                AutomationProperties.HelpText="{loc:Tr A11y_FollowedArtists}"/>
@@ -258,19 +266,16 @@
                     <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"
                                IsVisible="{Binding SelectedArtist, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-                    <!-- Preview + Filters -->
-                    <ToggleButton IsChecked="{Binding ShowPreview, Mode=TwoWay}"
-                                  CornerRadius="8" Padding="10,6" FontSize="11"
-                                  ToolTip.Tip="{loc:Tr Rankings_ToggleTheSidePanelBrowseArtworks}">
+                    <!-- Preview + Filters (Show Panel only shown when side panel is hidden; open viewer has Hide Panel) -->
+                    <Button Command="{Binding TogglePreviewCommand}"
+                            IsVisible="{Binding !ShowPreview}"
+                            CornerRadius="6" Padding="10,6" FontSize="11"
+                            ToolTip.Tip="{loc:Tr Rankings_ToggleTheSidePanelBrowseArtworks}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
-                                  IsVisible="{Binding !ShowPreview}"/>
-                            <ctl:AppIcon Icon="HidePanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"
-                                  IsVisible="{Binding ShowPreview}"/>
-                            <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding !ShowPreview}"/>
-                            <TextBlock Text="{loc:Tr Search_HidePanel}" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding ShowPreview}"/>
+                            <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                            <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </ToggleButton>
+                    </Button>
                     <ToggleButton IsChecked="{Binding ShowFilters}"
                                   CornerRadius="8" Padding="10,6" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Gallery_ToggleTagAndDateFilters}">
@@ -468,8 +473,19 @@
                     <Binding Path="!IsViewerFullScreen"/>
                 </MultiBinding>
             </Border.IsVisible>
-            <ScrollViewer x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                          PointerWheelChanged="OnArtistTabStripWheel">
+            <Grid ColumnDefinitions="Auto,*">
+                <Button Grid.Column="0" CornerRadius="6" Padding="8,3" Margin="0,0,8,0" FontSize="11"
+                        VerticalAlignment="Center"
+                        Command="{Binding ToggleSidebarCommand}"
+                        ToolTip.Tip="Show/Hide Followed Artists sidebar">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <ctl:AppIcon Icon="HidePanel" Size="12" VerticalAlignment="Center" IsVisible="{Binding ShowSidebar}"/>
+                        <ctl:AppIcon Icon="ShowPanel" Size="12" VerticalAlignment="Center" IsVisible="{Binding !ShowSidebar}"/>
+                        <TextBlock Text="Artists" FontSize="11" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <ScrollViewer Grid.Column="1" x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                              PointerWheelChanged="OnArtistTabStripWheel">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                     <ItemsControl x:Name="ArtistTabItems" ItemsSource="{Binding ArtistTabs}">
                         <ItemsControl.ItemsPanel>
@@ -527,9 +543,10 @@
                             ToolTip.Tip="{Binding AddArtistTabTip}" ToolTip.ShowOnDisabled="True"/>
                 </StackPanel>
             </ScrollViewer>
+            </Grid>
         </Border>
 
-        <Grid Grid.Row="3" ColumnDefinitions="230,1,*" Name="BodyGrid"
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,*" Name="BodyGrid"
               Background="{DynamicResource Container1BackgroundBrush}">
             <!-- Top gallery separator -->
             <Rectangle Grid.ColumnSpan="3"
@@ -552,7 +569,7 @@
             </Rectangle>
 
             <!-- ── Artist sidebar — hidden when viewer is full-screen or sidebar toggled off ── -->
-            <Border Grid.Column="0"
+            <Border Grid.Column="0" Width="230"
                     Background="{DynamicResource Container1BackgroundBrush}"
                     BorderBrush="{DynamicResource Container1BorderBrush}"
                     BorderThickness="0,0,1,0">
@@ -781,9 +798,6 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Column="1"
-                    Background="{DynamicResource Container1BorderBrush}"/>
-
             <!-- ── Artwork area: grid | optional preview side panel ─────────── -->
             <Grid Grid.Column="2" x:Name="ContentGrid">
                 <Grid.ColumnDefinitions>
@@ -803,9 +817,11 @@
 
                 <!-- Side preview panel -->
                 <Border Grid.Column="2"
+                        x:Name="GallerySidePanelHost"
                         Margin="6,0,0,0"
                         IsVisible="{Binding ShowPreview}">
                     <Border
+                        x:Name="GallerySidePanelBox"
                         Width="{Binding BrowsePanelWidth}"
                         MinWidth="300"
                         ClipToBounds="True"

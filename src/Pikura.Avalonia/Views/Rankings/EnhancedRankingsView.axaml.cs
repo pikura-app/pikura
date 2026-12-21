@@ -112,8 +112,24 @@ public partial class EnhancedRankingsView : UserControl
         if (VM != null) VM.ShowPreview = false;
     }
 
+    private bool _contentGridSizeHooked;
+
     private void HookGalleryShowPreview()
     {
+        if (!_contentGridSizeHooked)
+        {
+            var contentGrid = this.FindControl<Grid>("ContentGrid");
+            if (contentGrid != null)
+            {
+                _contentGridSizeHooked = true;
+                contentGrid.SizeChanged += (_, _) =>
+                {
+                    if (VM != null && !VM.IsViewerExpanded && !VM.NovelReaderExpanded)
+                        ApplyShowPreview(VM.ShowPreview);
+                };
+            }
+        }
+
         // Hook Rankings VM's own ShowPreview to drive the column width
         if (VM is { } vm)
         {
@@ -157,22 +173,45 @@ public partial class EnhancedRankingsView : UserControl
     {
         var grid = this.FindControl<Grid>("ContentGrid");
         if (grid == null || grid.ColumnDefinitions.Count < 3) return;
+        var main = grid.ColumnDefinitions[0];
         var col = grid.ColumnDefinitions[2];
+        var splitter = this.FindControl<GridSplitter>("RankingsSplitter");
         if (show)
         {
-            // restore (or initialise) the panel width
-            col.Width = new GridLength(_lastSidePanelWidth);
-            col.MinWidth = 320;
+            var available = grid.Bounds.Width;
+            if (available > 0 && available < 620)
+            {
+                // Too narrow for side-by-side grid + viewer: give viewer full pane width
+                main.MinWidth = 0;
+                main.Width = new GridLength(0);
+                col.MinWidth = 0;
+                col.Width = new GridLength(1, GridUnitType.Star);
+                if (splitter != null) splitter.IsVisible = false;
+            }
+            else
+            {
+                main.MinWidth = 280;
+                main.Width = new GridLength(1, GridUnitType.Star);
+                var w = available >= 620
+                    ? Math.Clamp(_lastSidePanelWidth, 300, available - 300)
+                    : Math.Max(300, _lastSidePanelWidth);
+                col.Width = new GridLength(w);
+                col.MinWidth = 300;
+                if (splitter != null) splitter.IsVisible = true;
+            }
         }
         else
         {
-            if (col.ActualWidth > 0)
+            if (col.ActualWidth > 0 && main.Width.Value > 0)
             {
                 _lastSidePanelWidth = col.ActualWidth;
                 SavePanelWidth();
             }
+            main.MinWidth = 280;
+            main.Width = new GridLength(1, GridUnitType.Star);
             col.MinWidth = 0;
             col.Width = new GridLength(0);
+            if (splitter != null) splitter.IsVisible = false;
         }
     }
 
