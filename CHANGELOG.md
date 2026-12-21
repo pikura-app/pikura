@@ -2,6 +2,23 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.9.0]
+
+### Added
+
+- Titlebar Workspace Tabs: open any left-menu section (Gallery, Rankings, Collections, Search, etc.) as compact titlebar tabs with a `+` picker, middle-click or `×` close, right-click Pin/Unpin, Close Others, and `Ctrl+Tab` / `Ctrl+Shift+Tab` / `Ctrl+1..9` switching.
+- Side-by-side Split View: dock two workspace sections side-by-side via the titlebar **Split** button or tab context menu, with a draggable divider, pane swapping, and automatic main-sidebar collapse (restored on **Unsplit**).
+- Independent & responsive side panels: `SidePanelSync` keeps each section's `Show/Hide Panel` toggle independent; Gallery's `230px` Artists rail has a collapsible **Artists** toggle; narrow split panes (`< 620px`) switch cleanly to full-pane viewer mode instead of clipping into slivers.
+- Collection-named collages: opening a collection as a collage names the collage tab (with duplicate numbering) and `Download Collage` output folder after the collection.
+- Streamlined Collections & Collage layout: consolidated single-row primary header, collapsible `Load` URL/ID bar, subtle segmented `Fixed`/`Natural` and `Grid`/`List` switches, unified button borders, distinct collection tag pills, ghost caption/tags disclosure, and grid icon + item count badge on Collage tabs.
+- 2.9 What's New feature highlights slideshow (`WhatsNew29_*`) with visual previews.
+
+### Fixed
+
+- Collections `Badges` and `Tags` toggles now work across Fixed, Natural, and List layouts (fixing overlapping R-18/AI badges in List mode).
+- Removed duplicate `Download Loaded` button in Collections, duplicate toolbar `Hide Panel` buttons in Gallery/Rankings/Collections when the viewer panel is already open, extra collage-only action row, and stale zoom `%` readout in Collage grid mode.
+- Opening a collage from Collections, Rankings, Pixivision, Search, Discover, or Bookmarks only opens the originating pane's side panel instead of also forcing Gallery's panel open.
+
 ## [2.8.0]
 
 ### Added

@@ -517,9 +517,9 @@ public partial class App : Application
             : $"{currentVersion.Major}.{currentVersion.Minor}.{currentVersion.Build}";
     }
 
-    // Highlights describe a feature release, so patch updates (2.5.0 -> 2.5.1) don't re-show them.
-    private const string HighlightsRelease = "2.8";
-    private const string HighlightsFirstBuild = "2.8.0";
+    // Highlights describe a feature release, so patch updates (2.9.0 -> 2.9.1) don't re-show them.
+    private const string HighlightsRelease = "2.9";
+    private const string HighlightsFirstBuild = "2.9.0";
 
     /// <summary>True when the HighlightsRelease pages should be shown to a user whose last shown marker is <paramref name="lastShown"/>.</summary>
     public static bool ShouldShowHighlights(string currentVersion, string? lastShown) =>
@@ -579,17 +579,27 @@ public partial class App : Application
     private static List<OnboardingPage> BuildOnboardingPages()
     {
         var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
-        string[] keys = ["Intro", "GalleryTabs", "Translation", "HoshiNovels", "CloudAi", "ApiKeys", "Polish"];
-        string[] icons = ["RefreshIcon", "NewTabIcon", "GlobeIcon", "BookIcon", "StarIcon", "LockIcon", "CheckIcon"];
-        var settings = AppServices.Get<SettingsViewModel>();
-        return keys.Select((k, i) => new OnboardingPage
+        string[] keys = ["Intro", "WorkspaceTabs", "SplitView", "CollectionsCollage", "Polish"];
+        string[] icons = ["NewIcon", "NewTabIcon", "PanelIcon", "GridViewIcon", "CheckIcon"];
+        return keys.Select((k, i) =>
         {
-            Title = loc[$"WhatsNew28_{k}"],
-            Subtitle = loc[$"WhatsNew28_{k}_Subtitle"],
-            Description = loc[$"WhatsNew28_{k}_Description"],
-            IconKey = icons[i],
-            IsNew = k is "GalleryTabs" or "HoshiNovels" or "CloudAi",
-            KeySettings = k == "ApiKeys" ? settings : null
+            var page = new OnboardingPage
+            {
+                Title = loc[$"WhatsNew29_{k}"],
+                Subtitle = loc[$"WhatsNew29_{k}_Subtitle"],
+                Description = loc[$"WhatsNew29_{k}_Description"],
+                IconKey = icons[i],
+                IsNew = k is "WorkspaceTabs" or "SplitView" or "CollectionsCollage",
+            };
+            if (k == "CollectionsCollage")
+            {
+                page.Screenshots =
+                [
+                    "avares://Pikura/Assets/FeatureHighlights/collections-collage-29.png",
+                    "avares://Pikura/Assets/FeatureHighlights/collage.gif",
+                ];
+            }
+            return page;
         }).ToList();
     }
 

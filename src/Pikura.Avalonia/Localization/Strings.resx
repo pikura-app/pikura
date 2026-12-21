@@ -8866,4 +8866,49 @@ Click Sign in to try again.</value>
   <data name="Setup_KeysHint" xml:space="preserve">
     <value>Keys are saved on this PC and only sent to their own service. Each request is billed to your account with that service.</value>
   </data>
+  <data name="WhatsNew29_Intro" xml:space="preserve">
+    <value>Pikura 2.9</value>
+  </data>
+  <data name="WhatsNew29_Intro_Subtitle" xml:space="preserve">
+    <value>What's new in this update</value>
+  </data>
+  <data name="WhatsNew29_Intro_Description" xml:space="preserve">
+    <value>Pikura 2.9 adds Titlebar Workspace Tabs, side-by-side Split View with independent responsive panels, collection-named collages and downloads, and a streamlined Collections layout.</value>
+  </data>
+  <data name="WhatsNew29_WorkspaceTabs" xml:space="preserve">
+    <value>Workspace tabs</value>
+  </data>
+  <data name="WhatsNew29_WorkspaceTabs_Subtitle" xml:space="preserve">
+    <value>Titlebar navigation</value>
+  </data>
+  <data name="WhatsNew29_WorkspaceTabs_Description" xml:space="preserve">
+    <value>Keep Gallery, Rankings, Collections, Search and other sections open as compact tabs in the titlebar. Use + to open any section, middle-click or × to close, right-click to Pin/Unpin or Close Others, and flip instantly with Ctrl+Tab or Ctrl+1–9 even when the sidebar is hidden.</value>
+  </data>
+  <data name="WhatsNew29_SplitView" xml:space="preserve">
+    <value>Split View &amp; independent panels</value>
+  </data>
+  <data name="WhatsNew29_SplitView_Subtitle" xml:space="preserve">
+    <value>Compare two views side-by-side</value>
+  </data>
+  <data name="WhatsNew29_SplitView_Description" xml:space="preserve">
+    <value>Click Split in the titlebar (or right-click any tab → Open in Split View) to dock two sections side-by-side with a draggable divider. Each pane's Show/Hide Panel works independently, the main sidebar auto-collapses for extra room, Gallery's Artists rail folds away, and narrow panes automatically expand the viewer cleanly.</value>
+  </data>
+  <data name="WhatsNew29_CollectionsCollage" xml:space="preserve">
+    <value>Collections &amp; named collages</value>
+  </data>
+  <data name="WhatsNew29_CollectionsCollage_Subtitle" xml:space="preserve">
+    <value>Faster curation &amp; downloads</value>
+  </data>
+  <data name="WhatsNew29_CollectionsCollage_Description" xml:space="preserve">
+    <value>Opening a collection as a collage now names the tab and Download Collage folder after the collection. The collection header packs title, creator, Bookmark and Download Collection into one row with a collapsible Load bar, Collage tabs show a grid icon and item count badge, and Badges &amp; Tags work across Fixed, Natural and List modes.</value>
+  </data>
+  <data name="WhatsNew29_Polish" xml:space="preserve">
+    <value>Cleaner toolbars &amp; controls</value>
+  </data>
+  <data name="WhatsNew29_Polish_Subtitle" xml:space="preserve">
+    <value>Less chrome, more artwork</value>
+  </data>
+  <data name="WhatsNew29_Polish_Description" xml:space="preserve">
+    <value>Removed duplicate Download Loaded and Hide Panel buttons, hid the single-image zoom percentage in Collage grid mode, moved Download Collage onto the main viewer bar, and unified button styling across sections.</value>
+  </data>
 </root>
