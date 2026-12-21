@@ -580,7 +580,10 @@ public partial class MainWindow : Window
             openTab.Click += (_, _) =>
             {
                 EnsureWorkspaceTab(key);
-                ActivateWorkspaceSection(key);
+                if (AppServices.Get<SettingsService>().Current.AutoSwitchToNewTab)
+                    ActivateWorkspaceSection(key);
+                else
+                    RebuildWorkspaceTabStrip();
             };
             var openSplit = new MenuItem { Header = "Open in Split View" };
             openSplit.Click += (_, _) => OpenSectionInSplit(key);

@@ -79,6 +79,9 @@ public sealed class AppSettings
     public List<TabGroupEntry> GalleryTabGroups { get; set; } = new();
     public int SelectedGalleryTab { get; set; }
 
+    /// <summary>When true, opening a new workspace/artist tab switches to it immediately; when false, it opens in the background.</summary>
+    public bool AutoSwitchToNewTab { get; set; } = true;
+
     /// <summary>Absolute path to the download root folder.</summary>
     public string DownloadRoot { get; set; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "PixivDownloads");

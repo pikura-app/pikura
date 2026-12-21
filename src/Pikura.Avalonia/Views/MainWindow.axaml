@@ -106,19 +106,27 @@
             <Setter Property="Padding" Value="8,2,6,2"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Opacity" Value="0.82"/>
+        </Style>
+        <Style Selector="Border.ws-tab > StackPanel">
+            <Setter Property="Opacity" Value="0.78"/>
+        </Style>
+        <Style Selector="Border.ws-tab:pointerover > StackPanel">
+            <Setter Property="Opacity" Value="1"/>
         </Style>
         <Style Selector="Border.ws-tab:pointerover">
-            <Setter Property="Opacity" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Container2BorderBrush}"/>
         </Style>
+        <Style Selector="Border.ws-tab.split > StackPanel">
+            <Setter Property="Opacity" Value="0.86"/>
+        </Style>
         <Style Selector="Border.ws-tab.split">
-            <Setter Property="Opacity" Value="0.88"/>
             <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Container2BorderBrush}"/>
         </Style>
-        <Style Selector="Border.ws-tab.active">
+        <Style Selector="Border.ws-tab.active > StackPanel">
             <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <Style Selector="Border.ws-tab.active">
             <Setter Property="Background" Value="{DynamicResource Container3BackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ControlForegroundBrushOutlineAccent}"/>
             <Setter Property="BorderThickness" Value="1.5"/>

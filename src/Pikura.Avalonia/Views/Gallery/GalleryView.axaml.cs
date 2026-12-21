@@ -844,7 +844,8 @@ public partial class GalleryView : UserControl
 
     private void OnOpenArtistInNewTabMenu(object? sender, RoutedEventArgs e)
     {
-        if (sender is MenuItem { Tag: string userId } && VM != null) _ = VM.OpenArtistInNewTabAsync(userId, activate: false);
+        if (sender is MenuItem { Tag: string userId } && VM != null)
+            _ = VM.OpenArtistInNewTabAsync(userId, activate: VM.SettingsService?.Current.AutoSwitchToNewTab ?? true);
     }
 
     private void OnArtistTabPressed(object? sender, PointerPressedEventArgs e)

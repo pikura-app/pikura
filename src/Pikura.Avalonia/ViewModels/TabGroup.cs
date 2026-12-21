@@ -36,12 +36,18 @@ public partial class TabGroup : ObservableObject
     [NotifyPropertyChangedFor(nameof(DisplayName))]
     private int _memberCount;
 
+    private IBrush? _cachedBrush;
+    private string? _cachedBrushHex;
+
     public IBrush Brush
     {
         get
         {
-            try { return global::Avalonia.Media.Brush.Parse(ColorHex); }
-            catch { return Brushes.CornflowerBlue; }
+            if (_cachedBrush != null && _cachedBrushHex == ColorHex) return _cachedBrush;
+            try { _cachedBrush = global::Avalonia.Media.Brush.Parse(ColorHex); }
+            catch { _cachedBrush = Brushes.CornflowerBlue; }
+            _cachedBrushHex = ColorHex;
+            return _cachedBrush;
         }
     }
 

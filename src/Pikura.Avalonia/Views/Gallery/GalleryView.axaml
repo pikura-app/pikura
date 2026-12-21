@@ -512,14 +512,16 @@
                                             ToolTip.Tip="{Binding Header}"
                                             PointerPressed="OnArtistTabPressed">
                                         <Border.Styles>
-                                            <Style Selector="Border">
-                                                <Setter Property="Opacity" Value="0.6"/>
+                                            <Style Selector="Border > StackPanel">
+                                                <Setter Property="Opacity" Value="0.65"/>
                                             </Style>
-                                            <Style Selector="Border:pointerover">
-                                                <Setter Property="Opacity" Value="0.85"/>
+                                            <Style Selector="Border:pointerover > StackPanel">
+                                                <Setter Property="Opacity" Value="0.9"/>
+                                            </Style>
+                                            <Style Selector="Border.selected > StackPanel">
+                                                <Setter Property="Opacity" Value="1"/>
                                             </Style>
                                             <Style Selector="Border.selected">
-                                                <Setter Property="Opacity" Value="1"/>
                                                 <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
                                             </Style>
                                         </Border.Styles>

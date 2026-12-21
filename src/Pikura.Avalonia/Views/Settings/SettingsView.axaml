@@ -156,6 +156,10 @@
                                               IsChecked="{Binding RestoreViewerTabs, Mode=TwoWay}" FontSize="12"/>
                                     <TextBlock Text="{loc:Tr Settings_RestoreViewerTabsHint}" FontSize="11"
                                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}" TextWrapping="Wrap"/>
+                                    <CheckBox Content="Automatically switch to newly opened tabs"
+                                              IsChecked="{Binding AutoSwitchToNewTab, Mode=TwoWay}" FontSize="12"/>
+                                    <TextBlock Text="When unchecked, tabs opened via context menus stay in the background so you keep your current view." FontSize="11"
+                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
                         </Grid>

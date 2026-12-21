@@ -367,6 +367,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private int _retryDelaySeconds = 5;
     [ObservableProperty] private bool _libraryAutoIndexDownloads = true;
     [ObservableProperty] private bool _restoreViewerTabs = true;
+    [ObservableProperty] private bool _autoSwitchToNewTab = true;
     [ObservableProperty] private int _downloadDelaySeconds;
     [ObservableProperty] private int _downloadBufferKB = 512;
 
@@ -900,6 +901,7 @@ public partial class SettingsViewModel : ViewModelBase
         RetryDelaySeconds = s.RetryDelaySeconds;
         LibraryAutoIndexDownloads = s.LibraryAutoIndexDownloads;
         RestoreViewerTabs = s.RestoreViewerTabsOnStartup;
+        AutoSwitchToNewTab = s.AutoSwitchToNewTab;
         DownloadDelaySeconds = s.DownloadDelaySeconds;
         DownloadBufferKB = s.DownloadBufferKB;
 
@@ -1531,6 +1533,8 @@ public partial class SettingsViewModel : ViewModelBase
         => _settingsService.Update(s => s.LibraryAutoIndexDownloads = value);
     partial void OnRestoreViewerTabsChanged(bool value)
         => _settingsService.Update(s => s.RestoreViewerTabsOnStartup = value);
+    partial void OnAutoSwitchToNewTabChanged(bool value)
+        => _settingsService.Update(s => s.AutoSwitchToNewTab = value);
 
     private readonly VelopackMigrationService? _velopackMigration;
     [ObservableProperty] private bool _canMigrateToVelopack;
