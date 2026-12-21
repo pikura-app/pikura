@@ -4,8 +4,10 @@
 
 - **Multiple merged 2-tab Split View pills**: split any two tabs into a merged Chrome-style pill and keep multiple independent split-view pairs open simultaneously for 1-click switching.
 - **Split View menus**: right-click any tab for **Open in Split View** (pick any open tab or a new section) and right-click any merged split pill for **Arrange split view** (**Separate views**, **Close left/top view**, **Close right/bottom view**, **Show stacked / side-by-side**, and **Reverse views**).
-- **Tab Groups in Gallery & Pixivision**: organize Gallery artist tabs (persisted across restarts) and Pixivision open-article tabs into colored, collapsible Chrome-style groups (left-click pill to collapse/expand; right-click to rename, recolor, ungroup, or close group).
-- **Responsive Split View toolbars**: Library, Gallery, and Rankings toolbars auto-wrap when cramped, `+` / `Split` stay beside the latest tab, and the active tab is clearly highlighted.
+- **Tab Groups in Gallery, Pixivision & Search**: organize Gallery artist tabs, Pixivision open-article tabs, and Search tabs into colored, collapsible Chrome-style groups (left-click pill to collapse/expand; right-click to rename, recolor, ungroup, or close group).
+- **Full restart persistence**: Workspace tabs, merged Split View pairs (including stacked/side-by-side layout), and Gallery, Pixivision, and Search tabs & Tab Groups are remembered across restarts.
+- **Tab behavior & Settings**: normal clicks on Pixivision articles open in place while right-click → **Open in New Tab** creates a tab (preserving the current article as a tab too), and **Settings → General → Automatically switch to newly opened tabs** lets you choose whether context-menu tabs open in the foreground or background.
+- **Responsive Split View toolbars & polish**: Library, Gallery, Rankings, and Search toolbars auto-wrap when cramped, `+` / `Split` stay beside the latest tab, the active tab is clearly highlighted, and inactive tab context menus stay solid and opaque.
 
 ## Pikura 2.9.1
 
