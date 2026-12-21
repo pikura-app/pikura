@@ -8877,4 +8877,13 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_TopSearches" xml:space="preserve">
     <value>热门搜索</value>
   </data>
+  <data name="WhatsNew29_Analytics" xml:space="preserve">
+    <value>扩展统计分析</value>
+  </data>
+  <data name="WhatsNew29_Analytics_Subtitle" xml:space="preserve">
+    <value>支持拼贴、百科词条/文章、合集、Hoshi AI、翻译与搜索</value>
+  </data>
+  <data name="WhatsNew29_Analytics_Description" xml:space="preserve">
+    <value>统计分析现已涵盖拼贴、百科文章与词条（与 pixivision 分离并记录重复访问）、合集、Hoshi AI、小说翻译与搜索，并新增总览色块和按时间段筛选的明细卡片。</value>
+  </data>
 </root>

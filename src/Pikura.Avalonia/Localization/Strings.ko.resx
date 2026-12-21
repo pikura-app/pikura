@@ -8877,4 +8877,13 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_TopSearches" xml:space="preserve">
     <value>자주 검색한 키워드</value>
   </data>
+  <data name="WhatsNew29_Analytics" xml:space="preserve">
+    <value>확장된 애널리틱스</value>
+  </data>
+  <data name="WhatsNew29_Analytics_Subtitle" xml:space="preserve">
+    <value>콜라주, 백과사전 문서/용어, 컬렉션, Hoshi AI, 번역, 검색 지원</value>
+  </data>
+  <data name="WhatsNew29_Analytics_Description" xml:space="preserve">
+    <value>애널리틱스에 콜라주, 픽시브 백과사전 문서 및 용어(pixivision과 분리 및 재방문 기록), 컬렉션, Hoshi AI, 소설 번역, 검색 통계가 추가되어 전체 막대와 기간별 상세 카드로 확인할 수 있습니다.</value>
+  </data>
 </root>

@@ -8877,4 +8877,13 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="Analytics_TopSearches" xml:space="preserve">
     <value>よく検索するワード</value>
   </data>
+  <data name="WhatsNew29_Analytics" xml:space="preserve">
+    <value>アナリティクスの拡張</value>
+  </data>
+  <data name="WhatsNew29_Analytics_Subtitle" xml:space="preserve">
+    <value>コラージュ・百科事典の記事/用語・コレクション・Hoshi AI・翻訳・検索に対応</value>
+  </data>
+  <data name="WhatsNew29_Analytics_Description" xml:space="preserve">
+    <value>コラージュ、ピクシブ百科事典の記事・用語（pixivisionと分離・再訪回数も記録）、コレクション、Hoshi AI、小説翻訳、検索がアナリティクスに追加され、合計バーと期間別の内訳カードで確認できます。</value>
+  </data>
 </root>
