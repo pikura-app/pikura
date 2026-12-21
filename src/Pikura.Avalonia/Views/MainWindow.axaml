@@ -112,15 +112,16 @@
             <Setter Property="Opacity" Value="1"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Container2BorderBrush}"/>
         </Style>
+        <Style Selector="Border.ws-tab.split">
+            <Setter Property="Opacity" Value="0.88"/>
+            <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Container2BorderBrush}"/>
+        </Style>
         <Style Selector="Border.ws-tab.active">
             <Setter Property="Opacity" Value="1"/>
             <Setter Property="Background" Value="{DynamicResource Container3BackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Container2BorderBrush}"/>
-        </Style>
-        <Style Selector="Border.ws-tab.split">
-            <Setter Property="Opacity" Value="1"/>
-            <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ControlForegroundBrushOutlineAccent}"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
         </Style>
         <Style Selector="Button.ws-action">
             <Setter Property="Background" Value="Transparent"/>
