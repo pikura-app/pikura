@@ -745,6 +745,7 @@ public partial class PixivisionViewModel : ViewModelBase
             if (IsViewingHistory) RefreshHistory(); else _historyDirty = true;
             if (IsViewingHistory && !IsViewingArticle) RestoreListStatus();
         };
+        InitArticleTabs();
         RefreshSavedArticles();
 
         _ = LoadArticlesAsync();

@@ -1,4 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Pikura.Core.Models;
+using Pikura.Core.Settings;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -39,6 +41,69 @@ public partial class PixivisionViewModel
     public ObservableCollection<TabGroup> ArticleTabGroups { get; } = [];
 
     public bool HasOpenArticleTabs => OpenArticleTabs.Count > 0;
+    private bool _isRestoringArticleTabs;
+
+    private void InitArticleTabs()
+    {
+        var s = _settingsService?.Current;
+        if (s == null) return;
+        _isRestoringArticleTabs = true;
+        try
+        {
+            foreach (var g in s.PixivisionTabGroups)
+            {
+                if (!string.IsNullOrWhiteSpace(g.Id))
+                    ArticleTabGroups.Add(new TabGroup { Id = g.Id, Name = g.Name, ColorHex = g.ColorHex, IsCollapsed = g.IsCollapsed });
+            }
+            foreach (var e in s.PixivisionArticleTabs)
+            {
+                if (e.ArticleId <= 0) continue;
+                var summary = new PixivisionArticleCardViewModel(new PixivisionArticleSummary
+                {
+                    Id = e.ArticleId,
+                    Title = e.Title,
+                    ThumbnailUrl = e.ThumbnailUrl,
+                });
+                OpenArticleTabs.Add(new PixivisionArticleTab
+                {
+                    ArticleId = e.ArticleId,
+                    Summary = summary,
+                    Title = string.IsNullOrWhiteSpace(e.Title) ? $"Article #{e.ArticleId}" : e.Title,
+                    GroupId = string.IsNullOrWhiteSpace(e.GroupId) ? null : e.GroupId,
+                });
+            }
+            RefreshArticleTabGroupLayout();
+            OnPropertyChanged(nameof(HasOpenArticleTabs));
+        }
+        finally
+        {
+            _isRestoringArticleTabs = false;
+        }
+    }
+
+    private void SaveArticleTabs()
+    {
+        if (_isRestoringArticleTabs || _settingsService == null) return;
+        var tabs = OpenArticleTabs.Select(t => new PixivisionArticleTabEntry
+        {
+            ArticleId = t.ArticleId,
+            Title = t.Title,
+            ThumbnailUrl = t.Summary.ThumbnailUrl,
+            GroupId = t.Group?.Id ?? t.GroupId,
+        }).ToList();
+        var groups = ArticleTabGroups.Select(g => new TabGroupEntry
+        {
+            Id = g.Id,
+            Name = g.Name,
+            ColorHex = g.ColorHex,
+            IsCollapsed = g.IsCollapsed,
+        }).ToList();
+        _settingsService.Update(s =>
+        {
+            s.PixivisionArticleTabs = tabs;
+            s.PixivisionTabGroups = groups;
+        });
+    }
 
     internal void RegisterOpenArticleTab(PixivisionArticleCardViewModel summary, bool select = true)
     {
@@ -160,6 +225,7 @@ public partial class PixivisionViewModel
     {
         if (string.IsNullOrWhiteSpace(newName)) return;
         group.Name = newName.Trim();
+        SaveArticleTabs();
     }
 
     public void RecolorArticleTabGroup(TabGroup group, string colorHex)
@@ -167,6 +233,7 @@ public partial class PixivisionViewModel
         group.ColorHex = colorHex;
         foreach (var t in OpenArticleTabs.Where(t => ReferenceEquals(t.Group, group)))
             t.NotifyGroupBrushChanged();
+        SaveArticleTabs();
     }
 
     public void UngroupArticleTabGroup(TabGroup group)
@@ -224,5 +291,6 @@ public partial class PixivisionViewModel
                 t.IsHiddenByCollapse = false;
             }
         }
+        SaveArticleTabs();
     }
 }

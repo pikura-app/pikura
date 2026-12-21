@@ -292,6 +292,55 @@ public partial class MainWindow : Window
 
     private void LoadStartupTab(AppSettings s)
     {
+        if (s.WorkspaceTabs is { Count: > 0 })
+        {
+            _isRestoringWorkspace = true;
+            try
+            {
+                var validKeys = new System.Collections.Generic.HashSet<string>(AllWorkspaceSections.Select(x => x.Key));
+                _workspaceTabs.Clear();
+                foreach (var t in s.WorkspaceTabs)
+                {
+                    if (!string.IsNullOrWhiteSpace(t.Key) && validKeys.Contains(t.Key) && !_workspaceTabs.Any(x => x.Key == t.Key))
+                        _workspaceTabs.Add(new WorkspaceTabEntry { Key = t.Key, IsPinned = t.IsPinned });
+                }
+                _splitPairs.Clear();
+                foreach (var p in s.WorkspaceSplitPairs)
+                {
+                    if (!string.IsNullOrWhiteSpace(p.PrimaryKey) && !string.IsNullOrWhiteSpace(p.SecondaryKey)
+                        && p.PrimaryKey != p.SecondaryKey
+                        && _workspaceTabs.Any(x => x.Key == p.PrimaryKey)
+                        && _workspaceTabs.Any(x => x.Key == p.SecondaryKey)
+                        && !IsInSplitPair(p.PrimaryKey) && !IsInSplitPair(p.SecondaryKey))
+                    {
+                        _splitPairs.Add(new SplitPair
+                        {
+                            PrimaryKey = p.PrimaryKey,
+                            SecondaryKey = p.SecondaryKey,
+                            IsStacked = p.IsStacked,
+                        });
+                    }
+                }
+                if (_workspaceTabs.Count > 0)
+                {
+                    var target = !string.IsNullOrWhiteSpace(s.ActiveWorkspaceSection) && _workspaceTabs.Any(x => x.Key == s.ActiveWorkspaceSection)
+                        ? s.ActiveWorkspaceSection!
+                        : _workspaceTabs[0].Key;
+                    var pair = s.ActiveWorkspaceIsSplit ? FindSplitPair(target) : null;
+                    if (pair != null)
+                        ShowSplitPair(pair.PrimaryKey, pair.SecondaryKey);
+                    else
+                        NavigateToSectionCore(target);
+                    return;
+                }
+            }
+            finally
+            {
+                _isRestoringWorkspace = false;
+                RebuildWorkspaceTabStrip();
+            }
+        }
+
         switch (s.StartupTab)
         {
             case "Rankings": RankingsButton_Click(null, new RoutedEventArgs()); break;
@@ -467,6 +516,32 @@ public partial class MainWindow : Window
     private string? _activeSectionKey;
     private string? _splitSectionKey;
     private bool _suppressWorkspaceSync;
+    private bool _isRestoringWorkspace;
+
+    private void SaveWorkspaceState()
+    {
+        if (_isRestoringWorkspace || _workspaceTabs.Count == 0) return;
+        try
+        {
+            var tabs = _workspaceTabs.Select(t => new WorkspaceTabStateEntry { Key = t.Key, IsPinned = t.IsPinned }).ToList();
+            var pairs = _splitPairs.Select(p => new WorkspaceSplitPairEntry
+            {
+                PrimaryKey = p.PrimaryKey,
+                SecondaryKey = p.SecondaryKey,
+                IsStacked = p.IsStacked,
+            }).ToList();
+            var activeKey = _activeSectionKey;
+            var activeIsSplit = _activeSplitPair != null;
+            AppServices.Get<SettingsService>().Update(s =>
+            {
+                s.WorkspaceTabs = tabs;
+                s.WorkspaceSplitPairs = pairs;
+                s.ActiveWorkspaceSection = activeKey;
+                s.ActiveWorkspaceIsSplit = activeIsSplit;
+            });
+        }
+        catch { /* non-fatal */ }
+    }
 
     private SplitPair? FindSplitPair(string? key) => key == null ? null : _splitPairs.FirstOrDefault(p => p.Contains(key));
     private bool IsInSplitPair(string? key) => FindSplitPair(key) != null;
@@ -1275,6 +1350,7 @@ public partial class MainWindow : Window
             if (SplitViewBtnLabel != null)
                 SplitViewBtnLabel.Text = _splitSectionKey != null ? "Unsplit" : "Split";
         }
+        SaveWorkspaceState();
     }
 
     private void AddWorkspaceTabBtn_Click(object? sender, RoutedEventArgs e)

@@ -82,6 +82,16 @@ public sealed class AppSettings
     /// <summary>When true, opening a new workspace/artist tab switches to it immediately; when false, it opens in the background.</summary>
     public bool AutoSwitchToNewTab { get; set; } = true;
 
+    /// <summary>Persisted titlebar Workspace Tabs and Split View pairs restored on startup.</summary>
+    public List<WorkspaceTabStateEntry> WorkspaceTabs { get; set; } = new();
+    public List<WorkspaceSplitPairEntry> WorkspaceSplitPairs { get; set; } = new();
+    public string? ActiveWorkspaceSection { get; set; }
+    public bool ActiveWorkspaceIsSplit { get; set; }
+
+    /// <summary>Persisted Pixivision open-article tabs and Tab Groups restored on startup.</summary>
+    public List<PixivisionArticleTabEntry> PixivisionArticleTabs { get; set; } = new();
+    public List<TabGroupEntry> PixivisionTabGroups { get; set; } = new();
+
     /// <summary>Absolute path to the download root folder.</summary>
     public string DownloadRoot { get; set; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "PixivDownloads");
@@ -1181,6 +1191,27 @@ public sealed class TabGroupEntry
     public string Name { get; set; } = "Group";
     public string ColorHex { get; set; } = "#4C8BF5";
     public bool IsCollapsed { get; set; }
+}
+
+public sealed class WorkspaceTabStateEntry
+{
+    public string Key { get; set; } = string.Empty;
+    public bool IsPinned { get; set; }
+}
+
+public sealed class WorkspaceSplitPairEntry
+{
+    public string PrimaryKey { get; set; } = string.Empty;
+    public string SecondaryKey { get; set; } = string.Empty;
+    public bool IsStacked { get; set; }
+}
+
+public sealed class PixivisionArticleTabEntry
+{
+    public long ArticleId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string? ThumbnailUrl { get; set; }
+    public string? GroupId { get; set; }
 }
 
 public sealed class GalleryTabEntry
