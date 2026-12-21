@@ -16,6 +16,21 @@ public partial class SearchTab : ObservableObject
 {
     public GlobalSearchViewModel Vm { get; }
     [ObservableProperty] private bool _isSelected;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGroup))]
+    [NotifyPropertyChangedFor(nameof(GroupBrush))]
+    private TabGroup? _group;
+    [ObservableProperty] private bool _isGroupFirst;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsVisibleInStrip))]
+    private bool _isHiddenByCollapse;
+
+    public string? GroupId { get; set; }
+    public bool HasGroup => Group != null;
+    public global::Avalonia.Media.IBrush? GroupBrush => Group?.Brush;
+    public bool IsVisibleInStrip => !IsHiddenByCollapse;
+    internal void NotifyGroupBrushChanged() => OnPropertyChanged(nameof(GroupBrush));
+
     internal DateTime HiddenAt { get; set; } = DateTime.MaxValue;
     internal bool ThumbnailsReleased { get; set; }
 
@@ -43,6 +58,7 @@ public partial class SearchTabsViewModel : ObservableObject
     private readonly DispatcherTimer _releaseTimer;
 
     public ObservableCollection<SearchTab> Tabs { get; } = [];
+    public ObservableCollection<TabGroup> TabGroups { get; } = [];
     [ObservableProperty] private SearchTab _selectedTab;
 
     public GlobalSearchViewModel Active => SelectedTab.Vm;
@@ -56,15 +72,22 @@ public partial class SearchTabsViewModel : ObservableObject
         _client = client;
         _imageLoader = imageLoader;
         _settings = settings;
+        foreach (var g in settings.Current.SearchTabGroups)
+        {
+            if (!string.IsNullOrWhiteSpace(g.Id))
+                TabGroups.Add(new TabGroup { Id = g.Id, Name = g.Name, ColorHex = g.ColorHex, IsCollapsed = g.IsCollapsed });
+        }
         foreach (var entry in settings.Current.SearchTabs.Take(MaxTabs))
         {
             var tab = CreateTab();
             tab.Vm.RestoreTab(entry);
+            tab.GroupId = string.IsNullOrWhiteSpace(entry.GroupId) ? null : entry.GroupId;
             Tabs.Add(tab);
         }
         if (Tabs.Count == 0) Tabs.Add(CreateTab());
         _selectedTab = Tabs[Math.Clamp(settings.Current.SelectedSearchTab, 0, Tabs.Count - 1)];
         _selectedTab.IsSelected = true;
+        RefreshTabGroupLayout();
         Tabs.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(CanAddTab));
@@ -94,6 +117,7 @@ public partial class SearchTabsViewModel : ObservableObject
     {
         value.IsSelected = true;
         value.HiddenAt = DateTime.MaxValue;
+        RefreshTabGroupLayout();
         OnPropertyChanged(nameof(Active));
         EnsureLoaded();
         Save();
@@ -148,7 +172,131 @@ public partial class SearchTabsViewModel : ObservableObject
             tab.Vm.Searched -= Save;
             tab.Vm.Detach();
         }
+        RefreshTabGroupLayout();
         Save();
+    }
+
+    public TabGroup CreateTabGroup(SearchTab tab, string? name = null, string? colorHex = null)
+    {
+        var color = colorHex ?? TabGroup.Palette[TabGroups.Count % TabGroup.Palette.Length].Hex;
+        var group = new TabGroup
+        {
+            Name = string.IsNullOrWhiteSpace(name) ? $"Group {TabGroups.Count + 1}" : name.Trim(),
+            ColorHex = color,
+        };
+        TabGroups.Add(group);
+        tab.GroupId = group.Id;
+        tab.Group = group;
+        RefreshTabGroupLayout();
+        Save();
+        return group;
+    }
+
+    public void AddTabToGroup(SearchTab tab, TabGroup group)
+    {
+        tab.GroupId = group.Id;
+        tab.Group = group;
+        var lastMemberIdx = -1;
+        for (int i = 0; i < Tabs.Count; i++)
+            if (!ReferenceEquals(Tabs[i], tab) && Tabs[i].GroupId == group.Id)
+                lastMemberIdx = i;
+        var curIdx = Tabs.IndexOf(tab);
+        if (lastMemberIdx >= 0 && curIdx >= 0 && curIdx != lastMemberIdx + 1)
+        {
+            var target = curIdx < lastMemberIdx ? lastMemberIdx : lastMemberIdx + 1;
+            Tabs.Move(curIdx, target);
+        }
+        RefreshTabGroupLayout();
+        Save();
+    }
+
+    public void RemoveTabFromGroup(SearchTab tab)
+    {
+        tab.GroupId = null;
+        tab.Group = null;
+        RefreshTabGroupLayout();
+        Save();
+    }
+
+    public void ToggleTabGroupCollapse(TabGroup group)
+    {
+        group.IsCollapsed = !group.IsCollapsed;
+        RefreshTabGroupLayout();
+        Save();
+    }
+
+    public void RenameTabGroup(TabGroup group, string newName)
+    {
+        if (string.IsNullOrWhiteSpace(newName)) return;
+        group.Name = newName.Trim();
+        Save();
+    }
+
+    public void RecolorTabGroup(TabGroup group, string colorHex)
+    {
+        group.ColorHex = colorHex;
+        foreach (var t in Tabs.Where(t => ReferenceEquals(t.Group, group)))
+            t.NotifyGroupBrushChanged();
+        Save();
+    }
+
+    public void UngroupTabGroup(TabGroup group)
+    {
+        foreach (var t in Tabs.Where(t => t.GroupId == group.Id))
+        {
+            t.GroupId = null;
+            t.Group = null;
+        }
+        TabGroups.Remove(group);
+        RefreshTabGroupLayout();
+        Save();
+    }
+
+    public void CloseTabGroup(TabGroup group)
+    {
+        var members = Tabs.Where(t => t.GroupId == group.Id).ToList();
+        TabGroups.Remove(group);
+        if (members.Count > 0) Close(members, members[0]);
+        else Save();
+    }
+
+    private void RefreshTabGroupLayout()
+    {
+        if (TabGroups == null || Tabs == null) return;
+        var byId = TabGroups.ToDictionary(g => g.Id);
+        var seen = new System.Collections.Generic.HashSet<string>();
+        var counts = new System.Collections.Generic.Dictionary<string, int>();
+        foreach (var t in Tabs)
+        {
+            if (t.GroupId != null && byId.TryGetValue(t.GroupId, out var g))
+            {
+                t.Group = g;
+                counts[g.Id] = counts.TryGetValue(g.Id, out var c) ? c + 1 : 1;
+            }
+            else
+            {
+                t.GroupId = null;
+                t.Group = null;
+            }
+        }
+        foreach (var empty in TabGroups.Where(g => !counts.ContainsKey(g.Id)).ToList())
+            TabGroups.Remove(empty);
+        foreach (var g in TabGroups)
+            g.MemberCount = counts.TryGetValue(g.Id, out var c) ? c : 0;
+
+        foreach (var t in Tabs)
+        {
+            if (t.Group is { } g)
+            {
+                t.IsGroupFirst = seen.Add(g.Id);
+                t.IsHiddenByCollapse = g.IsCollapsed && !t.IsSelected;
+            }
+            else
+            {
+                t.IsGroupFirst = false;
+                t.IsHiddenByCollapse = false;
+            }
+        }
     }
 
     private void ReleaseHiddenThumbnails()
@@ -164,7 +312,16 @@ public partial class SearchTabsViewModel : ObservableObject
 
     private void Save() => _settings.Update(s =>
     {
-        s.SearchTabs = Tabs.Select(t => t.Vm.ToTabEntry()).ToList();
+        s.SearchTabs = Tabs.Select(t =>
+        {
+            var e = t.Vm.ToTabEntry();
+            e.GroupId = t.Group?.Id ?? t.GroupId;
+            return e;
+        }).ToList();
+        s.SearchTabGroups = TabGroups.Select(g => new TabGroupEntry
+        {
+            Id = g.Id, Name = g.Name, ColorHex = g.ColorHex, IsCollapsed = g.IsCollapsed
+        }).ToList();
         s.SelectedSearchTab = Tabs.IndexOf(SelectedTab);
     });
 }

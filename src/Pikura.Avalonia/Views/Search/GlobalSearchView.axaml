@@ -295,10 +295,9 @@
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1" Padding="20,7">
-            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <!-- Category -->
-                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" Margin="0,2,10,2">
                     <ToggleButton IsChecked="{Binding IsIllustrationsCategory}" CornerRadius="5" Padding="9,5" FontSize="11"
                                   Content="{loc:Tr Search_Illustrations}" Click="OnIllustrationsCategoryClicked"/>
                     <ToggleButton IsChecked="{Binding IsMangaCategory}" CornerRadius="5" Padding="9,5" FontSize="11"
@@ -309,10 +308,8 @@
                                   Content="{loc:Tr Search_User}" Click="OnUsersCategoryClicked"/>
                 </StackPanel>
 
-                <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}"/>
-
                 <!-- Mode / Sort -->
-                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,2,10,2"
                             IsVisible="{Binding !IsUsersCategory}">
                     <ComboBox SelectedValue="{Binding SearchMode}" SelectedValueBinding="{ReflectionBinding Tag}"
                               CornerRadius="6" FontSize="11" MinWidth="80">
@@ -338,12 +335,9 @@
                     </ComboBox>
                 </StackPanel>
 
-                <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}"
-                           IsVisible="{Binding !IsUsersCategory}"/>
-
                 <!-- View/size controls -->
-                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                    <Border Classes="segments">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Classes="segments" Margin="0,2,6,2">
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <ToggleButton IsChecked="{Binding IsGridView}" FontSize="11"
                                   Command="{Binding SetGridViewCommand}"><ctl:IconLabel Icon="GridView" Size="12" Text="{loc:Tr Gallery_Grid}"/></ToggleButton>
@@ -351,9 +345,7 @@
                                   Command="{Binding SetListViewCommand}"><ctl:IconLabel Icon="ListView" Size="12" Text="{loc:Tr Gallery_List}"/></ToggleButton>
                         </StackPanel>
                     </Border>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"
-                               IsVisible="{Binding IsGridView}"/>
-                    <Border Classes="segments" IsVisible="{Binding IsGridView}">
+                    <Border Classes="segments" IsVisible="{Binding IsGridView}" Margin="0,2,6,2">
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <ToggleButton IsChecked="{Binding IsFixedHeight}" FontSize="11"
                                   Command="{Binding SetFixedHeightCommand}"><TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
@@ -361,39 +353,32 @@
                                   Command="{Binding SetNaturalHeightCommand}"><TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
                         </StackPanel>
                     </Border>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"
-                               IsVisible="{Binding IsGridView}"/>
-                    <Slider Value="{Binding CardSize}" Minimum="100" Maximum="320"
+                    <Slider Value="{Binding CardSize}" Minimum="100" Maximum="320" Margin="0,2,8,2"
                             Width="90" VerticalAlignment="Center" IsVisible="{Binding IsGridView}"/>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"
-                               IsVisible="{Binding IsUsersCategory}"/>
-                    <ToggleButton IsChecked="{Binding IsUsersCompactView}" CornerRadius="5" Padding="9,5" FontSize="11"
+                    <ToggleButton IsChecked="{Binding IsUsersCompactView}" CornerRadius="5" Padding="9,5" FontSize="11" Margin="0,2,4,2"
                                   Command="{Binding SetUsersCompactViewCommand}"
                                   IsVisible="{Binding IsUsersCategory}"><TextBlock Text="{loc:Tr Search_Compact}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
-                    <ToggleButton IsChecked="{Binding IsUsersThumbnailView}" CornerRadius="5" Padding="9,5" FontSize="11"
+                    <ToggleButton IsChecked="{Binding IsUsersThumbnailView}" CornerRadius="5" Padding="9,5" FontSize="11" Margin="0,2,6,2"
                                   Command="{Binding SetUsersThumbnailViewCommand}"
                                   IsVisible="{Binding IsUsersCategory}"><TextBlock Text="{loc:Tr Search_Thumbnails}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"/>
-                    <ToggleButton IsChecked="{Binding ShowPreview}" CornerRadius="5" Padding="10,5" FontSize="11">
+                    <ToggleButton IsChecked="{Binding ShowPreview}" CornerRadius="5" Padding="10,5" FontSize="11" Margin="0,2,8,2">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ctl:AppIcon Icon="Panel" Size="14"/>
                             <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" IsVisible="{Binding !ShowPreview}"/>
                             <TextBlock Text="{loc:Tr Search_HidePanel}" FontSize="11" IsVisible="{Binding ShowPreview}"/>
                         </StackPanel>
                     </ToggleButton>
-                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowInfo}" FontSize="11"><TextBlock Text="{loc:Tr Gallery_Info}" FontSize="{Binding $parent[ContentControl].FontSize}"/></CheckBox>
-                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowTags}" FontSize="11"><TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="{Binding $parent[ContentControl].FontSize}"/></CheckBox>
-                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowBadges}" FontSize="11"
+                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowInfo}" FontSize="11" Margin="0,2,6,2"><TextBlock Text="{loc:Tr Gallery_Info}" FontSize="{Binding $parent[ContentControl].FontSize}"/></CheckBox>
+                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowTags}" FontSize="11" Margin="0,2,6,2"><TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="{Binding $parent[ContentControl].FontSize}"/></CheckBox>
+                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowBadges}" FontSize="11" Margin="0,2,0,2"
                                   ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}" />
                             <TextBlock Text="{loc:Tr Search_Badges}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </CheckBox>
-                </StackPanel>
-
-            </StackPanel>
-            </ScrollViewer>
+                </WrapPanel>
+            </WrapPanel>
         </Border>
 
         <!-- ══ Row 2: Action buttons (novels) ══ -->

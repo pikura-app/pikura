@@ -72,6 +72,7 @@ public sealed class AppSettings
 
     /// <summary>Open Search tabs (query + filters), restored on startup.</summary>
     public List<SearchHistoryEntry> SearchTabs { get; set; } = new();
+    public List<TabGroupEntry> SearchTabGroups { get; set; } = new();
     public int SelectedSearchTab { get; set; }
 
     /// <summary>Open Gallery artist tabs (artist, filters, sort, page and scroll position), restored on startup.</summary>
@@ -1234,6 +1235,7 @@ public sealed class GalleryTabEntry
 public sealed class SearchHistoryEntry
 {
     public string Query { get; set; } = string.Empty;
+    public string? GroupId { get; set; }
     public string Category { get; set; } = "illustrations"; // "illustrations" | "manga" | "novels" | "users"
     public string SortOrder { get; set; } = "date_d";
     public string SearchMode { get; set; } = "safe";
