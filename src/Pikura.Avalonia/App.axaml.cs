@@ -763,6 +763,7 @@ public partial class App : Application
             Task.Run(() => coordinator.PauseAllRunningForShutdownAsync()).GetAwaiter().GetResult();
         }
         catch { /* best-effort: startup recovery will re-pause any orphans */ }
+        Services.NotificationService.CleanupTempThumbnails();
     }
 
     private void OnTrayIconClicked(object? sender, EventArgs e) => ShowMainWindow();

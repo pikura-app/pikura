@@ -190,10 +190,33 @@ public class NotificationService
         return url;
     }
 
+    /// <summary>
+    /// Removes temporary Windows toast thumbnail files created in %TEMP% so artwork previews
+    /// don't linger on disk after notifications expire or the app exits.
+    /// </summary>
+    public static void CleanupTempThumbnails(TimeSpan? olderThan = null)
+    {
+        try
+        {
+            var cutoff = olderThan.HasValue ? DateTime.UtcNow - olderThan.Value : DateTime.MaxValue;
+            foreach (var file in Directory.EnumerateFiles(Path.GetTempPath(), "pikura-thumb-*"))
+            {
+                try
+                {
+                    if (!olderThan.HasValue || File.GetLastWriteTimeUtc(file) < cutoff)
+                        File.Delete(file);
+                }
+                catch { /* best-effort */ }
+            }
+        }
+        catch { /* best-effort */ }
+    }
+
     private static string? DownloadThumbnailToTemp(string url)
     {
         try
         {
+            CleanupTempThumbnails(TimeSpan.FromMinutes(5));
             var upgraded = UpgradeThumbnailUrl(url);
             var ext      = Path.GetExtension(new Uri(upgraded).AbsolutePath);
             if (string.IsNullOrEmpty(ext)) ext = ".jpg";
