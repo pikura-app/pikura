@@ -416,13 +416,13 @@
                 <ItemsControl ItemsSource="{Binding OpenArticleTabs}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" Spacing="4"/>
+                            <StackPanel Orientation="Horizontal" Spacing="0"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:PixivisionArticleTab">
-                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                <Border CornerRadius="6" Padding="8,3" Cursor="Hand" VerticalAlignment="Center"
+                            <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                                <Border CornerRadius="6" Padding="8,3" Margin="0,0,4,0" Cursor="Hand" VerticalAlignment="Center"
                                         Background="{Binding GroupBrush}"
                                         IsVisible="{Binding IsGroupFirst}"
                                         PointerPressed="OnArticleGroupPillPressed"
@@ -430,7 +430,7 @@
                                     <TextBlock Text="{Binding Group.DisplayName}" FontSize="11" FontWeight="SemiBold"
                                                Foreground="White" VerticalAlignment="Center"/>
                                 </Border>
-                                <Border CornerRadius="6" Padding="6,3" MinWidth="80" MaxWidth="220" Cursor="Hand"
+                                <Border CornerRadius="6" Padding="6,3" Margin="0,0,4,0" MinWidth="80" MaxWidth="220" Cursor="Hand"
                                         Background="{DynamicResource Container2BackgroundBrush}"
                                         BorderBrush="Transparent" BorderThickness="0,0,0,2"
                                         Classes.selected="{Binding IsSelected}"
