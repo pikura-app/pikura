@@ -17,7 +17,7 @@
     <UserControl.Resources>
         <conv:BoolToBlurRadiusConverter x:Key="BoolToBlurRadiusConverter"/>
 
-        <ContextMenu x:Key="ViewedCardContextMenu" x:DataType="vm:ArtworkCardViewModel">
+        <ContextMenu x:Key="ViewedCardContextMenu" x:DataType="vm:ArtworkCardViewModel" Opening="OnCardContextMenuOpening">
             <MenuItem Header="{loc:Tr Search_Select}" Click="OnContextToggleSelection" IsVisible="{Binding !IsSelected}"><MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Search_Deselect}" Click="OnContextToggleSelection" IsVisible="{Binding IsSelected}"><MenuItem.Icon><ctl:AppIcon Icon="Close" Size="14"/></MenuItem.Icon></MenuItem>
             <Separator/>

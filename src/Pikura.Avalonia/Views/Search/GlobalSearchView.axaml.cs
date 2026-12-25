@@ -343,6 +343,24 @@ public partial class GlobalSearchView : UserControl
         if (CardFrom(sender) is { } card) VM?.OpenCard(card);
     }
 
+    private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || menu.PlacementTarget is not Control ctrl) return;
+        if (ctrl.DataContext is not ArtworkCardViewModel card || VM == null) return;
+        try
+        {
+            var galleryVm = AppServices.Get<GalleryViewModel>();
+            var selected = VM.Results.Where(r => r.IsSelected).ToList();
+            System.Collections.Generic.IReadOnlyList<ArtworkCardViewModel> targets = selected.Count > 1 && selected.Any(r => r.Id == card.Id)
+                ? selected
+                : new[] { card };
+            Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+                menu, this, galleryVm, targets, VM.Results.ToList(), VM.ViewerSourceKey,
+                afterAdd: () => VM.ShowPreview = true);
+        }
+        catch { /* non-fatal */ }
+    }
+
     private void OnContextOpenInNewTab(object? sender, RoutedEventArgs e)
     {
         if (CardFrom(sender) is not { } card || VM == null) return;

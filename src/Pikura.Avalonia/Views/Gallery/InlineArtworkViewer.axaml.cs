@@ -4262,6 +4262,12 @@ if (result != null && presetWindow.DownloadClicked)
         // Toolbar button mirrors the menu item — keep them in sync
         if (GoToArtistBtn != null) GoToArtistBtn.IsVisible = !hide;
 
+        if (sender is ContextMenu menu && VM != null && _currentCard != null)
+        {
+            ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+                menu, this, VM, [_currentCard], VM.InlineViewerCardList,
+                VM.SelectedViewerTab?.Source ?? "Gallery");
+        }
     }
 
     private void OnTagContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)

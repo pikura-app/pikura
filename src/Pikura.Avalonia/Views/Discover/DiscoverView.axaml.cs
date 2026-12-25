@@ -360,6 +360,20 @@ public partial class DiscoverView : UserControl
         OpenInlineViewer(card, fullScreen: true);
     }
 
+    private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || menu.PlacementTarget is not Control ctrl) return;
+        if (ctrl.DataContext is not ArtworkCardViewModel card || VM == null) return;
+        var list = VM.IsWorksTab ? VM.FilteredWorks.ToList() : VM.FilteredArtistWorks.ToList();
+        var selected = list.Where(c => c.IsSelected).ToList();
+        var targets = selected.Count > 1 && selected.Any(c => c.Id == card.Id)
+            ? selected
+            : new List<ArtworkCardViewModel> { list.FirstOrDefault(c => c.Id == card.Id) ?? card };
+        var source = VM.IsWorksTab ? "Discover:Works" : $"Discover:Artist:{VM.SelectedUser?.UserId}";
+        Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+            menu, this, VM.GalleryVm, targets, list, source);
+    }
+
     private void OnContextOpenInNewTab(object? sender, RoutedEventArgs e)
     {
         if (GetCardFromMenu(sender) is not { } card || VM == null) return;

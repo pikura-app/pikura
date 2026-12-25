@@ -822,7 +822,7 @@
                                         Background="{DynamicResource Container1BackgroundBrush}"
                                         PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped">
                                     <Border.ContextMenu>
-                                        <ContextMenu>
+                                        <ContextMenu Opening="OnCardContextMenuOpening">
                                             <MenuItem Header="{loc:Tr Collections_Select}" Click="OnContextToggleSelection" IsVisible="{Binding !IsSelected}">
                                                 <MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon>
                                             </MenuItem>

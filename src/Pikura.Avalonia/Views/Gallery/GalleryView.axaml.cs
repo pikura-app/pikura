@@ -692,6 +692,17 @@ public partial class GalleryView : UserControl
             if (mi.Tag as string == "UgoiraOptions")
                 mi.IsVisible = card.IllustType == 2;
         }
+
+        if (VM != null)
+        {
+            var selected = VM.FilteredArtworks.Where(a => a.IsSelected).ToList();
+            var targets = selected.Count > 1 && selected.Any(a => a.Id == card.Id)
+                ? selected
+                : new List<ArtworkCardViewModel> { card };
+            ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+                menu, this, VM, targets, VM.FilteredArtworks.ToList(),
+                VM.SelectedArtist != null ? $"Gallery:{VM.SelectedArtist.UserId}" : "Gallery");
+        }
     }
 
     private void OnTagClicked(string tag)

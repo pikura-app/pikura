@@ -342,6 +342,25 @@ public partial class ViewedHistoryView : UserControl
         VM.IsViewerExpanded = true;
     }
 
+    private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || menu.PlacementTarget is not Control ctrl) return;
+        if (ctrl.DataContext is not ArtworkCardViewModel card || VM == null) return;
+        try
+        {
+            var galleryVm = AppServices.Get<GalleryViewModel>();
+            var list = VM.Results.ToList();
+            var selected = list.Where(c => c.IsSelected).ToList();
+            System.Collections.Generic.IReadOnlyList<ArtworkCardViewModel> targets = selected.Count > 1 && selected.Any(c => c.Id == card.Id)
+                ? selected
+                : new[] { card };
+            Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+                menu, this, galleryVm, targets, list, VM.ViewerSourceKey,
+                afterAdd: () => VM.ShowPreview = true);
+        }
+        catch { /* non-fatal */ }
+    }
+
     private void OnContextOpenInNewTab(object? sender, RoutedEventArgs e)
     {
         if (CardFrom(sender) is not { } card || VM == null) return;

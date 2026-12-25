@@ -13,7 +13,7 @@
     <UserControl.Resources>
         <conv:BoolToBlurRadiusConverter x:Key="BoolToBlurRadiusConverter"/>
 
-        <ContextMenu x:Key="ArtworkCardContextMenu" x:DataType="vm:ArtworkCardViewModel">
+        <ContextMenu x:Key="ArtworkCardContextMenu" x:DataType="vm:ArtworkCardViewModel" Opening="OnCardContextMenuOpening">
             <ContextMenu.Styles>
                 <Style Selector="ContextMenu">
                     <Setter Property="Background" Value="{DynamicResource Container1BackgroundBrush}"/>

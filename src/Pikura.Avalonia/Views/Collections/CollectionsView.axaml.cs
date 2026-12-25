@@ -515,6 +515,20 @@ public partial class CollectionsView : UserControl
         VM.IsViewerExpanded = true;
     }
 
+    private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || menu.PlacementTarget is not Control ctrl) return;
+        if (ctrl.DataContext is not ArtworkCardViewModel card || VM == null) return;
+        var works = VM.Works.ToList();
+        var selected = works.Where(w => w.IsSelected).ToList();
+        var targets = selected.Count > 1 && selected.Any(w => w.Id == card.Id)
+            ? selected
+            : new List<ArtworkCardViewModel> { card };
+        Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+            menu, this, VM.GalleryVm, targets, works, VM.ViewerSourceKey,
+            afterAdd: () => VM.ShowPreview = true);
+    }
+
     private void OnContextOpenInNewTab(object? sender, RoutedEventArgs e)
     {
         if (GetCard(sender) is not { } card || VM == null) return;

@@ -393,6 +393,25 @@ public partial class EnhancedRankingsView : UserControl
         if (!card.IsNovel) VM.IsViewerExpanded = true;
     }
 
+    private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || menu.PlacementTarget is not Control ctrl) return;
+        if (ctrl.DataContext is not RankingCardViewModel card || card.IsNovel) return;
+        try
+        {
+            var galleryVm = AppServices.Get<GalleryViewModel>();
+            var navList = VM?.FilteredItems.Where(c => !c.IsNovel).Select(ToViewerCard).ToList();
+            var selected = VM?.FilteredItems.Where(c => c.IsSelected && !c.IsNovel).ToList();
+            var targetCards = selected is { Count: > 1 } && selected.Any(c => c.Id == card.Id)
+                ? selected.Select(c => navList?.FirstOrDefault(v => v.Id == c.Id) ?? ToViewerCard(c)).ToList()
+                : new List<ArtworkCardViewModel> { navList?.FirstOrDefault(v => v.Id == card.Id) ?? ToViewerCard(card) };
+
+            Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+                menu, this, galleryVm, targetCards, navList, RankingViewerSource);
+        }
+        catch { /* non-fatal */ }
+    }
+
     private void OnContextOpenInNewTab(object? sender, RoutedEventArgs e)
     {
         if (GetCardFromMenu(sender) is not { } card) return;

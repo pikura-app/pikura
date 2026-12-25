@@ -23,7 +23,7 @@
         <conv:BoolToBlurRadiusConverter x:Key="BoolToBlurRadiusConverter" />
 
         <!-- Shared context menu — DataContext is RankingCardViewModel -->
-        <ContextMenu x:Key="RankingCardContextMenu" x:DataType="vm:RankingCardViewModel">
+        <ContextMenu x:Key="RankingCardContextMenu" x:DataType="vm:RankingCardViewModel" Opening="OnCardContextMenuOpening">
             <MenuItem Header="{loc:Tr Search_OpenInSidePanel}" Click="OnContextPreview"
                       ToolTip.Tip="{loc:Tr Rankings_OpenInTheInlineViewerWith}"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Search_OpenFullScreen}" Click="OnContextOpenFullScreen"

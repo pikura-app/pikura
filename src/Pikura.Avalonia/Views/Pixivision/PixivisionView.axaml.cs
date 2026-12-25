@@ -442,6 +442,18 @@ public partial class PixivisionView : UserControl
             if (mi.Tag as string == "UgoiraOptions")
                 mi.IsVisible = card.IllustType == 2;
         }
+
+        if (VM != null)
+        {
+            var works = VM.FeaturedWorks.ToList();
+            var selected = works.Where(w => w.IsSelected).ToList();
+            System.Collections.Generic.IReadOnlyList<ArtworkCardViewModel> targets = selected.Count > 1 && selected.Any(w => w.Id == card.Id)
+                ? selected
+                : new[] { card };
+            Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+                menu, this, VM.GalleryVm, targets, works, VM.ViewerSourceKey,
+                afterAdd: () => VM.ShowPreview = true);
+        }
     }
 
     private void OnContextPreview(object? sender, RoutedEventArgs e) => OnContextOpenSidePanel(sender, e);

@@ -359,4 +359,20 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Single(vm.ViewerTabs);
         Assert.Null(vm.SelectedViewerTab);
     }
+
+    [Fact]
+    public void EnsureViewerTabsForCards_ReusesExistingAndOpensMissingTabs()
+    {
+        var c1 = MakeCard("941", "Existing");
+        var c2 = MakeCard("942", "New Card");
+        var existingTab = new ViewerTab(c1);
+        var vm = CreateVm(existingTab);
+
+        var tabs = vm.EnsureViewerTabsForCards([c1, c2], source: "Rankings");
+
+        Assert.Equal(2, tabs.Count);
+        Assert.Same(existingTab, tabs[0]);
+        Assert.Equal("942", tabs[1].Card?.Id);
+        Assert.Equal(2, vm.ViewerTabs.Count);
+    }
 }

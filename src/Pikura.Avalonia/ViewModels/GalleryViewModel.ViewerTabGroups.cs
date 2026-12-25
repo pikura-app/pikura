@@ -98,6 +98,41 @@ public partial class GalleryViewModel
         }
     }
 
+    /// <summary>
+    /// Ensures each given artwork card has an open <see cref="ViewerTab"/> (reusing any existing
+    /// tab for the same artwork ID, or opening a new tab otherwise) and returns those tabs.
+    /// </summary>
+    public List<ViewerTab> EnsureViewerTabsForCards(
+        IReadOnlyList<ArtworkCardViewModel> cards,
+        IReadOnlyList<ArtworkCardViewModel>? navList = null,
+        string source = "Gallery")
+    {
+        var result = new List<ViewerTab>(cards.Count);
+        var seenIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var card in cards)
+        {
+            if (card == null || string.IsNullOrWhiteSpace(card.Id) || !seenIds.Add(card.Id))
+                continue;
+
+            var existing = ViewerTabs.FirstOrDefault(t => !t.IsCollage && t.Card?.Id == card.Id);
+            if (existing != null)
+            {
+                result.Add(existing);
+                continue;
+            }
+
+            var effectiveNav = navList ?? cards;
+            OpenInNewTab(card, effectiveNav, effectiveNav.Count, null, source);
+            var created = ViewerTabs.FirstOrDefault(t => !t.IsCollage && t.Card?.Id == card.Id);
+            if (created != null)
+                result.Add(created);
+        }
+
+        if (result.Count > 0)
+            ShowPreview = true;
+        return result;
+    }
+
     public TabGroup CreateViewerTabGroup(ViewerTab tab, string? name = null, string? colorHex = null)
         => CreateViewerTabGroupForTabs([tab], name, colorHex);
 
