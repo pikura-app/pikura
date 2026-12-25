@@ -234,12 +234,12 @@
                 <!-- Right: groups menu + tab list picker + zoom label -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="6,0,4,0"
                             Height="{Binding #TabStrip.Bounds.Height}">
-                    <Button Name="GroupsMenuBtn" Classes="tb"
-                            ToolTip.Tip="Manage viewer tab groups (create, expand/collapse, download, close)"
+                    <Button Name="GroupsMenuBtn" Classes="tb" Padding="7,4"
+                            ToolTip.Tip="Viewer tab groups — create, collapse/expand, download"
                             Click="OnGroupsMenuClick">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Folder" Size="12" VerticalAlignment="Center"/>
-                            <TextBlock Text="Groups" FontSize="11" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                            <ctl:AppIcon Icon="Folder" Size="13" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="ChevronDown" Size="10" VerticalAlignment="Center" Opacity="0.75"/>
                         </StackPanel>
                     </Button>
                     <Button Name="TabListBtn" Classes="tb"

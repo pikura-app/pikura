@@ -857,29 +857,8 @@
                     <Binding Path="!IsViewerFullScreen"/>
                 </MultiBinding>
             </Border.IsVisible>
-            <Grid ColumnDefinitions="Auto,*">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" Margin="0,0,8,0" VerticalAlignment="Center">
-                    <Button CornerRadius="6" Padding="8,3" FontSize="11"
-                            VerticalAlignment="Center"
-                            Command="{Binding ToggleSidebarCommand}"
-                            ToolTip.Tip="Show/Hide Followed Artists sidebar">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="HidePanel" Size="12" VerticalAlignment="Center" IsVisible="{Binding ShowSidebar}"/>
-                            <ctl:AppIcon Icon="ShowPanel" Size="12" VerticalAlignment="Center" IsVisible="{Binding !ShowSidebar}"/>
-                            <TextBlock Text="Artists" FontSize="11" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button CornerRadius="6" Padding="8,3" FontSize="11"
-                            VerticalAlignment="Center"
-                            Click="OnArtistGroupsMenuClick"
-                            ToolTip.Tip="Manage &amp; download artist tab groups">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="Folder" Size="12" VerticalAlignment="Center"/>
-                            <TextBlock Text="Groups" FontSize="11" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-                <ScrollViewer Grid.Column="1" x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+            <Grid ColumnDefinitions="*,Auto">
+                <ScrollViewer Grid.Column="0" x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
                               PointerWheelChanged="OnArtistTabStripWheel">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                     <ItemsControl x:Name="ArtistTabItems" ItemsSource="{Binding ArtistTabs}">
@@ -976,6 +955,15 @@
                             ToolTip.Tip="{Binding AddArtistTabTip}" ToolTip.ShowOnDisabled="True"/>
                 </StackPanel>
             </ScrollViewer>
+                <Button Grid.Column="1" CornerRadius="6" Padding="7,4" Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        Click="OnArtistGroupsMenuClick"
+                        ToolTip.Tip="Artist tab groups — create, collapse/expand, download">
+                    <StackPanel Orientation="Horizontal" Spacing="3">
+                        <ctl:AppIcon Icon="Folder" Size="13" VerticalAlignment="Center"/>
+                        <ctl:AppIcon Icon="ChevronDown" Size="10" VerticalAlignment="Center" Opacity="0.75"/>
+                    </StackPanel>
+                </Button>
             </Grid>
         </Border>
 
