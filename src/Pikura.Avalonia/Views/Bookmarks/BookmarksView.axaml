@@ -44,7 +44,7 @@
                     Background="{DynamicResource Container1BackgroundBrush}"
                     BorderBrush="{DynamicResource Container1BorderBrush}"
                     BorderThickness="1" CornerRadius="8" BoxShadow="{DynamicResource CardShadow}"
-                    Cursor="Hand" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
+                    Classes="artworkCard" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
                     ClipToBounds="True"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
@@ -99,12 +99,6 @@
                         </MenuItem>
                     </ContextMenu>
                 </Border.ContextMenu>
-                <Border.Styles>
-                    <Style Selector="Border:pointerover">
-                        <Setter Property="BoxShadow"    Value="{DynamicResource CardShadowHover}"/>
-                        <Setter Property="BorderBrush"  Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                    </Style>
-                </Border.Styles>
                 <Panel>
                     <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" UseLayoutRounding="True">
                         <Image.Effect><BlurEffect Radius="{Binding IsBlurred, Converter={StaticResource BoolToBlurRadiusConverter}}"/></Image.Effect>
@@ -178,7 +172,7 @@
                     Background="{DynamicResource Container1BackgroundBrush}"
                     BorderBrush="{DynamicResource Container1BorderBrush}"
                     BorderThickness="1" CornerRadius="8" BoxShadow="{DynamicResource CardShadow}"
-                    Cursor="Hand" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
+                    Classes="artworkCard" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
                     <ContextMenu Opening="OnCardContextMenuOpening">
@@ -232,12 +226,6 @@
                         </MenuItem>
                     </ContextMenu>
                 </Border.ContextMenu>
-                <Border.Styles>
-                    <Style Selector="Border:pointerover">
-                        <Setter Property="BoxShadow"   Value="{DynamicResource CardShadowHover}"/>
-                        <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                    </Style>
-                </Border.Styles>
                 <Panel>
                 <Grid RowDefinitions="Auto,Auto">
                     <!-- Image section -->
@@ -310,7 +298,7 @@
             <Border Background="{DynamicResource Container1BackgroundBrush}"
                     BorderBrush="{DynamicResource Container1BorderBrush}"
                     BorderThickness="1" CornerRadius="8" BoxShadow="{DynamicResource CardShadow}"
-                    Cursor="Hand" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
+                    Classes="artworkCard" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
                     <ContextMenu Opening="OnCardContextMenuOpening">
@@ -364,12 +352,6 @@
                         </MenuItem>
                     </ContextMenu>
                 </Border.ContextMenu>
-                <Border.Styles>
-                    <Style Selector="Border:pointerover">
-                        <Setter Property="BoxShadow"   Value="{DynamicResource CardShadowHover}"/>
-                        <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                    </Style>
-                </Border.Styles>
                 <Panel>
                 <Grid ColumnDefinitions="Auto,72,*" Height="72">
                     <CheckBox Grid.Column="0" ZIndex="6" IsChecked="{Binding IsSelected}"
@@ -416,7 +398,7 @@
                     Background="{DynamicResource Container1BackgroundBrush}"
                     BorderBrush="{DynamicResource Container1BorderBrush}"
                     BorderThickness="1" CornerRadius="8" BoxShadow="{DynamicResource CardShadow}"
-                    Cursor="Hand" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
+                    Classes="artworkCard" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
                     ClipToBounds="True"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
@@ -443,12 +425,6 @@
                         <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                     </ContextMenu>
                 </Border.ContextMenu>
-                <Border.Styles>
-                    <Style Selector="Border:pointerover">
-                        <Setter Property="BoxShadow"   Value="{DynamicResource CardShadowHover}"/>
-                        <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                    </Style>
-                </Border.Styles>
                 <Panel>
                     <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" UseLayoutRounding="True">
                         <Image.Effect><BlurEffect Radius="{Binding IsBlurred, Converter={StaticResource BoolToBlurRadiusConverter}}"/></Image.Effect>
@@ -515,7 +491,7 @@
                     Background="{DynamicResource Container1BackgroundBrush}"
                     BorderBrush="{DynamicResource Container1BorderBrush}"
                     BorderThickness="1" CornerRadius="8" BoxShadow="{DynamicResource CardShadow}"
-                    Cursor="Hand" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
+                    Classes="artworkCard" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
                     <ContextMenu Opening="OnCardContextMenuOpening">
@@ -541,12 +517,6 @@
                         <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                     </ContextMenu>
                 </Border.ContextMenu>
-                <Border.Styles>
-                    <Style Selector="Border:pointerover">
-                        <Setter Property="BoxShadow"   Value="{DynamicResource CardShadowHover}"/>
-                        <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                    </Style>
-                </Border.Styles>
                 <Panel>
                 <Grid RowDefinitions="*,Auto">
                     <!-- Image area: natural height, clipped top corners — image ONLY inside clip -->
@@ -650,7 +620,7 @@
             <Border Background="{DynamicResource Container1BackgroundBrush}"
                     BorderBrush="{DynamicResource Container1BorderBrush}"
                     BorderThickness="1" CornerRadius="8" BoxShadow="{DynamicResource CardShadow}"
-                    Cursor="Hand" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
+                    Classes="artworkCard" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
                     <ContextMenu Opening="OnCardContextMenuOpening">
@@ -676,12 +646,6 @@
                         <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                     </ContextMenu>
                 </Border.ContextMenu>
-                <Border.Styles>
-                    <Style Selector="Border:pointerover">
-                        <Setter Property="BoxShadow"   Value="{DynamicResource CardShadowHover}"/>
-                        <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                    </Style>
-                </Border.Styles>
                 <Panel>
                 <Grid ColumnDefinitions="Auto,72,*" Height="72">
                     <CheckBox Grid.Column="0" ZIndex="6" IsChecked="{Binding IsSelected}"

@@ -72,19 +72,13 @@
 
         <!-- Article card (grid view) — used by the feed, Saved and History -->
         <DataTemplate x:Key="ArticleGridCardTemplate" x:DataType="vm:PixivisionArticleCardViewModel">
-            <Border Margin="0"
+            <Border Classes="artworkCard" Margin="0"
                     Background="{DynamicResource Container1BackgroundBrush}"
                     BorderBrush="{DynamicResource Container1BorderBrush}"
                     BorderThickness="1" CornerRadius="8"
-                    BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                    BoxShadow="{DynamicResource CardShadow}"
                     PointerPressed="OnArticleCardClicked" Tapped="OnArticleCardClickedTapped"
                     ContextMenu="{StaticResource ArticleCardContextMenu}">
-                <Border.Styles>
-                    <Style Selector="Border:pointerover">
-                        <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                        <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                    </Style>
-                </Border.Styles>
                 <Grid RowDefinitions="Auto,Auto">
                     <Panel Grid.Row="0">
                         <Border Height="150" CornerRadius="7,7,0,0" ClipToBounds="True">
@@ -1075,15 +1069,9 @@
                                                     Background="{DynamicResource Container1BackgroundBrush}"
                                                     BorderBrush="{DynamicResource Container1BorderBrush}"
                                                     BorderThickness="1" CornerRadius="8"
-                                                    BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                                    BoxShadow="{DynamicResource CardShadow}" Classes="artworkCard"
                                                     PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                                     ContextMenu="{StaticResource WorkCardContextMenu}">
-                                                <Border.Styles>
-                                                    <Style Selector="Border:pointerover">
-                                                        <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                        <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                    </Style>
-                                                </Border.Styles>
                                                 <Grid RowDefinitions="*,Auto">
                                                     <Border Grid.Row="0"
                                                             Height="{Binding $parent[UserControl].((vm:PixivisionViewModel)DataContext).FixedCardTotalHeight}"
@@ -1181,15 +1169,9 @@
                                                     Background="{DynamicResource Container1BackgroundBrush}"
                                                     BorderBrush="{DynamicResource Container1BorderBrush}"
                                                     BorderThickness="1" CornerRadius="8"
-                                                    BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                                    BoxShadow="{DynamicResource CardShadow}" Classes="artworkCard"
                                                     PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                                     ContextMenu="{StaticResource WorkCardContextMenu}">
-                                                <Border.Styles>
-                                                    <Style Selector="Border:pointerover">
-                                                        <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                        <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                    </Style>
-                                                </Border.Styles>
                                                 <Grid RowDefinitions="*,Auto">
                                                     <Border Grid.Row="0" CornerRadius="7" ClipToBounds="True">
                                                         <Panel>
@@ -1325,15 +1307,9 @@
                                                 Background="{DynamicResource Container1BackgroundBrush}"
                                                 BorderBrush="{DynamicResource Container1BorderBrush}"
                                                 BorderThickness="1" CornerRadius="8"
-                                                BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                                BoxShadow="{DynamicResource CardShadow}" Classes="artworkCard"
                                                 PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                                 ContextMenu="{StaticResource WorkCardContextMenu}">
-                                            <Border.Styles>
-                                                <Style Selector="Border:pointerover">
-                                                    <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                </Style>
-                                            </Border.Styles>
                                             <Grid RowDefinitions="*,Auto">
                                                 <Border Grid.Row="0"
                                                         Height="{Binding $parent[UserControl].((vm:PixivisionViewModel)DataContext).FixedCardTotalHeight}"
@@ -1431,15 +1407,9 @@
                                                 Background="{DynamicResource Container1BackgroundBrush}"
                                                 BorderBrush="{DynamicResource Container1BorderBrush}"
                                                 BorderThickness="1" CornerRadius="8"
-                                                BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                                BoxShadow="{DynamicResource CardShadow}" Classes="artworkCard"
                                                 PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                                 ContextMenu="{StaticResource WorkCardContextMenu}">
-                                            <Border.Styles>
-                                                <Style Selector="Border:pointerover">
-                                                    <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                </Style>
-                                            </Border.Styles>
                                             <Grid RowDefinitions="*,Auto">
                                                 <Border Grid.Row="0" CornerRadius="7" ClipToBounds="True">
                                                     <Panel>

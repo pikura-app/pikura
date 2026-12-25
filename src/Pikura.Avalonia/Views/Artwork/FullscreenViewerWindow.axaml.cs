@@ -1809,6 +1809,7 @@ public partial class FullscreenViewerWindow : Window
             : NextMatchingIndex(list, idx, direction);
         // Past the last loaded artwork: fetch the next page, like the inline viewer does. A page can
         // be entirely filtered out, so keep going for a few pages.
+        var selected = ArtworkSourceCombo?.SelectedItem as StripSource;
         for (var pages = 0; nextIdx >= list.Count && pages < 5 && NavPager() is { } pager && pager.CanMore(); pages++)
         {
             var before = list.Count;
@@ -1816,8 +1817,9 @@ public partial class FullscreenViewerWindow : Window
             try
             {
                 await pager.LoadMore();
-                // The chosen strip source is a snapshot; rebuild it even while the strip is hidden.
-                if (_selectedSourceItems != null) PopulateSourceCombo();
+                // The chosen strip source is a snapshot; rebuild it even while the strip is hidden,
+                // keeping the selected source locked.
+                if (_selectedSourceItems != null) PopulateSourceCombo(selected);
                 if (ArtworkStrip?.IsVisible == true) RefreshArtworkStrip(true);
                 list = CurrentNavList();
             }
@@ -1826,7 +1828,10 @@ public partial class FullscreenViewerWindow : Window
             // The user may have moved on while the page loaded.
             if (!ReferenceEquals(DataContext, currentVm)) return;
             if (list.Count <= before) break;
-            nextIdx = NextMatchingIndex(list, idx, direction);
+            idx = list.TakeWhile(c => c.Id != currentCard.Id).Count();
+            nextIdx = idx >= list.Count
+                ? NextMatchingIndex(list, direction > 0 ? -1 : list.Count, direction)
+                : NextMatchingIndex(list, idx, direction);
         }
         if (nextIdx < 0 || nextIdx >= list.Count)
         {
