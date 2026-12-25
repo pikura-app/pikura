@@ -592,14 +592,22 @@ public partial class MainWindowViewModel : ViewModelBase
             """
             ## Pikura 2.9.3
 
-            Happy Holidays to everyone! Thank you for using Pikura — hope you enjoy this holiday update.
+            🎄🕎🎆❄️🎉 Happy Holidays to everyone — Merry Christmas, Happy Hanukkah, Happy Festivus, and Happy New Year! Thank you for using Pikura.
 
-            ### New
+            ### New Features
             - **Chrome-style Tab Groups & butter-smooth drag reordering** — organize Gallery Artist tabs, Inline Viewer tabs, Pixivision articles, and Search tabs into colored collapsible groups with Chrome-style underlines and zero-gap collapsed pills. Drag single tabs or entire groups smoothly without reloading, multi-select with Ctrl/Shift-click, and right-click artworks or Followed Artists to open independent instances or add/copy into one or multiple groups.
-            - **Group-aware batch downloads & notifications** — download a single tab, multi-selected tabs, an entire colored group into its own folder, or multiple groups at once (with All, Per-Artist, and Global round-robin caps for Artist groups), plus group-aware desktop notifications and automatic cleanup of temporary toast thumbnails.
-            - **Zero-429 persistent disk caching & instant full-res switching** — open Viewer tabs, Collages, artwork pages/details, and Artist gallery snapshots persist across restarts for instant zero-network tab restore, paired with an in-memory LRU cache for instant full-resolution switching.
+            - **Group-aware batch downloads & notifications** — download a single tab, multi-selected tabs, an entire colored group into its own folder, or multiple groups at once (with All, Per-Artist, and Global round-robin caps for Artist groups), plus group-aware desktop notifications.
+            - **Zero-429 persistent disk caching & instant full-res switching** — open Viewer tabs, Collages, artwork pages/details, and Artist gallery snapshots persist across restarts for instant zero-network tab restore, paired with an 80-artwork LRU cache for instant full-resolution switching.
+            - **Settings → General → View What's New** — reopen the 9-page Feature Highlights slideshow anytime with keyboard navigation (←/→/Esc) and new Chrome drag & Artist/Viewer tab recordings.
+
+            ### Changes
             - **Upgraded Fullscreen Viewer** — centered top-edge Artworks button with 2.5s idle auto-hide (stays visible while hovered or while the strip is open), strict Tab Group and Artist Gallery source scoping, locked Load more / arrow-key paging, and horizontal wheel scrolling over the bottom thumbnail/page strips without accidental image zoom.
-            - **Toolbar, hover & What's New polish** — Expanded (default) / Condensed Gallery toolbar toggle, flicker-free artwork card hover cursors across every view, hardened single-instance right-click menus, and keyboard-navigable View What's New (←/→/Esc) in Settings.
+            - **Toolbar & changelog** — Expanded (default) / Condensed Gallery toolbar toggle in Settings, compact left ⊞ Tab Groups trigger, and local release notes prepended in View Changelog when offline or pre-release.
+
+            ### Fixes
+            - **Window Maximize / Restore** — fixed Maximized → Normal re-entrancy that blocked restoring, persisted maximized/normal state immediately across restarts, and synced the Maximize/Restore tooltip.
+            - **Hover cursor flicker** — scoped artwork card hover styles and unified Hand cursors across Gallery, Rankings, Search, Bookmarks, and Pixivision.
+            - **Context menus, multi-select & privacy** — hardened single-instance right-click menus, cleaned up multi-select group actions, and auto-pruned temporary Windows toast thumbnails on expiry and shutdown.
             """,
             "https://github.com/pikura-app/pikura/releases/tag/v2.9.3",
             null),

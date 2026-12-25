@@ -255,14 +255,12 @@ public partial class SettingsView : UserControl
             var updateCheck = AppServices.Get<Pikura.Core.Services.UpdateCheckService>();
             var releases = await updateCheck.FetchAllReleasesAsync();
 
-            if (releases.Count == 0)
-            {
-                // Offline / GitHub unreachable — fall back to whatever we know locally so the
-                // button still does something useful instead of silently no-op'ing.
-                var version = Pikura.Core.Services.UpdateCheckService.CurrentVersion;
-                var local = MainWindowViewModel.GetLocalReleaseNotes(version);
-                if (local != null) releases.Add(local);
-            }
+            // Include local release notes for the currently running version if it isn't
+            // published on GitHub yet (or when offline).
+            var version = Pikura.Core.Services.UpdateCheckService.CurrentVersion;
+            var local = MainWindowViewModel.GetLocalReleaseNotes(version);
+            if (local != null && !releases.Any(r => string.Equals(r.Version.TrimStart('v', 'V'), version.TrimStart('v', 'V'), StringComparison.OrdinalIgnoreCase)))
+                releases.Insert(0, local);
             if (releases.Count == 0) return;
 
             var dialog = new ChangelogDialog(releases, "https://github.com/pikura-app/pikura/releases");
