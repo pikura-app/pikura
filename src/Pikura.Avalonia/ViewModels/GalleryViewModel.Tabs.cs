@@ -204,6 +204,209 @@ public partial class GalleryViewModel
         ClearArtistTabMultiSelection();
     }
 
+    public enum ArtistGroupDownloadMode
+    {
+        LoadedOnly,
+        AllArtworks,
+        PerArtistCap,
+        GlobalCap
+    }
+
+    public sealed record ArtistGroupDownloadOptions(
+        ArtistGroupDownloadMode Mode,
+        int CapCount = 20,
+        bool SingleBatchJob = true,
+        bool IntoGroupFolder = true);
+
+    /// <summary>
+    /// Selects artwork IDs per artist according to <paramref name="mode"/> and <paramref name="capCount"/>.
+    /// For <see cref="ArtistGroupDownloadMode.GlobalCap"/>, distributes slots round-robin across artists so
+    /// every artist in the group is represented fairly.
+    /// </summary>
+    public static List<(string ArtistId, List<string> ArtworkIds)> SelectArtistGroupArtworkIds(
+        IReadOnlyList<(string ArtistId, IReadOnlyList<string> ArtworkIds)> artistLists,
+        ArtistGroupDownloadMode mode,
+        int capCount)
+    {
+        var cap = Math.Max(1, capCount);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var result = new List<(string ArtistId, List<string> ArtworkIds)>();
+
+        if (mode == ArtistGroupDownloadMode.GlobalCap)
+        {
+            var buckets = artistLists.Select(a => (a.ArtistId, List: new List<string>())).ToList();
+            int remaining = cap;
+            int round = 0;
+            bool anyLeft = true;
+            while (remaining > 0 && anyLeft)
+            {
+                anyLeft = false;
+                for (int i = 0; i < artistLists.Count && remaining > 0; i++)
+                {
+                    var ids = artistLists[i].ArtworkIds;
+                    if (round < ids.Count)
+                    {
+                        anyLeft = true;
+                        var id = ids[round];
+                        if (!string.IsNullOrWhiteSpace(id) && seen.Add(id))
+                        {
+                            buckets[i].List.Add(id);
+                            remaining--;
+                        }
+                    }
+                }
+                round++;
+            }
+            return buckets.Where(b => b.List.Count > 0).ToList();
+        }
+
+        foreach (var (artistId, ids) in artistLists)
+        {
+            var picked = new List<string>();
+            foreach (var id in ids)
+            {
+                if (string.IsNullOrWhiteSpace(id) || !seen.Add(id)) continue;
+                picked.Add(id);
+                if (mode == ArtistGroupDownloadMode.PerArtistCap && picked.Count >= cap)
+                    break;
+            }
+            if (picked.Count > 0)
+                result.Add((artistId, picked));
+        }
+        return result;
+    }
+
+    public (int ArtistCount, int LoadedCount) GetArtistGroupDownloadStats(IReadOnlyList<TabGroup> groups)
+    {
+        var seenArtists = new HashSet<string>(StringComparer.Ordinal);
+        var seenArtworks = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var g in groups)
+        {
+            foreach (var tab in ArtistTabs.Where(t => t.GroupId == g.Id && !string.IsNullOrWhiteSpace(t.UserId)))
+            {
+                if (!seenArtists.Add(tab.UserId!)) continue;
+                if (_artworkCache.TryGetValue(tab.UserId!, out var cached))
+                {
+                    foreach (var c in cached.Cards)
+                        if (!string.IsNullOrWhiteSpace(c.Id) && !c.Id.StartsWith("local-", StringComparison.Ordinal))
+                            seenArtworks.Add(c.Id);
+                }
+            }
+        }
+        return (seenArtists.Count, seenArtworks.Count);
+    }
+
+    public async Task DownloadArtistTabGroupsAsync(IReadOnlyList<TabGroup> groups, ArtistGroupDownloadOptions options)
+    {
+        if (groups.Count == 0) return;
+
+        foreach (var group in groups.ToList())
+        {
+            var artistTabs = ArtistTabs
+                .Where(t => t.GroupId == group.Id && !string.IsNullOrWhiteSpace(t.UserId))
+                .GroupBy(t => t.UserId!, StringComparer.Ordinal)
+                .Select(grp => grp.First())
+                .ToList();
+            if (artistTabs.Count == 0) continue;
+
+            string? folderName = options.IntoGroupFolder ? group.DisplayName : null;
+
+            if (options.Mode == ArtistGroupDownloadMode.LoadedOnly)
+            {
+                var perArtistCards = new List<(string Name, List<ArtworkCardViewModel> Cards)>();
+                foreach (var tab in artistTabs)
+                {
+                    if (_artworkCache.TryGetValue(tab.UserId!, out var cached) && cached.Cards.Count > 0)
+                    {
+                        var valid = cached.Cards.Where(c => !string.IsNullOrWhiteSpace(c.Id) && !c.Id.StartsWith("local-", StringComparison.Ordinal)).ToList();
+                        if (valid.Count > 0) perArtistCards.Add((tab.Header, valid));
+                    }
+                }
+                if (perArtistCards.Count == 0) continue;
+
+                if (options.SingleBatchJob)
+                {
+                    var all = perArtistCards.SelectMany(x => x.Cards)
+                        .GroupBy(c => c.Id, StringComparer.Ordinal).Select(g => g.First()).ToList();
+                    await DownloadArtworkCardsAsync(all, folderName, jobName: $"Artist group \"{group.DisplayName}\" ({all.Count} loaded)");
+                }
+                else
+                {
+                    foreach (var (name, cards) in perArtistCards)
+                        await DownloadArtworkCardsAsync(cards, folderName, jobName: $"{group.DisplayName} · {name} ({cards.Count} loaded)");
+                }
+                continue;
+            }
+
+            // AllArtworks / PerArtistCap / GlobalCap: use cached IDs when available, otherwise fetch full profile IDs
+            var idLists = new List<(string ArtistId, IReadOnlyList<string> ArtworkIds)>();
+            var artistNames = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var tab in artistTabs)
+            {
+                var uid = tab.UserId!;
+                artistNames[uid] = tab.Header;
+                if (_artworkCache.TryGetValue(uid, out var cached) && cached.AllIds.Count > 0)
+                {
+                    idLists.Add((uid, cached.AllIds));
+                    continue;
+                }
+                try
+                {
+                    var profile = await _pixivClient.GetUserProfileAllAsync(uid);
+                    var ids = profile.AllArtworkIds().Distinct(StringComparer.Ordinal).ToList();
+                    if (ids.Count > 0) idLists.Add((uid, ids));
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(ex, "Failed profile fetch for artist {Artist}", tab.Header);
+                }
+            }
+
+            var selectedIds = SelectArtistGroupArtworkIds(idLists, options.Mode, options.CapCount);
+            if (selectedIds.Count == 0) continue;
+
+            var fetchedByArtist = new List<(string Name, List<ArtworkCardViewModel> Cards)>();
+            const int batchSize = 48;
+            foreach (var (uid, ids) in selectedIds)
+            {
+                var name = artistNames.GetValueOrDefault(uid, uid);
+                var cards = new List<ArtworkCardViewModel>(ids.Count);
+                for (int i = 0; i < ids.Count; i += batchSize)
+                {
+                    var batch = ids.Skip(i).Take(batchSize).ToList();
+                    SetStatus("Gallery_Status_LoadingMeta", name, Math.Min(i + batchSize, ids.Count), ids.Count);
+                    try
+                    {
+                        var meta = await _pixivClient.GetArtworksMetadataAsync(uid, batch, isFirstPage: i == 0);
+                        foreach (var id in batch)
+                            if (meta.TryGetValue(id, out var preview))
+                                cards.Add(new ArtworkCardViewModel(preview));
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.LogWarning(ex, "Failed metadata batch for artist {Artist}", name);
+                    }
+                    await Task.Yield();
+                }
+                if (cards.Count > 0) fetchedByArtist.Add((name, cards));
+            }
+
+            if (fetchedByArtist.Count == 0) continue;
+
+            if (options.SingleBatchJob)
+            {
+                var all = fetchedByArtist.SelectMany(x => x.Cards)
+                    .GroupBy(c => c.Id, StringComparer.Ordinal).Select(g => g.First()).ToList();
+                await DownloadArtworkCardsAsync(all, folderName, jobName: $"Artist group \"{group.DisplayName}\" ({all.Count})");
+            }
+            else
+            {
+                foreach (var (name, cards) in fetchedByArtist)
+                    await DownloadArtworkCardsAsync(cards, folderName, jobName: $"{group.DisplayName} · {name} ({cards.Count})");
+            }
+        }
+    }
+
     public List<TabGroup> GetMultiSelectedArtistTabGroups()
         => ArtistTabGroups.Where(g => g.IsMultiSelected).ToList();
 

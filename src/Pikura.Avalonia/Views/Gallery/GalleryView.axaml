@@ -379,32 +379,32 @@
                         <TextBlock Text="{loc:Tr Gallery_Size}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                    VerticalAlignment="Center"/>
-                        <Slider Value="{Binding CardSize}" Minimum="120" Maximum="300" Width="90"
+                        <Slider Value="{Binding CardSize}" Minimum="120" Maximum="300" Width="68"
                                 VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <!-- View mode — after slider, always visible -->
+                    <!-- View mode — compact segmented pair matching Fixed/Natural -->
                     <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-                    <Button CornerRadius="8" Padding="10,6" FontSize="11"
-                            Command="{Binding SetGridViewCommand}"
-                            Classes.accent="{Binding IsGridView}"
-                            ToolTip.Tip="{loc:Tr Rankings_GridView}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Gallery_Grid}" FontSize="11" VerticalAlignment="Center"/>
+                    <Border Classes="segments" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <ToggleButton IsChecked="{Binding IsGridView}"
+                                          Command="{Binding SetGridViewCommand}" FontSize="11"
+                                          ToolTip.Tip="{loc:Tr Rankings_GridView}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <ctl:AppIcon Icon="GridView" Size="13" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Tr Gallery_Grid}" FontSize="11" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton IsChecked="{Binding IsListView}"
+                                          Command="{Binding SetListViewCommand}" FontSize="11"
+                                          ToolTip.Tip="{loc:Tr Rankings_ListView}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <ctl:AppIcon Icon="ListView" Size="13" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Tr Gallery_List}" FontSize="11" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </ToggleButton>
                         </StackPanel>
-                    </Button>
-                    <Button CornerRadius="8" Padding="10,6" FontSize="11"
-                            Command="{Binding SetListViewCommand}"
-                            Classes.accent="{Binding IsListView}"
-                            ToolTip.Tip="{loc:Tr Rankings_ListView}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="ListView" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Gallery_List}" FontSize="11" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-                    
+                    </Border>
                 </WrapPanel>
 
             </WrapPanel>
@@ -481,17 +481,28 @@
                     <Binding Path="!IsViewerFullScreen"/>
                 </MultiBinding>
             </Border.IsVisible>
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <Button Grid.Column="0" CornerRadius="6" Padding="8,3" Margin="0,0,8,0" FontSize="11"
-                        VerticalAlignment="Center"
-                        Command="{Binding ToggleSidebarCommand}"
-                        ToolTip.Tip="Show/Hide Followed Artists sidebar">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ctl:AppIcon Icon="HidePanel" Size="12" VerticalAlignment="Center" IsVisible="{Binding ShowSidebar}"/>
-                        <ctl:AppIcon Icon="ShowPanel" Size="12" VerticalAlignment="Center" IsVisible="{Binding !ShowSidebar}"/>
-                        <TextBlock Text="Artists" FontSize="11" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
+            <Grid ColumnDefinitions="Auto,*">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <Button CornerRadius="6" Padding="8,3" FontSize="11"
+                            VerticalAlignment="Center"
+                            Command="{Binding ToggleSidebarCommand}"
+                            ToolTip.Tip="Show/Hide Followed Artists sidebar">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ctl:AppIcon Icon="HidePanel" Size="12" VerticalAlignment="Center" IsVisible="{Binding ShowSidebar}"/>
+                            <ctl:AppIcon Icon="ShowPanel" Size="12" VerticalAlignment="Center" IsVisible="{Binding !ShowSidebar}"/>
+                            <TextBlock Text="Artists" FontSize="11" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button CornerRadius="6" Padding="8,3" FontSize="11"
+                            VerticalAlignment="Center"
+                            Click="OnArtistGroupsMenuClick"
+                            ToolTip.Tip="Manage &amp; download artist tab groups">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ctl:AppIcon Icon="Folder" Size="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="Groups" FontSize="11" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
                 <ScrollViewer Grid.Column="1" x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
                               PointerWheelChanged="OnArtistTabStripWheel">
                 <StackPanel Orientation="Horizontal" Spacing="4">
@@ -589,15 +600,6 @@
                             ToolTip.Tip="{Binding AddArtistTabTip}" ToolTip.ShowOnDisabled="True"/>
                 </StackPanel>
             </ScrollViewer>
-                <Button Grid.Column="2" CornerRadius="6" Padding="8,3" Margin="8,0,0,0" FontSize="11"
-                        VerticalAlignment="Center"
-                        Click="OnArtistGroupsMenuClick"
-                        ToolTip.Tip="Manage artist tab groups (create, expand/collapse, ungroup, close)">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ctl:AppIcon Icon="Folder" Size="12" VerticalAlignment="Center"/>
-                        <TextBlock Text="Groups" FontSize="11" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
             </Grid>
         </Border>
 

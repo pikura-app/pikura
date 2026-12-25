@@ -1037,6 +1037,133 @@ public partial class GalleryView : UserControl
         menu.Open(border);
     }
 
+    private async Task OpenArtistGroupDownloadDialogAsync(IReadOnlyList<TabGroup> groups)
+    {
+        if (VM is not { } vm || groups.Count == 0) return;
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+
+        var (artistCount, loadedCount) = vm.GetArtistGroupDownloadStats(groups);
+        var title = groups.Count == 1
+            ? $"Download Artist Group \"{groups[0].DisplayName}\""
+            : $"Download {groups.Count} Artist Groups";
+
+        var modeLoaded = new RadioButton
+        {
+            GroupName = "ArtistGrpDlMode",
+            Content = $"Loaded artworks only ({loadedCount} currently cached across {artistCount} artist{(artistCount == 1 ? "" : "s")})",
+            IsChecked = loadedCount > 0
+        };
+        var modeAll = new RadioButton
+        {
+            GroupName = "ArtistGrpDlMode",
+            Content = $"All artworks from every artist in the group ({artistCount} artist{(artistCount == 1 ? "" : "s")})",
+            IsChecked = loadedCount == 0
+        };
+        var modePerArtist = new RadioButton
+        {
+            GroupName = "ArtistGrpDlMode",
+            Content = "Up to X latest artworks per artist"
+        };
+        var modeGlobal = new RadioButton
+        {
+            GroupName = "ArtistGrpDlMode",
+            Content = "Global cap of X artworks total (balanced across artists)"
+        };
+
+        var capBox = new NumericUpDown
+        {
+            Value = 20,
+            Minimum = 1,
+            Maximum = 10000,
+            Increment = 5,
+            FormatString = "0",
+            Width = 120,
+            IsEnabled = false
+        };
+        void SyncCapEnabled(object? _, RoutedEventArgs __)
+            => capBox.IsEnabled = modePerArtist.IsChecked == true || modeGlobal.IsChecked == true;
+        modeLoaded.IsCheckedChanged += SyncCapEnabled;
+        modeAll.IsCheckedChanged += SyncCapEnabled;
+        modePerArtist.IsCheckedChanged += SyncCapEnabled;
+        modeGlobal.IsCheckedChanged += SyncCapEnabled;
+
+        var singleBatchCheck = new CheckBox
+        {
+            Content = "Download as a single batch job per group (uncheck for one job per artist)",
+            IsChecked = true
+        };
+        var groupFolderCheck = new CheckBox
+        {
+            Content = "Save into group folder(s) (<DownloadRoot>\\<GroupName>)",
+            IsChecked = true
+        };
+
+        var okBtn = new Button { Content = "Download", Classes = { "accent" }, Padding = new Thickness(16, 6) };
+        var cancelBtn = new Button { Content = "Cancel", Padding = new Thickness(14, 6) };
+
+        var dlg = new Window
+        {
+            Title = title,
+            Width = 460,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(18),
+                Spacing = 10,
+                Children =
+                {
+                    new TextBlock { Text = "What to download:", FontWeight = global::Avalonia.Media.FontWeight.SemiBold, FontSize = 13 },
+                    modeLoaded,
+                    modeAll,
+                    modePerArtist,
+                    modeGlobal,
+                    new StackPanel
+                    {
+                        Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                        Spacing = 10,
+                        VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                        Children =
+                        {
+                            new TextBlock { Text = "Max count (X):", VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center },
+                            capBox
+                        }
+                    },
+                    new Separator(),
+                    singleBatchCheck,
+                    groupFolderCheck,
+                    new StackPanel
+                    {
+                        Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                        HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right,
+                        Spacing = 8,
+                        Margin = new Thickness(0, 8, 0, 0),
+                        Children = { cancelBtn, okBtn }
+                    }
+                }
+            }
+        };
+
+        GalleryViewModel.ArtistGroupDownloadOptions? result = null;
+        okBtn.Click += (_, _) =>
+        {
+            var mode = modeAll.IsChecked == true ? GalleryViewModel.ArtistGroupDownloadMode.AllArtworks
+                : modePerArtist.IsChecked == true ? GalleryViewModel.ArtistGroupDownloadMode.PerArtistCap
+                : modeGlobal.IsChecked == true ? GalleryViewModel.ArtistGroupDownloadMode.GlobalCap
+                : GalleryViewModel.ArtistGroupDownloadMode.LoadedOnly;
+            var cap = Math.Max(1, (int)(capBox.Value ?? 20));
+            result = new GalleryViewModel.ArtistGroupDownloadOptions(
+                mode, cap, singleBatchCheck.IsChecked == true, groupFolderCheck.IsChecked == true);
+            dlg.Close();
+        };
+        cancelBtn.Click += (_, _) => dlg.Close();
+        await dlg.ShowDialog(owner);
+
+        if (result != null)
+            _ = vm.DownloadArtistTabGroupsAsync(groups, result);
+    }
+
     private void OnArtistGroupsMenuClick(object? sender, RoutedEventArgs e)
     {
         if (VM is not { } vm || sender is not Control anchor) return;
@@ -1060,6 +1187,9 @@ public partial class GalleryView : UserControl
             var ungroupSel = new MenuItem { Header = $"Ungroup {selectedGroups.Count} selected groups" };
             ungroupSel.Click += (_, _) => vm.UngroupArtistTabGroups(selectedGroups);
             menu.Items.Add(ungroupSel);
+            var dlSel = new MenuItem { Header = $"Download {selectedGroups.Count} selected artist groups…" };
+            dlSel.Click += async (_, _) => await OpenArtistGroupDownloadDialogAsync(selectedGroups);
+            menu.Items.Add(dlSel);
             var closeSel = new MenuItem { Header = $"Close {selectedGroups.Count} selected groups" };
             closeSel.Click += (_, _) => vm.CloseArtistTabGroups(selectedGroups);
             menu.Items.Add(closeSel);
@@ -1129,6 +1259,10 @@ public partial class GalleryView : UserControl
                 toggle.Click += (_, _) => vm.ToggleArtistTabGroupCollapse(captured);
                 gSub.Items.Add(toggle);
 
+                var dlGrp = new MenuItem { Header = "Download group…" };
+                dlGrp.Click += async (_, _) => await OpenArtistGroupDownloadDialogAsync([captured]);
+                gSub.Items.Add(dlGrp);
+
                 var rename = new MenuItem { Header = "Rename…" };
                 rename.Click += async (_, _) =>
                 {
@@ -1195,6 +1329,9 @@ public partial class GalleryView : UserControl
             var ungroupSel = new MenuItem { Header = $"Ungroup {selectedGroups.Count} selected groups" };
             ungroupSel.Click += (_, _) => vm.UngroupArtistTabGroups(selectedGroups);
             menu.Items.Add(ungroupSel);
+            var dlSel = new MenuItem { Header = $"Download {selectedGroups.Count} selected artist groups…" };
+            dlSel.Click += async (_, _) => await OpenArtistGroupDownloadDialogAsync(selectedGroups);
+            menu.Items.Add(dlSel);
             var closeSel = new MenuItem { Header = $"Close {selectedGroups.Count} selected groups" };
             closeSel.Click += (_, _) => vm.CloseArtistTabGroups(selectedGroups);
             menu.Items.Add(closeSel);
@@ -1203,6 +1340,11 @@ public partial class GalleryView : UserControl
             menu.Items.Add(clearSel);
             menu.Items.Add(new Separator());
         }
+
+        var dlSingle = new MenuItem { Header = $"Download group \"{group.DisplayName}\"…" };
+        dlSingle.Click += async (_, _) => await OpenArtistGroupDownloadDialogAsync([group]);
+        menu.Items.Add(dlSingle);
+        menu.Items.Add(new Separator());
 
         var toggle = new MenuItem { Header = group.IsCollapsed ? "Expand group" : "Collapse group" };
         toggle.Click += (_, _) => vm.ToggleArtistTabGroupCollapse(group);

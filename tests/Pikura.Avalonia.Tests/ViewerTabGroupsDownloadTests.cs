@@ -446,4 +446,28 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Single(vm.ViewerTabs);
         Assert.Same(t3, vm.ViewerTabs[0]);
     }
+
+    [Fact]
+    public void SelectArtistGroupArtworkIds_SupportsAllPerArtistAndGlobalRoundRobinCaps()
+    {
+        var artists = new List<(string ArtistId, IReadOnlyList<string> ArtworkIds)>
+        {
+            ("a1", ["101", "102", "103", "104"]),
+            ("a2", ["201", "202", "203"]),
+            ("a3", ["301", "302"]),
+        };
+
+        var all = GalleryViewModel.SelectArtistGroupArtworkIds(artists, GalleryViewModel.ArtistGroupDownloadMode.AllArtworks, 0);
+        Assert.Equal(9, all.Sum(x => x.ArtworkIds.Count));
+
+        var perArtist = GalleryViewModel.SelectArtistGroupArtworkIds(artists, GalleryViewModel.ArtistGroupDownloadMode.PerArtistCap, 2);
+        Assert.All(perArtist, x => Assert.Equal(2, x.ArtworkIds.Count));
+        Assert.Equal(6, perArtist.Sum(x => x.ArtworkIds.Count));
+
+        var global = GalleryViewModel.SelectArtistGroupArtworkIds(artists, GalleryViewModel.ArtistGroupDownloadMode.GlobalCap, 5);
+        Assert.Equal(5, global.Sum(x => x.ArtworkIds.Count));
+        Assert.Equal(["101", "102"], global[0].ArtworkIds);
+        Assert.Equal(["201", "202"], global[1].ArtworkIds);
+        Assert.Equal(["301"], global[2].ArtworkIds);
+    }
 }
