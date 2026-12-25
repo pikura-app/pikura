@@ -862,6 +862,8 @@ public partial class GalleryView : UserControl
         }
     }
 
+    private ArtistCardViewModel? _lastRightClickedArtist;
+
     private void OnArtistRowPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         var props = e.GetCurrentPoint((Control?)sender).Properties;
@@ -872,7 +874,11 @@ public partial class GalleryView : UserControl
             return;
         }
         // Right-click only opens the context menu; it must not select (and load) the artist.
-        if (props.IsRightButtonPressed) e.Handled = true;
+        if (props.IsRightButtonPressed)
+        {
+            _lastRightClickedArtist = (sender as Control)?.DataContext as ArtistCardViewModel;
+            e.Handled = true;
+        }
     }
 
     private void OnOpenArtistGalleryMenu(object? sender, RoutedEventArgs e)
@@ -897,7 +903,7 @@ public partial class GalleryView : UserControl
                 menu.Items.RemoveAt(i);
         }
 
-        // Resolve the right-clicked ArtistCardViewModel
+        // Resolve the right-clicked ArtistCardViewModel (PlacementTarget/DataContext may not yet be set on first open)
         ArtistCardViewModel? artist = menu.DataContext as ArtistCardViewModel
             ?? (menu.PlacementTarget as Control)?.DataContext as ArtistCardViewModel;
         if (artist == null && menu.PlacementTarget is Visual v)
@@ -905,6 +911,15 @@ public partial class GalleryView : UserControl
             for (var p = v.GetVisualParent(); p != null && artist == null; p = p.GetVisualParent())
                 if (p is Control { DataContext: ArtistCardViewModel a }) artist = a;
         }
+        if (artist == null)
+            artist = menu.Items.OfType<Control>().Select(c => c.DataContext as ArtistCardViewModel).FirstOrDefault(a => a != null);
+        if (artist == null)
+        {
+            var tagId = menu.Items.OfType<MenuItem>().Select(m => m.Tag as string).FirstOrDefault(id => !string.IsNullOrWhiteSpace(id));
+            if (!string.IsNullOrWhiteSpace(tagId))
+                artist = vm.Artists.FirstOrDefault(a => a.UserId == tagId);
+        }
+        artist ??= _lastRightClickedArtist;
         if (artist == null || string.IsNullOrWhiteSpace(artist.UserId)) return;
 
         var existingTabs = vm.ArtistTabs.Where(t => t.UserId == artist.UserId).ToList();
