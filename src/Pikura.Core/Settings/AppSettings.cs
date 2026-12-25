@@ -1144,8 +1144,14 @@ public sealed class PersistedViewerTab
     /// <summary>Artwork ID shown by a regular (non-collage) tab.</summary>
     public string? ArtworkId { get; set; }
 
+    /// <summary>Cached artwork metadata so startup restores the tab instantly with zero Pixiv API calls.</summary>
+    public Pikura.Core.Models.ArtworkPreview? CachedPreview { get; set; }
+
     /// <summary>Artwork IDs contained in the collage tab, in order.</summary>
     public List<string> CollageArtworkIds { get; set; } = [];
+
+    /// <summary>Cached metadata for collage items so startup restores collages instantly with zero Pixiv API calls.</summary>
+    public List<Pikura.Core.Models.ArtworkPreview>? CachedCollagePreviews { get; set; }
 
     /// <summary>Library tabs: the local file shown (restored from disk, no pixiv fetch needed).</summary>
     public string? LocalPath { get; set; }

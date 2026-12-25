@@ -408,18 +408,67 @@ public sealed partial class PixivClient
         return false;
     }
 
-    /// <summary>GET /ajax/illust/{id}/pages — list of original image URLs for the artwork.</summary>
-    public async Task<IReadOnlyList<ArtworkPage>> GetArtworkPagesAsync(string artworkId, CancellationToken ct = default)
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Task<IReadOnlyList<ArtworkPage>>> _inflightPages = new(StringComparer.Ordinal);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Task<ArtworkDetailBody?>> _inflightDetails = new(StringComparer.Ordinal);
+
+    /// <summary>GET /ajax/illust/{id}/pages — list of original image URLs for the artwork (cached in memory + on disk).</summary>
+    public Task<IReadOnlyList<ArtworkPage>> GetArtworkPagesAsync(string artworkId, CancellationToken ct = default)
+        => GetArtworkPagesAsync(artworkId, bypassCache: false, ct);
+
+    public async Task<IReadOnlyList<ArtworkPage>> GetArtworkPagesAsync(string artworkId, bool bypassCache, CancellationToken ct = default)
     {
-        var url = $"{BaseUrl}/ajax/illust/{artworkId}/pages?lang={_settings.Current.Locale}";
-        return await GetAjaxAsync<IReadOnlyList<ArtworkPage>>(url, ct).ConfigureAwait(false) ?? [];
+        if (!bypassCache && PixivMetadataCache.TryGetArtworkPages(artworkId, out var cached))
+            return cached;
+
+        var task = _inflightPages.GetOrAdd(artworkId, id => FetchArtworkPagesCoreAsync(id));
+        try
+        {
+            return await task.WaitAsync(ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (task.IsCompleted)
+                _inflightPages.TryRemove(new KeyValuePair<string, Task<IReadOnlyList<ArtworkPage>>>(artworkId, task));
+        }
     }
 
-    /// <summary>GET /ajax/illust/{id} — detailed artwork info including bookmark/like/view counts.</summary>
-    public async Task<ArtworkDetailBody?> GetArtworkDetailAsync(string artworkId, CancellationToken ct = default)
+    private async Task<IReadOnlyList<ArtworkPage>> FetchArtworkPagesCoreAsync(string artworkId)
+    {
+        var url = $"{BaseUrl}/ajax/illust/{artworkId}/pages?lang={_settings.Current.Locale}";
+        var pages = await GetAjaxAsync<IReadOnlyList<ArtworkPage>>(url, CancellationToken.None).ConfigureAwait(false) ?? [];
+        if (pages.Count > 0)
+            PixivMetadataCache.SetArtworkPages(artworkId, pages);
+        return pages;
+    }
+
+    /// <summary>GET /ajax/illust/{id} — detailed artwork info including bookmark/like/view counts (cached in memory + on disk).</summary>
+    public Task<ArtworkDetailBody?> GetArtworkDetailAsync(string artworkId, CancellationToken ct = default)
+        => GetArtworkDetailAsync(artworkId, bypassCache: false, ct);
+
+    public async Task<ArtworkDetailBody?> GetArtworkDetailAsync(string artworkId, bool bypassCache, CancellationToken ct = default)
+    {
+        if (!bypassCache && PixivMetadataCache.TryGetArtworkDetail(artworkId, out var cached))
+            return cached;
+
+        var task = _inflightDetails.GetOrAdd(artworkId, id => FetchArtworkDetailCoreAsync(id));
+        try
+        {
+            return await task.WaitAsync(ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (task.IsCompleted)
+                _inflightDetails.TryRemove(new KeyValuePair<string, Task<ArtworkDetailBody?>>(artworkId, task));
+        }
+    }
+
+    private async Task<ArtworkDetailBody?> FetchArtworkDetailCoreAsync(string artworkId)
     {
         var url = $"{BaseUrl}/ajax/illust/{artworkId}?lang={_settings.Current.Locale}";
-        return await GetAjaxAsync<ArtworkDetailBody>(url, ct).ConfigureAwait(false);
+        var detail = await GetAjaxAsync<ArtworkDetailBody>(url, CancellationToken.None).ConfigureAwait(false);
+        if (detail != null)
+            PixivMetadataCache.SetArtworkDetail(artworkId, detail);
+        return detail;
     }
 
     /// <summary>
