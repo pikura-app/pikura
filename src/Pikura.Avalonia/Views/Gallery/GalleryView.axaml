@@ -162,7 +162,7 @@
                     <!-- Download buttons — only shown when an artist is selected -->
                     <StackPanel Orientation="Horizontal" Spacing="4"
                                 IsVisible="{Binding SelectedArtist}">
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
+                        <SplitButton CornerRadius="8" Padding="10,6" FontSize="11"
                                 Classes="accent"
                                 Click="OnDownloadAllClicked"
                                 ToolTip.Tip="{loc:Tr Gallery_DownloadEveryArtworkFromThisArtist}">
@@ -170,15 +170,21 @@
                                 <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr Gallery_DownloadAll}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </Button>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
-                                Click="OnDownloadLoadedClicked"
-                                ToolTip.Tip="{loc:Tr Gallery_DownloadOnlyTheArtworksCurrentlyShown}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_DownloadLoaded}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                            <SplitButton.Flyout>
+                                <MenuFlyout>
+                                    <MenuItem Header="{loc:Tr Gallery_DownloadLoaded}" Click="OnDownloadLoadedClicked">
+                                        <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="{loc:Tr Gallery_DownloadRange}" Click="OnDownloadRangeClicked">
+                                        <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator/>
+                                    <MenuItem Header="{loc:Tr Gallery_DownloadPreset}" Click="OnDownloadPresetClicked">
+                                        <MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon>
+                                    </MenuItem>
+                                </MenuFlyout>
+                            </SplitButton.Flyout>
+                        </SplitButton>
                         <Button CornerRadius="8" Padding="10,6" FontSize="11"
                                 Click="OnDownloadSelectedClicked"
                                 IsVisible="{Binding SelectedCount}"
@@ -239,23 +245,6 @@
                                 <TextBlock>
                                     <Run Text="{loc:Tr Gallery_DeselectAll}"/><Run Text="{Binding SelectedCount}"/><Run Text=")"/>
                                 </TextBlock>
-                            </StackPanel>
-                        </Button>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
-                                Click="OnDownloadRangeClicked"
-                                ToolTip.Tip="{loc:Tr Gallery_ChooseANumberedRangeToDownload}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_DownloadRange}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
-                                Classes="accent"
-                                Click="OnDownloadPresetClicked"
-                                ToolTip.Tip="{loc:Tr Search_DownloadWithImageProcessingPreset}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ctl:AppIcon Icon="Palette" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_DownloadPreset}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Border IsVisible="{Binding HasQueuedDownloads}"
@@ -330,62 +319,8 @@
 
                     <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
 
-                    <!-- Card size + height mode + Grid/List — far right -->
-                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
-                                IsVisible="{Binding IsGridView}">
-                        <Border Classes="segments">
-                            <StackPanel Orientation="Horizontal" Spacing="2">
-                                <ToggleButton IsChecked="{Binding IsFixedHeight}"
-                                      Command="{Binding SetFixedHeightCommand}" FontSize="11"
-                                      ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ctl:AppIcon Icon="Maximize" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ToggleButton>
-                                <ToggleButton IsChecked="{Binding IsNaturalHeight}"
-                                      Command="{Binding SetNaturalHeightCommand}" FontSize="11"
-                                      ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ctl:AppIcon Icon="ResizeVertical" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ToggleButton>
-                            </StackPanel>
-                        </Border>
-                        <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowTags}" FontSize="11"
-                                      ToolTip.Tip="{loc:Tr Gallery_ShowHideTagsOnCards}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ctl:AppIcon Icon="Tag" Size="12" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </CheckBox>
-                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowInfo}" FontSize="11"
-                                      ToolTip.Tip="{loc:Tr Gallery_ShowHideCardInfoStripTitle}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ctl:AppIcon Icon="Info" Size="12" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </CheckBox>
-                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowBadges}" FontSize="11"
-                                      ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}" />
-                                <TextBlock Text="{loc:Tr Search_Badges}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </CheckBox>
-                        <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-                        <TextBlock Text="{loc:Tr Gallery_Size}" FontSize="11"
-                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                                   VerticalAlignment="Center"/>
-                        <Slider Value="{Binding CardSize}" Minimum="120" Maximum="300" Width="68"
-                                VerticalAlignment="Center"/>
-                    </StackPanel>
-
-                    <!-- View mode — compact segmented pair matching Fixed/Natural -->
-                    <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-                    <Border Classes="segments" VerticalAlignment="Center">
+                    <!-- View mode + height mode + Display popover — stays cleanly on one row -->
+                    <Border Classes="segments" VerticalAlignment="Center" Margin="0,0,4,0">
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <ToggleButton IsChecked="{Binding IsGridView}"
                                           Command="{Binding SetGridViewCommand}" FontSize="11"
@@ -405,6 +340,72 @@
                             </ToggleButton>
                         </StackPanel>
                     </Border>
+
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                IsVisible="{Binding IsGridView}">
+                        <Border Classes="segments">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <ToggleButton IsChecked="{Binding IsFixedHeight}"
+                                      Command="{Binding SetFixedHeightCommand}" FontSize="11"
+                                      ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <ctl:AppIcon Icon="Maximize" Size="14" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="11" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </ToggleButton>
+                                <ToggleButton IsChecked="{Binding IsNaturalHeight}"
+                                      Command="{Binding SetNaturalHeightCommand}" FontSize="11"
+                                      ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <ctl:AppIcon Icon="ResizeVertical" Size="14" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="11" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </ToggleButton>
+                            </StackPanel>
+                        </Border>
+                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
+                                ToolTip.Tip="Card display options (Tags, Info, Badges, Card size)">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="Palette" Size="13" VerticalAlignment="Center"/>
+                                <TextBlock Text="Display ▾" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight">
+                                    <StackPanel Spacing="10" Width="210" Margin="4">
+                                        <TextBlock Text="Card Display" FontWeight="SemiBold" FontSize="12"/>
+                                        <CheckBox IsChecked="{Binding ShowTags}" FontSize="11"
+                                                  ToolTip.Tip="{loc:Tr Gallery_ShowHideTagsOnCards}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <ctl:AppIcon Icon="Tag" Size="12" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <CheckBox IsChecked="{Binding ShowInfo}" FontSize="11"
+                                                  ToolTip.Tip="{loc:Tr Gallery_ShowHideCardInfoStripTitle}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <ctl:AppIcon Icon="Info" Size="12" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <CheckBox IsChecked="{Binding ShowBadges}" FontSize="11"
+                                                  ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}" />
+                                                <TextBlock Text="{loc:Tr Search_Badges}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <Separator/>
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{loc:Tr Gallery_Size}" FontSize="11"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                            <Slider Value="{Binding CardSize}" Minimum="120" Maximum="300"
+                                                    HorizontalAlignment="Stretch"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
                 </WrapPanel>
 
             </WrapPanel>
