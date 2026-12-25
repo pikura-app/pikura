@@ -1063,7 +1063,10 @@ public partial class GalleryView : UserControl
             foreach (var b in child.GetVisualDescendants().OfType<Border>())
             {
                 if (b.Name is "ArtistTabItem" or "ArtistGroupPill")
+                {
                     b.RenderTransform = null;
+                    b.Opacity = 1.0;
+                }
             }
         }
     }
@@ -1083,14 +1086,16 @@ public partial class GalleryView : UserControl
                     var origin = b.TranslatePoint(default, panel);
                     if (origin is { } pt)
                     {
-                        var maxGlide = Math.Max(12.0, b.Bounds.Width * 0.45);
+                        var maxGlide = Math.Max(24.0, b.Bounds.Width * 0.85);
                         var dx = Math.Clamp(pointerX - (pt.X + grabOffsetX), -maxGlide, maxGlide);
                         b.RenderTransform = new global::Avalonia.Media.TranslateTransform(dx, 0);
+                        b.Opacity = 0.92;
                     }
                 }
                 else
                 {
                     b.RenderTransform = null;
+                    b.Opacity = 1.0;
                 }
             }
         }
@@ -1145,9 +1150,6 @@ public partial class GalleryView : UserControl
                 vm.SelectArtistTabRange(tab);
                 return;
             }
-            vm.ClearArtistTabMultiSelection();
-            vm.SelectedArtistTab = tab;
-
             if (ArtistTabItems.ItemsPanelRoot is Panel panel)
             {
                 _dragArtistTab = tab;
@@ -1155,6 +1157,11 @@ public partial class GalleryView : UserControl
                 _dragArtistGrabOffsetX = e.GetPosition(border).X;
                 _isDraggingArtistTab = false;
                 e.Pointer.Capture(ArtistTabItems);
+            }
+            else
+            {
+                vm.ClearArtistTabMultiSelection();
+                vm.SelectedArtistTab = tab;
             }
             return;
         }
@@ -1622,12 +1629,20 @@ public partial class GalleryView : UserControl
         ArtistTabItems.Cursor = null;
         pointer?.Capture(null);
 
-        if (_dragArtistTab != null)
+        if (_dragArtistTab is { } tab)
         {
             var wasDragging = _isDraggingArtistTab;
             _dragArtistTab = null;
             _isDraggingArtistTab = false;
-            if (wasDragging) VM?.SaveArtistTabs();
+            if (wasDragging)
+            {
+                VM?.SaveArtistTabs();
+            }
+            else if (completed && VM is { } vm)
+            {
+                vm.ClearArtistTabMultiSelection();
+                vm.SelectedArtistTab = tab;
+            }
             return;
         }
 

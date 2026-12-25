@@ -501,7 +501,7 @@ public partial class GalleryViewModel
     private bool _artistTabsRestored;
     // Bumped on every tab switch so an artist lookup started in the previous tab can't land in this one.
     private int _artistTabNavigation;
-    private static readonly TimeSpan ReleaseHiddenTabThumbnailsAfter = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan ReleaseHiddenTabThumbnailsAfter = TimeSpan.FromMinutes(15);
     private DispatcherTimer? _tabReleaseTimer;
 
     private void InitArtistTabs()

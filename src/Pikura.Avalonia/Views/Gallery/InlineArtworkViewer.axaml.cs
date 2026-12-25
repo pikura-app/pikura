@@ -1296,17 +1296,22 @@ public partial class InlineArtworkViewer : UserControl
             return;
         }
 
-        VM.ClearViewerTabMultiSelection();
         var panel = TabStrip.ItemsPanelRoot as Panel;
-        if (panel == null) return;
+        if (panel == null)
+        {
+            VM.ClearViewerTabMultiSelection();
+            VM.SelectedViewerTab = tab;
+            e.Handled = true;
+            return;
+        }
 
-        VM.SelectedViewerTab = tab;
         _dragTab = tab;
         _dragStart = e.GetPosition(panel);
         var tabBorder = cp.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "TabItem");
         _dragTabGrabOffsetX = tabBorder != null ? e.GetPosition(tabBorder).X : e.GetPosition(cp).X;
         _isDragging = false;
         e.Pointer.Capture(TabStrip);
+        e.Handled = true;
     }
 
     private static void ClearViewerStripDragVisuals(Panel? panel)
@@ -1320,7 +1325,10 @@ public partial class InlineArtworkViewer : UserControl
             foreach (var b in child.GetVisualDescendants().OfType<Border>())
             {
                 if (b.Name is "TabItem" or "GroupPill")
+                {
                     b.RenderTransform = null;
+                    b.Opacity = 1.0;
+                }
             }
         }
     }
@@ -1340,14 +1348,16 @@ public partial class InlineArtworkViewer : UserControl
                     var origin = b.TranslatePoint(default, panel);
                     if (origin is { } pt)
                     {
-                        var maxGlide = Math.Max(12.0, b.Bounds.Width * 0.45);
+                        var maxGlide = Math.Max(24.0, b.Bounds.Width * 0.85);
                         var dx = Math.Clamp(pointerX - (pt.X + grabOffsetX), -maxGlide, maxGlide);
                         b.RenderTransform = new TranslateTransform(dx, 0);
+                        b.Opacity = 0.92;
                     }
                 }
                 else
                 {
                     b.RenderTransform = null;
+                    b.Opacity = 1.0;
                 }
             }
         }
@@ -1461,7 +1471,7 @@ public partial class InlineArtworkViewer : UserControl
         TabStrip.Cursor = null;
         pointer?.Capture(null);
 
-        if (_dragTab != null)
+        if (_dragTab is { } tab)
         {
             var wasDragging = _isDragging;
             _dragTab = null;
@@ -1470,6 +1480,11 @@ public partial class InlineArtworkViewer : UserControl
             {
                 VM?.SaveViewerTabsState();
                 Dispatcher.UIThread.Post(RefreshDragHandlers);
+            }
+            else if (completed && VM != null)
+            {
+                VM.ClearViewerTabMultiSelection();
+                VM.SelectedViewerTab = tab;
             }
             return;
         }
@@ -1617,18 +1632,20 @@ public partial class InlineArtworkViewer : UserControl
         _loadCts = cts;
         var ct = cts.Token;
 
-        // Clear previous content — we're loading a genuinely new card with no cache.
+        // Clear previous Ugoira playback and show any cached bitmap (or thumbnail) immediately
+        // instead of wiping the restored per-card cache and flashing a loading spinner.
         if (UgoiraImage != null)
         {
             UgoiraImage.SourcePath = null;
             UgoiraImage.IsPlaying = false;
         }
-        if (ViewerImage != null) ViewerImage.Source = null;
+        var preCachedBmp = _pageBitmaps.TryGetValue(_currentPageIndex, out var restoredBmp)
+            ? restoredBmp
+            : (card.IllustType != 2 ? card.Thumbnail : null);
+        if (ViewerImage != null) ViewerImage.Source = preCachedBmp;
 
         _currentCard = card;
         UpdateEffectOverlay();
-        _pageBitmaps.Clear();
-        _pageFullResLoaded.Clear();
         // Re-apply the persisted Show/Hide stats toggle on every artwork navigation, not just
         // once at control-load time — the ToggleButton's hardcoded XAML default (IsChecked="True")
         // was winning back over the user's choice as soon as they moved to another submission.
@@ -1677,7 +1694,7 @@ public partial class InlineArtworkViewer : UserControl
             }, ct);
         }
         _currentPageIndex = Math.Clamp(_currentPageIndex, 0, Math.Max(0, card.PageCount - 1));
-        _fullResLoaded = false;
+        _fullResLoaded = _pageFullResLoaded.Contains(_currentPageIndex);
         // If pages are already cached, the page strip will be rebuilt below.
         if (_pages.Count == 0) VM?.InlinePageList.Clear();
 
@@ -1708,7 +1725,6 @@ public partial class InlineArtworkViewer : UserControl
         UpdateLikeButton();
         UpdateBookmarkButtons();
         UpdateFavoriteButton(card);
-        _currentOriginalUrl = null;
 
         // Library cards hide like/bookmark/follow, and the Library fills in title/artist itself —
         // skipping these 3 requests per click is what keeps browsing the library under pixiv's rate limit.
@@ -1716,7 +1732,7 @@ public partial class InlineArtworkViewer : UserControl
 
         UpdatePageIndicator();
         UpdateArtworkCounter();
-        SetLoading(true);
+        SetLoading(preCachedBmp == null);
         ResetZoom();
 
         // Mark unloaded — only set _loadedCardId once content actually arrives.
@@ -1837,7 +1853,6 @@ public partial class InlineArtworkViewer : UserControl
     {
         session ??= _aiVm.CurrentSession;
         if (_pages.Count == 0 || index < 0 || index >= _pages.Count) return false;
-        SetLoading(true);
         var displayed = false;
 
         // Keep the per-card cache in sync with the page we are about to show.
@@ -1854,7 +1869,7 @@ public partial class InlineArtworkViewer : UserControl
             cache.CurrentOriginalUrl = _currentOriginalUrl;
         }
 
-        // If we already decoded this page, restore it instantly instead of re-fetching.
+        // If we already decoded this page, restore it instantly instead of re-fetching or flashing a spinner.
         if (_pageBitmaps.TryGetValue(index, out var cached))
         {
             _fullResLoaded = _pageFullResLoaded.Contains(index);
@@ -1903,6 +1918,10 @@ public partial class InlineArtworkViewer : UserControl
                 if (LoadingPanel != null) LoadingPanel.IsVisible = false;
                 ResetZoom();
             });
+        }
+        else
+        {
+            SetLoading(true);
         }
 
         var url = _pages[index].Urls.Regular ?? _pages[index].Urls.Small
