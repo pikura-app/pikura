@@ -12,6 +12,82 @@ namespace Pikura.Avalonia.ViewModels;
 public partial class GalleryViewModel
 {
     public ObservableCollection<TabGroup> ViewerTabGroups { get; } = [];
+    private TabGroup? _viewerGroupSelectionAnchor;
+
+    public List<TabGroup> GetMultiSelectedViewerTabGroups()
+        => ViewerTabGroups.Where(g => g.IsMultiSelected).ToList();
+
+    public void ClearViewerTabGroupMultiSelection()
+    {
+        foreach (var g in ViewerTabGroups)
+            g.IsMultiSelected = false;
+        _viewerGroupSelectionAnchor = null;
+    }
+
+    public void ToggleViewerTabGroupMultiSelect(TabGroup group)
+    {
+        group.IsMultiSelected = !group.IsMultiSelected;
+        _viewerGroupSelectionAnchor = group;
+    }
+
+    public void SelectViewerTabGroupRange(TabGroup toGroup)
+    {
+        var ordered = ViewerTabs
+            .Where(t => t.Group != null)
+            .Select(t => t.Group!)
+            .Distinct()
+            .ToList();
+        var anchor = _viewerGroupSelectionAnchor ?? ordered.FirstOrDefault();
+        var i1 = anchor != null ? ordered.IndexOf(anchor) : -1;
+        var i2 = ordered.IndexOf(toGroup);
+        if (i1 < 0 || i2 < 0)
+        {
+            ToggleViewerTabGroupMultiSelect(toGroup);
+            return;
+        }
+        var lo = Math.Min(i1, i2);
+        var hi = Math.Max(i1, i2);
+        for (int i = lo; i <= hi; i++)
+            ordered[i].IsMultiSelected = true;
+    }
+
+    public void SetViewerTabGroupsCollapsed(IReadOnlyList<TabGroup> groups, bool collapsed)
+    {
+        if (groups.Count == 0) return;
+        foreach (var g in groups)
+            g.IsCollapsed = collapsed;
+        RefreshViewerTabGroupLayout();
+
+        if (collapsed)
+        {
+            if (SelectedViewerTab != null && !SelectedViewerTab.IsVisibleInStrip)
+                SelectedViewerTab = ViewerTabs.FirstOrDefault(t => t.IsVisibleInStrip);
+        }
+        else if (SelectedViewerTab == null || !SelectedViewerTab.IsVisibleInStrip)
+        {
+            var first = groups
+                .Select(g => ViewerTabs.FirstOrDefault(t => t.GroupId == g.Id))
+                .FirstOrDefault(t => t != null);
+            if (first != null)
+                SelectedViewerTab = first;
+        }
+
+        SaveViewerTabsState();
+    }
+
+    public void CloseViewerTabGroups(IReadOnlyList<TabGroup> groups)
+    {
+        foreach (var g in groups.ToList())
+            CloseViewerTabGroup(g);
+        ClearViewerTabGroupMultiSelection();
+    }
+
+    public void UngroupViewerTabGroups(IReadOnlyList<TabGroup> groups)
+    {
+        foreach (var g in groups.ToList())
+            UngroupViewerTabGroup(g);
+        ClearViewerTabGroupMultiSelection();
+    }
 
     public int MultiSelectedViewerTabCount => ViewerTabs.Count(t => t.IsMultiSelected);
 

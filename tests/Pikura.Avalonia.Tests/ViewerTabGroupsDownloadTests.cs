@@ -415,4 +415,35 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Equal(3, vm.ViewerTabs.Count(t => t.GroupId == g1.Id)); // original c1 + copied c1 + c2
         Assert.Equal(2, vm.ViewerTabs.Count(t => t.GroupId == g2.Id)); // c1 + c2
     }
+
+    [Fact]
+    public void MultiSelectGroups_BulkCollapseExpandAndClose()
+    {
+        var t1 = new ViewerTab(MakeCard("971", "A"));
+        var t2 = new ViewerTab(MakeCard("972", "B"));
+        var t3 = new ViewerTab(MakeCard("973", "C"));
+        var vm = CreateVm(t1, t2, t3);
+        var g1 = vm.CreateViewerTabGroupForTabs([t1], name: "G1");
+        var g2 = vm.CreateViewerTabGroupForTabs([t2], name: "G2");
+        vm.SelectedViewerTab = t1;
+
+        vm.ToggleViewerTabGroupMultiSelect(g1);
+        vm.SelectViewerTabGroupRange(g2);
+        var selected = vm.GetMultiSelectedViewerTabGroups();
+        Assert.Equal(2, selected.Count);
+
+        vm.SetViewerTabGroupsCollapsed(selected, collapsed: true);
+        Assert.True(g1.IsCollapsed);
+        Assert.True(g2.IsCollapsed);
+        Assert.Same(t3, vm.SelectedViewerTab); // switched to remaining visible tab
+
+        vm.SetViewerTabGroupsCollapsed(selected, collapsed: false);
+        Assert.False(g1.IsCollapsed);
+        Assert.False(g2.IsCollapsed);
+
+        vm.CloseViewerTabGroups(selected);
+        Assert.Empty(vm.ViewerTabGroups);
+        Assert.Single(vm.ViewerTabs);
+        Assert.Same(t3, vm.ViewerTabs[0]);
+    }
 }

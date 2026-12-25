@@ -137,15 +137,28 @@
                                     <!-- Colored collapsible group pill before the first tab of a group -->
                                     <Border Name="GroupPill" CornerRadius="6" Padding="8,4" Cursor="Hand"
                                             VerticalAlignment="Center"
+                                            BorderThickness="2"
+                                            BorderBrush="Transparent"
                                             Background="{Binding GroupBrush}"
                                             IsVisible="{Binding IsGroupFirst}"
+                                            Classes.group-selected="{Binding Group.IsMultiSelected}"
                                             PointerPressed="OnGroupPillPressed"
                                             PointerMoved="OnGroupPillMoved"
                                             PointerReleased="OnGroupPillReleased"
-                                            ToolTip.Tip="Click to collapse/expand · Drag to reorder group · Right-click to download, rename, recolor, or ungroup">
-                                        <TextBlock Text="{Binding Group.DisplayName}"
-                                                   FontSize="11" FontWeight="SemiBold"
-                                                   Foreground="White" VerticalAlignment="Center"/>
+                                            ToolTip.Tip="Click to collapse/expand · Ctrl/Shift+Click to select multiple groups · Drag to reorder · Right-click for actions">
+                                        <Border.Styles>
+                                            <Style Selector="Border.group-selected">
+                                                <Setter Property="BorderBrush" Value="White"/>
+                                            </Style>
+                                        </Border.Styles>
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <TextBlock Text="✓" FontSize="10" FontWeight="Bold"
+                                                       Foreground="White" VerticalAlignment="Center"
+                                                       IsVisible="{Binding Group.IsMultiSelected}"/>
+                                            <TextBlock Text="{Binding Group.DisplayName}"
+                                                       FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="White" VerticalAlignment="Center"/>
+                                        </StackPanel>
                                     </Border>
 
                                     <Border Name="TabItem" CornerRadius="6"

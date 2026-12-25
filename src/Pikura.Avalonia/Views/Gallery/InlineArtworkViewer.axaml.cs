@@ -559,6 +559,19 @@ public partial class InlineArtworkViewer : UserControl
             var dlGroups = new MenuItem { Header = "Download multiple tab groups…" };
             dlGroups.Click += async (_, _) => await OpenDownloadGroupsDialogAsync();
             menu.Items.Add(dlGroups);
+
+            if (VM.ViewerTabGroups.Any(g => g.IsCollapsed))
+            {
+                var expandAll = new MenuItem { Header = "Expand all groups" };
+                expandAll.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(VM.ViewerTabGroups.ToList(), collapsed: false);
+                menu.Items.Add(expandAll);
+            }
+            if (VM.ViewerTabGroups.Any(g => !g.IsCollapsed))
+            {
+                var collapseAll = new MenuItem { Header = "Collapse all groups" };
+                collapseAll.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(VM.ViewerTabGroups.ToList(), collapsed: true);
+                menu.Items.Add(collapseAll);
+            }
         }
 
         var allTabs = VM.ViewerTabs.ToList();
@@ -892,6 +905,20 @@ public partial class InlineArtworkViewer : UserControl
         var props = e.GetCurrentPoint(pill).Properties;
         if (props.IsLeftButtonPressed)
         {
+            var mods = e.KeyModifiers;
+            if (mods.HasFlag(KeyModifiers.Control))
+            {
+                VM.ToggleViewerTabGroupMultiSelect(group);
+                e.Handled = true;
+                return;
+            }
+            if (mods.HasFlag(KeyModifiers.Shift))
+            {
+                VM.SelectViewerTabGroupRange(group);
+                e.Handled = true;
+                return;
+            }
+
             _tabPanel = TabStrip.ItemsPanelRoot as Panel;
             _dragGroup = group;
             _dragGroupPill = pill;
@@ -905,6 +932,45 @@ public partial class InlineArtworkViewer : UserControl
         if (!props.IsRightButtonPressed) return;
 
         var menu = new ContextMenu();
+        var selectedGroups = VM.GetMultiSelectedViewerTabGroups();
+        if (selectedGroups.Count >= 2)
+        {
+            var targets = selectedGroups;
+            if (targets.Any(g => g.IsCollapsed))
+            {
+                var expandSel = new MenuItem { Header = $"Expand {targets.Count} selected groups" };
+                expandSel.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(targets, collapsed: false);
+                menu.Items.Add(expandSel);
+            }
+            if (targets.Any(g => !g.IsCollapsed))
+            {
+                var collapseSel = new MenuItem { Header = $"Collapse {targets.Count} selected groups" };
+                collapseSel.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(targets, collapsed: true);
+                menu.Items.Add(collapseSel);
+            }
+
+            var selArtworks = targets.Sum(g => VM.GetDownloadableArtworkCount(g));
+            if (selArtworks > 0)
+            {
+                var dlSel = new MenuItem { Header = $"Download {targets.Count} selected groups ({selArtworks} artwork{(selArtworks == 1 ? "" : "s")})" };
+                dlSel.Click += (_, _) => _ = VM.DownloadMultipleViewerTabGroupsAsync(targets, true);
+                menu.Items.Add(dlSel);
+            }
+
+            var ungroupSel = new MenuItem { Header = $"Ungroup {targets.Count} selected groups" };
+            ungroupSel.Click += (_, _) => VM.UngroupViewerTabGroups(targets);
+            menu.Items.Add(ungroupSel);
+
+            var closeSel = new MenuItem { Header = $"Close {targets.Count} selected groups" };
+            closeSel.Click += (_, _) => VM.CloseViewerTabGroups(targets);
+            menu.Items.Add(closeSel);
+
+            var clearSel = new MenuItem { Header = "Clear group selection" };
+            clearSel.Click += (_, _) => VM.ClearViewerTabGroupMultiSelection();
+            menu.Items.Add(clearSel);
+
+            menu.Items.Add(new Separator());
+        }
 
         var groupArtworks = VM.GetDownloadableArtworkCount(group);
         if (groupArtworks > 0)

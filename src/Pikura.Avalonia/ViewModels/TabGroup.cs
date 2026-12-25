@@ -39,6 +39,9 @@ public partial class TabGroup : ObservableObject
     [NotifyPropertyChangedFor(nameof(DisplayName))]
     private int _memberCount;
 
+    [ObservableProperty]
+    private bool _isMultiSelected;
+
     private IBrush? _cachedBrush;
     private string? _cachedBrushHex;
 
