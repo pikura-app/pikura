@@ -262,6 +262,9 @@ public partial class FullscreenViewerWindow : Window
         /// starting point when the open tab has no list of its own (e.g. restored at startup).</summary>
         public bool IsCurrentArtist { get; init; }
 
+        /// <summary>Viewer tab group when this source represents a colored tab group.</summary>
+        public TabGroup? Group { get; init; }
+
         /// <summary>True when more of this source can still be fetched.</summary>
         public bool CanPageMore => Pager?.CanMore() == true;
 
@@ -466,6 +469,39 @@ public partial class FullscreenViewerWindow : Window
         var currentCard = _gallery.InlineViewerCard ?? active?.Card;
         if (currentCard != null)
             sources.Add(new StripSource { Label = LocalizationService.Instance["Viewer_StripThisSubmission"], Items = [currentCard] });
+
+        // 1b. Viewer Tab Groups — lets you browse and download any colored tab group in fullscreen.
+        foreach (var group in _gallery.ViewerTabGroups)
+        {
+            var groupTabs = _gallery.ViewerTabs.Where(t => t.GroupId == group.Id).ToList();
+            if (groupTabs.Count == 0) continue;
+
+            var seenInGroup = new HashSet<string>(StringComparer.Ordinal);
+            var groupCards = new List<ArtworkCardViewModel>();
+            foreach (var tab in groupTabs)
+            {
+                if (tab.IsCollage)
+                {
+                    foreach (var c in tab.CollageItems)
+                        if (!string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                            groupCards.Add(c);
+                }
+                else if (tab.Card is { } c && !string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                {
+                    groupCards.Add(c);
+                }
+            }
+            if (groupCards.Count == 0) continue;
+
+            var groupLabel = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
+            var prefix = active?.GroupId == group.Id ? "● Group: " : "Group: ";
+            sources.Add(new StripSource
+            {
+                Label = prefix + groupLabel,
+                Items = groupCards,
+                Group = group,
+            });
+        }
 
         // 2. Every collage tab, individually, so you can hop straight between collages.
         foreach (var tab in _gallery.ViewerTabs.Where(t => t.IsCollage))
@@ -773,7 +809,7 @@ public partial class FullscreenViewerWindow : Window
     {
         var everything = LocalizationService.Instance["Viewer_StripEverything"];
         var seen = new HashSet<string>();
-        return sources.Where(s => s.Items.Count <= 1 || s.Label == everything
+        return sources.Where(s => s.Items.Count <= 1 || s.Label == everything || s.Group != null
                                   || seen.Add(string.Join(",", s.Items.Select(c => c.Id).Order(StringComparer.Ordinal))))
                       .ToList();
     }
@@ -822,6 +858,40 @@ public partial class FullscreenViewerWindow : Window
                     : LocalizationService.Instance["Viewer_StripLoadAll"];
             }
         }
+
+        if (DownloadGroupButton != null)
+        {
+            var group = source?.Group;
+            DownloadGroupButton.IsVisible = group != null;
+            if (group != null)
+            {
+                var label = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
+                DownloadGroupButton.Content = $"Download \"{label}\"";
+            }
+        }
+    }
+
+    private async void OnDownloadGroupClicked(object? sender, RoutedEventArgs e)
+    {
+        if (_gallery is null) return;
+        var group = (ArtworkSourceCombo?.SelectedItem as StripSource)?.Group;
+        if (group is null) return;
+
+        var label = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
+        ShowEdgeNoteText($"Downloading group \"{label}\"…");
+        var count = await _gallery.DownloadViewerTabGroupAsync(group, intoGroupFolder: true);
+        ShowEdgeNoteText(count > 0
+            ? $"Queued {count} artwork(s) from \"{label}\""
+            : $"No downloadable artworks in \"{label}\"");
+    }
+
+    private void ShowEdgeNoteText(string text)
+    {
+        if (EdgeNote == null || EdgeNoteText == null) return;
+        EdgeNoteText.Text = text;
+        EdgeNote.IsVisible = true;
+        var token = ++_edgeNoteToken;
+        DispatcherTimer.RunOnce(() => { if (token == _edgeNoteToken) EdgeNote.IsVisible = false; }, TimeSpan.FromSeconds(2.5));
     }
 
     /// <summary>
@@ -1035,6 +1105,88 @@ public partial class FullscreenViewerWindow : Window
     /// Opens the right-clicked artwork as its own viewer tab rather than navigating this window to
     /// it, then exits fullscreen so the new tab is visible. Left-click still navigates in place.
     /// </summary>
+    private void OnStripItemContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || _gallery is null) return;
+        if ((menu.PlacementTarget as Control)?.DataContext is not ArtworkCardViewModel card) return;
+
+        menu.Items.Clear();
+
+        var openNewTab = new MenuItem { Header = LocalizationService.Instance["Gallery_OpenInNewTab_2"] };
+        openNewTab.Click += (_, _) =>
+        {
+            var list = StripList();
+            _gallery.OpenInNewTab(card, list, list.Count, source: _gallery.SelectedViewerTab?.Source ?? "Gallery");
+            _gallery.ShowPreview = true;
+            Close();
+        };
+        menu.Items.Add(openNewTab);
+
+        menu.Items.Add(new Separator());
+
+        var owningTab = FindOwningTab(card);
+        ViewerTab EnsureTabForCard()
+        {
+            if (owningTab != null) return owningTab;
+            var list = StripList();
+            _gallery.OpenInNewTab(card, list, list.Count, source: _gallery.SelectedViewerTab?.Source ?? "Gallery");
+            return FindOwningTab(card) ?? _gallery.SelectedViewerTab!;
+        }
+
+        var addToGroup = new MenuItem { Header = "Add to group" };
+        var newGroupItem = new MenuItem { Header = "New group" };
+        newGroupItem.Click += (_, _) =>
+        {
+            var tab = EnsureTabForCard();
+            var group = _gallery.CreateViewerTabGroup(tab);
+            PopulateSourceCombo();
+            ShowEdgeNoteText($"Added to \"{group.DisplayName}\"");
+        };
+        addToGroup.Items.Add(newGroupItem);
+
+        if (_gallery.ViewerTabGroups.Count > 0)
+        {
+            addToGroup.Items.Add(new Separator());
+            foreach (var g in _gallery.ViewerTabGroups)
+            {
+                var captured = g;
+                var dot = new Border
+                {
+                    Width = 10,
+                    Height = 10,
+                    CornerRadius = new CornerRadius(5),
+                    Background = captured.Brush,
+                };
+                var gItem = new MenuItem
+                {
+                    Header = string.IsNullOrWhiteSpace(captured.Name) ? "Group" : captured.Name,
+                    Icon = dot,
+                };
+                gItem.Click += (_, _) =>
+                {
+                    var tab = EnsureTabForCard();
+                    _gallery.AddViewerTabsToGroup([tab], captured);
+                    PopulateSourceCombo();
+                    ShowEdgeNoteText($"Added to \"{(string.IsNullOrWhiteSpace(captured.Name) ? "Group" : captured.Name)}\"");
+                };
+                addToGroup.Items.Add(gItem);
+            }
+        }
+        menu.Items.Add(addToGroup);
+
+        if (owningTab?.Group != null)
+        {
+            var removeFromGroup = new MenuItem { Header = "Remove from group" };
+            removeFromGroup.Click += (_, _) =>
+            {
+                _gallery.RemoveViewerTabFromGroup(owningTab);
+                PopulateSourceCombo();
+                ShowEdgeNoteText("Removed from group");
+            };
+            menu.Items.Add(removeFromGroup);
+        }
+    }
+
     private void OnOpenArtworkInNewTab(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is not ArtworkCardViewModel card) return;

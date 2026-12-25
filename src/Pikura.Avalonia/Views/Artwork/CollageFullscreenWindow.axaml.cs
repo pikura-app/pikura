@@ -100,6 +100,33 @@ public partial class CollageFullscreenWindow : Window, INotifyPropertyChanged
         {
             var gallery = AppServices.Get<GalleryViewModel>();
 
+            // Viewer Tab Groups, by name.
+            foreach (var group in gallery.ViewerTabGroups)
+            {
+                var groupTabs = gallery.ViewerTabs.Where(t => t.GroupId == group.Id).ToList();
+                if (groupTabs.Count == 0) continue;
+
+                var seenInGroup = new HashSet<string>(StringComparer.Ordinal);
+                var groupCards = new List<ArtworkCardViewModel>();
+                foreach (var tab in groupTabs)
+                {
+                    if (tab.IsCollage)
+                    {
+                        foreach (var c in tab.CollageItems)
+                            if (!string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                                groupCards.Add(c);
+                    }
+                    else if (tab.Card is { } c && !string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                    {
+                        groupCards.Add(c);
+                    }
+                }
+                if (groupCards.Count == 0) continue;
+
+                var groupLabel = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
+                sources.Add(new StripSource { Label = $"Group: {groupLabel}", Items = groupCards });
+            }
+
             // Other collages, by name.
             foreach (var tab in gallery.ViewerTabs.Where(t => t.IsCollage))
             {
