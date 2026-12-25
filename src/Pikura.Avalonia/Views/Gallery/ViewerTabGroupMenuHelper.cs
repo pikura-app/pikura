@@ -103,53 +103,64 @@ internal static class ViewerTabGroupMenuHelper
         };
         submenu.Items.Add(newCustom);
 
-        if (galleryVm.ViewerTabGroups.Count > 0)
+        var multiItem = new MenuItem { Header = "Add to multiple groups…" };
+        multiItem.Click += async (_, _) =>
         {
-            var multiItem = new MenuItem { Header = "Add to multiple groups…" };
-            multiItem.Click += async (_, _) =>
+            if (TopLevel.GetTopLevel(ownerControl) is not Window top) return;
+            var singleName = cards.Count == 1 ? cards[0].Title : null;
+            var res = await ShowMultiGroupDialogAsync(top, galleryVm, singleName);
+            if (res == null) return;
+
+            ViewerTab? firstTab = null;
+            TabGroup? firstGroup = null;
+
+            foreach (var targetGroup in res.SelectedGroups)
             {
-                if (TopLevel.GetTopLevel(ownerControl) is not Window top) return;
-                var singleName = cards.Count == 1 ? cards[0].Title : null;
-                var res = await ShowMultiGroupDialogAsync(top, galleryVm, singleName);
-                if (res == null) return;
-
-                ViewerTab? firstTab = null;
-                TabGroup? firstGroup = null;
-
-                foreach (var targetGroup in res.SelectedGroups)
+                var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source, targetGroup.Id, allowDuplicateInSameGroup: true);
+                if (tabs.Count > 0)
                 {
-                    var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source, targetGroup.Id);
-                    if (tabs.Count > 0)
-                    {
-                        galleryVm.AddViewerTabsToGroup(tabs, targetGroup);
-                        firstTab ??= tabs[0];
-                        firstGroup ??= targetGroup;
-                    }
+                    galleryVm.AddViewerTabsToGroup(tabs, targetGroup);
+                    firstTab ??= tabs[0];
+                    firstGroup ??= targetGroup;
                 }
+            }
 
-                if (res.CreateNewGroup)
+            if (res.CreateNewGroup)
+            {
+                var newNames = (res.NewGroupName ?? string.Empty)
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                if (newNames.Length == 0) newNames = [string.Empty];
+
+                for (int i = 0; i < newNames.Length; i++)
                 {
-                    var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source);
+                    var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source, allowDuplicateInSameGroup: true);
                     if (tabs.Count > 0)
                     {
-                        var created = galleryVm.CreateViewerTabGroupForTabs(tabs, res.NewGroupName, res.NewGroupColorHex);
+                        var color = i == 0 ? res.NewGroupColorHex : TabGroup.PickRandomColor(galleryVm.ViewerTabGroups);
+                        var name = string.IsNullOrWhiteSpace(newNames[i]) ? null : newNames[i];
+                        var created = galleryVm.CreateViewerTabGroupForTabs(tabs, name, color);
                         firstTab ??= tabs[0];
                         firstGroup ??= created;
                     }
                 }
+            }
 
-                if (firstTab != null && firstGroup != null)
-                {
-                    galleryVm.ActivateTabInGroup(firstTab, firstGroup);
-                    afterAdd?.Invoke();
-                }
-            };
-            submenu.Items.Add(multiItem);
+            if (firstTab != null && firstGroup != null)
+            {
+                galleryVm.ActivateTabInGroup(firstTab, firstGroup);
+                afterAdd?.Invoke();
+            }
+        };
+        submenu.Items.Add(multiItem);
 
+        if (galleryVm.ViewerTabGroups.Count > 0)
+        {
             submenu.Items.Add(new Separator());
             foreach (var group in galleryVm.ViewerTabGroups.ToList())
             {
                 var captured = group;
+                var alreadyHas = cards.Count == 1 &&
+                    galleryVm.ViewerTabs.Any(t => !t.IsCollage && t.Card?.Id == cards[0].Id && t.GroupId == group.Id);
                 var row = new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
@@ -167,7 +178,7 @@ internal static class ViewerTabGroupMenuHelper
                         },
                         new TextBlock
                         {
-                            Text = group.DisplayName,
+                            Text = alreadyHas ? $"{group.DisplayName}  (copy)" : group.DisplayName,
                             VerticalAlignment = VerticalAlignment.Center
                         }
                     }
@@ -175,7 +186,7 @@ internal static class ViewerTabGroupMenuHelper
                 var item = new MenuItem { Header = row };
                 item.Click += (_, _) =>
                 {
-                    var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source, captured.Id);
+                    var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source, captured.Id, allowDuplicateInSameGroup: true);
                     if (tabs.Count > 0)
                     {
                         galleryVm.AddViewerTabsToGroup(tabs, captured);
@@ -254,13 +265,17 @@ internal static class ViewerTabGroupMenuHelper
         var chosenHex = TabGroup.PickRandomColor(galleryVm.ViewerTabGroups);
         var defaultNewName = TabGroup.ResolveDefaultName(galleryVm.ViewerTabGroups, null, singleItemName);
 
-        var newGroupCheck = new CheckBox { Content = "Also create new group:" };
+        var newGroupCheck = new CheckBox
+        {
+            Content = "Create new group(s) (comma-separated for multiple):",
+            IsChecked = galleryVm.ViewerTabGroups.Count == 0
+        };
         var newNameBox = new TextBox
         {
             Text = defaultNewName,
-            PlaceholderText = "Group name",
-            IsEnabled = false,
-            MinWidth = 160
+            PlaceholderText = "Group A, Group B",
+            IsEnabled = galleryVm.ViewerTabGroups.Count == 0,
+            MinWidth = 180
         };
         var swatch = new Border
         {
@@ -272,7 +287,7 @@ internal static class ViewerTabGroupMenuHelper
         var pickColorBtn = new Button
         {
             Content = "Color…",
-            IsEnabled = false,
+            IsEnabled = galleryVm.ViewerTabGroups.Count == 0,
             Padding = new Thickness(8, 3)
         };
         newGroupCheck.IsCheckedChanged += (_, _) =>

@@ -770,7 +770,17 @@ public partial class InlineArtworkViewer : UserControl
                         foreach (var targetGroup in res.SelectedGroups)
                             VM.CopyViewerTabsToGroup(targets, targetGroup);
                         if (res.CreateNewGroup)
-                            VM.CopyViewerTabsToNewGroup(targets, res.NewGroupName, res.NewGroupColorHex);
+                        {
+                            var newNames = (res.NewGroupName ?? string.Empty)
+                                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                            if (newNames.Length == 0) newNames = [string.Empty];
+                            for (int i = 0; i < newNames.Length; i++)
+                            {
+                                var color = i == 0 ? res.NewGroupColorHex : TabGroup.PickRandomColor(VM.ViewerTabGroups);
+                                var name = string.IsNullOrWhiteSpace(newNames[i]) ? null : newNames[i];
+                                VM.CopyViewerTabsToNewGroup(targets, name, color);
+                            }
+                        }
                     };
                     sub.Items.Add(multiCopy);
                 }

@@ -100,15 +100,16 @@ public partial class GalleryViewModel
 
     /// <summary>
     /// Ensures each given artwork card has a <see cref="ViewerTab"/> ready for <paramref name="targetGroupId"/>:
-    /// - If the card is already in <paramref name="targetGroupId"/>, reuses that tab (no duplicate in the same group).
     /// - If the card only exists as an ungrouped tab, reuses that ungrouped tab.
-    /// - If the card is already in a *different* group, creates a fresh copy so the original stays in its group.
+    /// - Otherwise (not open yet, already in a different group, or <paramref name="allowDuplicateInSameGroup"/> is true),
+    ///   creates a fresh <see cref="ViewerTab"/> copy so existing groups keep their tabs untouched.
     /// </summary>
     public List<ViewerTab> EnsureViewerTabsForCards(
         IReadOnlyList<ArtworkCardViewModel> cards,
         IReadOnlyList<ArtworkCardViewModel>? navList = null,
         string source = "Gallery",
-        string? targetGroupId = null)
+        string? targetGroupId = null,
+        bool allowDuplicateInSameGroup = true)
     {
         var result = new List<ViewerTab>(cards.Count);
         var seenIds = new HashSet<string>(StringComparer.Ordinal);
@@ -119,8 +120,7 @@ public partial class GalleryViewModel
             if (card == null || string.IsNullOrWhiteSpace(card.Id) || !seenIds.Add(card.Id))
                 continue;
 
-            // Already in the exact target group -> reuse (don't duplicate within same group).
-            if (!string.IsNullOrEmpty(targetGroupId))
+            if (!allowDuplicateInSameGroup && !string.IsNullOrEmpty(targetGroupId))
             {
                 var sameGroup = ViewerTabs.FirstOrDefault(
                     t => !t.IsCollage && t.Card?.Id == card.Id && t.GroupId == targetGroupId);
@@ -140,8 +140,7 @@ public partial class GalleryViewModel
                 continue;
             }
 
-            // Otherwise (not open yet, or already in a different group) -> create a new ViewerTab
-            // so existing groups keep their original tab untouched.
+            // Otherwise create a new ViewerTab copy so existing groups stay intact.
             var tab = new ViewerTab(card, effectiveNav, effectiveNav.Count, null, source);
             ViewerTabs.Add(tab);
             result.Add(tab);

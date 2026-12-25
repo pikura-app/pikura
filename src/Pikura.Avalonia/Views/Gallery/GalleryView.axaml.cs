@@ -696,7 +696,7 @@ public partial class GalleryView : UserControl
         if (VM != null)
         {
             var selected = VM.FilteredArtworks.Where(a => a.IsSelected).ToList();
-            var targets = selected.Count > 1 && selected.Any(a => a.Id == card.Id)
+            var targets = selected.Count > 1 || selected.Any(a => a.Id == card.Id)
                 ? selected
                 : new List<ArtworkCardViewModel> { card };
             ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(

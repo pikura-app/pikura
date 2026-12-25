@@ -402,8 +402,8 @@ public partial class EnhancedRankingsView : UserControl
         {
             var galleryVm = AppServices.Get<GalleryViewModel>();
             var navList = VM?.FilteredItems.Where(c => !c.IsNovel).Select(ToViewerCard).ToList();
-            var selected = VM?.FilteredItems.Where(c => c.IsSelected && !c.IsNovel).ToList();
-            var targetCards = selected is { Count: > 1 } && selected.Any(c => c.Id == card.Id)
+            var selected = VM?.Items.Where(c => c.IsSelected && !c.IsNovel).ToList();
+            var targetCards = selected is { Count: > 0 } && (selected.Count > 1 || selected.Any(c => c.Id == card.Id))
                 ? selected.Select(c => navList?.FirstOrDefault(v => v.Id == c.Id) ?? ToViewerCard(c)).ToList()
                 : new List<ArtworkCardViewModel> { navList?.FirstOrDefault(v => v.Id == card.Id) ?? ToViewerCard(card) };
 
