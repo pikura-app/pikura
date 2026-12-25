@@ -16,7 +16,7 @@ public static class ArtistGalleryLinks
             // Inside Gallery the tab opens in the background; from other screens we go to Gallery and show it.
             var inGallery = from.FindAncestorOfType<Gallery.GalleryView>(includeSelf: true) != null;
             if (!inGallery) (TopLevel.GetTopLevel(from) as MainWindow)?.LoadGalleryView();
-            await AppServices.Get<GalleryViewModel>().OpenArtistInNewTabAsync(userId, activate: !inGallery, name);
+            await AppServices.Get<GalleryViewModel>().OpenArtistInNewTabAsync(userId, activate: !inGallery, name, allowDuplicate: true);
         }
         catch { }
     }

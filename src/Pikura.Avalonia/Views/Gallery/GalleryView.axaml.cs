@@ -868,7 +868,7 @@ public partial class GalleryView : UserControl
         if (props.IsMiddleButtonPressed && sender is Control { Tag: string userId } && VM != null)
         {
             e.Handled = true;
-            _ = VM.OpenArtistInNewTabAsync(userId, activate: false);
+            _ = VM.OpenArtistInNewTabAsync(userId, activate: false, allowDuplicate: true);
             return;
         }
         // Right-click only opens the context menu; it must not select (and load) the artist.
