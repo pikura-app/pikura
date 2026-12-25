@@ -2,6 +2,23 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.9.3]
+
+### Added
+
+- Chrome-style colored collapsible **Tab Groups** for **Inline Viewer tabs** alongside Gallery Artist tabs, Pixivision article tabs, and Search tabs — with Chrome-style bottom underlines, zero-gap collapsed pills, compact left `⊞` group trigger, and full restart persistence.
+- **Butter-smooth Chrome-style drag reordering** (`ChromeTabStripDragHelper`) for single tabs and entire groups across Artist and Viewer strips with zero mid-drag layout churn, contiguous slot packing, and deferred click activation so dragging never reloads inactive tabs.
+- **Multi-select & right-click group workflows** (`Ctrl`/`Shift`-click across tabs, skipping hidden collapsed-group tabs) with right-click actions across all image-bearing views to open independent Artist tab instances and add, move, or copy artworks/tabs into one or multiple groups.
+- **Group-aware batch downloads & notifications**: download a single tab, multi-selected tabs, an entire colored group into its own sanitized folder, or multiple groups at once (including **All**, **Per-Artist**, and **Global round-robin** caps for Artist groups), with group-aware desktop & in-app notifications (`Group download started` / `complete` / `paused` / `resumed` / `failed`).
+- **Zero-429 persistent disk & full-resolution caching**: `PixivMetadataCache` persists artwork `/pages`, `/illust` details, and Artist gallery snapshots under `%LOCALAPPDATA%\Pikura\metacache\`, `PersistedViewerTab` saves cached previews/collages for zero-network startup restore, and an 80-artwork LRU full-resolution bitmap cache renders revisited artworks instantaneously.
+- **Upgraded Fullscreen Viewer**: centered top-edge **Artworks** toggle that auto-hides after 2.5s of cursor inactivity (staying visible while hovered or while the strip is open), strict Tab Group & Gallery Group source scoping, locked **Load more** and arrow-key paging, and horizontal mouse-wheel scrolling over the bottom thumbnail/page strips without accidentally zooming.
+- **Settings → General → View What's New** button and keyboard navigation (`←` / `→` / `Esc`) for the updated 9-page Feature Highlights dialog.
+
+### Fixed
+
+- Scoped artwork card hover styles (`Border.artworkCard`) and unified `Hand` cursors across Gallery, Rankings, Search, Bookmarks, and Pixivision to eliminate Hand ↔ Arrow hover cursor flicker.
+- Hardened single-instance right-click context menus across all views and fixed multi-select cleanup on group actions and deselection.
+
 ## [2.9.2]
 
 ### Added

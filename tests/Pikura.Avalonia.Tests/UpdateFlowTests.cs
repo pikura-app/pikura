@@ -15,7 +15,8 @@ public class UpdateFlowTests
     [InlineData("2.9.3", "2.9.3", false)]
     [InlineData("2.9.3", "2.10.0", false)]
     [InlineData("2.9.2", "2.9.2", false)]
-    [InlineData("2.9.2", null, false)]
+    [InlineData("2.9.2", null, true)]
+    [InlineData("2.9.2", "", true)]
     [InlineData("2.8.0", "2.7.7", false)]
     [InlineData("2.10.0", null, false)]
     public void HighlightsShownOnceFromFirstBuildWithThePages(string current, string? last, bool expected) =>

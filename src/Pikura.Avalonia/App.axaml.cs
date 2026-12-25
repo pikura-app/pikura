@@ -524,8 +524,9 @@ public partial class App : Application
     /// <summary>True when the HighlightsRelease pages should be shown to a user whose last shown marker is <paramref name="lastShown"/>.</summary>
     public static bool ShouldShowHighlights(string currentVersion, string? lastShown) =>
         MajorMinor(currentVersion) == HighlightsRelease &&
-        UpdateCheckService.CompareSemVer(currentVersion, HighlightsFirstBuild) >= 0 &&
-        (string.IsNullOrWhiteSpace(lastShown) || UpdateCheckService.CompareSemVer(lastShown, HighlightsFirstBuild) < 0);
+        (string.IsNullOrWhiteSpace(lastShown) ||
+         (UpdateCheckService.CompareSemVer(currentVersion, HighlightsFirstBuild) >= 0 &&
+          UpdateCheckService.CompareSemVer(lastShown, HighlightsFirstBuild) < 0));
 
     /// <summary>Opens the Feature Highlights dialog on demand (e.g. from Settings → View What's New).</summary>
     public static async Task ShowFeatureHighlightsAsync(Window owner)
