@@ -50,6 +50,15 @@ internal static class ViewerTabGroupMenuHelper
             _activeContextMenu = new WeakReference<ContextMenu>(menu);
         });
 
+        InputElement.KeyDownEvent.AddClassHandler<TopLevel>(
+            (_, e) =>
+            {
+                if (e.Key == Key.Apps || (e.Key == Key.F10 && e.KeyModifiers.HasFlag(KeyModifiers.Shift)))
+                    _lastRightClickDataContexts.Clear();
+            },
+            RoutingStrategies.Tunnel,
+            handledEventsToo: true);
+
         InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(
             (topLevel, e) =>
             {
@@ -58,7 +67,7 @@ internal static class ViewerTabGroupMenuHelper
                 {
                     for (Visual? cur = src; cur != null; cur = cur.GetVisualParent())
                     {
-                        if (cur is ContextMenu or MenuItem)
+                        if (cur is ContextMenu or MenuItem or global::Avalonia.Controls.Primitives.PopupRoot)
                         {
                             insideMenu = true;
                             break;

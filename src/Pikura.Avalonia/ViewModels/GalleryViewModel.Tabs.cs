@@ -167,6 +167,16 @@ public partial class GalleryViewModel
             if (!ArtistTabs.Contains(t)) continue;
             t.GroupId = group.Id;
             t.Group = group;
+            var lastMemberIdx = -1;
+            for (int i = 0; i < ArtistTabs.Count; i++)
+                if (!ReferenceEquals(ArtistTabs[i], t) && ArtistTabs[i].GroupId == group.Id)
+                    lastMemberIdx = i;
+            var curIdx = ArtistTabs.IndexOf(t);
+            if (lastMemberIdx >= 0 && curIdx >= 0 && curIdx != lastMemberIdx + 1)
+            {
+                var target = curIdx < lastMemberIdx ? lastMemberIdx : lastMemberIdx + 1;
+                ArtistTabs.Move(curIdx, target);
+            }
         }
         RefreshArtistTabGroupLayout();
         SaveArtistTabs();
@@ -477,13 +487,7 @@ public partial class GalleryViewModel
             ColorHex = color,
         };
         ArtistTabGroups.Add(group);
-        foreach (var t in tabs)
-        {
-            t.GroupId = group.Id;
-            t.Group = group;
-        }
-        RefreshArtistTabGroupLayout();
-        SaveArtistTabs();
+        AddArtistTabsToGroup(tabs, group);
         return group;
     }
     [ObservableProperty] private GalleryArtistTab? _selectedArtistTab;
@@ -799,8 +803,10 @@ public partial class GalleryViewModel
         {
             var selectedIndex = ArtistTabs.IndexOf(selected);
             var remaining = ArtistTabs.Where(t => !closing.Contains(t)).ToList();
-            next = !closing.Contains(anchor) ? anchor
-                : remaining.LastOrDefault(t => ArtistTabs.IndexOf(t) < selectedIndex) ?? remaining.FirstOrDefault();
+            var visibleRemaining = remaining.Where(t => t.IsVisibleInStrip).ToList();
+            var pool = visibleRemaining.Count > 0 ? visibleRemaining : remaining;
+            next = !closing.Contains(anchor) && anchor.IsVisibleInStrip ? anchor
+                : pool.LastOrDefault(t => ArtistTabs.IndexOf(t) < selectedIndex) ?? pool.FirstOrDefault();
         }
         foreach (var tab in closing) ArtistTabs.Remove(tab);
         if (ArtistTabs.Count == 0)

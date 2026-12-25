@@ -31,6 +31,9 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         var vm = (GalleryViewModel)RuntimeHelpers.GetUninitializedObject(typeof(GalleryViewModel));
         SetBackingField(vm, nameof(GalleryViewModel.ViewerTabs), new ObservableCollection<ViewerTab>(tabs));
         SetBackingField(vm, nameof(GalleryViewModel.ViewerTabGroups), new ObservableCollection<TabGroup>());
+        SetBackingField(vm, nameof(GalleryViewModel.ArtistTabs), new ObservableCollection<GalleryArtistTab>());
+        SetBackingField(vm, nameof(GalleryViewModel.ArtistTabGroups), new ObservableCollection<TabGroup>());
+        SetBackingField(vm, nameof(GalleryViewModel.Artists), new ObservableCollection<ArtistCardViewModel>());
         var settingsPath = Path.Combine(_tempRoot, "settings.json");
         var settingsService = new SettingsService(settingsPath);
         settingsService.Update(s => s.DownloadRoot = _tempRoot);
@@ -469,5 +472,128 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Equal(["101", "102"], global[0].ArtworkIds);
         Assert.Equal(["201", "202"], global[1].ArtworkIds);
         Assert.Equal(["301"], global[2].ArtworkIds);
+    }
+
+    [Fact]
+    public void AddArtistTabsToGroup_KeepsGroupMembersContiguous()
+    {
+        var vm = CreateVm();
+        vm.ArtistTabs.Clear();
+        var t1 = new GalleryArtistTab { UserId = "1", Name = "A1" };
+        var t2 = new GalleryArtistTab { UserId = "2", Name = "A2" };
+        var t3 = new GalleryArtistTab { UserId = "3", Name = "A3" };
+        var t4 = new GalleryArtistTab { UserId = "4", Name = "A4" };
+        vm.ArtistTabs.Add(t1);
+        vm.ArtistTabs.Add(t2);
+        vm.ArtistTabs.Add(t3);
+        vm.ArtistTabs.Add(t4);
+
+        var group = vm.CreateArtistTabGroupForTabs([t1, t4], "Favs", "#3B82F6");
+
+        Assert.Equal(group.Id, t1.GroupId);
+        Assert.Equal(group.Id, t4.GroupId);
+        Assert.Equal(1, Math.Abs(vm.ArtistTabs.IndexOf(t1) - vm.ArtistTabs.IndexOf(t4)));
+        Assert.True(t1.IsGroupFirst);
+        Assert.False(t4.IsGroupFirst);
+    }
+
+    [Fact]
+    public void OpenFreshArtistTabInstance_CreatesSeparateDuplicateInstancesAcrossGroups()
+    {
+        var vm = CreateVm();
+        vm.ArtistTabs.Clear();
+        var first = vm.OpenFreshArtistTabInstance("42", "Artist 42", activate: false);
+        Assert.NotNull(first);
+        var g1 = vm.CreateArtistTabGroupForTabs([first!], "G1", "#EF4444");
+
+        var second = vm.OpenFreshArtistTabInstance("42", "Artist 42", targetGroup: g1, activate: false);
+        Assert.NotNull(second);
+        Assert.NotSame(first, second);
+        Assert.Equal(2, vm.ArtistTabs.Count(t => t.UserId == "42"));
+        Assert.Equal(g1.Id, second!.GroupId);
+        Assert.Equal(1, Math.Abs(vm.ArtistTabs.IndexOf(first) - vm.ArtistTabs.IndexOf(second)));
+    }
+
+    [Fact]
+    public void MoveArtistTab_ReordersWithinGroupJoinsDetachesAndSkipsCollapsedGroup()
+    {
+        var vm = CreateVm();
+        vm.ArtistTabs.Clear();
+        var a = new GalleryArtistTab { UserId = "1", Name = "A" };
+        var b = new GalleryArtistTab { UserId = "2", Name = "B" };
+        var c = new GalleryArtistTab { UserId = "3", Name = "C" };
+        var d = new GalleryArtistTab { UserId = "4", Name = "D" };
+        vm.ArtistTabs.Add(a);
+        vm.ArtistTabs.Add(b);
+        vm.ArtistTabs.Add(c);
+        vm.ArtistTabs.Add(d);
+
+        var g1 = vm.CreateArtistTabGroupForTabs([a, b], "G1", "#3B82F6");
+
+        // Reorder within G1
+        vm.MoveArtistTab(a, 1, save: false);
+        Assert.Same(b, vm.ArtistTabs[0]);
+        Assert.Same(a, vm.ArtistTabs[1]);
+        Assert.Equal(g1.Id, a.GroupId);
+
+        // Drag ungrouped C between B and A -> joins G1
+        vm.MoveArtistTab(c, 1, save: false);
+        Assert.Equal(g1.Id, c.GroupId);
+
+        // Drag C past D -> detaches from G1
+        vm.MoveArtistTab(c, 3, save: false);
+        Assert.Null(c.GroupId);
+
+        // Collapse G1 and drag D left over G1 -> skips collapsed block without joining
+        g1.IsCollapsed = true;
+        vm.RefreshArtistTabGroupLayout();
+        vm.MoveArtistTab(d, 1, save: false);
+        Assert.Same(d, vm.ArtistTabs[0]);
+        Assert.Null(d.GroupId);
+    }
+
+    [Fact]
+    public void MoveArtistTabGroup_MovesWholeGroupBlockTogether()
+    {
+        var vm = CreateVm();
+        vm.ArtistTabs.Clear();
+        var a = new GalleryArtistTab { UserId = "1", Name = "A" };
+        var b = new GalleryArtistTab { UserId = "2", Name = "B" };
+        var c = new GalleryArtistTab { UserId = "3", Name = "C" };
+        var d = new GalleryArtistTab { UserId = "4", Name = "D" };
+        vm.ArtistTabs.Add(a);
+        vm.ArtistTabs.Add(b);
+        vm.ArtistTabs.Add(c);
+        vm.ArtistTabs.Add(d);
+
+        var g1 = vm.CreateArtistTabGroupForTabs([a, b], "G1", "#10B981");
+        vm.MoveArtistTabGroup(g1, 3, save: false);
+
+        Assert.Equal([c, d, a, b], vm.ArtistTabs.ToList());
+        Assert.True(a.IsGroupFirst);
+        Assert.False(b.IsGroupFirst);
+    }
+
+    [Fact]
+    public void CloseArtistTab_SkipsTabsInsideCollapsedGroup()
+    {
+        var vm = CreateVm();
+        vm.ArtistTabs.Clear();
+        var a = new GalleryArtistTab { UserId = "1", Name = "A" };
+        var b = new GalleryArtistTab { UserId = "2", Name = "B" };
+        var c = new GalleryArtistTab { UserId = "3", Name = "C" };
+        vm.ArtistTabs.Add(a);
+        vm.ArtistTabs.Add(b);
+        vm.ArtistTabs.Add(c);
+
+        var g1 = vm.CreateArtistTabGroupForTabs([a], "G1", "#8B5CF6");
+        g1.IsCollapsed = true;
+        vm.RefreshArtistTabGroupLayout();
+
+        vm.SelectedArtistTab = b;
+        vm.CloseArtistTab(b);
+
+        Assert.Same(c, vm.SelectedArtistTab);
+        Assert.True(c.IsVisibleInStrip);
     }
 }
