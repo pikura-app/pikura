@@ -105,10 +105,12 @@ public partial class GalleryViewModel
     {
         var palette = TabGroup.Palette;
         var hex = colorHex ?? palette[ViewerTabGroups.Count % palette.Length].Hex;
+        var singleTabName = tabs.Count == 1 ? tabs[0].Header : null;
+        var resolvedName = TabGroup.ResolveDefaultName(ViewerTabGroups, name, singleTabName);
         var group = new TabGroup
         {
             Id = Guid.NewGuid().ToString("N")[..8],
-            Name = name ?? string.Empty,
+            Name = resolvedName,
             ColorHex = hex,
         };
         ViewerTabGroups.Add(group);

@@ -1,9 +1,12 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Pikura.Avalonia.ViewModels;
 
-/// <summary>Chrome-style colored collapsible tab group shared by Gallery artist tabs and Pixivision article tabs.</summary>
+/// <summary>Chrome-style colored collapsible tab group shared across Viewer, Gallery, Pixivision, and Search tabs.</summary>
 public partial class TabGroup : ObservableObject
 {
     public static readonly (string Name, string Hex)[] Palette =
@@ -18,7 +21,7 @@ public partial class TabGroup : ObservableObject
         ("Cyan",   "#06B6D4"),
     ];
 
-    public string Id { get; init; } = System.Guid.NewGuid().ToString("N")[..8];
+    public string Id { get; init; } = Guid.NewGuid().ToString("N")[..8];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DisplayName))]
@@ -51,5 +54,35 @@ public partial class TabGroup : ObservableObject
         }
     }
 
-    public string DisplayName => IsCollapsed ? $"{Name} ({MemberCount})" : Name;
+    public string DisplayName
+    {
+        get
+        {
+            var label = string.IsNullOrWhiteSpace(Name) ? "Group" : Name;
+            return IsCollapsed ? $"{label} ({MemberCount})" : label;
+        }
+    }
+
+    /// <summary>
+    /// Resolves a default name for a newly created tab group:
+    /// explicit name if provided, else the single tab's title if exactly one tab was grouped,
+    /// else the next unused "Group 1", "Group 2", … label.
+    /// </summary>
+    public static string ResolveDefaultName(
+        IEnumerable<TabGroup> existingGroups,
+        string? explicitName,
+        string? singleTabName)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitName))
+            return explicitName.Trim();
+        if (!string.IsNullOrWhiteSpace(singleTabName))
+            return singleTabName.Trim();
+
+        var used = new HashSet<string>(
+            existingGroups.Select(g => g.Name?.Trim() ?? string.Empty),
+            StringComparer.OrdinalIgnoreCase);
+        var n = 1;
+        while (used.Contains($"Group {n}")) n++;
+        return $"Group {n}";
+    }
 }

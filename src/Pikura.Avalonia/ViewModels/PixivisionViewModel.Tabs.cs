@@ -191,7 +191,7 @@ public partial class PixivisionViewModel
         var color = colorHex ?? TabGroup.Palette[ArticleTabGroups.Count % TabGroup.Palette.Length].Hex;
         var group = new TabGroup
         {
-            Name = string.IsNullOrWhiteSpace(name) ? $"Group {ArticleTabGroups.Count + 1}" : name.Trim(),
+            Name = TabGroup.ResolveDefaultName(ArticleTabGroups, name, tab.Title),
             ColorHex = color,
         };
         ArticleTabGroups.Add(group);

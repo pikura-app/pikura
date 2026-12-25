@@ -181,7 +181,7 @@ public partial class SearchTabsViewModel : ObservableObject
         var color = colorHex ?? TabGroup.Palette[TabGroups.Count % TabGroup.Palette.Length].Hex;
         var group = new TabGroup
         {
-            Name = string.IsNullOrWhiteSpace(name) ? $"Group {TabGroups.Count + 1}" : name.Trim(),
+            Name = TabGroup.ResolveDefaultName(TabGroups, name, tab.Header),
             ColorHex = color,
         };
         TabGroups.Add(group);

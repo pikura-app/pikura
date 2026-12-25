@@ -178,4 +178,26 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Null(t1.Group);
         Assert.True(t2.IsVisibleInStrip);
     }
+
+    [Fact]
+    public void DefaultGroupName_UsesSingleTabHeaderOrSequentialGroupNumber()
+    {
+        var t1 = new ViewerTab(MakeCard("501", "Autumn Breeze"));
+        var t2 = new ViewerTab(MakeCard("502", "Winter Snow"));
+        var t3 = new ViewerTab(MakeCard("503", "Spring Rain"));
+        var t4 = new ViewerTab(MakeCard("504", "Summer Sky"));
+        var vm = CreateVm(t1, t2, t3, t4);
+
+        var singleGroup = vm.CreateViewerTabGroup(t1);
+        Assert.Equal("Autumn Breeze", singleGroup.Name);
+
+        var multiGroup1 = vm.CreateViewerTabGroupForTabs([t2, t3]);
+        Assert.Equal("Group 1", multiGroup1.Name);
+
+        var multiGroup2 = vm.CreateViewerTabGroupForTabs([t4, t3]);
+        Assert.Equal("Group 2", multiGroup2.Name);
+
+        var unnamed = new TabGroup { Name = "" };
+        Assert.Equal("Group", unnamed.DisplayName);
+    }
 }

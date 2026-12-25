@@ -408,7 +408,7 @@ public partial class GalleryViewModel
         var color = colorHex ?? TabGroup.Palette[ArtistTabGroups.Count % TabGroup.Palette.Length].Hex;
         var group = new TabGroup
         {
-            Name = string.IsNullOrWhiteSpace(name) ? $"Group {ArtistTabGroups.Count + 1}" : name.Trim(),
+            Name = TabGroup.ResolveDefaultName(ArtistTabGroups, name, tab.Header),
             ColorHex = color,
         };
         ArtistTabGroups.Add(group);
