@@ -48,7 +48,7 @@
                     ClipToBounds="True"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
-                    <ContextMenu>
+                    <ContextMenu Opening="OnCardContextMenuOpening">
                         <MenuItem Header="{loc:Tr Collections_Select}" Click="OnContextSelectFavorite">
                             <MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -181,7 +181,7 @@
                     Cursor="Hand" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
-                    <ContextMenu>
+                    <ContextMenu Opening="OnCardContextMenuOpening">
                         <MenuItem Header="{loc:Tr Collections_Select}" Click="OnContextSelectFavorite">
                             <MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -313,7 +313,7 @@
                     Cursor="Hand" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
-                    <ContextMenu>
+                    <ContextMenu Opening="OnCardContextMenuOpening">
                         <MenuItem Header="{loc:Tr Collections_Select}" Click="OnContextSelectFavorite">
                             <MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon>
                         </MenuItem>
@@ -420,7 +420,7 @@
                     ClipToBounds="True"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
-                    <ContextMenu>
+                    <ContextMenu Opening="OnCardContextMenuOpening">
                         <MenuItem Header="{loc:Tr Search_Select}"              Click="OnContextSelectFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_OpenInSidePanel}"  Click="OnContextPreview"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
@@ -518,7 +518,7 @@
                     Cursor="Hand" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
-                    <ContextMenu>
+                    <ContextMenu Opening="OnCardContextMenuOpening">
                         <MenuItem Header="{loc:Tr Search_Select}"              Click="OnContextSelectFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_OpenInSidePanel}"  Click="OnContextPreview"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
@@ -653,7 +653,7 @@
                     Cursor="Hand" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
                     Classes.selected="{Binding IsSelected}">
                 <Border.ContextMenu>
-                    <ContextMenu>
+                    <ContextMenu Opening="OnCardContextMenuOpening">
                         <MenuItem Header="{loc:Tr Search_Select}"              Click="OnContextSelectFavorite"><MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon></MenuItem>
                         <Separator/>
                         <MenuItem Header="{loc:Tr Search_OpenInSidePanel}"  Click="OnContextPreview"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>

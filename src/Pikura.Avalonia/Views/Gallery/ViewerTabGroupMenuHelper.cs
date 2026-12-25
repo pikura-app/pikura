@@ -26,19 +26,53 @@ internal static class ViewerTabGroupMenuHelper
     private static bool _trackerInstalled;
     private static readonly List<object> _lastRightClickDataContexts = [];
     private static DateTime _lastRightClickUtc;
+    private static WeakReference<ContextMenu>? _activeContextMenu;
 
     /// <summary>
-    /// Installs a single TopLevel Tunnel right-click tracker so <see cref="ResolveCard{T}"/>
-    /// always knows the exact visual/DataContext under the cursor before Avalonia's
-    /// <c>ContextMenu.Opening</c> fires (where <c>PlacementTarget</c> may still be null or stale).
+    /// Installs a single TopLevel Tunnel pointer tracker + global ContextMenu opener guard so:
+    /// 1) <see cref="ResolveCard{T}"/> always knows the exact visual/DataContext under the cursor
+    ///    before Avalonia's <c>ContextMenu.Opening</c> fires (even on first right-click after scrolling).
+    /// 2) At most one <see cref="ContextMenu"/> can ever be open at a time, and clicking anywhere
+    ///    outside an open menu cleanly dismisses it (preventing duplicate/orphaned popups).
     /// </summary>
     public static void EnsureRightClickTrackerInstalled()
     {
         if (_trackerInstalled) return;
         _trackerInstalled = true;
+
+        MenuBase.OpenedEvent.AddClassHandler<ContextMenu>((menu, _) =>
+        {
+            if (_activeContextMenu != null && _activeContextMenu.TryGetTarget(out var prev) &&
+                !ReferenceEquals(prev, menu) && prev.IsOpen)
+            {
+                prev.Close();
+            }
+            _activeContextMenu = new WeakReference<ContextMenu>(menu);
+        });
+
         InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(
             (topLevel, e) =>
             {
+                bool insideMenu = false;
+                if (e.Source is Visual src)
+                {
+                    for (Visual? cur = src; cur != null; cur = cur.GetVisualParent())
+                    {
+                        if (cur is ContextMenu or MenuItem)
+                        {
+                            insideMenu = true;
+                            break;
+                        }
+                    }
+                }
+
+                // Dismiss any previously open ContextMenu when clicking away or right-clicking another target.
+                if (!insideMenu && _activeContextMenu != null &&
+                    _activeContextMenu.TryGetTarget(out var openMenu) && openMenu.IsOpen)
+                {
+                    openMenu.Close();
+                }
+
                 if (!e.GetCurrentPoint(topLevel).Properties.IsRightButtonPressed) return;
                 _lastRightClickDataContexts.Clear();
                 _lastRightClickUtc = DateTime.UtcNow;
