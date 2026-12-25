@@ -3169,9 +3169,18 @@ ShowPreview = true;
             InlineViewerCardList = null;
             ShowPreview = false; // Close side panel when last tab closes
         }
-        else
+        else if (ReferenceEquals(SelectedViewerTab, tab))
         {
-            SelectedViewerTab = ViewerTabs[Math.Max(0, idx - 1)];
+            // Prefer the nearest visible (non-collapsed) neighbor; park as null if all remaining tabs are collapsed.
+            ViewerTab? next = null;
+            for (int i = Math.Min(idx - 1, ViewerTabs.Count - 1); i >= 0; i--)
+                if (ViewerTabs[i].IsVisibleInStrip) { next = ViewerTabs[i]; break; }
+            if (next == null)
+            {
+                for (int i = Math.Max(0, idx); i < ViewerTabs.Count; i++)
+                    if (ViewerTabs[i].IsVisibleInStrip) { next = ViewerTabs[i]; break; }
+            }
+            SelectedViewerTab = next;
         }
     }
 

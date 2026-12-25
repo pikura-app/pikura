@@ -343,4 +343,20 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.False(group.IsCollapsed);
         Assert.Same(t1, vm.SelectedViewerTab);
     }
+
+    [Fact]
+    public void CloseViewerTab_NeverSelectsTabInsideCollapsedGroup()
+    {
+        var grouped = new ViewerTab(MakeCard("931", "Hidden"));
+        var ungrouped = new ViewerTab(MakeCard("932", "Active"));
+        var vm = CreateVm(grouped, ungrouped);
+        var group = vm.CreateViewerTabGroupForTabs([grouped], name: "G");
+        vm.ToggleViewerTabGroupCollapse(group);
+        vm.SelectedViewerTab = ungrouped;
+
+        vm.CloseViewerTab(ungrouped);
+
+        Assert.Single(vm.ViewerTabs);
+        Assert.Null(vm.SelectedViewerTab);
+    }
 }
