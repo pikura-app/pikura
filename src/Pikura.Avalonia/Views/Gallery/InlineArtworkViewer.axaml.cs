@@ -1384,18 +1384,29 @@ public partial class InlineArtworkViewer : UserControl
 
     private void EndViewerStripDrag(IPointer? pointer, bool completed)
     {
+        // Snapshot and clear ALL drag state BEFORE calling pointer.Capture(null),
+        // because Avalonia synchronously raises PointerCaptureLost inside Capture(null).
+        // Clearing first prevents re-entrancy from wiping _dragTab/_dragGroup
+        // before the drop commit runs.
         var session = _viewerDragSession;
+        var tab = _dragTab;
+        var wasDraggingTab = _isDragging;
+        var group = _dragGroup;
+        var wasDraggingGroup = _isDraggingGroup;
+
         _viewerDragSession = null;
+        _dragTab = null;
+        _isDragging = false;
+        _dragGroup = null;
+        _isDraggingGroup = false;
+
         session?.ClearVisuals();
         TabStrip.Cursor = null;
         pointer?.Capture(null);
 
-        if (_dragTab is { } tab)
+        if (tab != null)
         {
-            var wasDragging = _isDragging;
-            _dragTab = null;
-            _isDragging = false;
-            if (wasDragging)
+            if (wasDraggingTab)
             {
                 if (session != null && session.TargetIndex != session.FromIndex)
                     VM?.MoveViewerTab(tab, session.TargetIndex, save: true);
@@ -1410,12 +1421,9 @@ public partial class InlineArtworkViewer : UserControl
             return;
         }
 
-        if (_dragGroup is { } group)
+        if (group != null)
         {
-            var wasDragging = _isDraggingGroup;
-            _dragGroup = null;
-            _isDraggingGroup = false;
-            if (wasDragging)
+            if (wasDraggingGroup)
             {
                 if (session != null && session.TargetIndex != session.FromIndex)
                     VM?.MoveViewerTabGroup(group, session.TargetIndex, save: true);

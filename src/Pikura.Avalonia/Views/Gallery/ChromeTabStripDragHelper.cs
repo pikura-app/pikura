@@ -191,14 +191,19 @@ internal sealed class ChromeTabStripDragSession
         for (int i = 0; i < _draggedSlots.Count; i++)
             _draggedSlots[i].Container.RenderTransform = draggedTransform;
 
-        // Compute the single contiguous insertion slot based on the dragged block's visual center.
-        var dragCenter = _dragBlockStartX + dx + (_dragBlockWidth * 0.5);
+        // Compute the single contiguous insertion slot using the dragged block's leading edge.
+        // Because _dragBlockStartX sits exactly at the packed boundary between
+        // _otherSlots[_originalInsertAt - 1] and _otherSlots[_originalInsertAt],
+        // at dx == 0 this is mathematically guaranteed to return _originalInsertAt regardless
+        // of block width (1 narrow tab or a 7-tab expanded group), and swaps past each neighbor
+        // cleanly when dragged halfway across that neighbor's width.
+        var probeX = _dragBlockStartX + dx;
         int insertAt = 0;
         double cursor = _stripMinX;
         for (int k = 0; k < _otherSlots.Count; k++)
         {
             var w = _otherSlots[k].Width;
-            if (dragCenter < cursor + (w * 0.5))
+            if (probeX < cursor + (w * 0.5))
                 break;
             cursor += w;
             insertAt = k + 1;

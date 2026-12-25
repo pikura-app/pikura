@@ -1548,18 +1548,29 @@ public partial class GalleryView : UserControl
 
     private void EndArtistStripDrag(IPointer? pointer, bool completed)
     {
+        // Snapshot and clear ALL drag state BEFORE calling pointer.Capture(null),
+        // because Avalonia synchronously raises PointerCaptureLost inside Capture(null).
+        // Clearing first prevents re-entrancy from wiping _dragArtistTab/_dragArtistGroup
+        // before the drop commit runs.
         var session = _artistDragSession;
+        var tab = _dragArtistTab;
+        var wasDraggingTab = _isDraggingArtistTab;
+        var group = _dragArtistGroup;
+        var wasDraggingGroup = _isDraggingArtistGroup;
+
         _artistDragSession = null;
+        _dragArtistTab = null;
+        _isDraggingArtistTab = false;
+        _dragArtistGroup = null;
+        _isDraggingArtistGroup = false;
+
         session?.ClearVisuals();
         ArtistTabItems.Cursor = null;
         pointer?.Capture(null);
 
-        if (_dragArtistTab is { } tab)
+        if (tab != null)
         {
-            var wasDragging = _isDraggingArtistTab;
-            _dragArtistTab = null;
-            _isDraggingArtistTab = false;
-            if (wasDragging)
+            if (wasDraggingTab)
             {
                 if (session != null && session.TargetIndex != session.FromIndex)
                     VM?.MoveArtistTab(tab, session.TargetIndex, save: true);
@@ -1574,12 +1585,9 @@ public partial class GalleryView : UserControl
             return;
         }
 
-        if (_dragArtistGroup is { } group)
+        if (group != null)
         {
-            var wasDragging = _isDraggingArtistGroup;
-            _dragArtistGroup = null;
-            _isDraggingArtistGroup = false;
-            if (wasDragging)
+            if (wasDraggingGroup)
             {
                 if (session != null && session.TargetIndex != session.FromIndex)
                     VM?.MoveArtistTabGroup(group, session.TargetIndex, save: true);
