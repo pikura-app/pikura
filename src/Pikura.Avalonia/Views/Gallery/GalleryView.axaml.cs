@@ -1561,7 +1561,7 @@ public partial class GalleryView : UserControl
             _isDraggingArtistTab = false;
             if (wasDragging)
             {
-                if (completed && session != null && session.TargetIndex != session.FromIndex)
+                if (session != null && session.TargetIndex != session.FromIndex)
                     VM?.MoveArtistTab(tab, session.TargetIndex, save: true);
                 else
                     VM?.SaveArtistTabs();
@@ -1581,7 +1581,7 @@ public partial class GalleryView : UserControl
             _isDraggingArtistGroup = false;
             if (wasDragging)
             {
-                if (completed && session != null && session.TargetIndex != session.FromIndex)
+                if (session != null && session.TargetIndex != session.FromIndex)
                     VM?.MoveArtistTabGroup(group, session.TargetIndex, save: true);
                 else
                     VM?.SaveArtistTabs();

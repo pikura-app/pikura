@@ -805,6 +805,42 @@ public partial class InlineArtworkViewer : UserControl
             e.Handled = true;
             return;
         }
+        if (props.IsLeftButtonPressed)
+        {
+            // Let the close '×' button handle its own click without starting a drag.
+            if (e.Source is Visual src && src.FindAncestorOfType<Button>(includeSelf: true) is { Name: "TabCloseBtn" })
+                return;
+
+            if (ViewerTabGroupMenuHelper.IsCtrlPressed(e.KeyModifiers))
+            {
+                VM.ToggleViewerTabMultiSelect(tab);
+                UpdateTabHighlight();
+                e.Handled = true;
+                return;
+            }
+            if (ViewerTabGroupMenuHelper.IsShiftPressed(e.KeyModifiers))
+            {
+                VM.SelectViewerTabRange(tab);
+                UpdateTabHighlight();
+                e.Handled = true;
+                return;
+            }
+
+            if (TabStrip.ItemsPanelRoot is Panel panel)
+            {
+                _dragTab = tab;
+                _dragStart = e.GetPosition(panel);
+                _isDragging = false;
+                e.Pointer.Capture(TabStrip);
+            }
+            else
+            {
+                VM.ClearViewerTabMultiSelection();
+                VM.SelectedViewerTab = tab;
+            }
+            e.Handled = true;
+            return;
+        }
         if (!props.IsRightButtonPressed) return;
 
         var menu = new ContextMenu();
@@ -1431,7 +1467,7 @@ public partial class InlineArtworkViewer : UserControl
             _isDragging = false;
             if (wasDragging)
             {
-                if (completed && session != null && session.TargetIndex != session.FromIndex)
+                if (session != null && session.TargetIndex != session.FromIndex)
                     VM?.MoveViewerTab(tab, session.TargetIndex, save: true);
                 else
                     VM?.SaveViewerTabsState();
@@ -1452,7 +1488,7 @@ public partial class InlineArtworkViewer : UserControl
             _isDraggingGroup = false;
             if (wasDragging)
             {
-                if (completed && session != null && session.TargetIndex != session.FromIndex)
+                if (session != null && session.TargetIndex != session.FromIndex)
                     VM?.MoveViewerTabGroup(group, session.TargetIndex, save: true);
                 else
                     VM?.SaveViewerTabsState();

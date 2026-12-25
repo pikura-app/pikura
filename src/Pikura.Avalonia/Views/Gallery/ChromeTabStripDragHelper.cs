@@ -150,7 +150,8 @@ internal sealed class ChromeTabStripDragSession
         for (int s = _firstDraggedSlotIdx; s <= _lastDraggedSlotIdx; s++)
             _slots[s].Container.RenderTransform = draggedTransform;
 
-        var dragCenter = _dragBlockStartX + dx + (_dragBlockWidth * 0.5);
+        var dragLeft = _dragBlockStartX + dx;
+        var dragRight = _dragBlockEndX + dx;
         int targetIndex = FromIndex;
 
         for (int s = 0; s < _slots.Count; s++)
@@ -158,16 +159,15 @@ internal sealed class ChromeTabStripDragSession
             var slot = _slots[s];
             if (slot.IsDragged) continue;
 
-            var mid = slot.X + (slot.Width * 0.5);
             double shift = 0;
 
-            if (s < _firstDraggedSlotIdx && dragCenter < mid)
+            if (s < _firstDraggedSlotIdx && dragLeft < slot.X + (slot.Width * 0.45))
             {
                 shift = _dragBlockWidth;
                 if (targetIndex == FromIndex || slot.CollectionIndex < targetIndex)
                     targetIndex = slot.CollectionIndex;
             }
-            else if (s > _lastDraggedSlotIdx && dragCenter > mid)
+            else if (s > _lastDraggedSlotIdx && dragRight > slot.X + (slot.Width * 0.55))
             {
                 shift = -_dragBlockWidth;
                 if (targetIndex == FromIndex || slot.CollectionIndex > targetIndex)
