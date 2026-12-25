@@ -443,20 +443,31 @@ public partial class InlineArtworkViewer : UserControl
         Dispatcher.UIThread.Post(RefreshDragHandlers);
     }
 
+    private void AttachDragHandlersToChild(Control child)
+    {
+        child.RemoveHandler(PointerPressedEvent, OnTabPointerPressed);
+        child.RemoveHandler(PointerMovedEvent, OnTabPointerMoved);
+        child.RemoveHandler(PointerReleasedEvent, OnTabPointerReleased);
+        child.RemoveHandler(PointerCaptureLostEvent, OnTabPointerCaptureLost);
+        child.AddHandler(PointerPressedEvent, OnTabPointerPressed, RoutingStrategies.Tunnel);
+        child.AddHandler(PointerMovedEvent, OnTabPointerMoved, RoutingStrategies.Tunnel);
+        child.AddHandler(PointerReleasedEvent, OnTabPointerReleased, RoutingStrategies.Direct);
+        child.AddHandler(PointerCaptureLostEvent, OnTabPointerCaptureLost, RoutingStrategies.Direct);
+    }
+
     private void RefreshDragHandlers()
     {
         var panel = TabStrip.ItemsPanelRoot as Panel;
         if (panel == null) return;
         foreach (var child in panel.Children)
         {
-            child.RemoveHandler(PointerPressedEvent, OnTabPointerPressed);
-            child.RemoveHandler(PointerMovedEvent, OnTabPointerMoved);
-            child.RemoveHandler(PointerReleasedEvent, OnTabPointerReleased);
-            child.RemoveHandler(PointerCaptureLostEvent, OnTabPointerCaptureLost);
-            child.AddHandler(PointerPressedEvent, OnTabPointerPressed, RoutingStrategies.Tunnel);
-            child.AddHandler(PointerMovedEvent, OnTabPointerMoved, RoutingStrategies.Tunnel);
-            child.AddHandler(PointerReleasedEvent, OnTabPointerReleased, RoutingStrategies.Direct);
-            child.AddHandler(PointerCaptureLostEvent, OnTabPointerCaptureLost, RoutingStrategies.Direct);
+            AttachDragHandlersToChild(child);
+            if (!_isDragging)
+            {
+                child.RenderTransform = null;
+                child.ZIndex = 0;
+                child.Classes.Remove("dragging");
+            }
         }
     }
 
@@ -1063,6 +1074,12 @@ public partial class InlineArtworkViewer : UserControl
     private void OnTabPointerMoved(object? sender, PointerEventArgs e)
     {
         if (_dragTab == null || _draggedContainer == null || _tabPanel == null) return;
+        if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
+        {
+            e.Pointer.Capture(null);
+            EndDrag();
+            return;
+        }
         var pos = e.GetPosition(_tabPanel);
         if (!_isDragging)
         {
@@ -1157,8 +1174,17 @@ public partial class InlineArtworkViewer : UserControl
             return;
         }
 
+        if (!ReferenceEquals(_draggedContainer, movedContainer))
+        {
+            _draggedContainer.Classes.Remove("dragging");
+            _draggedContainer.ZIndex = 0;
+            _draggedContainer.RenderTransform = null;
+            _draggedContainer.Cursor = Cursor.Default;
+        }
+
         _draggedContainer = movedContainer;
         _dragFromIndex = newFromIndex;
+        AttachDragHandlersToChild(_draggedContainer);
         if (!_draggedContainer.Classes.Contains("dragging"))
             _draggedContainer.Classes.Add("dragging");
         _draggedContainer.ZIndex = 100;
@@ -1225,10 +1251,11 @@ public partial class InlineArtworkViewer : UserControl
             _draggedContainer = null;
         }
 
-        if (_tabPanel != null)
+        var panel = _tabPanel ?? TabStrip.ItemsPanelRoot as Panel;
+        if (panel != null)
         {
             int t = 0;
-            foreach (var child in _tabPanel.Children)
+            foreach (var child in panel.Children)
             {
                 if (child is Control c)
                 {
@@ -1253,6 +1280,8 @@ public partial class InlineArtworkViewer : UserControl
 
         if (draggedTab != null)
             VM?.SyncDraggedTabGroupMembership(draggedTab);
+
+        Dispatcher.UIThread.Post(RefreshDragHandlers);
     }
 
     private void OnTabCloseClick(object? sender, RoutedEventArgs e)
