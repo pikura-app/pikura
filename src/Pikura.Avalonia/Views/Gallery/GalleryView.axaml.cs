@@ -1078,12 +1078,12 @@ public partial class GalleryView : UserControl
         if (props.IsLeftButtonPressed)
         {
             var mods = e.KeyModifiers;
-            if (mods.HasFlag(KeyModifiers.Control))
+            if (ViewerTabGroupMenuHelper.IsCtrlPressed(mods))
             {
                 vm.ToggleArtistTabMultiSelect(tab);
                 return;
             }
-            if (mods.HasFlag(KeyModifiers.Shift))
+            if (ViewerTabGroupMenuHelper.IsShiftPressed(mods))
             {
                 vm.SelectArtistTabRange(tab);
                 return;
@@ -1565,12 +1565,12 @@ public partial class GalleryView : UserControl
         if (props.IsLeftButtonPressed)
         {
             var mods = e.KeyModifiers;
-            if (mods.HasFlag(KeyModifiers.Control))
+            if (ViewerTabGroupMenuHelper.IsCtrlPressed(mods))
             {
                 vm.ToggleArtistTabGroupMultiSelect(group);
                 return;
             }
-            if (mods.HasFlag(KeyModifiers.Shift))
+            if (ViewerTabGroupMenuHelper.IsShiftPressed(mods))
             {
                 vm.SelectArtistTabGroupRange(group);
                 return;

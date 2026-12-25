@@ -28,6 +28,29 @@ internal static class ViewerTabGroupMenuHelper
     private static DateTime _lastRightClickUtc;
     private static WeakReference<ContextMenu>? _activeContextMenu;
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int vKey);
+
+    /// <summary>
+    /// Returns true only if Ctrl is genuinely held down right now (guards against stale/stuck
+    /// Avalonia KeyModifiers after window focus changes or OS hotkeys like Win+Shift+S).
+    /// </summary>
+    public static bool IsCtrlPressed(KeyModifiers eventModifiers)
+    {
+        if (!eventModifiers.HasFlag(KeyModifiers.Control)) return false;
+        return !OperatingSystem.IsWindows() || (GetAsyncKeyState(0x11) & 0x8000) != 0;
+    }
+
+    /// <summary>
+    /// Returns true only if Shift is genuinely held down right now (guards against stale/stuck
+    /// Avalonia KeyModifiers after window focus changes or OS hotkeys like Win+Shift+S).
+    /// </summary>
+    public static bool IsShiftPressed(KeyModifiers eventModifiers)
+    {
+        if (!eventModifiers.HasFlag(KeyModifiers.Shift)) return false;
+        return !OperatingSystem.IsWindows() || (GetAsyncKeyState(0x10) & 0x8000) != 0;
+    }
+
     /// <summary>
     /// Installs a single TopLevel Tunnel pointer tracker + global ContextMenu opener guard so:
     /// 1) <see cref="ResolveCard{T}"/> always knows the exact visual/DataContext under the cursor

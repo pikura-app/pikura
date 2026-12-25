@@ -1012,13 +1012,13 @@ public partial class InlineArtworkViewer : UserControl
         if (props.IsLeftButtonPressed)
         {
             var mods = e.KeyModifiers;
-            if (mods.HasFlag(KeyModifiers.Control))
+            if (ViewerTabGroupMenuHelper.IsCtrlPressed(mods))
             {
                 VM.ToggleViewerTabGroupMultiSelect(group);
                 e.Handled = true;
                 return;
             }
-            if (mods.HasFlag(KeyModifiers.Shift))
+            if (ViewerTabGroupMenuHelper.IsShiftPressed(mods))
             {
                 VM.SelectViewerTabGroupRange(group);
                 e.Handled = true;
@@ -1358,14 +1358,14 @@ public partial class InlineArtworkViewer : UserControl
             }
         }
 
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (ViewerTabGroupMenuHelper.IsCtrlPressed(e.KeyModifiers))
         {
             VM.ToggleViewerTabMultiSelect(tab);
             UpdateTabHighlight();
             e.Handled = true;
             return;
         }
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        if (ViewerTabGroupMenuHelper.IsShiftPressed(e.KeyModifiers))
         {
             VM.SelectViewerTabRange(tab);
             UpdateTabHighlight();
