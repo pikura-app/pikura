@@ -395,8 +395,9 @@ public partial class EnhancedRankingsView : UserControl
 
     private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (sender is not ContextMenu menu || menu.PlacementTarget is not Control ctrl) return;
-        if (ctrl.DataContext is not RankingCardViewModel card || card.IsNovel) return;
+        if (sender is not ContextMenu menu) return;
+        var card = Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.ResolveCard<RankingCardViewModel>(menu);
+        if (card == null || card.IsNovel) return;
         try
         {
             var galleryVm = AppServices.Get<GalleryViewModel>();

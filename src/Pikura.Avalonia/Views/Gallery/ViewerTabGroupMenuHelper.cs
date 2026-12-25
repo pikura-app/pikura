@@ -18,6 +18,26 @@ internal static class ViewerTabGroupMenuHelper
 {
     private const string MenuTag = "AddToTabGroupMenu";
 
+    /// <summary>
+    /// Resolves the card DataContext from a ContextMenu during <c>Opening</c>,
+    /// checking <see cref="Control.DataContext"/>, <see cref="ContextMenu.PlacementTarget"/>,
+    /// and its visual ancestors so shared <c>StaticResource</c> menus always find the card.
+    /// </summary>
+    public static T? ResolveCard<T>(ContextMenu? menu) where T : class
+    {
+        if (menu == null) return null;
+        if (menu.DataContext is T direct) return direct;
+        if (menu.PlacementTarget is Control pt)
+        {
+            if (pt.DataContext is T ptCard) return ptCard;
+            for (var p = pt.Parent; p != null; p = p.Parent)
+                if (p is Control c && c.DataContext is T anc) return anc;
+        }
+        foreach (var item in menu.Items)
+            if (item is Control itemCtrl && itemCtrl.DataContext is T itemCard) return itemCard;
+        return null;
+    }
+
     public static void InjectAddToTabGroupMenu(
         ContextMenu? menu,
         Control ownerControl,

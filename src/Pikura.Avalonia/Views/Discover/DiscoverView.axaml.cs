@@ -362,8 +362,9 @@ public partial class DiscoverView : UserControl
 
     private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (sender is not ContextMenu menu || menu.PlacementTarget is not Control ctrl) return;
-        if (ctrl.DataContext is not ArtworkCardViewModel card || VM == null) return;
+        if (sender is not ContextMenu menu || VM == null) return;
+        var card = Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu);
+        if (card == null) return;
         var list = VM.IsWorksTab ? VM.FilteredWorks.ToList() : VM.FilteredArtistWorks.ToList();
         var selected = list.Where(c => c.IsSelected).ToList();
         var targets = selected.Count > 1 && selected.Any(c => c.Id == card.Id)

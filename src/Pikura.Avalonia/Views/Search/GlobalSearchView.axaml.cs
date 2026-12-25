@@ -345,8 +345,9 @@ public partial class GlobalSearchView : UserControl
 
     private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (sender is not ContextMenu menu || menu.PlacementTarget is not Control ctrl) return;
-        if (ctrl.DataContext is not ArtworkCardViewModel card || VM == null) return;
+        if (sender is not ContextMenu menu || VM == null) return;
+        var card = Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu);
+        if (card == null) return;
         try
         {
             var galleryVm = AppServices.Get<GalleryViewModel>();

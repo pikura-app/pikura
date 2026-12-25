@@ -683,8 +683,8 @@ public partial class GalleryView : UserControl
     private void ApplyContextMenuVisibility(ContextMenu? menu)
     {
         if (menu is null) return;
-        if (menu.PlacementTarget is not Control ctrl) return;
-        if (ctrl.DataContext is not ArtworkCardViewModel card) return;
+        var card = ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu);
+        if (card is null) return;
 
         foreach (var item in menu.Items)
         {
