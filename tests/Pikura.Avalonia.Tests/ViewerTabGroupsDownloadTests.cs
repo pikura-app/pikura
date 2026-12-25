@@ -170,7 +170,7 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Equal(2, group.MemberCount);
 
         vm.ToggleViewerTabGroupCollapse(group);
-        Assert.True(t1.IsVisibleInStrip); // selected tab stays visible
+        Assert.False(t1.IsVisibleInStrip); // all tabs hide when collapsed, leaving only the group pill
         Assert.False(t2.IsVisibleInStrip);
 
         vm.UngroupViewerTabGroup(group);

@@ -88,7 +88,7 @@ public partial class GalleryViewModel
             if (tab.Group is { } g)
             {
                 tab.IsGroupFirst = seenGroups.Add(g.Id);
-                tab.IsHiddenByCollapse = g.IsCollapsed && !ReferenceEquals(tab, SelectedViewerTab);
+                tab.IsHiddenByCollapse = g.IsCollapsed;
             }
             else
             {

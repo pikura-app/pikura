@@ -293,7 +293,7 @@ public partial class PixivisionViewModel
             if (t.Group is { } g)
             {
                 t.IsGroupFirst = seen.Add(g.Id);
-                t.IsHiddenByCollapse = g.IsCollapsed && !t.IsSelected;
+                t.IsHiddenByCollapse = g.IsCollapsed;
             }
             else
             {
