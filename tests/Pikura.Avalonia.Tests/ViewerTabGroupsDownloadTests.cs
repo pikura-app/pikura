@@ -621,4 +621,29 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Same(t3, vm.ViewerTabs[0]);
         Assert.Null(t3.GroupId);
     }
+
+    [Fact]
+    public void ChromeTabStripDragSession_ComputesContiguousInsertAndTargetIndicesAcrossVariableWidthsAndCollapsedGroups()
+    {
+        // Group 1 (collapsed, idx 0, hidden 1..6), Toko (idx 7, W=100), retoposy (idx 8, W=115), dragged Ichigo (idx 9, W=115)
+        double[] otherWidths = [70, 100, 115];
+        int[] otherCollectionIndices = [0, 7, 8];
+
+        Assert.Equal(0, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeInsertIndex(otherWidths, 0, 20));
+        Assert.Equal(1, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeInsertIndex(otherWidths, 0, 90));
+        Assert.Equal(2, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeInsertIndex(otherWidths, 0, 200));
+        Assert.Equal(3, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeInsertIndex(otherWidths, 0, 350));
+
+        // Original insertAt = 3 (after all 3 others), fromIndex = 9
+        Assert.Equal(9, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeTargetCollectionIndex(otherCollectionIndices, 3, 3, 9));
+        Assert.Equal(8, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeTargetCollectionIndex(otherCollectionIndices, 3, 2, 9));
+        Assert.Equal(7, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeTargetCollectionIndex(otherCollectionIndices, 3, 1, 9));
+        Assert.Equal(0, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeTargetCollectionIndex(otherCollectionIndices, 3, 0, 9));
+
+        // Dragging right: Toko (fromIndex = 7, originalInsertAt = 1) past Ichigo (idx 9)
+        int[] otherWhenDraggingToko = [0, 8, 9];
+        Assert.Equal(9, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeTargetCollectionIndex(otherWhenDraggingToko, 1, 3, 7));
+        Assert.Equal(8, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeTargetCollectionIndex(otherWhenDraggingToko, 1, 2, 7));
+        Assert.Equal(0, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeTargetCollectionIndex(otherWhenDraggingToko, 1, 0, 7));
+    }
 }

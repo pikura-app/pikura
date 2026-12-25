@@ -315,7 +315,6 @@ public partial class InlineArtworkViewer : UserControl
         };
 
         DataContextChanged += OnDataContextChanged;
-        TabStrip.Loaded += (_, _) => RefreshDragHandlers();
     }
 
     /// <summary>
@@ -461,30 +460,7 @@ public partial class InlineArtworkViewer : UserControl
 
     private void OnViewerTabsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_isDragging) return;
-        Dispatcher.UIThread.Post(RefreshDragHandlers);
-    }
-
-    private void AttachDragHandlersToChild(Control child)
-    {
-        child.RemoveHandler(PointerPressedEvent, OnTabPointerPressed);
-        child.AddHandler(PointerPressedEvent, OnTabPointerPressed, RoutingStrategies.Tunnel);
-    }
-
-    private void RefreshDragHandlers()
-    {
-        var panel = TabStrip.ItemsPanelRoot as Panel;
-        if (panel == null) return;
-        foreach (var child in panel.Children)
-        {
-            AttachDragHandlersToChild(child);
-            if (!_isDragging)
-            {
-                child.RenderTransform = null;
-                child.ZIndex = 0;
-                child.Classes.Remove("dragging");
-            }
-        }
+        // Strip-level drag handlers live on TabStrip / TabItem in XAML; no dynamic per-child reattachment needed.
     }
 
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -1331,52 +1307,6 @@ public partial class InlineArtworkViewer : UserControl
             await VM.DownloadMultipleViewerTabGroupsAsync(chosen, separateFoldersPerGroup: separateFoldersCb.IsChecked == true);
     }
 
-    private void OnTabPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (sender is not ContentPresenter cp || cp.DataContext is not ViewerTab tab || VM == null) return;
-        if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed) return;
-
-        // Ignore clicks on the colored group pill — OnGroupPillPressed owns collapsing and group-dragging.
-        if (e.Source is Visual srcVisual)
-        {
-            for (Visual? v = srcVisual; v != null && !ReferenceEquals(v, cp); v = v.GetVisualParent())
-            {
-                if (v is Border b && b.Name == "GroupPill")
-                    return;
-            }
-        }
-
-        if (ViewerTabGroupMenuHelper.IsCtrlPressed(e.KeyModifiers))
-        {
-            VM.ToggleViewerTabMultiSelect(tab);
-            UpdateTabHighlight();
-            e.Handled = true;
-            return;
-        }
-        if (ViewerTabGroupMenuHelper.IsShiftPressed(e.KeyModifiers))
-        {
-            VM.SelectViewerTabRange(tab);
-            UpdateTabHighlight();
-            e.Handled = true;
-            return;
-        }
-
-        var panel = TabStrip.ItemsPanelRoot as Panel;
-        if (panel == null)
-        {
-            VM.ClearViewerTabMultiSelection();
-            VM.SelectedViewerTab = tab;
-            e.Handled = true;
-            return;
-        }
-
-        _dragTab = tab;
-        _dragStart = e.GetPosition(panel);
-        _isDragging = false;
-        e.Pointer.Capture(TabStrip);
-        e.Handled = true;
-    }
-
     private void OnViewerStripPointerMoved(object? sender, PointerEventArgs e)
     {
         if (VM == null) return;
@@ -1471,7 +1401,6 @@ public partial class InlineArtworkViewer : UserControl
                     VM?.MoveViewerTab(tab, session.TargetIndex, save: true);
                 else
                     VM?.SaveViewerTabsState();
-                Dispatcher.UIThread.Post(RefreshDragHandlers);
             }
             else if (completed && VM != null)
             {
@@ -1492,7 +1421,6 @@ public partial class InlineArtworkViewer : UserControl
                     VM?.MoveViewerTabGroup(group, session.TargetIndex, save: true);
                 else
                     VM?.SaveViewerTabsState();
-                Dispatcher.UIThread.Post(RefreshDragHandlers);
             }
             else if (completed)
             {
