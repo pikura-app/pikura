@@ -1099,6 +1099,17 @@ public partial class GalleryViewModel
         if (string.IsNullOrWhiteSpace(userId)) return null;
         if (_artworkCache.TryGetValue(userId, out var cached))
             return (cached.Cards, cached.TotalIds, cached.CanMore);
+        if (Pikura.Core.Services.PixivMetadataCache.TryGetArtistGallery(userId, out var diskCached)
+            && diskCached is { Previews.Count: > 0 })
+        {
+            var cards = diskCached.Previews
+                .Select(p => new ArtworkCardViewModel(p) { IsFollowed = IsArtistFollowed(p.UserId) })
+                .ToList();
+            _artworkCache[userId] = (cards, diskCached.AllIds.ToList(), diskCached.TotalIds, diskCached.LoadedCount, diskCached.CanMore);
+            _artworkCacheOrder.Remove(userId);
+            _artworkCacheOrder.Add(userId);
+            return (cards, diskCached.TotalIds, diskCached.CanMore);
+        }
         return null;
     }
 

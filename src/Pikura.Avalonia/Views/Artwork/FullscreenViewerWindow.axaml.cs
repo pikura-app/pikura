@@ -265,6 +265,9 @@ public partial class FullscreenViewerWindow : Window
         /// <summary>Viewer tab group when this source represents a colored tab group.</summary>
         public TabGroup? Group { get; init; }
 
+        /// <summary>Artist user ID when this source represents an artist's gallery.</summary>
+        public string? ArtistUserId { get; init; }
+
         /// <summary>True when more of this source can still be fetched.</summary>
         public bool CanPageMore => Pager?.CanMore() == true;
 
@@ -431,7 +434,7 @@ public partial class FullscreenViewerWindow : Window
     private IReadOnlyList<ArtworkCardViewModel> StripList() => ApplyR18Filter(RawStripList());
 
     private IReadOnlyList<ArtworkCardViewModel> RawStripList()
-        => _selectedSourceItems is { Count: > 0 } ? _selectedSourceItems : CurrentNavList();
+        => _selectedSourceItems != null ? _selectedSourceItems : CurrentNavList();
 
     /// <summary>How to fetch more of whatever the arrow keys are moving through.</summary>
     private SectionPager? NavPager()
@@ -737,6 +740,7 @@ public partial class FullscreenViewerWindow : Window
                     // Any artist can be paged: one the Gallery isn't showing is loaded there first.
                     Pager = g.Any(c => c.UserId == g.Key) ? ArtistPager(g.Key) : null,
                     IsCurrentArtist = g.Key == currentArtistId,
+                    ArtistUserId = g.Any(c => c.UserId == g.Key) ? g.Key : null,
                     TotalAvailable = totalAvail,
                 };
             })
@@ -754,6 +758,7 @@ public partial class FullscreenViewerWindow : Window
                 Items = [],
                 Pager = ArtistPager(uid),
                 IsCurrentArtist = uid == currentArtistId,
+                ArtistUserId = uid,
             });
         }
 
@@ -839,6 +844,7 @@ public partial class FullscreenViewerWindow : Window
 
         var previous = ArtworkSourceCombo.SelectedItem as StripSource;
         var previousLabel = previous?.Label;
+        var previousArtistId = previous?.ArtistUserId;
         var previousLabels = (ArtworkSourceCombo.ItemsSource as IEnumerable<StripSource>)?
             .Select(s => s.Label).ToHashSet() ?? [];
         var sources = DropDuplicateSources(BuildSources());
@@ -848,7 +854,8 @@ public partial class FullscreenViewerWindow : Window
 
         var restored = previousLabel is null
             ? null
-            : sources.FirstOrDefault(s => s.Label == previousLabel);
+            : sources.FirstOrDefault(s => s.Label == previousLabel)
+              ?? (previousArtistId != null ? sources.FirstOrDefault(s => s.ArtistUserId == previousArtistId) : null);
         // Loading the gallery turned the single artwork's tab into a gallery tab: follow it rather
         // than staying on the one-artwork entry (or an artist entry the tab now duplicates).
         if (previousLabel != null && (restored is null || restored.Items.Count <= 1)
@@ -882,12 +889,18 @@ public partial class FullscreenViewerWindow : Window
     private readonly HashSet<string> _stripSelectedIds = new(StringComparer.Ordinal);
     private string? _stripSelectionAnchorId;
 
-    private void OnArtworkSourceChanged(object? sender, SelectionChangedEventArgs e)
+    private async void OnArtworkSourceChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_suppressSourceChanged) return;
-        _selectedSourceItems = (ArtworkSourceCombo?.SelectedItem as StripSource)?.Items;
+        var source = ArtworkSourceCombo?.SelectedItem as StripSource;
+        _selectedSourceItems = source?.Items;
         UpdateStripHint();
         RefreshArtworkStrip(ArtworkStrip?.IsVisible == true);
+
+        // If the user picked an unvisited Artist tab whose gallery hasn't been fetched yet,
+        // automatically load its first page so the strip populates immediately instead of staying empty.
+        if (source is { Items.Count: 0, CanPageMore: true })
+            await PageSourceAsync(maxPages: 1);
     }
 
     private void UpdateStripHint()
@@ -1685,11 +1698,13 @@ public partial class FullscreenViewerWindow : Window
         var currentCard = _gallery.InlineViewerCard;
         if (currentCard == null) return;
         var idx = list.TakeWhile(c => c.Id != currentCard.Id).Count();
-        if (idx >= list.Count) return;
 
-        // Step over artworks the R-18 filter hides. Indexing the unfiltered list keeps this working
-        // even when the artwork on screen is itself one the filter hides.
-        var nextIdx = NextMatchingIndex(list, idx, direction);
+        // Step over artworks the R-18 filter hides. If the user switched the "Show" dropdown to a
+        // different artist or tab group that doesn't contain the current artwork, jump into that
+        // selection (first matching work on →, last on ←) instead of getting stuck.
+        var nextIdx = idx >= list.Count
+            ? NextMatchingIndex(list, direction > 0 ? -1 : list.Count, direction)
+            : NextMatchingIndex(list, idx, direction);
         // Past the last loaded artwork: fetch the next page, like the inline viewer does. A page can
         // be entirely filtered out, so keep going for a few pages.
         for (var pages = 0; nextIdx >= list.Count && pages < 5 && NavPager() is { } pager && pager.CanMore(); pages++)
