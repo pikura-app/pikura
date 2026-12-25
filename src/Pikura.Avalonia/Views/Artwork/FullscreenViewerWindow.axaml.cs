@@ -65,6 +65,12 @@ public partial class FullscreenViewerWindow : Window
         // Belt and braces: if capture is taken away (popup opening, window losing focus) make sure
         // we don't stay stuck in panning mode.
         Canvas.PointerCaptureLost += (_, _) => _isPanning = false;
+        // Auto-hide the top-edge Artworks toggle after a few seconds of cursor inactivity,
+        // revealing it again on any real mouse movement.
+        _hudHideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+        _hudHideTimer.Tick += OnHudHideTimerTick;
+        AddHandler(PointerMovedEvent, OnWindowPointerMoved, global::Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        _hudHideTimer.Start();
         // An ugoira's size is only known once its first frame decodes (frames become Source);
         // fit then, once — later frames must not undo the user's zoom.
         UgoiraImage.PropertyChanged += (_, e) =>
@@ -1299,10 +1305,50 @@ public partial class FullscreenViewerWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        _hudHideTimer?.Stop();
         if (_gallery is not null) AppServices.Get<SettingsService>().Changed -= OnSettingsChanged;
         _stripThumbCts?.Cancel();
         _stripThumbCts?.Dispose();
         _stripThumbCts = null;
+    }
+
+    private readonly DispatcherTimer? _hudHideTimer;
+    private Point? _lastHudPointerPos;
+
+    private void OnWindowPointerMoved(object? sender, PointerEventArgs e)
+    {
+        var pos = e.GetPosition(this);
+        if (_lastHudPointerPos is { } prev
+            && Math.Abs(pos.X - prev.X) < 1.0
+            && Math.Abs(pos.Y - prev.Y) < 1.0)
+            return;
+
+        _lastHudPointerPos = pos;
+        ShowArtworksToggle();
+    }
+
+    private void ShowArtworksToggle()
+    {
+        if (ArtworkStripToggle != null)
+        {
+            ArtworkStripToggle.Opacity = 1;
+            ArtworkStripToggle.IsHitTestVisible = true;
+        }
+        if (_hudHideTimer != null)
+        {
+            _hudHideTimer.Stop();
+            _hudHideTimer.Start();
+        }
+    }
+
+    private void OnHudHideTimerTick(object? sender, EventArgs e)
+    {
+        if (ArtworkStripToggle == null) return;
+        // Keep the button visible while hovered directly so it never vanishes under the pointer.
+        if (ArtworkStripToggle.IsPointerOver) return;
+        _hudHideTimer?.Stop();
+        ArtworkStripToggle.Opacity = 0;
+        ArtworkStripToggle.IsHitTestVisible = false;
     }
 
     private void OnArtworkStripItemPointerPressed(object? sender, PointerPressedEventArgs e)
