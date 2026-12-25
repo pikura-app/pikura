@@ -1602,6 +1602,49 @@ public partial class FullscreenViewerWindow : Window
 
     private void OnWheel(object? sender, PointerWheelEventArgs e)
     {
+        // Scrolling over the bottom artwork/page strip or any HUD overlay must never zoom the image.
+        // For the horizontal strips, translate vertical mouse-wheel ticks into smooth horizontal scrolling.
+        if (e.Source is Visual source)
+        {
+            var inCombo = false;
+            var inArtworkStrip = false;
+            var inPageStrip = false;
+            foreach (var ancestor in source.GetSelfAndVisualAncestors())
+            {
+                if (ancestor is ComboBox) inCombo = true;
+                if (ReferenceEquals(ancestor, ArtworkStrip)) { inArtworkStrip = true; break; }
+                if (ReferenceEquals(ancestor, PageStrip)) { inPageStrip = true; break; }
+                if (ReferenceEquals(ancestor, Canvas)) break;
+            }
+
+            if (inArtworkStrip)
+            {
+                if (!inCombo && ArtworkStripScroll != null && Math.Abs(e.Delta.Y) > 0 && Math.Abs(e.Delta.X) < 0.01)
+                {
+                    var max = Math.Max(0, ArtworkStripScroll.Extent.Width - ArtworkStripScroll.Viewport.Width);
+                    var next = Math.Clamp(ArtworkStripScroll.Offset.X - e.Delta.Y * 72, 0, max);
+                    ArtworkStripScroll.Offset = new Vector(next, ArtworkStripScroll.Offset.Y);
+                    e.Handled = true;
+                }
+                return;
+            }
+
+            if (inPageStrip)
+            {
+                var sv = PageStrip?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+                if (sv != null && Math.Abs(e.Delta.Y) > 0 && Math.Abs(e.Delta.X) < 0.01)
+                {
+                    var max = Math.Max(0, sv.Extent.Width - sv.Viewport.Width);
+                    var next = Math.Clamp(sv.Offset.X - e.Delta.Y * 72, 0, max);
+                    sv.Offset = new Vector(next, sv.Offset.Y);
+                    e.Handled = true;
+                }
+                return;
+            }
+        }
+
+        if (IsChromeEvent(e)) return;
+
         var factor = e.Delta.Y > 0 ? 1.15 : 1.0 / 1.15;
         var pos = e.GetPosition(Canvas);
         ZoomAroundPoint(factor, pos.X, pos.Y);
@@ -1643,15 +1686,15 @@ public partial class FullscreenViewerWindow : Window
     /// the pan never ended — so the image kept following the mouse until you clicked back on it.
     /// </para>
     /// </summary>
-    private bool IsChromePress(PointerPressedEventArgs e)
+    private bool IsChromeEvent(PointerEventArgs e)
     {
-        // A child control that already dealt with the press (button, combo box) — leave it alone.
+        // A child control that already dealt with the event (button, combo box) — leave it alone.
         if (e.Handled) return true;
         if (e.Source is not Visual source) return false;
 
         foreach (var ancestor in source.GetSelfAndVisualAncestors())
         {
-            // Reached the image or the bare canvas background: a genuine pan.
+            // Reached the image or the bare canvas background: a genuine image gesture.
             if (ReferenceEquals(ancestor, Image) || ReferenceEquals(ancestor, UgoiraImage)) return false;
             if (ReferenceEquals(ancestor, Canvas)) return false;
 
@@ -1661,14 +1704,14 @@ public partial class FullscreenViewerWindow : Window
                 ReferenceEquals(ancestor, PageGridOverlay)) return true;
         }
 
-        // Didn't reach the Canvas at all — the press came from a popup, so it isn't the image.
+        // Didn't reach the Canvas at all — the event came from a popup, so it isn't the image.
         return true;
     }
 
     private void OnPressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(Canvas).Properties.IsLeftButtonPressed) return;
-        if (IsChromePress(e)) return;
+        if (IsChromeEvent(e)) return;
 
         _isPanning = true;
         _pressTime = DateTime.Now;
