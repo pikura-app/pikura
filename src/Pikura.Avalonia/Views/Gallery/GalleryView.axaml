@@ -887,7 +887,9 @@
                                             IsVisible="{Binding IsGroupFirst}"
                                             Classes.group-selected="{Binding Group.IsMultiSelected}"
                                             PointerPressed="OnArtistGroupPillPressed"
-                                            ToolTip.Tip="Click to collapse/expand · Ctrl/Shift+Click to select multiple groups · Right-click for actions">
+                                            PointerMoved="OnArtistGroupPillMoved"
+                                            PointerReleased="OnArtistGroupPillReleased"
+                                            ToolTip.Tip="Click to collapse/expand · Drag to reorder · Ctrl/Shift+Click to select multiple groups · Right-click for actions">
                                         <Border.Styles>
                                             <Style Selector="Border.group-selected">
                                                 <Setter Property="BorderBrush" Value="White"/>
@@ -908,7 +910,10 @@
                                             Classes.multi-selected="{Binding IsMultiSelected}"
                                             IsVisible="{Binding IsVisibleInStrip}"
                                             ToolTip.Tip="{Binding Header}"
-                                            PointerPressed="OnArtistTabPressed">
+                                            PointerPressed="OnArtistTabPressed"
+                                            PointerMoved="OnArtistTabMoved"
+                                            PointerReleased="OnArtistTabReleased"
+                                            PointerCaptureLost="OnArtistTabCaptureLost">
                                         <Border.Styles>
                                             <Style Selector="Border.multi-selected">
                                                 <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>

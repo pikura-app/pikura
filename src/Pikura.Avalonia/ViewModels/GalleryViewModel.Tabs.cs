@@ -898,6 +898,121 @@ public partial class GalleryViewModel
         else SaveArtistTabs();
     }
 
+    /// <summary>
+    /// Reorders a single artist tab (within its group, into an expanded group, or outside groups)
+    /// while skipping cleanly over any collapsed group so dragged tabs never vanish into collapsed groups.
+    /// </summary>
+    public void MoveArtistTab(GalleryArtistTab tab, int targetIndex, bool save = true)
+    {
+        var fromIndex = ArtistTabs.IndexOf(tab);
+        if (fromIndex < 0 || targetIndex < 0 || targetIndex >= ArtistTabs.Count || fromIndex == targetIndex) return;
+
+        var movingRight = targetIndex > fromIndex;
+        var targetTab = ArtistTabs[targetIndex];
+        if (targetTab.Group is { IsCollapsed: true } collapsedGroup && targetTab.GroupId != tab.GroupId)
+        {
+            if (movingRight)
+            {
+                while (targetIndex + 1 < ArtistTabs.Count && ArtistTabs[targetIndex + 1].GroupId == collapsedGroup.Id)
+                    targetIndex++;
+            }
+            else
+            {
+                while (targetIndex - 1 >= 0 && ArtistTabs[targetIndex - 1].GroupId == collapsedGroup.Id)
+                    targetIndex--;
+            }
+        }
+
+        if (fromIndex == targetIndex) return;
+        ArtistTabs.Move(fromIndex, targetIndex);
+        SyncDraggedArtistTabGroupMembership(tab, save);
+    }
+
+    /// <summary>
+    /// Chrome-style group membership update after dragging an artist tab:
+    /// dropping between two members of an expanded group joins that group; dragging away from all
+    /// members of a multi-tab group detaches it (single-tab groups stay intact).
+    /// </summary>
+    public void SyncDraggedArtistTabGroupMembership(GalleryArtistTab tab, bool save = true)
+    {
+        var idx = ArtistTabs.IndexOf(tab);
+        if (idx < 0) return;
+
+        var prevTab = idx > 0 ? ArtistTabs[idx - 1] : null;
+        var nextTab = idx < ArtistTabs.Count - 1 ? ArtistTabs[idx + 1] : null;
+        var prevGroupId = prevTab?.Group is { IsCollapsed: false } ? prevTab.GroupId : null;
+        var nextGroupId = nextTab?.Group is { IsCollapsed: false } ? nextTab.GroupId : null;
+
+        if (!string.IsNullOrEmpty(prevGroupId) && prevGroupId == nextGroupId)
+        {
+            tab.GroupId = prevGroupId;
+        }
+        else if (!string.IsNullOrEmpty(tab.GroupId)
+                 && prevTab?.GroupId != tab.GroupId
+                 && nextTab?.GroupId != tab.GroupId
+                 && ArtistTabs.Any(t => !ReferenceEquals(t, tab) && t.GroupId == tab.GroupId))
+        {
+            tab.GroupId = null;
+            tab.Group = null;
+        }
+
+        RefreshArtistTabGroupLayout();
+        if (save) SaveArtistTabs();
+    }
+
+    /// <summary>
+    /// Moves an entire artist tab group (all member tabs together as one contiguous block)
+    /// to <paramref name="targetIndex"/> without splitting any other group in half.
+    /// </summary>
+    public void MoveArtistTabGroup(TabGroup group, int targetIndex, bool save = true)
+    {
+        if (targetIndex < 0 || targetIndex >= ArtistTabs.Count) return;
+        var members = ArtistTabs.Where(t => t.GroupId == group.Id).ToList();
+        if (members.Count == 0) return;
+
+        var firstMemberIdx = ArtistTabs.IndexOf(members[0]);
+        var lastMemberIdx = ArtistTabs.IndexOf(members[^1]);
+        if (targetIndex >= firstMemberIdx && targetIndex <= lastMemberIdx) return;
+
+        var targetTab = ArtistTabs[targetIndex];
+        var movingRight = targetIndex > lastMemberIdx;
+        if (!string.IsNullOrEmpty(targetTab.GroupId) && targetTab.GroupId != group.Id)
+        {
+            var otherGroupId = targetTab.GroupId;
+            if (movingRight)
+            {
+                while (targetIndex + 1 < ArtistTabs.Count && ArtistTabs[targetIndex + 1].GroupId == otherGroupId)
+                    targetIndex++;
+            }
+            else
+            {
+                while (targetIndex - 1 >= 0 && ArtistTabs[targetIndex - 1].GroupId == otherGroupId)
+                    targetIndex--;
+            }
+        }
+
+        var remaining = ArtistTabs.Where(t => t.GroupId != group.Id).ToList();
+        var anchor = ArtistTabs[targetIndex];
+        var insertAt = remaining.IndexOf(anchor);
+        if (insertAt < 0) return;
+        if (movingRight) insertAt++;
+
+        var desired = new List<GalleryArtistTab>(ArtistTabs.Count);
+        desired.AddRange(remaining.Take(insertAt));
+        desired.AddRange(members);
+        desired.AddRange(remaining.Skip(insertAt));
+
+        for (int i = 0; i < desired.Count; i++)
+        {
+            var cur = ArtistTabs.IndexOf(desired[i]);
+            if (cur >= 0 && cur != i)
+                ArtistTabs.Move(cur, i);
+        }
+
+        RefreshArtistTabGroupLayout();
+        if (save) SaveArtistTabs();
+    }
+
     internal void RefreshArtistTabGroupLayout()
     {
         if (ArtistTabGroups == null || ArtistTabs == null) return;
@@ -950,7 +1065,7 @@ public partial class GalleryViewModel
         return null;
     }
 
-    private void SaveArtistTabs()
+    internal void SaveArtistTabs()
     {
         if (_settingsService == null || ArtistTabs.Count == 0) return;
         if (SelectedArtistTab is { } current) CaptureArtistTab(current, includeScroll: false);
