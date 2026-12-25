@@ -1522,7 +1522,8 @@ public partial class GalleryView : UserControl
                     panel,
                     (child, _) => child.DataContext is GalleryArtistTab t && t.GroupId == group.Id,
                     fromIdx,
-                    _dragArtistGroupStart.X);
+                    _dragArtistGroupStart.X,
+                    isGroupDrag: true);
                 if (_artistDragSession == null) return;
                 _isDraggingArtistGroup = true;
                 ArtistTabItems.Cursor = new Cursor(StandardCursorType.DragMove);

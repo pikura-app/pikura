@@ -1358,7 +1358,8 @@ public partial class InlineArtworkViewer : UserControl
                     panel,
                     (child, _) => child.DataContext is ViewerTab t && t.GroupId == group.Id,
                     fromIdx,
-                    _dragGroupStart.X);
+                    _dragGroupStart.X,
+                    isGroupDrag: true);
                 if (_viewerDragSession == null) return;
                 _isDraggingGroup = true;
                 TabStrip.Cursor = new Cursor(StandardCursorType.DragMove);
