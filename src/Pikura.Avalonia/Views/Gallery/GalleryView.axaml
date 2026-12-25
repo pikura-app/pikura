@@ -42,11 +42,12 @@
                 Background="{DynamicResource Container1BackgroundBrush}"
                 Padding="16,10,16,10"
                 Margin="0,32,0,0">
-            <!-- Auto-wrapping toolbar so buttons stay reachable in narrow Split View panes -->
-            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <!-- Responsive two-row toolbar: spreads cleanly on wide screens, wraps gracefully on smaller screens -->
+            <StackPanel Spacing="6">
 
-                <!-- LEFT: Artists rail toggle + title + count + Refresh + Copy All + Recent Works -->
-                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,8,2">
+                <!-- ROW 1: Left navigation & feed actions | Right unified search bar -->
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
                     <Button CornerRadius="6" Padding="7,6" FontSize="11"
                             Command="{Binding ToggleSidebarCommand}"
                             ToolTip.Tip="Show/Hide Followed Artists sidebar">
@@ -105,11 +106,11 @@
                     </Button>
                 </WrapPanel>
 
-                <!-- CENTER: unified search bar with integrated scope selector -->
-                <Border Background="{DynamicResource Container1BackgroundBrush}"
+                <!-- RIGHT: unified search bar with integrated scope selector -->
+                <Border Grid.Column="1"
+                        Background="{DynamicResource Container1BackgroundBrush}"
                         BorderBrush="{DynamicResource Container1BorderBrush}"
-                        BorderThickness="1" CornerRadius="8" Height="34" MinWidth="200" Width="260"
-                        Margin="0,2,8,2"
+                        BorderThickness="1" CornerRadius="8" Height="34" MinWidth="220" Width="290"
                         VerticalAlignment="Center">
                     <Grid ColumnDefinitions="Auto,Auto,*,Auto">
                         <ComboBox Grid.Column="0"
@@ -155,9 +156,11 @@
                         </Button>
                     </Grid>
                 </Border>
+                </Grid>
 
-                <!-- RIGHT: downloads | grid/list+preview+filters | size slider -->
-                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
+                <!-- ROW 2: Left downloads + filters + sort | Right Grid/List + Fixed/Natural + Display -->
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
 
                     <!-- Download buttons — only shown when an artist is selected -->
                     <StackPanel Orientation="Horizontal" Spacing="4"
@@ -317,10 +320,12 @@
                         </ComboBoxItem>
                     </ComboBox>
 
-                    <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
+                </WrapPanel>
 
-                    <!-- View mode + height mode + Display popover — stays cleanly on one row -->
-                    <Border Classes="segments" VerticalAlignment="Center" Margin="0,0,4,0">
+                    <!-- RIGHT: View mode + height mode + Display popover — right-aligned on wide screens -->
+                    <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4"
+                               HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Border Classes="segments" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <ToggleButton IsChecked="{Binding IsGridView}"
                                           Command="{Binding SetGridViewCommand}" FontSize="11"
@@ -406,9 +411,10 @@
                             </Button.Flyout>
                         </Button>
                     </StackPanel>
-                </WrapPanel>
+                    </WrapPanel>
+                </Grid>
 
-            </WrapPanel>
+            </StackPanel>
         </Border>
 
         <!-- ── Collapsible filter bar (tag + date only, no sort) ────────── -->
