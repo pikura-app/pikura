@@ -271,7 +271,7 @@ public partial class FullscreenViewerWindow : Window
         /// <summary>ComboBox renders plain objects via ToString().</summary>
         public override string ToString()
         {
-            if (TotalAvailable is { } total && total > Items.Count)
+            if (CanPageMore && TotalAvailable is { } total && total > Items.Count)
                 return string.Format(LocalizationService.Instance["Viewer_StripCountOf"], Label, Items.Count, total);
             if (CanPageMore)
                 return $"{Label}  ({Items.Count}+)";
