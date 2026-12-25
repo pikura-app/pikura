@@ -237,7 +237,7 @@
                               HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="14" VerticalAlignment="Center">
                     <TextBlock Classes="title" Text="{loc:Tr Setup_Appearance}"/>
-                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                    <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
                         <TextBlock Grid.Row="0" Classes="label" Margin="0,0,16,0" Text="{loc:Tr Settings_Theme}"/>
                         <ComboBox Grid.Row="0" Grid.Column="1" Width="180"
                                   ItemsSource="{Binding ThemeOptions}"
@@ -296,6 +296,12 @@
                             </ComboBox>
                             <ctl:IconLabel Icon="Download" Text="{loc:Tr Common_Download}" VerticalAlignment="Center"/>
                         </StackPanel>
+
+                        <TextBlock Grid.Row="5" Classes="label" Margin="0,12,16,0" Text="Gallery toolbar"/>
+                        <ComboBox Grid.Row="5" Grid.Column="1" Width="180" Margin="0,12,0,0"
+                                  ItemsSource="{Binding Settings.AvailableGalleryToolbarLayouts}"
+                                  SelectedItem="{Binding Settings.GalleryToolbarLayout, Mode=TwoWay}"
+                                  ToolTip.Tip="Expanded (default) keeps all Gallery download &amp; card options visible inline. Condensed packs them into dropdowns for smaller screens."/>
                     </Grid>
 
                     <StackPanel DataContext="{Binding Settings}" x:DataType="vm:SettingsViewModel" Spacing="12" Margin="0,8,0,0">

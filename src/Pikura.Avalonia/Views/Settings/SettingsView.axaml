@@ -359,6 +359,12 @@
                                     </ComboBox>
                                     <ctl:IconLabel Icon="Download" Text="{loc:Tr Common_Download}" VerticalAlignment="Center"/>
                                 </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="Gallery toolbar layout" FontSize="13" VerticalAlignment="Center"/>
+                                    <ComboBox ItemsSource="{Binding AvailableGalleryToolbarLayouts}"
+                                              SelectedItem="{Binding GalleryToolbarLayout, Mode=TwoWay}" MinWidth="180"
+                                              ToolTip.Tip="Expanded shows all Gallery download &amp; display controls inline (default). Condensed groups them into compact dropdowns for smaller screens."/>
+                                </StackPanel>
                                 <Border Height="1" Background="{DynamicResource Container1BorderBrush}"/>
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel Spacing="4">

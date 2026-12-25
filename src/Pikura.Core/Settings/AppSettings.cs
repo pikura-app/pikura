@@ -680,6 +680,10 @@ public sealed class AppSettings
     /// <summary>Whether the side preview panel is visible.</summary>
     public bool ShowPreview { get; set; } = false;
 
+    /// <summary>When true, uses the condensed Gallery toolbar (Download SplitButton + Display flyout).
+    /// Default false keeps the expanded toolbar layout.</summary>
+    public bool CondensedGalleryToolbar { get; set; } = false;
+
     /// <summary>Last width of the browse/preview side panel in pixels (0 = use default).</summary>
     public double BrowsePanelWidth { get; set; } = 380;
 

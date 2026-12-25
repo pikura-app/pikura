@@ -996,6 +996,7 @@ public partial class GalleryViewModel : ViewModelBase
         _showInfo = s.ShowInfo;
         _showBadges = s.ShowBadges;
         _showPreview = s.ShowPreview;
+        _isCondensedToolbar = s.CondensedGalleryToolbar;
         _browsePanelWidth = s.BrowsePanelWidth >= 200 ? s.BrowsePanelWidth : 350;
         _showR18 = s.GalleryShowR18;
 
@@ -1076,9 +1077,12 @@ public partial class GalleryViewModel : ViewModelBase
                     RebuildFilteredArtworks();
                 });
             }
-            // Sync shared CardSize from settings (updated by other tabs)
+            // Sync shared CardSize and toolbar layout from settings
             var shared = _settingsService.Current.CardSize;
             if (CardSize != shared) CardSize = shared;
+            var condensed = _settingsService.Current.CondensedGalleryToolbar;
+            if (IsCondensedToolbar != condensed)
+                Dispatcher.UIThread.Post(() => IsCondensedToolbar = condensed);
         };
         InitArtistTabs();
     }
@@ -1104,6 +1108,16 @@ public partial class GalleryViewModel : ViewModelBase
 
     partial void OnShowInfoChanged(bool value)
         => _settingsService.Update(s => s.ShowInfo = value);
+
+    [ObservableProperty] private bool _isCondensedToolbar;
+    public bool IsExpandedToolbar => !IsCondensedToolbar;
+
+    partial void OnIsCondensedToolbarChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsExpandedToolbar));
+        if (_settingsService.Current.CondensedGalleryToolbar != value)
+            _settingsService.Update(s => s.CondensedGalleryToolbar = value);
+    }
 
     partial void OnShowBadgesChanged(bool value)
         => _settingsService.Update(s => s.ShowBadges = value);

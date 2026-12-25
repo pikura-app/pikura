@@ -128,6 +128,16 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private string _iconStyle = "Standard";
     public string[] AvailableIconStyles { get; } = ["Standard", "Colored", "Tiles"];
 
+    [ObservableProperty] private string _galleryToolbarLayout = "Expanded";
+    public string[] AvailableGalleryToolbarLayouts { get; } = ["Expanded", "Condensed"];
+
+    partial void OnGalleryToolbarLayoutChanged(string value)
+    {
+        var condensed = string.Equals(value, "Condensed", StringComparison.OrdinalIgnoreCase);
+        if (_settingsService.Current.CondensedGalleryToolbar != condensed)
+            _settingsService.Update(s => s.CondensedGalleryToolbar = condensed);
+    }
+
     /// <summary>Accent choices; "System" (the Windows accent color) is Windows-only.</summary>
     public string[] AvailableAccentColors { get; } = OperatingSystem.IsWindows()
         ? ["Default", "System", "Indigo", "Purple", "Pink", "Red", "Orange", "Green", "Teal"]
@@ -1024,6 +1034,7 @@ public partial class SettingsViewModel : ViewModelBase
         SelectTheme(s.Theme);
         AccentColor = s.AccentColor;
         IconStyle = s.IconStyle;
+        GalleryToolbarLayout = s.CondensedGalleryToolbar ? "Condensed" : "Expanded";
         SeasonalTheme = s.SeasonalTheme;
         HolidayTheme = s.HolidayTheme;
         AnimeTheme = s.AnimeTheme;
