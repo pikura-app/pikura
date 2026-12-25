@@ -217,6 +217,7 @@ public partial class InlineArtworkViewer : UserControl
     private Point _dragStart;
     private int _dragFromIndex = -1;
     private bool _isDragging;
+    private bool _suppressCaptureLost;
     private double _slotWidth;
     private readonly List<AvaloniaAnimation.Transitions?> _savedTabTransitions = [];
     private readonly Dictionary<Control, double> _preMoveX = [];
@@ -799,8 +800,12 @@ public partial class InlineArtworkViewer : UserControl
 
     private void OnGroupPillMoved(object? sender, PointerEventArgs e)
     {
-        if (_dragGroup == null || _dragGroupPill == null || _tabPanel == null || VM == null) return;
-        var pos = e.GetPosition(_tabPanel);
+        if (_dragGroup == null || _dragGroupPill == null || VM == null) return;
+        var panel = _tabPanel ?? TabStrip.ItemsPanelRoot as Panel;
+        if (panel == null || panel.Children.Count == 0) return;
+        _tabPanel = panel;
+
+        var pos = e.GetPosition(panel);
         if (!_isDraggingGroup)
         {
             if (Math.Abs(pos.X - _dragGroupStart.X) < DragThreshold &&
@@ -811,17 +816,31 @@ public partial class InlineArtworkViewer : UserControl
         }
 
         int toIndex = -1;
-        for (int i = 0; i < _tabPanel.Children.Count; i++)
+        for (int i = 0; i < panel.Children.Count; i++)
         {
-            var bounds = _tabPanel.Children[i].Bounds;
+            var bounds = panel.Children[i].Bounds;
             if (pos.X < bounds.X + bounds.Width / 2)
             {
                 toIndex = i;
                 break;
             }
         }
-        if (toIndex < 0) toIndex = _tabPanel.Children.Count - 1;
-        VM.MoveViewerTabGroup(_dragGroup, toIndex);
+        if (toIndex < 0) toIndex = panel.Children.Count - 1;
+
+        var group = _dragGroup;
+        _suppressCaptureLost = true;
+        try
+        {
+            VM.MoveViewerTabGroup(group, toIndex);
+        }
+        finally
+        {
+            _suppressCaptureLost = false;
+        }
+
+        _tabPanel = TabStrip.ItemsPanelRoot as Panel ?? panel;
+        if (_dragGroupPill != null && _dragGroupPill.IsAttachedToVisualTree())
+            e.Pointer.Capture(_dragGroupPill);
         e.Handled = true;
     }
 
@@ -1055,15 +1074,60 @@ public partial class InlineArtworkViewer : UserControl
                 _preMoveX[c] = child.Bounds.X;
         }
 
-        tabs.Move(_dragFromIndex, toIndex);
-        _dragFromIndex = _tabPanel.Children.IndexOf(_draggedContainer);
+        var dragTab = _dragTab;
+        var panel = _tabPanel;
+        _suppressCaptureLost = true;
+        try
+        {
+            tabs.Move(_dragFromIndex, toIndex);
+        }
+        finally
+        {
+            _suppressCaptureLost = false;
+        }
+
+        panel = TabStrip.ItemsPanelRoot as Panel ?? panel;
+        _tabPanel = panel;
+        if (panel == null || dragTab == null)
+        {
+            EndDrag();
+            return;
+        }
+
+        // Re-locate the dragged container in case ItemsControl detached/recreated it during Move().
+        Control? movedContainer = null;
+        int newFromIndex = -1;
+        for (int i = 0; i < panel.Children.Count; i++)
+        {
+            if (panel.Children[i] is Control c && ReferenceEquals(c.DataContext, dragTab))
+            {
+                movedContainer = c;
+                newFromIndex = i;
+                break;
+            }
+        }
+        if (movedContainer == null || newFromIndex < 0)
+        {
+            EndDrag();
+            return;
+        }
+
+        _draggedContainer = movedContainer;
+        _dragFromIndex = newFromIndex;
+        if (!_draggedContainer.Classes.Contains("dragging"))
+            _draggedContainer.Classes.Add("dragging");
+        _draggedContainer.ZIndex = 100;
+        _draggedContainer.Cursor = new Cursor(StandardCursorType.DragMove);
+        if (_draggedContainer is IInputElement movedInput)
+            e.Pointer.Capture(movedInput);
+
         _dragStart = new Point(_dragStart.X + shift, _dragStart.Y);
         ApplyDragTransform(pos.X - _dragStart.X);
 
         // FLIP: move siblings visually back to their pre-Move positions, then let
         // transitions animate them to the new layout slot.
         int t = 0;
-        foreach (var child in _tabPanel.Children)
+        foreach (var child in panel.Children)
         {
             if (child is Control c && c != _draggedContainer && _preMoveX.TryGetValue(c, out var oldX))
             {
@@ -1100,6 +1164,7 @@ public partial class InlineArtworkViewer : UserControl
 
     private void OnTabPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
+        if (_suppressCaptureLost) return;
         EndDrag();
     }
 
