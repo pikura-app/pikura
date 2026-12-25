@@ -513,7 +513,7 @@ public partial class FullscreenViewerWindow : Window
             });
         }
 
-        // 1c. Gallery Artist Tab Groups — combines cached artworks from all artist tabs in each Gallery group.
+        // 1c. Gallery Artist Tab Groups — strictly the artist tabs in each Gallery group.
         foreach (var group in _gallery.ArtistTabGroups)
         {
             var memberTabs = _gallery.ArtistTabs.Where(t => t.GroupId == group.Id && !t.IsBlank && !string.IsNullOrWhiteSpace(t.UserId)).ToList();
@@ -521,6 +521,7 @@ public partial class FullscreenViewerWindow : Window
 
             var seenInGroup = new HashSet<string>(StringComparer.Ordinal);
             var groupCards = new List<ArtworkCardViewModel>();
+            var uncachedUserIds = new List<string>();
             foreach (var artistTab in memberTabs)
             {
                 if (_gallery.SelectedArtist?.UserId == artistTab.UserId)
@@ -535,8 +536,40 @@ public partial class FullscreenViewerWindow : Window
                         if (!string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
                             groupCards.Add(c);
                 }
+                else if (!string.IsNullOrWhiteSpace(artistTab.UserId))
+                {
+                    uncachedUserIds.Add(artistTab.UserId);
+                }
             }
-            if (groupCards.Count == 0) continue;
+
+            SectionPager? groupPager = uncachedUserIds.Count > 0
+                ? new SectionPager(
+                    () => uncachedUserIds.Any(uid => _gallery.SelectedArtist?.UserId != uid && _gallery.GetCachedArtworksForArtist(uid) is null),
+                    async () =>
+                    {
+                        var nextUid = uncachedUserIds.FirstOrDefault(uid => _gallery.SelectedArtist?.UserId != uid && _gallery.GetCachedArtworksForArtist(uid) is null);
+                        if (nextUid != null) await _gallery.LoadArtistByIdAsync(nextUid);
+                    },
+                    () =>
+                    {
+                        var ids = new HashSet<string>(StringComparer.Ordinal);
+                        foreach (var artistTab in memberTabs)
+                        {
+                            if (_gallery.SelectedArtist?.UserId == artistTab.UserId)
+                            {
+                                foreach (var c in _gallery.VisibleArtworks)
+                                    if (c.UserId == artistTab.UserId && !string.IsNullOrEmpty(c.Id)) ids.Add(c.Id);
+                            }
+                            else if (_gallery.GetCachedArtworksForArtist(artistTab.UserId) is { } cached)
+                            {
+                                foreach (var c in cached.Cards)
+                                    if (!string.IsNullOrEmpty(c.Id)) ids.Add(c.Id);
+                            }
+                        }
+                        return ids.Count;
+                    },
+                    null)
+                : null;
 
             var groupLabel = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
             sources.Add(new StripSource
@@ -544,6 +577,7 @@ public partial class FullscreenViewerWindow : Window
                 Label = $"Gallery Group: {groupLabel}",
                 Items = groupCards,
                 Group = group,
+                Pager = groupPager,
             });
         }
 
@@ -570,11 +604,15 @@ public partial class FullscreenViewerWindow : Window
             if (!seenLabels.Add(label)) continue;
 
             var pager = PagerFor(tab.Source);
+            string? tabArtistId = tab.Source.StartsWith("Gallery:", StringComparison.Ordinal)
+                ? tab.Source["Gallery:".Length..]
+                : null;
             sources.Add(new StripSource
             {
                 Label = label,
                 Items = tab.NavList.ToList(),
                 Pager = pager,
+                ArtistUserId = !string.IsNullOrWhiteSpace(tabArtistId) ? tabArtistId : null,
                 TotalAvailable = pager?.Total is { } t && t > tab.NavList.Count ? t : null,
             });
         }
@@ -867,12 +905,15 @@ public partial class FullscreenViewerWindow : Window
     /// Rebuilds the "Show" dropdown. Re-selects the entry the user was already on where possible,
     /// so reopening the strip (or opening it after switching tabs) doesn't silently reset the view.
     /// </summary>
-    private void PopulateSourceCombo()
+    private void PopulateSourceCombo(StripSource? preferred = null)
     {
         if (ArtworkSourceCombo is null) return;
 
-        var previous = ArtworkSourceCombo.SelectedItem as StripSource;
+        var previous = preferred ?? ArtworkSourceCombo.SelectedItem as StripSource;
         var previousLabel = previous?.Label;
+        var previousBareLabel = previousLabel?.StartsWith("● ", StringComparison.Ordinal) == true
+            ? previousLabel[2..]
+            : previousLabel;
         var previousGroupId = previous?.Group?.Id;
         var previousArtistId = previous?.ArtistUserId;
         var previousLabels = (ArtworkSourceCombo.ItemsSource as IEnumerable<StripSource>)?
@@ -882,15 +923,20 @@ public partial class FullscreenViewerWindow : Window
         _suppressSourceChanged = true;
         ArtworkSourceCombo.ItemsSource = sources;
 
+        static string StripDot(string label) =>
+            label.StartsWith("● ", StringComparison.Ordinal) ? label[2..] : label;
+
         var restored = previous is null
             ? null
             : (previousGroupId != null ? sources.FirstOrDefault(s => s.Group?.Id == previousGroupId) : null)
               ?? (previousArtistId != null ? sources.FirstOrDefault(s => s.ArtistUserId == previousArtistId) : null)
-              ?? (previousLabel != null ? sources.FirstOrDefault(s => s.Label == previousLabel) : null);
+              ?? (previousLabel != null ? sources.FirstOrDefault(s => s.Label == previousLabel) : null)
+              ?? (previousBareLabel != null ? sources.FirstOrDefault(s => StripDot(s.Label) == previousBareLabel) : null);
         // Loading the gallery turned the single artwork's tab into a gallery tab: follow it rather
         // than staying on the one-artwork entry (or an artist entry the tab now duplicates).
-        // Never override an explicitly selected Tab Group, even if it currently has 1 tab.
-        if (previousLabel != null && (restored is null || (restored.Group is null && restored.Items.Count <= 1))
+        // Never override an explicitly selected Tab Group or Artist source.
+        if (previousLabel != null
+            && (restored is null || (restored.Group is null && restored.ArtistUserId is null && restored.Items.Count <= 1))
             && sources.FirstOrDefault(s => s.Label.StartsWith("● ", StringComparison.Ordinal)
                                           && !previousLabels.Contains(s.Label)) is { } grown)
             restored = grown;
@@ -899,6 +945,7 @@ public partial class FullscreenViewerWindow : Window
         ArtworkSourceCombo.SelectedItem = restored
             ?? sources.FirstOrDefault(s => s.Label.StartsWith("● ", StringComparison.Ordinal))
             ?? sources.FirstOrDefault(s => s.IsCurrentArtist)
+            ?? sources.FirstOrDefault(s => !s.IsThisSubmission)
             ?? sources.FirstOrDefault();
         _suppressSourceChanged = false;
 
@@ -907,14 +954,35 @@ public partial class FullscreenViewerWindow : Window
     }
 
     /// <summary>Drops sources listing the same artworks as an earlier one, in any order — e.g. a restored
-    /// tab that joined the artist's gallery and that artist's "(all)" entry. "Everything" stays.</summary>
+    /// tab that joined the artist's gallery and that artist's "(all)" entry. Groups, open artist galleries,
+    /// and "Everything" are preserved so switching or paging never loses them.</summary>
     private static List<StripSource> DropDuplicateSources(List<StripSource> sources)
     {
         var everything = LocalizationService.Instance["Viewer_StripEverything"];
-        var seen = new HashSet<string>();
-        return sources.Where(s => s.Items.Count <= 1 || s.Label == everything || s.Group != null
-                                  || seen.Add(string.Join(",", s.Items.Select(c => c.Id).Order(StringComparer.Ordinal))))
-                      .ToList();
+        var seenItemSets = new HashSet<string>();
+        var seenArtistIds = new HashSet<string>(StringComparer.Ordinal);
+        var result = new List<StripSource>(sources.Count);
+        foreach (var s in sources)
+        {
+            if (s.Group != null || s.Label == everything)
+            {
+                result.Add(s);
+                continue;
+            }
+            if (!string.IsNullOrEmpty(s.ArtistUserId))
+            {
+                if (seenArtistIds.Add(s.ArtistUserId))
+                {
+                    if (s.Items.Count > 1)
+                        seenItemSets.Add(string.Join(",", s.Items.Select(c => c.Id).Order(StringComparer.Ordinal)));
+                    result.Add(s);
+                }
+                continue;
+            }
+            if (s.Items.Count <= 1 || seenItemSets.Add(string.Join(",", s.Items.Select(c => c.Id).Order(StringComparer.Ordinal))))
+                result.Add(s);
+        }
+        return result;
     }
 
     private bool _suppressSourceChanged;
@@ -1092,7 +1160,8 @@ public partial class FullscreenViewerWindow : Window
     /// </summary>
     private async Task PageSourceAsync(int maxPages)
     {
-        var pager = (ArtworkSourceCombo?.SelectedItem as StripSource)?.Pager;
+        var selected = ArtworkSourceCombo?.SelectedItem as StripSource;
+        var pager = selected?.Pager;
         if (pager is null) return;
 
         if (LoadMoreButton != null) LoadMoreButton.IsEnabled = false;
@@ -1110,8 +1179,8 @@ public partial class FullscreenViewerWindow : Window
                 // Nothing new came back — stop rather than loop forever.
                 if (pager.Count() <= before) break;
 
-                // Refresh as we go so the strip visibly fills up.
-                PopulateSourceCombo();
+                // Refresh as we go so the strip visibly fills up, keeping the paged source selected.
+                PopulateSourceCombo(selected);
                 RefreshArtworkStrip(ArtworkStrip?.IsVisible == true);
             }
         }
@@ -1123,8 +1192,9 @@ public partial class FullscreenViewerWindow : Window
         {
             if (LoadMoreButton != null) LoadMoreButton.IsEnabled = true;
             if (LoadAllButton != null) LoadAllButton.IsEnabled = true;
-            // Final rebuild so every source — including "Everything" — reflects the new totals.
-            PopulateSourceCombo();
+            // Final rebuild so every source — including "Everything" — reflects the new totals,
+            // while staying locked on the source the user paged.
+            PopulateSourceCombo(selected);
             RefreshArtworkStrip(ArtworkStrip?.IsVisible == true);
         }
     }
