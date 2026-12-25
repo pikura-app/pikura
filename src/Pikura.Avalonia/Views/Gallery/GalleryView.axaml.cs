@@ -883,7 +883,156 @@ public partial class GalleryView : UserControl
     private void OnOpenArtistInNewTabMenu(object? sender, RoutedEventArgs e)
     {
         if (sender is MenuItem { Tag: string userId } && VM != null)
-            _ = VM.OpenArtistInNewTabAsync(userId, activate: VM.SettingsService?.Current.AutoSwitchToNewTab ?? true);
+            _ = VM.OpenArtistInNewTabAsync(userId, activate: VM.SettingsService?.Current.AutoSwitchToNewTab ?? true, allowDuplicate: true);
+    }
+
+    private void OnArtistRowContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || VM is not { } vm) return;
+
+        // Clear any previously injected dynamic group items
+        for (int i = menu.Items.Count - 1; i >= 0; i--)
+        {
+            if (menu.Items[i] is Control { Tag: "ArtistRowGroupDyn" })
+                menu.Items.RemoveAt(i);
+        }
+
+        // Resolve the right-clicked ArtistCardViewModel
+        ArtistCardViewModel? artist = menu.DataContext as ArtistCardViewModel
+            ?? (menu.PlacementTarget as Control)?.DataContext as ArtistCardViewModel;
+        if (artist == null && menu.PlacementTarget is Visual v)
+        {
+            for (var p = v.GetVisualParent(); p != null && artist == null; p = p.GetVisualParent())
+                if (p is Control { DataContext: ArtistCardViewModel a }) artist = a;
+        }
+        if (artist == null || string.IsNullOrWhiteSpace(artist.UserId)) return;
+
+        var existingTabs = vm.ArtistTabs.Where(t => t.UserId == artist.UserId).ToList();
+        var groupedTabs = existingTabs.Where(t => t.GroupId != null).ToList();
+
+        int insertAt = Math.Min(2, menu.Items.Count);
+        void InsertDyn(Control item)
+        {
+            item.Tag = "ArtistRowGroupDyn";
+            menu.Items.Insert(insertAt++, item);
+        }
+
+        InsertDyn(new Separator());
+
+        // 1) Add / Copy artist instance to group (always allows multiple instances across groups)
+        var addSub = new MenuItem
+        {
+            Header = "Add / Copy to artist group",
+            Icon = new global::Pikura.Avalonia.Controls.AppIcon { Icon = "Folder", Size = 14 }
+        };
+        var newRand = new MenuItem { Header = "New group (random color)" };
+        newRand.Click += (_, _) =>
+        {
+            var tab = vm.OpenFreshArtistTabInstance(artist.UserId, artist.Name, activate: true);
+            if (tab != null) vm.CreateArtistTabGroupForTabs([tab]);
+        };
+        addSub.Items.Add(newRand);
+
+        var newCustom = new MenuItem { Header = "New group (choose name & color…)" };
+        newCustom.Click += async (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is not Window top) return;
+            var defaultName = TabGroup.ResolveDefaultName(vm.ArtistTabGroups, null, artist.Name);
+            var defaultColor = TabGroup.PickRandomColor(vm.ArtistTabGroups);
+            var picked = await ShowNewGroupDialogAsync(top, defaultName, defaultColor);
+            if (picked is { } p)
+            {
+                var tab = vm.OpenFreshArtistTabInstance(artist.UserId, artist.Name, activate: true);
+                if (tab != null) vm.CreateArtistTabGroupForTabs([tab], p.Name, p.ColorHex);
+            }
+        };
+        addSub.Items.Add(newCustom);
+
+        var multiGrp = new MenuItem { Header = "Add to multiple groups…" };
+        multiGrp.Click += async (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is not Window owner) return;
+            var res = await ViewerTabGroupMenuHelper.ShowMultiGroupDialogAsync(owner, vm.ArtistTabGroups.ToList(), artist.Name);
+            if (res == null) return;
+            GalleryArtistTab? last = null;
+            foreach (var g in res.SelectedGroups)
+                last = vm.OpenFreshArtistTabInstance(artist.UserId, artist.Name, g, activate: false) ?? last;
+            if (res.CreateNewGroup)
+            {
+                var newNames = (res.NewGroupName ?? string.Empty)
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                if (newNames.Length == 0) newNames = [string.Empty];
+                for (int i = 0; i < newNames.Length; i++)
+                {
+                    var color = i == 0 ? res.NewGroupColorHex : TabGroup.PickRandomColor(vm.ArtistTabGroups);
+                    var gName = string.IsNullOrWhiteSpace(newNames[i]) ? null : newNames[i];
+                    var tab = vm.OpenFreshArtistTabInstance(artist.UserId, artist.Name, activate: false);
+                    if (tab != null)
+                    {
+                        vm.CreateArtistTabGroupForTabs([tab], gName, color);
+                        last = tab;
+                    }
+                }
+            }
+            if (last != null) vm.SelectedArtistTab = last;
+        };
+        addSub.Items.Add(multiGrp);
+
+        if (vm.ArtistTabGroups.Count > 0)
+        {
+            addSub.Items.Add(new Separator());
+            foreach (var grp in vm.ArtistTabGroups)
+            {
+                var captured = grp;
+                bool alreadyInGroup = existingTabs.Any(t => t.GroupId == captured.Id);
+                var gItem = new MenuItem
+                {
+                    Header = alreadyInGroup ? $"{grp.DisplayName} (copy)" : grp.DisplayName,
+                    Icon = new Border
+                    {
+                        Width = 10, Height = 10, CornerRadius = new CornerRadius(5),
+                        Background = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.Parse(grp.ColorHex))
+                    }
+                };
+                gItem.Click += (_, _) => vm.OpenFreshArtistTabInstance(artist.UserId, artist.Name, captured, activate: true);
+                addSub.Items.Add(gItem);
+            }
+        }
+        InsertDyn(addSub);
+
+        // 2) Move existing open tab(s) to another group
+        if (existingTabs.Count > 0 && vm.ArtistTabGroups.Count > 0)
+        {
+            var moveSub = new MenuItem { Header = existingTabs.Count == 1 ? "Move open tab to group" : $"Move {existingTabs.Count} open tabs to group" };
+            foreach (var grp in vm.ArtistTabGroups)
+            {
+                var captured = grp;
+                var gItem = new MenuItem
+                {
+                    Header = grp.DisplayName,
+                    Icon = new Border
+                    {
+                        Width = 10, Height = 10, CornerRadius = new CornerRadius(5),
+                        Background = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.Parse(grp.ColorHex))
+                    }
+                };
+                gItem.Click += (_, _) =>
+                {
+                    if (captured.IsCollapsed) captured.IsCollapsed = false;
+                    vm.AddArtistTabsToGroup(existingTabs, captured);
+                };
+                moveSub.Items.Add(gItem);
+            }
+            InsertDyn(moveSub);
+        }
+
+        // 3) Remove from group
+        if (groupedTabs.Count > 0)
+        {
+            var rem = new MenuItem { Header = groupedTabs.Count == 1 ? "Remove from artist group" : $"Remove {groupedTabs.Count} tabs from groups" };
+            rem.Click += (_, _) => vm.RemoveArtistTabsFromGroup(groupedTabs);
+            InsertDyn(rem);
+        }
     }
 
     private void OnArtistTabPressed(object? sender, PointerPressedEventArgs e)

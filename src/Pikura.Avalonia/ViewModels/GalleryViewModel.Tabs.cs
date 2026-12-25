@@ -693,12 +693,12 @@ public partial class GalleryViewModel
     /// Opens an artist in a new Gallery tab at the end of the strip. With <paramref name="activate"/> false the tab
     /// opens in the background and the current gallery stays on screen.
     /// </summary>
-    public async Task OpenArtistInNewTabAsync(string userId, bool activate = true, string? name = null)
+    public async Task OpenArtistInNewTabAsync(string userId, bool activate = true, string? name = null, bool allowDuplicate = false)
     {
         if (string.IsNullOrWhiteSpace(userId)) return;
         var artist = Artists.FirstOrDefault(a => a.UserId == userId);
         if (string.IsNullOrWhiteSpace(name)) name = artist?.Name;
-        if (ArtistTabs.FirstOrDefault(t => t.UserId == userId) is { } open)
+        if (!allowDuplicate && ArtistTabs.FirstOrDefault(t => t.UserId == userId) is { } open)
         {
             if (!activate)
             {
@@ -712,7 +712,7 @@ public partial class GalleryViewModel
         }
 
         // A blank current tab takes the artist instead of leaving an empty tab behind.
-        if (SelectedArtistTab is { UserId: null } blank)
+        if (!allowDuplicate && SelectedArtistTab is { UserId: null } blank)
         {
             CaptureArtistTab(blank, includeScroll: false);
             blank.UserId = userId;
@@ -739,6 +739,32 @@ public partial class GalleryViewModel
         if (artist != null) BindTabAvatar(tab, artist);
         SaveArtistTabs();
         SetStatus("Gallery_ArtistOpenedInBackground", name ?? userId);
+    }
+
+    /// <summary>Creates a fresh artist tab instance (allowing multiple instances of the same artist)
+    /// and optionally places it into <paramref name="targetGroup"/>, expanding &amp; activating it.</summary>
+    public GalleryArtistTab? OpenFreshArtistTabInstance(string userId, string? name = null, TabGroup? targetGroup = null, bool activate = true)
+    {
+        if (string.IsNullOrWhiteSpace(userId) || !CanAddArtistTab) return null;
+        var artist = Artists.FirstOrDefault(a => a.UserId == userId);
+        if (string.IsNullOrWhiteSpace(name)) name = artist?.Name;
+
+        var tab = new GalleryArtistTab { UserId = userId, Name = name, SortMode = SortMode };
+        if (artist != null) BindTabAvatar(tab, artist);
+        ArtistTabs.Add(tab);
+
+        if (targetGroup != null)
+        {
+            if (targetGroup.IsCollapsed) targetGroup.IsCollapsed = false;
+            AddArtistTabsToGroup([tab], targetGroup);
+        }
+        else
+        {
+            SaveArtistTabs();
+        }
+
+        if (activate) SelectedArtistTab = tab;
+        return tab;
     }
 
     [RelayCommand]

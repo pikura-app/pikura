@@ -1065,7 +1065,7 @@
                                       PointerPressed="OnArtistRowPointerPressed"
                                       Tag="{Binding UserId}">
                                     <Grid.ContextMenu>
-                                        <ContextMenu>
+                                        <ContextMenu Opening="OnArtistRowContextMenuOpening">
                                             <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnOpenArtistGalleryMenu">
                                                 <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
                                             </MenuItem>
