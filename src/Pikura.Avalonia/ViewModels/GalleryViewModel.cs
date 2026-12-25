@@ -85,6 +85,25 @@ public partial class ViewerTab : ObservableObject
     public string? NovelId { get; init; }
     public bool IsNovel => Novel != null;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGroup))]
+    [NotifyPropertyChangedFor(nameof(GroupBrush))]
+    private TabGroup? _group;
+
+    [ObservableProperty] private bool _isGroupFirst;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsVisibleInStrip))]
+    private bool _isHiddenByCollapse;
+
+    [ObservableProperty] private bool _isMultiSelected;
+
+    public string? GroupId { get; set; }
+    public bool HasGroup => Group != null;
+    public global::Avalonia.Media.IBrush? GroupBrush => Group?.Brush;
+    public bool IsVisibleInStrip => !IsHiddenByCollapse;
+    internal void NotifyGroupBrushChanged() => OnPropertyChanged(nameof(GroupBrush));
+
     public ViewerTab(ArtworkCardViewModel? card, IReadOnlyList<ArtworkCardViewModel>? navList = null,
         int totalCount = 0, Func<Task<IReadOnlyList<ArtworkCardViewModel>>>? loadMoreAsync = null,
         string source = "Gallery", string? header = null, bool isCollage = false)
@@ -681,7 +700,11 @@ public partial class GalleryViewModel : ViewModelBase
 
     private void OnViewerTabsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
     {
-        if (!_restoringTabs) SaveViewerTabsState();
+        if (!_restoringTabs)
+        {
+            RefreshViewerTabGroupLayout();
+            SaveViewerTabsState();
+        }
         OnPropertyChanged(nameof(IsInlineViewerOpen));
         OnPropertyChanged(nameof(HasTabs));
         OnPropertyChanged(nameof(HasMultipleTabs));
@@ -1114,7 +1137,11 @@ public partial class GalleryViewModel : ViewModelBase
 
     partial void OnSelectedViewerTabChanged(ViewerTab? value)
     {
-        if (!_restoringTabs) SaveViewerTabsState();
+        if (!_restoringTabs)
+        {
+            RefreshViewerTabGroupLayout();
+            SaveViewerTabsState();
+        }
         OnPropertyChanged(nameof(IsLibraryTab));
         OnPropertyChanged(nameof(SelectedNovel));
         OnPropertyChanged(nameof(IsNovelTabSelected));
@@ -3184,9 +3211,10 @@ ShowPreview = true;
             var entries = new List<Pikura.Core.Settings.PersistedViewerTab>();
             foreach (var tab in ViewerTabs)
             {
+                var groupId = tab.Group?.Id ?? tab.GroupId;
                 if (tab.NovelId is { } novelId)
                 {
-                    entries.Add(new Pikura.Core.Settings.PersistedViewerTab { Source = tab.Source, Header = tab.Header, NovelId = novelId });
+                    entries.Add(new Pikura.Core.Settings.PersistedViewerTab { Source = tab.Source, Header = tab.Header, NovelId = novelId, GroupId = groupId });
                 }
                 else if (tab.IsCollage)
                 {
@@ -3196,6 +3224,7 @@ ShowPreview = true;
                         IsCollage = true,
                         Source = tab.Source,
                         Header = tab.Header,
+                        GroupId = groupId,
                         CollageArtworkIds = tab.CollageItems.Select(c => c.Id).ToList()
                     });
                 }
@@ -3206,6 +3235,7 @@ ShowPreview = true;
                         IsCollage = false,
                         Source = tab.Source,
                         Header = tab.Header,
+                        GroupId = groupId,
                         ArtworkId = tab.Card.Id,
                         LocalPath = tab.Card.LocalPath,
                         LibraryFileId = tab.Card.LibraryFileId,
@@ -3213,10 +3243,19 @@ ShowPreview = true;
                 }
             }
 
+            var groups = (ViewerTabGroups ?? []).Select(g => new Pikura.Core.Settings.TabGroupEntry
+            {
+                Id = g.Id,
+                Name = g.Name,
+                ColorHex = g.ColorHex,
+                IsCollapsed = g.IsCollapsed,
+            }).ToList();
+
             var selectedIndex = SelectedViewerTab != null ? ViewerTabs.IndexOf(SelectedViewerTab) : -1;
             _settingsService.Update(s =>
             {
                 s.PersistedViewerTabs = entries;
+                s.ViewerTabGroups = groups;
                 s.PersistedSelectedTabIndex = selectedIndex;
             });
         }
@@ -3296,34 +3335,55 @@ ShowPreview = true;
                 // Tab creation mutates ObservableCollection bindings — must run on the UI thread.
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
+                    ViewerTabGroups.Clear();
+                    foreach (var g in _settingsService.Current.ViewerTabGroups)
+                    {
+                        if (!string.IsNullOrWhiteSpace(g.Id))
+                            ViewerTabGroups.Add(new TabGroup { Id = g.Id, Name = g.Name, ColorHex = g.ColorHex, IsCollapsed = g.IsCollapsed });
+                    }
+
                     foreach (var (entry, cards) in results)
                     {
+                        ViewerTab? created = null;
                         if (!string.IsNullOrEmpty(entry.NovelId))
                         {
                             OpenNovelInNewTab(entry.NovelId, entry.Header, entry.Source ?? "Novels");
-                            continue;
+                            created = ViewerTabs.Count > 0 ? ViewerTabs[^1] : null;
                         }
-                        if (cards is not { Count: > 0 }) continue;
-                        if (entry.IsCollage)
+                        else if (cards is { Count: > 0 })
                         {
-                            var collageTab = CreateCollageTab();
-                            AddToCollage(cards, collageTab);
-                        }
-                        else
-                        {
-                            OpenInNewTab(cards[0], cards, cards.Count, null, entry.Source ?? "Gallery");
-                            if (cards[0].LocalPath != null && ViewerTabs.Count > 0)
+                            if (entry.IsCollage)
                             {
-                                var t = ViewerTabs[^1];
-                                t.LocalPath = cards[0].LocalPath;
-                                t.LibraryFileId = cards[0].LibraryFileId;
+                                var collageTab = CreateCollageTab(entry.Header);
+                                AddToCollage(cards, collageTab, activate: false);
+                                created = collageTab;
+                            }
+                            else
+                            {
+                                OpenInNewTab(cards[0], cards, cards.Count, null, entry.Source ?? "Gallery");
+                                if (ViewerTabs.Count > 0)
+                                {
+                                    created = ViewerTabs[^1];
+                                    if (!string.IsNullOrWhiteSpace(entry.Header))
+                                        created.Header = entry.Header;
+                                    if (cards[0].LocalPath != null)
+                                    {
+                                        created.LocalPath = cards[0].LocalPath;
+                                        created.LibraryFileId = cards[0].LibraryFileId;
+                                    }
+                                }
                             }
                         }
+
+                        if (created != null && !string.IsNullOrWhiteSpace(entry.GroupId))
+                            created.GroupId = entry.GroupId;
                     }
 
                     var selIdx = _settingsService.Current.PersistedSelectedTabIndex;
                     if (selIdx >= 0 && selIdx < ViewerTabs.Count)
                         SelectedViewerTab = ViewerTabs[selIdx];
+
+                    RefreshViewerTabGroupLayout();
 
                     // Non-user-initiated reveal: honor the saved hidden state.
                     if (ViewerTabs.Count > 0)

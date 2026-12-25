@@ -1,0 +1,335 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Pikura.Core.Models;
+using Pikura.Core.Settings;
+
+namespace Pikura.Avalonia.ViewModels;
+
+public partial class GalleryViewModel
+{
+    public ObservableCollection<TabGroup> ViewerTabGroups { get; } = [];
+
+    public int MultiSelectedViewerTabCount => ViewerTabs.Count(t => t.IsMultiSelected);
+
+    public IReadOnlyList<ViewerTab> GetMultiSelectedViewerTabs()
+        => ViewerTabs.Where(t => t.IsMultiSelected).ToList();
+
+    public void ToggleViewerTabMultiSelect(ViewerTab tab)
+    {
+        if (!ViewerTabs.Contains(tab)) return;
+        // Include the currently active tab on the first Ctrl+Click so selecting a second tab forms a 2-tab selection intuitively.
+        if (MultiSelectedViewerTabCount == 0 && SelectedViewerTab != null && !ReferenceEquals(SelectedViewerTab, tab))
+            SelectedViewerTab.IsMultiSelected = true;
+        tab.IsMultiSelected = !tab.IsMultiSelected;
+        OnPropertyChanged(nameof(MultiSelectedViewerTabCount));
+    }
+
+    public void SelectViewerTabRange(ViewerTab target)
+    {
+        var toIdx = ViewerTabs.IndexOf(target);
+        if (toIdx < 0) return;
+        var fromIdx = SelectedViewerTab != null ? ViewerTabs.IndexOf(SelectedViewerTab) : toIdx;
+        if (fromIdx < 0) fromIdx = toIdx;
+        var lo = Math.Min(fromIdx, toIdx);
+        var hi = Math.Max(fromIdx, toIdx);
+        for (int i = 0; i < ViewerTabs.Count; i++)
+            ViewerTabs[i].IsMultiSelected = i >= lo && i <= hi;
+        OnPropertyChanged(nameof(MultiSelectedViewerTabCount));
+    }
+
+    public void ClearViewerTabMultiSelection()
+    {
+        bool changed = false;
+        foreach (var t in ViewerTabs)
+        {
+            if (t.IsMultiSelected)
+            {
+                t.IsMultiSelected = false;
+                changed = true;
+            }
+        }
+        if (changed) OnPropertyChanged(nameof(MultiSelectedViewerTabCount));
+    }
+
+    public void RefreshViewerTabGroupLayout()
+    {
+        if (ViewerTabGroups == null || ViewerTabs == null) return;
+        var byId = ViewerTabGroups.ToDictionary(g => g.Id, StringComparer.Ordinal);
+        foreach (var g in ViewerTabGroups) g.MemberCount = 0;
+
+        foreach (var tab in ViewerTabs)
+        {
+            if (!string.IsNullOrWhiteSpace(tab.GroupId) && byId.TryGetValue(tab.GroupId, out var g))
+            {
+                tab.Group = g;
+                g.MemberCount++;
+            }
+            else
+            {
+                tab.Group = null;
+                tab.GroupId = null;
+            }
+        }
+
+        // Prune empty groups automatically.
+        for (int i = ViewerTabGroups.Count - 1; i >= 0; i--)
+        {
+            if (ViewerTabGroups[i].MemberCount == 0)
+                ViewerTabGroups.RemoveAt(i);
+        }
+
+        var seenGroups = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var tab in ViewerTabs)
+        {
+            if (tab.Group is { } g)
+            {
+                tab.IsGroupFirst = seenGroups.Add(g.Id);
+                tab.IsHiddenByCollapse = g.IsCollapsed && !ReferenceEquals(tab, SelectedViewerTab);
+            }
+            else
+            {
+                tab.IsGroupFirst = false;
+                tab.IsHiddenByCollapse = false;
+            }
+        }
+    }
+
+    public TabGroup CreateViewerTabGroup(ViewerTab tab, string? name = null, string? colorHex = null)
+        => CreateViewerTabGroupForTabs([tab], name, colorHex);
+
+    public TabGroup CreateViewerTabGroupForTabs(IReadOnlyList<ViewerTab> tabs, string? name = null, string? colorHex = null)
+    {
+        var palette = TabGroup.Palette;
+        var hex = colorHex ?? palette[ViewerTabGroups.Count % palette.Length].Hex;
+        var group = new TabGroup
+        {
+            Id = Guid.NewGuid().ToString("N")[..8],
+            Name = name ?? string.Empty,
+            ColorHex = hex,
+        };
+        ViewerTabGroups.Add(group);
+        foreach (var tab in tabs)
+        {
+            if (ViewerTabs.Contains(tab))
+                tab.GroupId = group.Id;
+        }
+        ReorderViewerGroupTogether(group);
+        RefreshViewerTabGroupLayout();
+        SaveViewerTabsState();
+        return group;
+    }
+
+    public void AddViewerTabToGroup(ViewerTab tab, TabGroup group)
+        => AddViewerTabsToGroup([tab], group);
+
+    public void AddViewerTabsToGroup(IReadOnlyList<ViewerTab> tabs, TabGroup group)
+    {
+        if (!ViewerTabGroups.Contains(group)) return;
+        foreach (var tab in tabs)
+        {
+            if (ViewerTabs.Contains(tab))
+                tab.GroupId = group.Id;
+        }
+        ReorderViewerGroupTogether(group);
+        RefreshViewerTabGroupLayout();
+        SaveViewerTabsState();
+    }
+
+    public void RemoveViewerTabFromGroup(ViewerTab tab)
+    {
+        if (tab.GroupId == null) return;
+        tab.GroupId = null;
+        RefreshViewerTabGroupLayout();
+        SaveViewerTabsState();
+    }
+
+    public void ToggleViewerTabGroupCollapse(TabGroup group)
+    {
+        group.IsCollapsed = !group.IsCollapsed;
+        RefreshViewerTabGroupLayout();
+        SaveViewerTabsState();
+    }
+
+    public void RenameViewerTabGroup(TabGroup group, string? name)
+    {
+        group.Name = (name ?? string.Empty).Trim();
+        RefreshViewerTabGroupLayout();
+        SaveViewerTabsState();
+    }
+
+    public void RecolorViewerTabGroup(TabGroup group, string colorHex)
+    {
+        group.ColorHex = colorHex;
+        foreach (var t in ViewerTabs.Where(t => t.Group == group))
+            t.NotifyGroupBrushChanged();
+        SaveViewerTabsState();
+    }
+
+    public void UngroupViewerTabGroup(TabGroup group)
+    {
+        foreach (var t in ViewerTabs.Where(t => t.GroupId == group.Id))
+            t.GroupId = null;
+        ViewerTabGroups.Remove(group);
+        RefreshViewerTabGroupLayout();
+        SaveViewerTabsState();
+    }
+
+    public void CloseViewerTabGroup(TabGroup group)
+    {
+        var members = ViewerTabs.Where(t => t.GroupId == group.Id).ToList();
+        foreach (var m in members)
+            CloseViewerTab(m);
+        ViewerTabGroups.Remove(group);
+        RefreshViewerTabGroupLayout();
+        SaveViewerTabsState();
+    }
+
+    private void ReorderViewerGroupTogether(TabGroup group)
+    {
+        var members = ViewerTabs.Where(t => t.GroupId == group.Id).ToList();
+        if (members.Count <= 1) return;
+        var firstIdx = ViewerTabs.IndexOf(members[0]);
+        if (firstIdx < 0) return;
+
+        var wasRestoring = _restoringTabs;
+        _restoringTabs = true;
+        try
+        {
+            var insertAt = firstIdx + 1;
+            for (int i = 1; i < members.Count; i++)
+            {
+                var curIdx = ViewerTabs.IndexOf(members[i]);
+                if (curIdx >= 0 && curIdx != insertAt)
+                {
+                    ViewerTabs.Move(curIdx, curIdx < insertAt ? insertAt - 1 : insertAt);
+                    if (curIdx >= insertAt) insertAt++;
+                }
+                else if (curIdx == insertAt)
+                {
+                    insertAt++;
+                }
+            }
+        }
+        finally
+        {
+            _restoringTabs = wasRestoring;
+        }
+    }
+
+    /// <summary>
+    /// Collects all unique downloadable artworks from the given viewer tabs (both single-artwork tabs
+    /// and collage tabs), skipping local-only library files that don't have a Pixiv artwork ID.
+    /// </summary>
+    public static List<ArtworkCardViewModel> CollectDownloadableArtworks(IEnumerable<ViewerTab> tabs)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var result = new List<ArtworkCardViewModel>();
+
+        static bool IsDownloadable(ArtworkCardViewModel? card)
+            => card != null
+               && !string.IsNullOrWhiteSpace(card.Id)
+               && !card.Id.StartsWith("local-", StringComparison.OrdinalIgnoreCase);
+
+        foreach (var tab in tabs)
+        {
+            if (tab.IsCollage)
+            {
+                foreach (var item in tab.CollageItems)
+                {
+                    if (IsDownloadable(item) && seen.Add(item.Id))
+                        result.Add(item);
+                }
+            }
+            else if (IsDownloadable(tab.Card) && seen.Add(tab.Card!.Id))
+            {
+                result.Add(tab.Card!);
+            }
+        }
+
+        return result;
+    }
+
+    public int GetDownloadableArtworkCount(TabGroup group)
+        => CollectDownloadableArtworks(ViewerTabs.Where(t => t.GroupId == group.Id)).Count;
+
+    /// <summary>Optional test hook to intercept download execution without hitting Pixiv.</summary>
+    internal Func<IReadOnlyList<ArtworkCardViewModel>, SettingsOverride?, string?, Task>? ViewerTabDownloadRunner { get; set; }
+
+    /// <summary>
+    /// Downloads all downloadable artworks from one or more viewer tabs.
+    /// When <paramref name="folderName"/> is provided, files are saved under a sanitized subfolder
+    /// of the effective DownloadRoot (creating or reusing that named folder cleanly).
+    /// </summary>
+    public async Task<int> DownloadViewerTabsAsync(
+        IReadOnlyList<ViewerTab> tabs,
+        string? folderName = null,
+        string? jobName = null)
+    {
+        var cards = CollectDownloadableArtworks(tabs);
+        if (cards.Count == 0)
+        {
+            StatusMessage = "No downloadable artworks in the selected tab(s).";
+            return 0;
+        }
+
+        SettingsOverride? acctOverride = null;
+        string effectiveJobName = jobName ?? (tabs.Count == 1 ? tabs[0].Header : $"{tabs.Count} viewer tabs");
+
+        if (!string.IsNullOrWhiteSpace(folderName))
+        {
+            var baseRoot = _accountService?.GetEffectiveDownloadRoot() ?? _settingsService.Current.DownloadRoot;
+            var safeName = SanitizeCollageFolderName(folderName);
+            var folder = Path.Combine(baseRoot, safeName);
+            Directory.CreateDirectory(folder);
+
+            acctOverride = BuildAccountSettingsOverride() ?? new SettingsOverride();
+            acctOverride.UseGlobalSettings = false;
+            acctOverride.DownloadRoot = folder;
+            effectiveJobName = safeName;
+        }
+
+        if (ViewerTabDownloadRunner != null)
+            await ViewerTabDownloadRunner(cards, acctOverride, effectiveJobName);
+        else
+            await DownloadCoreAsync(cards, acctOverride, jobName: effectiveJobName);
+        return cards.Count;
+    }
+
+    /// <summary>
+    /// Downloads all artworks in a named/colored viewer tab group.
+    /// When <paramref name="intoGroupFolder"/> is true, saves into a subfolder named after the group.
+    /// </summary>
+    public Task<int> DownloadViewerTabGroupAsync(TabGroup group, bool intoGroupFolder = true)
+    {
+        var members = ViewerTabs.Where(t => t.GroupId == group.Id).ToList();
+        var label = string.IsNullOrWhiteSpace(group.Name) ? group.DisplayName : group.Name;
+        return DownloadViewerTabsAsync(members, folderName: intoGroupFolder ? label : null, jobName: label);
+    }
+
+    /// <summary>
+    /// Downloads artworks from multiple selected tab groups — either each group into its own
+    /// named folder, or combined into a single deduplicated batch download.
+    /// </summary>
+    public async Task<int> DownloadMultipleViewerTabGroupsAsync(
+        IReadOnlyList<TabGroup> groups,
+        bool separateFoldersPerGroup = true)
+    {
+        if (groups.Count == 0) return 0;
+
+        if (!separateFoldersPerGroup)
+        {
+            var groupIds = groups.Select(g => g.Id).ToHashSet(StringComparer.Ordinal);
+            var members = ViewerTabs.Where(t => t.GroupId != null && groupIds.Contains(t.GroupId)).ToList();
+            return await DownloadViewerTabsAsync(members, folderName: null, jobName: $"{groups.Count} tab groups");
+        }
+
+        int totalQueued = 0;
+        foreach (var g in groups)
+            totalQueued += await DownloadViewerTabGroupAsync(g, intoGroupFolder: true);
+        return totalQueued;
+    }
+}

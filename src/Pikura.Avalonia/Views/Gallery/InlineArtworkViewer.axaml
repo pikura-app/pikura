@@ -124,56 +124,84 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:ViewerTab">
-                                <Border Name="TabItem" CornerRadius="6"
-                                        Background="{DynamicResource Container2BackgroundBrush}"
-                                        BorderThickness="0"
-                                        Padding="4,2"
-                                        MinWidth="80" MaxWidth="200"
-                                        RenderTransformOrigin="0.5,0.5"
-                                        RenderTransform="scale(1)"
-                                        PointerPressed="OnTabHeaderPressed">
-                                    <Border.Transitions>
-                                        <Transitions>
-                                            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" Easing="CubicEaseOut"/>
-                                            <DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="CubicEaseOut"/>
-                                        </Transitions>
-                                    </Border.Transitions>
-                                    <Border.Styles>
-                                        <Style Selector="Border:pointerover">
-                                            <Setter Property="RenderTransform" Value="scale(1.05)"/>
-                                        </Style>
-                                        <Style Selector="Border.drag-over">
-                                            <Setter Property="RenderTransform" Value="scale(1.08)"/>
-                                            <Setter Property="Opacity" Value="0.85"/>
-                                        </Style>
-                                    </Border.Styles>
-                                    <StackPanel Orientation="Horizontal" Spacing="0">
-                                        <ctl:AppIcon Icon="GridView" Size="12" VerticalAlignment="Center"
-                                                     Margin="8,0,0,0"
-                                                     IsVisible="{Binding IsCollage}"/>
-                                        <TextBlock Text="{Binding Header}"
-                                                   FontSize="12" VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   MaxWidth="140" Margin="8,5,5,5"/>
-                                        <Border Background="{DynamicResource Container1BackgroundBrush}"
-                                                BorderBrush="{DynamicResource Container1BorderBrush}"
-                                                BorderThickness="1"
-                                                CornerRadius="8" Padding="5,1" Margin="0,0,4,0"
-                                                VerticalAlignment="Center"
-                                                IsVisible="{Binding IsCollage}">
-                                            <TextBlock Text="{Binding CollageItems.Count}"
-                                                       FontSize="10" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                                        </Border>
-                                        <Button Classes="tabClose" Name="TabCloseBtn" FontSize="9"
-                                                Padding="4,2" Margin="0,3,4,3"
-                                                CornerRadius="3" VerticalAlignment="Center"
-                                                Click="OnTabCloseClick"
-                                                ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
-                                            <ctl:AppIcon Icon="Close" Size="10" VerticalAlignment="Center" UseLayoutRounding="False"/>
-                                        </Button>
-                                    </StackPanel>
-                                </Border>
+                                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                    <!-- Colored collapsible group pill before the first tab of a group -->
+                                    <Border CornerRadius="6" Padding="8,4" Cursor="Hand"
+                                            VerticalAlignment="Center"
+                                            Background="{Binding GroupBrush}"
+                                            IsVisible="{Binding IsGroupFirst}"
+                                            PointerPressed="OnGroupPillPressed"
+                                            ToolTip.Tip="Click to collapse/expand group · Right-click to download, rename, recolor, or ungroup">
+                                        <TextBlock Text="{Binding Group.DisplayName}"
+                                                   FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="White" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <Border Name="TabItem" CornerRadius="6"
+                                            Background="{DynamicResource Container2BackgroundBrush}"
+                                            BorderThickness="1.5"
+                                            BorderBrush="Transparent"
+                                            Padding="4,2"
+                                            MinWidth="80" MaxWidth="200"
+                                            IsVisible="{Binding IsVisibleInStrip}"
+                                            Classes.multi-selected="{Binding IsMultiSelected}"
+                                            RenderTransformOrigin="0.5,0.5"
+                                            RenderTransform="scale(1)"
+                                            PointerPressed="OnTabHeaderPressed"
+                                            ToolTip.Tip="Click to view · Ctrl/Shift+Click to select multiple · Right-click to download or group">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+                                            </Transitions>
+                                        </Border.Transitions>
+                                        <Border.Styles>
+                                            <Style Selector="Border:pointerover">
+                                                <Setter Property="RenderTransform" Value="scale(1.03)"/>
+                                            </Style>
+                                            <Style Selector="Border.multi-selected">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
+                                                <Setter Property="Background" Value="{DynamicResource Container3BackgroundBrush}"/>
+                                            </Style>
+                                            <Style Selector="Border.drag-over">
+                                                <Setter Property="RenderTransform" Value="scale(1.06)"/>
+                                            </Style>
+                                        </Border.Styles>
+                                        <Grid RowDefinitions="*,Auto">
+                                            <StackPanel Name="TabInnerContent" Grid.Row="0" Orientation="Horizontal" Spacing="0">
+                                                <ctl:AppIcon Icon="Check" Size="11" VerticalAlignment="Center"
+                                                             Margin="5,0,0,0"
+                                                             IsVisible="{Binding IsMultiSelected}"/>
+                                                <ctl:AppIcon Icon="GridView" Size="12" VerticalAlignment="Center"
+                                                             Margin="8,0,0,0"
+                                                             IsVisible="{Binding IsCollage}"/>
+                                                <TextBlock Text="{Binding Header}"
+                                                           FontSize="12" VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           MaxWidth="140" Margin="8,4,5,4"/>
+                                                <Border Background="{DynamicResource Container1BackgroundBrush}"
+                                                        BorderBrush="{DynamicResource Container1BorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="8" Padding="5,1" Margin="0,0,4,0"
+                                                        VerticalAlignment="Center"
+                                                        IsVisible="{Binding IsCollage}">
+                                                    <TextBlock Text="{Binding CollageItems.Count}"
+                                                               FontSize="10" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                                </Border>
+                                                <Button Classes="tabClose" Name="TabCloseBtn" FontSize="9"
+                                                        Padding="4,2" Margin="0,3,4,3"
+                                                        CornerRadius="3" VerticalAlignment="Center"
+                                                        Click="OnTabCloseClick"
+                                                        ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
+                                                    <ctl:AppIcon Icon="Close" Size="10" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                </Button>
+                                            </StackPanel>
+                                            <Border Grid.Row="1" Height="2" CornerRadius="1" Margin="4,0,4,0"
+                                                    Background="{Binding GroupBrush}"
+                                                    IsVisible="{Binding HasGroup}"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

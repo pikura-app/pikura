@@ -1,0 +1,181 @@
+using System.Collections.ObjectModel;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Pikura.Avalonia.ViewModels;
+using Pikura.Core.Models;
+using Pikura.Core.Settings;
+using Xunit;
+
+namespace Pikura.Avalonia.Tests;
+
+public sealed class ViewerTabGroupsDownloadTests : IDisposable
+{
+    private readonly string _tempRoot;
+
+    public ViewerTabGroupsDownloadTests()
+    {
+        _tempRoot = Path.Combine(Path.GetTempPath(), "pikura-vtab-dl-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(_tempRoot);
+    }
+
+    public void Dispose()
+    {
+        try { if (Directory.Exists(_tempRoot)) Directory.Delete(_tempRoot, recursive: true); } catch { }
+    }
+
+    private static ArtworkCardViewModel MakeCard(string id, string title) =>
+        new(new ArtworkPreview { Id = id, Title = title, UserId = "100", UserName = "Artist", PageCount = 1 });
+
+    private GalleryViewModel CreateVm(params ViewerTab[] tabs)
+    {
+        var vm = (GalleryViewModel)RuntimeHelpers.GetUninitializedObject(typeof(GalleryViewModel));
+        SetBackingField(vm, nameof(GalleryViewModel.ViewerTabs), new ObservableCollection<ViewerTab>(tabs));
+        SetBackingField(vm, nameof(GalleryViewModel.ViewerTabGroups), new ObservableCollection<TabGroup>());
+        var settingsPath = Path.Combine(_tempRoot, "settings.json");
+        var settingsService = new SettingsService(settingsPath);
+        settingsService.Update(s => s.DownloadRoot = _tempRoot);
+        SetField(vm, "_settingsService", settingsService);
+        return vm;
+    }
+
+    private static void SetField(object target, string field, object value) =>
+        typeof(GalleryViewModel).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(target, value);
+
+    private static void SetBackingField(object target, string property, object value) =>
+        typeof(GalleryViewModel)
+            .GetField($"<{property}>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(target, value);
+
+    [Fact]
+    public void CollectDownloadableArtworks_DeduplicatesRegularAndCollageTabsAndSkipsLocalOnly()
+    {
+        var c1 = MakeCard("101", "One");
+        var c2 = MakeCard("102", "Two");
+        var c3 = MakeCard("103", "Three");
+        var localOnly = MakeCard("local-99", "Local File");
+
+        var t1 = new ViewerTab(c1);
+        var t2 = new ViewerTab(c2);
+        var collage = new ViewerTab(null, isCollage: true, header: "My Collage");
+        collage.CollageItems.Add(c2); // duplicate of t2
+        collage.CollageItems.Add(c3);
+        var localTab = new ViewerTab(localOnly);
+
+        var collected = GalleryViewModel.CollectDownloadableArtworks([t1, t2, collage, localTab]);
+
+        Assert.Equal(["101", "102", "103"], collected.Select(c => c.Id));
+    }
+
+    [Fact]
+    public void MultiSelect_ToggleAndRangeWorkAsExpected()
+    {
+        var t1 = new ViewerTab(MakeCard("1", "A"));
+        var t2 = new ViewerTab(MakeCard("2", "B"));
+        var t3 = new ViewerTab(MakeCard("3", "C"));
+        var t4 = new ViewerTab(MakeCard("4", "D"));
+        var vm = CreateVm(t1, t2, t3, t4);
+        SetField(vm, "_selectedViewerTab", t1);
+
+        // Ctrl+Click t3 automatically includes active tab t1 + t3
+        vm.ToggleViewerTabMultiSelect(t3);
+        Assert.Equal(["1", "3"], vm.GetMultiSelectedViewerTabs().Select(t => t.Card!.Id));
+
+        // Shift+Click t4 selects contiguous range t1..t4
+        vm.SelectViewerTabRange(t4);
+        Assert.Equal(["1", "2", "3", "4"], vm.GetMultiSelectedViewerTabs().Select(t => t.Card!.Id));
+
+        vm.ClearViewerTabMultiSelection();
+        Assert.Empty(vm.GetMultiSelectedViewerTabs());
+    }
+
+    [Fact]
+    public async Task DownloadViewerTabGroup_CreatesNamedGroupFolderAndQueuesGroupArtworks()
+    {
+        var t1 = new ViewerTab(MakeCard("201", "Snow 1"));
+        var t2 = new ViewerTab(MakeCard("202", "Snow 2"));
+        var t3 = new ViewerTab(MakeCard("203", "Other"));
+        var vm = CreateVm(t1, t2, t3);
+
+        var group = vm.CreateViewerTabGroupForTabs([t1, t2], name: "Winter: Snow?", colorHex: "#4C8BF5");
+        var calls = new List<(List<string> Ids, string? Root, string? Job)>();
+        vm.ViewerTabDownloadRunner = (cards, ov, job) =>
+        {
+            calls.Add((cards.Select(c => c.Id).ToList(), ov?.DownloadRoot, job));
+            return Task.CompletedTask;
+        };
+
+        var count = await vm.DownloadViewerTabGroupAsync(group, intoGroupFolder: true);
+
+        Assert.Equal(2, count);
+        Assert.Single(calls);
+        Assert.Equal(["201", "202"], calls[0].Ids);
+        Assert.Equal("Winter_ Snow_", calls[0].Job);
+        var expectedFolder = Path.Combine(_tempRoot, "Winter_ Snow_");
+        Assert.Equal(expectedFolder, calls[0].Root);
+        Assert.True(Directory.Exists(expectedFolder));
+    }
+
+    [Fact]
+    public async Task DownloadMultipleViewerTabGroups_SupportsSeparateFoldersAndCombinedBatch()
+    {
+        var t1 = new ViewerTab(MakeCard("301", "A1"));
+        var t2 = new ViewerTab(MakeCard("302", "A2"));
+        var t3 = new ViewerTab(MakeCard("303", "B1"));
+        var vm = CreateVm(t1, t2, t3);
+
+        var g1 = vm.CreateViewerTabGroupForTabs([t1, t2], name: "Blue Group", colorHex: "#4C8BF5");
+        var g2 = vm.CreateViewerTabGroupForTabs([t3], name: "Pink Group", colorHex: "#EC4899");
+
+        var separateCalls = new List<(List<string> Ids, string? Root)>();
+        vm.ViewerTabDownloadRunner = (cards, ov, _) =>
+        {
+            separateCalls.Add((cards.Select(c => c.Id).ToList(), ov?.DownloadRoot));
+            return Task.CompletedTask;
+        };
+
+        var totalSeparate = await vm.DownloadMultipleViewerTabGroupsAsync([g1, g2], separateFoldersPerGroup: true);
+        Assert.Equal(3, totalSeparate);
+        Assert.Equal(2, separateCalls.Count);
+        Assert.Equal(["301", "302"], separateCalls[0].Ids);
+        Assert.Equal(Path.Combine(_tempRoot, "Blue Group"), separateCalls[0].Root);
+        Assert.Equal(["303"], separateCalls[1].Ids);
+        Assert.Equal(Path.Combine(_tempRoot, "Pink Group"), separateCalls[1].Root);
+
+        var combinedCalls = new List<(List<string> Ids, string? Root, string? Job)>();
+        vm.ViewerTabDownloadRunner = (cards, ov, job) =>
+        {
+            combinedCalls.Add((cards.Select(c => c.Id).ToList(), ov?.DownloadRoot, job));
+            return Task.CompletedTask;
+        };
+
+        var totalCombined = await vm.DownloadMultipleViewerTabGroupsAsync([g1, g2], separateFoldersPerGroup: false);
+        Assert.Equal(3, totalCombined);
+        Assert.Single(combinedCalls);
+        Assert.Equal(["301", "302", "303"], combinedCalls[0].Ids);
+        Assert.Null(combinedCalls[0].Root);
+        Assert.Equal("2 tab groups", combinedCalls[0].Job);
+    }
+
+    [Fact]
+    public void CollapseAndUngroup_UpdateVisibilityAndPruneEmptyGroups()
+    {
+        var t1 = new ViewerTab(MakeCard("401", "One"));
+        var t2 = new ViewerTab(MakeCard("402", "Two"));
+        var vm = CreateVm(t1, t2);
+        SetField(vm, "_selectedViewerTab", t1);
+
+        var group = vm.CreateViewerTabGroupForTabs([t1, t2], name: "Favs");
+        Assert.True(t1.IsGroupFirst);
+        Assert.False(t2.IsGroupFirst);
+        Assert.Equal(2, group.MemberCount);
+
+        vm.ToggleViewerTabGroupCollapse(group);
+        Assert.True(t1.IsVisibleInStrip); // selected tab stays visible
+        Assert.False(t2.IsVisibleInStrip);
+
+        vm.UngroupViewerTabGroup(group);
+        Assert.Empty(vm.ViewerTabGroups);
+        Assert.Null(t1.Group);
+        Assert.True(t2.IsVisibleInStrip);
+    }
+}

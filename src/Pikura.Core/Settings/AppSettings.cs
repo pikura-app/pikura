@@ -1105,6 +1105,9 @@ public sealed class AppSettings
     /// <summary>Open inline-viewer tabs (artwork + collage tabs), saved on close and restored on next launch.</summary>
     public List<PersistedViewerTab> PersistedViewerTabs { get; set; } = [];
 
+    /// <summary>Named/colored tab groups for inline-viewer tabs, persisted across restarts.</summary>
+    public List<TabGroupEntry> ViewerTabGroups { get; set; } = [];
+
     /// <summary>Index into <see cref="PersistedViewerTabs"/> of the tab that was selected when the app closed.</summary>
     public int PersistedSelectedTabIndex { get; set; } = -1;
 
@@ -1124,6 +1127,9 @@ public sealed class PersistedViewerTab
 
     /// <summary>Tab header text shown in the tab strip.</summary>
     public string? Header { get; set; }
+
+    /// <summary>Optional TabGroup ID this viewer tab belongs to.</summary>
+    public string? GroupId { get; set; }
 
     /// <summary>True if this is the collage tab.</summary>
     public bool IsCollage { get; set; }
