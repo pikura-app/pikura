@@ -337,8 +337,8 @@ public partial class GalleryView : UserControl
         // Restore sort combo selection from persisted VM state
         if (VM is { } vm)
         {
-            var combo = this.FindControl<ComboBox>("SortCombo");
-            if (combo != null) combo.SelectedIndex = (int)vm.SortMode;
+            if (this.FindControl<ComboBox>("SortCombo") is { } combo) combo.SelectedIndex = (int)vm.SortMode;
+            if (this.FindControl<ComboBox>("SortComboCondensed") is { } combo2) combo2.SelectedIndex = (int)vm.SortMode;
         }
         LayoutUpdated -= OnLayoutUpdated;
     }
@@ -753,8 +753,13 @@ public partial class GalleryView : UserControl
 
     private void OnSortComboChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (VM == null || sender is not ComboBox cb) return;
+        if (VM == null || sender is not ComboBox cb || cb.SelectedIndex < 0) return;
         VM.SortMode = (ArtworkSortMode)cb.SelectedIndex;
+        var other = cb.Name == "SortCombo"
+            ? this.FindControl<ComboBox>("SortComboCondensed")
+            : this.FindControl<ComboBox>("SortCombo");
+        if (other != null && other.SelectedIndex != cb.SelectedIndex)
+            other.SelectedIndex = cb.SelectedIndex;
     }
 
     private void OnClearFilters(object? sender, RoutedEventArgs e)
@@ -766,6 +771,7 @@ public partial class GalleryView : UserControl
         VM.DateTo = null;
         VM.SortMode = ArtworkSortMode.Default;
         if (this.FindControl<ComboBox>("SortCombo") is { } combo) combo.SelectedIndex = 0;
+        if (this.FindControl<ComboBox>("SortComboCondensed") is { } combo2) combo2.SelectedIndex = 0;
     }
 
     private async void OnDownloadPresetClicked(object? sender, RoutedEventArgs e)

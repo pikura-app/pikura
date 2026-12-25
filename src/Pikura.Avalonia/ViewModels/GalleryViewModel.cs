@@ -1082,7 +1082,10 @@ public partial class GalleryViewModel : ViewModelBase
             if (CardSize != shared) CardSize = shared;
             var condensed = _settingsService.Current.CondensedGalleryToolbar;
             if (IsCondensedToolbar != condensed)
-                Dispatcher.UIThread.Post(() => IsCondensedToolbar = condensed);
+            {
+                if (Dispatcher.UIThread.CheckAccess()) IsCondensedToolbar = condensed;
+                else Dispatcher.UIThread.Post(() => IsCondensedToolbar = condensed);
+            }
         };
         InitArtistTabs();
     }
