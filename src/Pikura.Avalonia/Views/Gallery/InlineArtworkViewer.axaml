@@ -121,10 +121,18 @@
                 </StackPanel>
                 </ScrollViewer>
 
-                <!-- Scrollable tab list -->
-                <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Disabled"
-                              IsVisible="{Binding HasTabs}">
+                <!-- Chrome-style left Tab Groups (⊞) button + scrollable tab list -->
+                <Grid Grid.Column="0" ColumnDefinitions="Auto,*" IsVisible="{Binding HasTabs}">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,6,0">
+                        <Button Name="GroupsMenuBtn" Classes="tb" Padding="6,4"
+                                ToolTip.Tip="Viewer tab groups — create, collapse/expand, download"
+                                Click="OnGroupsMenuClick">
+                            <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
+                        </Button>
+                        <Rectangle Width="1" Height="18" Fill="{DynamicResource Container1BorderBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
                     <ItemsControl Name="TabStrip" ItemsSource="{Binding ViewerTabs}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -163,8 +171,8 @@
 
                                     <Border Name="TabItem" CornerRadius="6"
                                             Background="{DynamicResource Container2BackgroundBrush}"
-                                            BorderThickness="1.5"
-                                            BorderBrush="Transparent"
+                                            BorderThickness="0,0,0,2.5"
+                                            BorderBrush="{Binding GroupBrush}"
                                             Padding="4,2"
                                             MinWidth="80" MaxWidth="200"
                                             IsVisible="{Binding IsVisibleInStrip}"
@@ -230,18 +238,11 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
+                </Grid>
 
-                <!-- Right: groups menu + tab list picker + zoom label -->
+                <!-- Right: tab list picker + zoom label -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="6,0,4,0"
                             Height="{Binding #TabStrip.Bounds.Height}">
-                    <Button Name="GroupsMenuBtn" Classes="tb" Padding="7,4"
-                            ToolTip.Tip="Viewer tab groups — create, collapse/expand, download"
-                            Click="OnGroupsMenuClick">
-                        <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Folder" Size="13" VerticalAlignment="Center"/>
-                            <ctl:AppIcon Icon="ChevronDown" Size="10" VerticalAlignment="Center" Opacity="0.75"/>
-                        </StackPanel>
-                    </Button>
                     <Button Name="TabListBtn" Classes="tb"
                             ToolTip.Tip="{loc:Tr Viewer_AllOpenTabs}"
                             Click="OnTabListClick">

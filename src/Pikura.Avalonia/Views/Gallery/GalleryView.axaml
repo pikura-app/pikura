@@ -857,8 +857,18 @@
                     <Binding Path="!IsViewerFullScreen"/>
                 </MultiBinding>
             </Border.IsVisible>
-            <Grid ColumnDefinitions="*,Auto">
-                <ScrollViewer Grid.Column="0" x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+            <Grid ColumnDefinitions="Auto,*">
+                <!-- Chrome-style left Tab Groups (⊞) button + subtle divider -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <Button CornerRadius="6" Padding="6,4"
+                            VerticalAlignment="Center"
+                            Click="OnArtistGroupsMenuClick"
+                            ToolTip.Tip="Artist tab groups — create, collapse/expand, download">
+                        <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
+                    </Button>
+                    <Rectangle Width="1" Height="18" Fill="{DynamicResource Container1BorderBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <ScrollViewer Grid.Column="1" x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
                               PointerWheelChanged="OnArtistTabStripWheel">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                     <ItemsControl x:Name="ArtistTabItems" ItemsSource="{Binding ArtistTabs}">
@@ -893,7 +903,7 @@
                                     </Border>
                                     <Border CornerRadius="6" Padding="4,2" MinWidth="80" MaxWidth="200" Cursor="Hand"
                                             Background="{DynamicResource Container2BackgroundBrush}"
-                                            BorderBrush="Transparent" BorderThickness="1.5,1.5,1.5,2"
+                                            BorderBrush="{Binding GroupBrush}" BorderThickness="0,0,0,2.5"
                                             Classes.selected="{Binding IsSelected}"
                                             Classes.multi-selected="{Binding IsMultiSelected}"
                                             IsVisible="{Binding IsVisibleInStrip}"
@@ -955,15 +965,6 @@
                             ToolTip.Tip="{Binding AddArtistTabTip}" ToolTip.ShowOnDisabled="True"/>
                 </StackPanel>
             </ScrollViewer>
-                <Button Grid.Column="1" CornerRadius="6" Padding="7,4" Margin="8,0,0,0"
-                        VerticalAlignment="Center"
-                        Click="OnArtistGroupsMenuClick"
-                        ToolTip.Tip="Artist tab groups — create, collapse/expand, download">
-                    <StackPanel Orientation="Horizontal" Spacing="3">
-                        <ctl:AppIcon Icon="Folder" Size="13" VerticalAlignment="Center"/>
-                        <ctl:AppIcon Icon="ChevronDown" Size="10" VerticalAlignment="Center" Opacity="0.75"/>
-                    </StackPanel>
-                </Button>
             </Grid>
         </Border>
 
