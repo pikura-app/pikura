@@ -605,7 +605,20 @@ public partial class App : Application
                 IconKey = icons[i],
                 IsNew = k is "TabGroups" or "GroupDownloads" or "Fullscreen" or "WorkspaceTabs" or "SplitView" or "CollectionsCollage" or "Analytics",
             };
-            if (k == "WorkspaceTabs")
+            if (k == "TabGroups")
+            {
+                page.Screenshots =
+                [
+                    "avares://Pikura/Assets/FeatureHighlights/chrome-tab-drag-29.gif",
+                    "avares://Pikura/Assets/FeatureHighlights/artist-viewer-tabs-29.gif",
+                    "avares://Pikura/Assets/FeatureHighlights/artist-viewer-tabs-29.png",
+                ];
+            }
+            else if (k == "GroupDownloads")
+            {
+                page.Screenshot = "avares://Pikura/Assets/FeatureHighlights/artist-viewer-tabs-29.png";
+            }
+            else if (k == "WorkspaceTabs")
             {
                 page.Screenshot = "avares://Pikura/Assets/FeatureHighlights/workspace-tabs-29.gif";
             }
