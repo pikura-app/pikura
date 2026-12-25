@@ -268,6 +268,9 @@ public partial class FullscreenViewerWindow : Window
         /// <summary>Artist user ID when this source represents an artist's gallery.</summary>
         public string? ArtistUserId { get; init; }
 
+        /// <summary>True only for the single-artwork "This submission" entry.</summary>
+        public bool IsThisSubmission { get; init; }
+
         /// <summary>True when more of this source can still be fetched.</summary>
         public bool CanPageMore => Pager?.CanMore() == true;
 
@@ -410,8 +413,13 @@ public partial class FullscreenViewerWindow : Window
 
         // Whatever the user picked in the dropdown wins, so the strip and the arrow keys always
         // agree on what "next artwork" means — except "This submission", a single artwork, which
-        // would leave the arrow keys nowhere to go.
-        if (_selectedSourceItems is { Count: > 1 }) return _selectedSourceItems;
+        // would leave the arrow keys nowhere to go. A selected Tab Group (even with 1 tab) stays
+        // strictly scoped to the tabs in that group.
+        var selectedSource = ArtworkSourceCombo?.SelectedItem as StripSource;
+        if (selectedSource is { IsThisSubmission: false } && _selectedSourceItems is { Count: > 0 })
+            return _selectedSourceItems;
+        if (selectedSource is null && _selectedSourceItems is { Count: > 1 })
+            return _selectedSourceItems;
 
         // An explicitly supplied list wins — that's how a collage keeps navigation scoped to its
         // own artworks instead of leaking into the surrounding gallery.
@@ -439,8 +447,11 @@ public partial class FullscreenViewerWindow : Window
     /// <summary>How to fetch more of whatever the arrow keys are moving through.</summary>
     private SectionPager? NavPager()
     {
+        var selectedSource = ArtworkSourceCombo?.SelectedItem as StripSource;
+        if (selectedSource is { IsThisSubmission: false })
+            return selectedSource.Pager;
         if (_selectedSourceItems is { Count: > 1 })
-            return (ArtworkSourceCombo?.SelectedItem as StripSource)?.Pager;
+            return selectedSource?.Pager;
         if (_gallery.SelectedViewerTab is not { IsCollage: false } tab) return null;
         // A tab holding just one artwork (restored at startup, or opened on its own) has no list
         // to page; → at its end brings in the artist's gallery instead.
@@ -467,7 +478,7 @@ public partial class FullscreenViewerWindow : Window
         //    what made the picker confusing — opening one artwork appeared to select a hundred.
         var currentCard = _gallery.InlineViewerCard ?? active?.Card;
         if (currentCard != null)
-            sources.Add(new StripSource { Label = LocalizationService.Instance["Viewer_StripThisSubmission"], Items = [currentCard] });
+            sources.Add(new StripSource { Label = LocalizationService.Instance["Viewer_StripThisSubmission"], Items = [currentCard], IsThisSubmission = true });
 
         // 1b. Viewer Tab Groups — lets you browse and download any colored tab group in fullscreen.
         foreach (var group in _gallery.ViewerTabGroups)
@@ -515,7 +526,7 @@ public partial class FullscreenViewerWindow : Window
                 if (_gallery.SelectedArtist?.UserId == artistTab.UserId)
                 {
                     foreach (var c in _gallery.VisibleArtworks)
-                        if (!string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                        if (c.UserId == artistTab.UserId && !string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
                             groupCards.Add(c);
                 }
                 else if (_gallery.GetCachedArtworksForArtist(artistTab.UserId) is { } cached)
@@ -805,6 +816,24 @@ public partial class FullscreenViewerWindow : Window
     {
         if (_gallery is null || string.IsNullOrEmpty(card.Id)) return null;
 
+        // If a Viewer Tab Group is currently selected in the strip, prefer a tab in that group
+        // so copied artworks stay inside the group being browsed.
+        var activeGroupId = (ArtworkSourceCombo?.SelectedItem as StripSource)?.Group?.Id;
+        if (!string.IsNullOrEmpty(activeGroupId))
+        {
+            foreach (var tab in _gallery.ViewerTabs.Where(t => t.GroupId == activeGroupId))
+            {
+                if (tab.IsCollage)
+                {
+                    if (tab.CollageItems.Any(c => c.Id == card.Id)) return tab;
+                }
+                else if (tab.Card?.Id == card.Id)
+                {
+                    return tab;
+                }
+            }
+        }
+
         foreach (var tab in _gallery.ViewerTabs)
         {
             if (tab.IsCollage)
@@ -844,6 +873,7 @@ public partial class FullscreenViewerWindow : Window
 
         var previous = ArtworkSourceCombo.SelectedItem as StripSource;
         var previousLabel = previous?.Label;
+        var previousGroupId = previous?.Group?.Id;
         var previousArtistId = previous?.ArtistUserId;
         var previousLabels = (ArtworkSourceCombo.ItemsSource as IEnumerable<StripSource>)?
             .Select(s => s.Label).ToHashSet() ?? [];
@@ -852,13 +882,15 @@ public partial class FullscreenViewerWindow : Window
         _suppressSourceChanged = true;
         ArtworkSourceCombo.ItemsSource = sources;
 
-        var restored = previousLabel is null
+        var restored = previous is null
             ? null
-            : sources.FirstOrDefault(s => s.Label == previousLabel)
-              ?? (previousArtistId != null ? sources.FirstOrDefault(s => s.ArtistUserId == previousArtistId) : null);
+            : (previousGroupId != null ? sources.FirstOrDefault(s => s.Group?.Id == previousGroupId) : null)
+              ?? (previousArtistId != null ? sources.FirstOrDefault(s => s.ArtistUserId == previousArtistId) : null)
+              ?? (previousLabel != null ? sources.FirstOrDefault(s => s.Label == previousLabel) : null);
         // Loading the gallery turned the single artwork's tab into a gallery tab: follow it rather
         // than staying on the one-artwork entry (or an artist entry the tab now duplicates).
-        if (previousLabel != null && (restored is null || restored.Items.Count <= 1)
+        // Never override an explicitly selected Tab Group, even if it currently has 1 tab.
+        if (previousLabel != null && (restored is null || (restored.Group is null && restored.Items.Count <= 1))
             && sources.FirstOrDefault(s => s.Label.StartsWith("● ", StringComparison.Ordinal)
                                           && !previousLabels.Contains(s.Label)) is { } grown)
             restored = grown;
