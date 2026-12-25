@@ -178,7 +178,7 @@ public partial class SearchTabsViewModel : ObservableObject
 
     public TabGroup CreateTabGroup(SearchTab tab, string? name = null, string? colorHex = null)
     {
-        var color = colorHex ?? TabGroup.Palette[TabGroups.Count % TabGroup.Palette.Length].Hex;
+        var color = colorHex ?? TabGroup.PickRandomColor(TabGroups);
         var group = new TabGroup
         {
             Name = TabGroup.ResolveDefaultName(TabGroups, name, tab.Header),

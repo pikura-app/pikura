@@ -628,32 +628,68 @@ public partial class InlineArtworkViewer : UserControl
         if (menu.Items.Count > 0)
             menu.Items.Add(new Separator());
 
-        // ── Tab Group actions ──
+        // ── Tab Group actions: Move to group & Copy to group ──
         var targets = hasMulti ? selectedTabs : [tab];
-        var groupMenu = new MenuItem { Header = hasMulti ? $"Add {targets.Count} selected tabs to group" : "Add tab to group" };
-        var newGroupItem = new MenuItem { Header = "New group" };
-        newGroupItem.Click += (_, _) => VM.CreateViewerTabGroupForTabs(targets);
-        groupMenu.Items.Add(newGroupItem);
+        var defaultNewName = TabGroup.ResolveDefaultName(
+            VM.ViewerTabGroups,
+            explicitName: null,
+            singleTabName: targets.Count == 1 ? targets[0].Header : null);
 
-        if (VM.ViewerTabGroups.Count > 0)
+        MenuItem BuildGroupSubmenu(string header, bool copy)
         {
-            groupMenu.Items.Add(new Separator());
-            foreach (var g in VM.ViewerTabGroups)
+            var sub = new MenuItem { Header = header };
+
+            var newGroupQuick = new MenuItem { Header = "New group (random color)" };
+            newGroupQuick.Click += (_, _) =>
             {
-                var captured = g;
-                var swatch = new Border
+                if (copy) VM.CopyViewerTabsToNewGroup(targets);
+                else VM.CreateViewerTabGroupForTabs(targets);
+            };
+            sub.Items.Add(newGroupQuick);
+
+            var newGroupCustom = new MenuItem { Header = "New group (choose name & color…)" };
+            newGroupCustom.Click += async (_, _) =>
+            {
+                if (TopLevel.GetTopLevel(this) is not Window top) return;
+                var defaultHex = TabGroup.PickRandomColor(VM.ViewerTabGroups);
+                var picked = await GalleryView.ShowNewGroupDialogAsync(top, defaultNewName, defaultHex);
+                if (picked is not { } res) return;
+                if (copy) VM.CopyViewerTabsToNewGroup(targets, res.Name, res.ColorHex);
+                else VM.CreateViewerTabGroupForTabs(targets, res.Name, res.ColorHex);
+            };
+            sub.Items.Add(newGroupCustom);
+
+            if (VM.ViewerTabGroups.Count > 0)
+            {
+                sub.Items.Add(new Separator());
+                foreach (var g in VM.ViewerTabGroups)
                 {
-                    Width = 10,
-                    Height = 10,
-                    CornerRadius = new CornerRadius(5),
-                    Background = captured.Brush,
-                };
-                var gItem = new MenuItem { Header = captured.DisplayName, Icon = swatch };
-                gItem.Click += (_, _) => VM.AddViewerTabsToGroup(targets, captured);
-                groupMenu.Items.Add(gItem);
+                    var captured = g;
+                    var swatch = new Border
+                    {
+                        Width = 10,
+                        Height = 10,
+                        CornerRadius = new CornerRadius(5),
+                        Background = captured.Brush,
+                    };
+                    var gItem = new MenuItem { Header = captured.DisplayName, Icon = swatch };
+                    gItem.Click += (_, _) =>
+                    {
+                        if (copy) VM.CopyViewerTabsToGroup(targets, captured);
+                        else VM.AddViewerTabsToGroup(targets, captured);
+                    };
+                    sub.Items.Add(gItem);
+                }
             }
+            return sub;
         }
-        menu.Items.Add(groupMenu);
+
+        menu.Items.Add(BuildGroupSubmenu(
+            hasMulti ? $"Move {targets.Count} selected tabs to group" : "Move tab to group",
+            copy: false));
+        menu.Items.Add(BuildGroupSubmenu(
+            hasMulti ? $"Copy {targets.Count} selected tabs to group" : "Copy tab to group",
+            copy: true));
 
         if (tab.HasGroup)
         {
@@ -782,6 +818,15 @@ public partial class InlineArtworkViewer : UserControl
             ci.Click += (_, _) => VM.RecolorViewerTabGroup(group, capturedHex);
             colorMenu.Items.Add(ci);
         }
+        colorMenu.Items.Add(new Separator());
+        var customColor = new MenuItem { Header = "Custom color…" };
+        customColor.Click += async (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is not Window top) return;
+            var picked = await GalleryView.ShowGroupColorPickerDialogAsync(top, group.ColorHex);
+            if (picked != null) VM.RecolorViewerTabGroup(group, picked);
+        };
+        colorMenu.Items.Add(customColor);
         menu.Items.Add(colorMenu);
 
         menu.Items.Add(new Separator());

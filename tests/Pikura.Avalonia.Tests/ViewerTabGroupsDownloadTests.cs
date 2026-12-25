@@ -279,4 +279,32 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Equal(["804"], calls[2].Ids);
         Assert.Null(calls[2].Root);
     }
+
+    [Fact]
+    public void PickRandomColor_PrefersUnusedColors()
+    {
+        var existing = TabGroup.Palette.Take(TabGroup.Palette.Length - 1)
+            .Select(p => new TabGroup { Name = p.Name, ColorHex = p.Hex })
+            .ToList();
+        var picked = TabGroup.PickRandomColor(existing);
+        Assert.Equal(TabGroup.Palette[^1].Hex, picked);
+    }
+
+    [Fact]
+    public void CopyViewerTabsToGroup_DuplicatesTabsWhileKeepingOriginalsInOriginalGroup()
+    {
+        var t1 = new ViewerTab(MakeCard("901", "Work A"));
+        var t2 = new ViewerTab(MakeCard("902", "Work B"));
+        var vm = CreateVm(t1, t2);
+
+        var g1 = vm.CreateViewerTabGroupForTabs([t1], name: "G1");
+        var g2 = vm.CopyViewerTabsToNewGroup([t1], name: "G2", colorHex: "#22C55E");
+
+        Assert.Equal(3, vm.ViewerTabs.Count);
+        Assert.Equal(g1.Id, t1.GroupId); // original stays in G1
+        Assert.Equal("#22C55E", g2.ColorHex);
+        var copy = vm.ViewerTabs.Single(t => t.GroupId == g2.Id);
+        Assert.NotSame(t1, copy);
+        Assert.Equal("901", copy.Card?.Id);
+    }
 }

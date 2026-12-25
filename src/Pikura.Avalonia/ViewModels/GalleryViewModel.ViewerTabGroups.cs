@@ -103,8 +103,7 @@ public partial class GalleryViewModel
 
     public TabGroup CreateViewerTabGroupForTabs(IReadOnlyList<ViewerTab> tabs, string? name = null, string? colorHex = null)
     {
-        var palette = TabGroup.Palette;
-        var hex = colorHex ?? palette[ViewerTabGroups.Count % palette.Length].Hex;
+        var hex = colorHex ?? TabGroup.PickRandomColor(ViewerTabGroups);
         var singleTabName = tabs.Count == 1 ? tabs[0].Header : null;
         var resolvedName = TabGroup.ResolveDefaultName(ViewerTabGroups, name, singleTabName);
         var group = new TabGroup
@@ -123,6 +122,48 @@ public partial class GalleryViewModel
         RefreshViewerTabGroupLayout();
         SaveViewerTabsState();
         return group;
+    }
+
+    /// <summary>Creates independent copies of the given viewer tabs (leaving the originals intact).</summary>
+    public List<ViewerTab> DuplicateViewerTabs(IReadOnlyList<ViewerTab> tabs)
+    {
+        var copies = new List<ViewerTab>(tabs.Count);
+        foreach (var src in tabs)
+        {
+            var copy = new ViewerTab(
+                src.Card,
+                src.NavList,
+                src.TotalCount,
+                src.LoadMoreAsync,
+                src.Source,
+                src.Header,
+                src.IsCollage)
+            {
+                Novel = src.Novel,
+                NovelId = src.NovelId,
+            };
+            if (src.IsCollage)
+            {
+                foreach (var item in src.CollageItems)
+                    copy.CollageItems.Add(item);
+            }
+            ViewerTabs.Add(copy);
+            copies.Add(copy);
+        }
+        return copies;
+    }
+
+    public TabGroup CopyViewerTabsToNewGroup(IReadOnlyList<ViewerTab> tabs, string? name = null, string? colorHex = null)
+    {
+        var copies = DuplicateViewerTabs(tabs);
+        return CreateViewerTabGroupForTabs(copies, name, colorHex);
+    }
+
+    public void CopyViewerTabsToGroup(IReadOnlyList<ViewerTab> tabs, TabGroup group)
+    {
+        if (!ViewerTabGroups.Contains(group)) return;
+        var copies = DuplicateViewerTabs(tabs);
+        AddViewerTabsToGroup(copies, group);
     }
 
     public void AddViewerTabToGroup(ViewerTab tab, TabGroup group)

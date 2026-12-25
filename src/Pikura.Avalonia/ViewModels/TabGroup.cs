@@ -85,4 +85,18 @@ public partial class TabGroup : ObservableObject
         while (used.Contains($"Group {n}")) n++;
         return $"Group {n}";
     }
+
+    /// <summary>
+    /// Picks a random color from <see cref="Palette"/>, strongly preferring colors not yet used
+    /// by <paramref name="existingGroups"/> so consecutive new groups never collide unnecessarily.
+    /// </summary>
+    public static string PickRandomColor(IEnumerable<TabGroup> existingGroups)
+    {
+        var used = new HashSet<string>(
+            existingGroups.Select(g => g.ColorHex ?? string.Empty),
+            StringComparer.OrdinalIgnoreCase);
+        var unused = Palette.Where(p => !used.Contains(p.Hex)).ToList();
+        var pool = unused.Count > 0 ? unused : Palette.ToList();
+        return pool[Random.Shared.Next(pool.Count)].Hex;
+    }
 }

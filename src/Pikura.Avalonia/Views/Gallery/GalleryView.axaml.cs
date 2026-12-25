@@ -940,6 +940,15 @@ public partial class GalleryView : UserControl
             ci.Click += (_, _) => vm.RecolorArtistTabGroup(group, cHex);
             colorMenu.Items.Add(ci);
         }
+        colorMenu.Items.Add(new Separator());
+        var customColor = new MenuItem { Header = "Custom color…" };
+        customColor.Click += async (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is not Window top) return;
+            var picked = await ShowGroupColorPickerDialogAsync(top, group.ColorHex);
+            if (picked != null) vm.RecolorArtistTabGroup(group, picked);
+        };
+        colorMenu.Items.Add(customColor);
         menu.Items.Add(colorMenu);
 
         menu.Items.Add(new Separator());
@@ -984,6 +993,116 @@ public partial class GalleryView : UserControl
             }
         };
         ok.Click += (_, _) => { result = box.Text?.Trim(); dlg.Close(); };
+        cancel.Click += (_, _) => dlg.Close();
+        dlg.Opened += (_, _) => { box.Focus(); box.SelectAll(); };
+        await dlg.ShowDialog(owner);
+        return result;
+    }
+
+    internal static async Task<string?> ShowGroupColorPickerDialogAsync(Window owner, string currentHex)
+    {
+        var initial = global::Avalonia.Media.Color.TryParse(currentHex, out var parsed)
+            ? parsed
+            : global::Avalonia.Media.Color.Parse("#4C8BF5");
+        var picker = new ColorView
+        {
+            Color = initial,
+            IsAlphaEnabled = false,
+            IsAlphaVisible = false,
+            IsColorComponentsVisible = false,
+            IsColorPaletteVisible = true,
+            IsColorSpectrumVisible = true,
+            IsHexInputVisible = true,
+        };
+        string? result = null;
+        var ok = new Button { Content = "OK", Classes = { "accent" }, IsDefault = true, MinWidth = 72 };
+        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 72 };
+        var dlg = new Window
+        {
+            Title = "Choose Group Color",
+            SizeToContent = SizeToContent.WidthAndHeight,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(16),
+                Spacing = 12,
+                Children =
+                {
+                    picker,
+                    new StackPanel
+                    {
+                        Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                        HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right,
+                        Spacing = 8,
+                        Children = { cancel, ok }
+                    }
+                }
+            }
+        };
+        ok.Click += (_, _) =>
+        {
+            var c = picker.Color;
+            result = $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+            dlg.Close();
+        };
+        cancel.Click += (_, _) => dlg.Close();
+        await dlg.ShowDialog(owner);
+        return result;
+    }
+
+    internal static async Task<(string Name, string ColorHex)?> ShowNewGroupDialogAsync(
+        Window owner, string defaultName, string defaultHex)
+    {
+        var box = new TextBox { Text = defaultName, MinWidth = 260, PlaceholderText = "Group name" };
+        var initial = global::Avalonia.Media.Color.TryParse(defaultHex, out var parsed)
+            ? parsed
+            : global::Avalonia.Media.Color.Parse("#4C8BF5");
+        var picker = new ColorView
+        {
+            Color = initial,
+            IsAlphaEnabled = false,
+            IsAlphaVisible = false,
+            IsColorComponentsVisible = false,
+            IsColorPaletteVisible = true,
+            IsColorSpectrumVisible = true,
+            IsHexInputVisible = true,
+        };
+        (string Name, string ColorHex)? result = null;
+        var ok = new Button { Content = "Create Group", Classes = { "accent" }, IsDefault = true, MinWidth = 96 };
+        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 72 };
+        var dlg = new Window
+        {
+            Title = "New Tab Group",
+            SizeToContent = SizeToContent.WidthAndHeight,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(16),
+                Spacing = 12,
+                Children =
+                {
+                    box,
+                    picker,
+                    new StackPanel
+                    {
+                        Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                        HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right,
+                        Spacing = 8,
+                        Children = { cancel, ok }
+                    }
+                }
+            }
+        };
+        ok.Click += (_, _) =>
+        {
+            var c = picker.Color;
+            var hex = $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+            var name = string.IsNullOrWhiteSpace(box.Text) ? defaultName : box.Text.Trim();
+            result = (name, hex);
+            dlg.Close();
+        };
         cancel.Click += (_, _) => dlg.Close();
         dlg.Opened += (_, _) => { box.Focus(); box.SelectAll(); };
         await dlg.ShowDialog(owner);

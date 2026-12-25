@@ -405,7 +405,7 @@ public partial class GalleryViewModel
 
     public TabGroup CreateArtistTabGroup(GalleryArtistTab tab, string? name = null, string? colorHex = null)
     {
-        var color = colorHex ?? TabGroup.Palette[ArtistTabGroups.Count % TabGroup.Palette.Length].Hex;
+        var color = colorHex ?? TabGroup.PickRandomColor(ArtistTabGroups);
         var group = new TabGroup
         {
             Name = TabGroup.ResolveDefaultName(ArtistTabGroups, name, tab.Header),

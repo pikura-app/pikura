@@ -188,7 +188,7 @@ public partial class PixivisionViewModel
 
     public TabGroup CreateArticleTabGroup(PixivisionArticleTab tab, string? name = null, string? colorHex = null)
     {
-        var color = colorHex ?? TabGroup.Palette[ArticleTabGroups.Count % TabGroup.Palette.Length].Hex;
+        var color = colorHex ?? TabGroup.PickRandomColor(ArticleTabGroups);
         var group = new TabGroup
         {
             Name = TabGroup.ResolveDefaultName(ArticleTabGroups, name, tab.Title),
