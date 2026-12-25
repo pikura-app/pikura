@@ -8845,7 +8845,25 @@ https://www.pixiv.net/en/artworks/12345678
     <value>UI는 줄이고 작품은 더 넓게</value>
   </data>
   <data name="WhatsNew29_Polish_Description" xml:space="preserve">
-    <value>중복된 다운로드 및 패널 숨기기 버튼을 제거하고, 콜라주 그리드 모드에서 불필요한 확대 비율 표시를 숨겼습니다. 콜라주 다운로드를 기본 뷰어 바로 옮기고 버튼 스타일을 통일했습니다.</value>
+    <value>설정에서 갤러리 툴바 확장(기본)/간소화 레이아웃을 전환할 수 있으며, 왼쪽 ⊞ 버튼의 탭 그룹 관리, 접힌 그룹 간격 제거, 모든 화면의 우클릭 메뉴 안정화를 적용했습니다.</value>
+  </data>
+  <data name="WhatsNew29_TabGroups" xml:space="preserve">
+    <value>Chrome 스타일 탭 그룹 및 부드러운 드래그</value>
+  </data>
+  <data name="WhatsNew29_TabGroups_Subtitle" xml:space="preserve">
+    <value>작가·작품 탭을 색상별로 정리</value>
+  </data>
+  <data name="WhatsNew29_TabGroups_Description" xml:space="preserve">
+    <value>갤러리 작가 탭, 뷰어 탭, pixivision, 검색 탭을 접고 펼 수 있는 색상별 탭 그룹으로 정리할 수 있습니다. 새로고침 없는 부드러운 드래그 정렬, Ctrl/Shift 다중 선택, 우클릭으로 독립 탭 열기 및 여러 그룹에 복사/이동 기능을 지원하며 재시작 후에도 유지됩니다.</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads" xml:space="preserve">
+    <value>그룹별 일괄 다운로드 및 즉시 캐싱</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads_Subtitle" xml:space="preserve">
+    <value>그룹 폴더 저장 · 불필요한 재로딩 제거</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
+    <value>단일 탭, 다중 선택 탭, 그룹 전체(그룹명 폴더 저장), 여러 그룹 일괄 다운로드를 지원하며 작가 그룹은 전체·작가별·전체 합계 상한을 지정할 수 있습니다. 한 번 본 원본 고해상도 이미지와 썸네일을 작품 ID별로 캐싱해 탭 전환 시 즉시 렌더링합니다.</value>
   </data>
   <data name="Analytics_DicTerms" xml:space="preserve">
     <value>백과사전 용어</value>

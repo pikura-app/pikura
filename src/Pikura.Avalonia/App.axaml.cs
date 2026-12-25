@@ -517,14 +517,23 @@ public partial class App : Application
             : $"{currentVersion.Major}.{currentVersion.Minor}.{currentVersion.Build}";
     }
 
-    // Highlights describe a feature release, so patch updates (2.9.0 -> 2.9.1) don't re-show them.
+    // Highlights describe a feature release (or a major feature drop like 2.9.3), so minor follow-ups don't re-show them.
     private const string HighlightsRelease = "2.9";
-    private const string HighlightsFirstBuild = "2.9.0";
+    private const string HighlightsFirstBuild = "2.9.3";
 
     /// <summary>True when the HighlightsRelease pages should be shown to a user whose last shown marker is <paramref name="lastShown"/>.</summary>
     public static bool ShouldShowHighlights(string currentVersion, string? lastShown) =>
         MajorMinor(currentVersion) == HighlightsRelease &&
         (string.IsNullOrWhiteSpace(lastShown) || UpdateCheckService.CompareSemVer(lastShown, HighlightsFirstBuild) < 0);
+
+    /// <summary>Opens the Feature Highlights dialog on demand (e.g. from Settings → View What's New).</summary>
+    public static async Task ShowFeatureHighlightsAsync(Window owner)
+    {
+        var pages = BuildOnboardingPages();
+        var vm = new FeatureHighlightsViewModel(pages);
+        var dialog = new FeatureHighlightsWindow(vm);
+        await dialog.ShowDialog<bool>(owner);
+    }
 
     private static string? MajorMinor(string? version) =>
         Version.TryParse(version, out var v) ? $"{v.Major}.{v.Minor}" : version;
@@ -579,8 +588,8 @@ public partial class App : Application
     private static List<OnboardingPage> BuildOnboardingPages()
     {
         var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
-        string[] keys = ["Intro", "WorkspaceTabs", "SplitView", "CollectionsCollage", "Analytics", "Polish"];
-        string[] icons = ["NewIcon", "NewTabIcon", "PanelIcon", "GridViewIcon", "StarIcon", "CheckIcon"];
+        string[] keys = ["Intro", "TabGroups", "GroupDownloads", "WorkspaceTabs", "SplitView", "CollectionsCollage", "Analytics", "Polish"];
+        string[] icons = ["NewIcon", "FolderIcon", "DownloadIcon", "NewTabIcon", "PanelIcon", "GridViewIcon", "StarIcon", "CheckIcon"];
         return keys.Select((k, i) =>
         {
             var page = new OnboardingPage
@@ -589,7 +598,7 @@ public partial class App : Application
                 Subtitle = loc[$"WhatsNew29_{k}_Subtitle"],
                 Description = loc[$"WhatsNew29_{k}_Description"],
                 IconKey = icons[i],
-                IsNew = k is "WorkspaceTabs" or "SplitView" or "CollectionsCollage" or "Analytics",
+                IsNew = k is "TabGroups" or "GroupDownloads" or "WorkspaceTabs" or "SplitView" or "CollectionsCollage" or "Analytics",
             };
             if (k == "WorkspaceTabs")
             {

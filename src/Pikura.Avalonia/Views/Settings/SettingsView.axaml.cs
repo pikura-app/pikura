@@ -422,4 +422,10 @@ public partial class SettingsView : UserControl
 
         ReportOverlayAdd(await vm.OverlayService.AddManyAsync(joined, window));
     }
+
+    private async void OnViewWhatsNewClick(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is Window window)
+            await App.ShowFeatureHighlightsAsync(window);
+    }
 }

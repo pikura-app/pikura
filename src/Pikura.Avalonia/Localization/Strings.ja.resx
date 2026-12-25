@@ -8845,7 +8845,25 @@ https://www.pixiv.net/en/artworks/12345678
     <value>余計なUIを減らして作品を広く</value>
   </data>
   <data name="WhatsNew29_Polish_Description" xml:space="preserve">
-    <value>重複していたダウンロードボタンやパネル非表示ボタンを整理し、コラージュ表示中の不要なズーム率を非表示にしました。コラージュのダウンロードをメインバーに統合し、ボタンの見た目も統一しています。</value>
+    <value>設定でギャラリーツールバーの展開（デフォルト）／コンパクト表示を切り替え可能に。左端の⊞ボタンからのグループ管理や折りたたみ時の隙間ゼロ化、全画面の右クリックメニューの安定化も行いました。</value>
+  </data>
+  <data name="WhatsNew29_TabGroups" xml:space="preserve">
+    <value>Chrome風タブグループ＆スムーズなドラッグ</value>
+  </data>
+  <data name="WhatsNew29_TabGroups_Subtitle" xml:space="preserve">
+    <value>絵師・作品タブを色分け整理</value>
+  </data>
+  <data name="WhatsNew29_TabGroups_Description" xml:space="preserve">
+    <value>ギャラリーの絵師タブ、ビューアータブ、pixivision、検索タブを折りたたみ可能なカラータブグループで整理できます。再読み込みなしの滑らかなドラッグ並び替え、Ctrl/Shift複数選択、右クリックからの新規インスタンス起動や複数グループへのコピーに対応し、再起動後も状態を保持します。</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads" xml:space="preserve">
+    <value>グループ一括ダウンロード＆高速キャッシュ</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads_Subtitle" xml:space="preserve">
+    <value>グループ別保存・再読み込みゼロ</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
+    <value>単一タブ、複数選択タブ、グループ単位（グループ名フォルダへ保存）、複数グループの一括ダウンロードに対応（絵師グループは全件・絵師別上限・合計上限を選択可能）。表示済みのフル解像度画像やサムネイルを作品ID単位でキャッシュし、タブ切替時に即座に表示します。</value>
   </data>
   <data name="Analytics_DicTerms" xml:space="preserve">
     <value>百科事典</value>

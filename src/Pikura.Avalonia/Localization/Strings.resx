@@ -8903,7 +8903,25 @@ Click Sign in to try again.</value>
     <value>What's new in this update</value>
   </data>
   <data name="WhatsNew29_Intro_Description" xml:space="preserve">
-    <value>Pikura 2.9 adds Titlebar Workspace Tabs, side-by-side Split View with independent responsive panels, collection-named collages and downloads, and a streamlined Collections layout.</value>
+    <value>Pikura 2.9 adds Chrome-style Tab Groups with butter-smooth drag reordering, group-aware batch downloads, instant full-resolution image caching, Workspace Tabs, multiple Split View pairs, and expanded Analytics.</value>
+  </data>
+  <data name="WhatsNew29_TabGroups" xml:space="preserve">
+    <value>Chrome-style Tab Groups &amp; Drag Reordering</value>
+  </data>
+  <data name="WhatsNew29_TabGroups_Subtitle" xml:space="preserve">
+    <value>Organize artists &amp; artworks effortlessly</value>
+  </data>
+  <data name="WhatsNew29_TabGroups_Description" xml:space="preserve">
+    <value>Group Gallery Artist tabs, Inline Viewer tabs, Pixivision articles, and Search tabs into colored collapsible pills with Chrome-style underlines. Drag single tabs or entire groups smoothly without reloading, Ctrl/Shift-click to multi-select, right-click any artwork or Followed Artist to open independent instances or add/copy into one or multiple groups, and keep every group saved across restarts.</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads" xml:space="preserve">
+    <value>Group Downloads &amp; Instant Caching</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads_Subtitle" xml:space="preserve">
+    <value>Batch save by group · zero redundant reloads</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
+    <value>Download a single tab, multi-selected tabs, an entire colored group into its own folder, or multiple groups at once — with All, Per-Artist, and Global round-robin caps for Artist groups. Full-resolution images and thumbnails stay cached in memory by artwork ID across tabs and views, so switching back renders instantaneously.</value>
   </data>
   <data name="WhatsNew29_WorkspaceTabs" xml:space="preserve">
     <value>Workspace tabs</value>
@@ -8918,10 +8936,10 @@ Click Sign in to try again.</value>
     <value>Split View &amp; independent panels</value>
   </data>
   <data name="WhatsNew29_SplitView_Subtitle" xml:space="preserve">
-    <value>Compare two views side-by-side</value>
+    <value>Compare multiple views side-by-side</value>
   </data>
   <data name="WhatsNew29_SplitView_Description" xml:space="preserve">
-    <value>Click Split in the titlebar (or right-click any tab → Open in Split View) to dock two sections side-by-side with a draggable divider. Each pane's Show/Hide Panel works independently, the main sidebar auto-collapses for extra room, Gallery's Artists rail folds away, and narrow panes automatically expand the viewer cleanly.</value>
+    <value>Click Split in the titlebar (or right-click any tab → Open in Split View) to dock two sections side-by-side with a draggable divider — and keep multiple independent Split View pairs open at once. Each pane's Show/Hide Panel works independently, the main sidebar auto-collapses for extra room, and narrow panes expand the viewer cleanly.</value>
   </data>
   <data name="WhatsNew29_CollectionsCollage" xml:space="preserve">
     <value>Collections &amp; named collages</value>
@@ -8933,13 +8951,13 @@ Click Sign in to try again.</value>
     <value>Opening a collection as a collage now names the tab and Download Collage folder after the collection. The collection header packs title, creator, Bookmark and Download Collection into one row with a collapsible Load bar, Collage tabs show a grid icon and item count badge, and Badges &amp; Tags work across Fixed, Natural and List modes.</value>
   </data>
   <data name="WhatsNew29_Polish" xml:space="preserve">
-    <value>Cleaner toolbars &amp; controls</value>
+    <value>Cleaner toolbars &amp; rock-solid menus</value>
   </data>
   <data name="WhatsNew29_Polish_Subtitle" xml:space="preserve">
     <value>Less chrome, more artwork</value>
   </data>
   <data name="WhatsNew29_Polish_Description" xml:space="preserve">
-    <value>Removed duplicate Download Loaded and Hide Panel buttons, hid the single-image zoom percentage in Collage grid mode, moved Download Collage onto the main viewer bar, and unified button styling across sections.</value>
+    <value>Switch between Expanded (default) and Condensed Gallery toolbars in Settings, access Tab Groups from a compact left ⊞ trigger with zero-gap collapsed groups, and enjoy hardened single-instance right-click menus across Gallery, Rankings, Search, Bookmarks, Discover, Collections, Pixivision, and History.</value>
   </data>
   <data name="WhatsNew29_Analytics" xml:space="preserve">
     <value>Expanded Analytics</value>

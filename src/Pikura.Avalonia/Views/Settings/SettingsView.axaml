@@ -146,10 +146,16 @@
                                               IsChecked="{Binding ShowSplashScreen, Mode=TwoWay}"
                                               FontSize="12"
                                               ToolTip.Tip="{loc:Tr Settings_SplashTip}"/>
-                                    <CheckBox Content="{loc:Tr Settings_WhatsNew}"
-                                              IsChecked="{Binding ShowFeatureHighlights, Mode=TwoWay}"
-                                              FontSize="12"
-                                              ToolTip.Tip="{loc:Tr Settings_WhatsNewTip}"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <CheckBox Content="{loc:Tr Settings_WhatsNew}"
+                                                  IsChecked="{Binding ShowFeatureHighlights, Mode=TwoWay}"
+                                                  FontSize="12"
+                                                  ToolTip.Tip="{loc:Tr Settings_WhatsNewTip}"/>
+                                        <Button Content="View What's New"
+                                                Click="OnViewWhatsNewClick"
+                                                Padding="10,3" FontSize="11"
+                                                VerticalAlignment="Center"/>
+                                    </StackPanel>
                                     <CheckBox Content="{loc:Tr Settings_StartWithWindows}"
                                               IsChecked="{Binding StartWithWindows, Mode=TwoWay}" FontSize="12"/>
                                     <CheckBox Content="{loc:Tr Settings_RestoreViewerTabs}"
