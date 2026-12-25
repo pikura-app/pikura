@@ -444,10 +444,6 @@ public partial class FullscreenViewerWindow : Window
         return tab.NavList.Count <= 1 ? ArtistPager(tab.Card?.UserId) : PagerFor(tab.Source);
     }
 
-    /// <summary>Caps how many per-artist gallery groups are listed — a rankings page can contain
-    /// a hundred different artists, and a hundred dropdown entries is no more usable than none.</summary>
-    private const int MaxArtistGroups = 12;
-
     /// <summary>
     /// Builds the dropdown contents, in this order:
     /// <list type="number">
@@ -498,6 +494,40 @@ public partial class FullscreenViewerWindow : Window
             sources.Add(new StripSource
             {
                 Label = prefix + groupLabel,
+                Items = groupCards,
+                Group = group,
+            });
+        }
+
+        // 1c. Gallery Artist Tab Groups — combines cached artworks from all artist tabs in each Gallery group.
+        foreach (var group in _gallery.ArtistTabGroups)
+        {
+            var memberTabs = _gallery.ArtistTabs.Where(t => t.GroupId == group.Id && !t.IsBlank && !string.IsNullOrWhiteSpace(t.UserId)).ToList();
+            if (memberTabs.Count == 0) continue;
+
+            var seenInGroup = new HashSet<string>(StringComparer.Ordinal);
+            var groupCards = new List<ArtworkCardViewModel>();
+            foreach (var artistTab in memberTabs)
+            {
+                if (_gallery.SelectedArtist?.UserId == artistTab.UserId)
+                {
+                    foreach (var c in _gallery.VisibleArtworks)
+                        if (!string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                            groupCards.Add(c);
+                }
+                else if (_gallery.GetCachedArtworksForArtist(artistTab.UserId) is { } cached)
+                {
+                    foreach (var c in cached.Cards)
+                        if (!string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                            groupCards.Add(c);
+                }
+            }
+            if (groupCards.Count == 0) continue;
+
+            var groupLabel = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
+            sources.Add(new StripSource
+            {
+                Label = $"Gallery Group: {groupLabel}",
                 Items = groupCards,
                 Group = group,
             });
@@ -651,7 +681,18 @@ public partial class FullscreenViewerWindow : Window
         // page no matter how much had actually been loaded.
         foreach (var card in _gallery.VisibleArtworks) Add(card);
 
-        if (pool.Count == 0) return [];
+        // Also pull cached artworks from all other open Gallery artist tabs (grouped or ungrouped)
+        // with zero extra network calls, and track any open tabs that haven't been loaded yet.
+        var openArtistTabsById = new Dictionary<string, GalleryArtistTab>(StringComparer.Ordinal);
+        foreach (var artistTab in _gallery.ArtistTabs)
+        {
+            if (artistTab.IsBlank || string.IsNullOrWhiteSpace(artistTab.UserId)) continue;
+            openArtistTabsById.TryAdd(artistTab.UserId, artistTab);
+            if (_gallery.GetCachedArtworksForArtist(artistTab.UserId) is { } cached)
+            {
+                foreach (var card in cached.Cards) Add(card);
+            }
+        }
 
         // Group by UserId, not display name. Names can be blank, duplicated, or differ between an
         // artwork's UserName and the followed-artist record's Name — matching on them meant the
@@ -676,24 +717,47 @@ public partial class FullscreenViewerWindow : Window
         // exists comes from CanLoadMore — ArtworksTotal is just for the nicer "50 of 112" label.
         var galleryArtistId = _gallery.SelectedArtist?.UserId;
 
-        return pool
+        var groups = pool
             .GroupBy(ArtistKey)
             // Current artist first so the common case is right at the top, then biggest groups.
             .OrderByDescending(g => g.Key == currentArtistId)
             .ThenByDescending(g => g.Count())
-            .Take(MaxArtistGroups)
-            .Select(g => new StripSource
+            .Select(g =>
             {
-                Label = string.Format(LocalizationService.Instance["Viewer_StripArtistAll"], ArtistLabel(g)),
-                Items = g.ToList(),
-                // Any artist can be paged: one the Gallery isn't showing is loaded there first.
-                Pager = g.Any(c => c.UserId == g.Key) ? ArtistPager(g.Key) : null,
-                IsCurrentArtist = g.Key == currentArtistId,
-                TotalAvailable = g.Key == galleryArtistId && _gallery.ArtworksTotal > g.Count()
-                    ? _gallery.ArtworksTotal
-                    : null,
+                int? totalAvail = null;
+                if (g.Key == galleryArtistId && _gallery.CanLoadMore && _gallery.ArtworksTotal > g.Count())
+                    totalAvail = _gallery.ArtworksTotal;
+                else if (_gallery.GetCachedArtworksForArtist(g.Key) is { CanMore: true } cached && cached.TotalIds > g.Count())
+                    totalAvail = cached.TotalIds;
+
+                return new StripSource
+                {
+                    Label = string.Format(LocalizationService.Instance["Viewer_StripArtistAll"], ArtistLabel(g)),
+                    Items = g.ToList(),
+                    // Any artist can be paged: one the Gallery isn't showing is loaded there first.
+                    Pager = g.Any(c => c.UserId == g.Key) ? ArtistPager(g.Key) : null,
+                    IsCurrentArtist = g.Key == currentArtistId,
+                    TotalAvailable = totalAvail,
+                };
             })
             .ToList();
+
+        // Include any open Gallery artist tabs that haven't been loaded into _artworkCache yet
+        // so every unique gallery across tabs & groups is discoverable and loadable from fullscreen.
+        var coveredKeys = pool.Select(ArtistKey).ToHashSet(StringComparer.Ordinal);
+        foreach (var (uid, tab) in openArtistTabsById)
+        {
+            if (coveredKeys.Contains(uid)) continue;
+            groups.Add(new StripSource
+            {
+                Label = string.Format(LocalizationService.Instance["Viewer_StripArtistAll"], tab.Header),
+                Items = [],
+                Pager = ArtistPager(uid),
+                IsCurrentArtist = uid == currentArtistId,
+            });
+        }
+
+        return groups;
     }
 
     /// <summary>
@@ -936,12 +1000,16 @@ public partial class FullscreenViewerWindow : Window
     private async void OnDownloadGroupClicked(object? sender, RoutedEventArgs e)
     {
         if (_gallery is null) return;
-        var group = (ArtworkSourceCombo?.SelectedItem as StripSource)?.Group;
+        // Download both Viewer Tab Groups and Gallery Artist Tab Groups cleanly.
+        var source = ArtworkSourceCombo?.SelectedItem as StripSource;
+        var group = source?.Group;
         if (group is null) return;
 
         var label = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
         ShowEdgeNoteText($"Downloading group \"{label}\"…");
-        var count = await _gallery.DownloadViewerTabGroupAsync(group, intoGroupFolder: true);
+        var count = _gallery.ViewerTabGroups.Contains(group)
+            ? await _gallery.DownloadViewerTabGroupAsync(group, intoGroupFolder: true)
+            : await _gallery.DownloadArtworkCardsAsync(source!.Items, folderName: label, jobName: label);
         ShowEdgeNoteText(count > 0
             ? $"Queued {count} artwork(s) from \"{label}\""
             : $"No downloadable artworks in \"{label}\"");

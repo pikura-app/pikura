@@ -528,6 +528,18 @@ public partial class GalleryViewModel
         }
     }
 
+    /// <summary>
+    /// Returns already-loaded artworks cached for an artist tab (zero network calls),
+    /// or null if that artist hasn't been fetched in this session yet.
+    /// </summary>
+    internal (IReadOnlyList<ArtworkCardViewModel> Cards, int TotalIds, bool CanMore)? GetCachedArtworksForArtist(string? userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId)) return null;
+        if (_artworkCache.TryGetValue(userId, out var cached))
+            return (cached.Cards, cached.TotalIds, cached.CanMore);
+        return null;
+    }
+
     private void SaveArtistTabs()
     {
         if (_settingsService == null || ArtistTabs.Count == 0) return;
