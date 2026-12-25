@@ -55,6 +55,7 @@ public partial class MainWindow : Window
         }, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
         // Touch mode: apply persisted mode, and "Auto" flips on first touch/pen press.
         AppServices.ApplyTouchMode(AppServices.Get<Pikura.Core.Settings.SettingsService>().Current.TouchMode);
+        Gallery.ViewerTabGroupMenuHelper.EnsureRightClickTrackerInstalled();
         AddHandler(PointerPressedEvent, (_, e) =>
         {
             if (e.Pointer.Type is PointerType.Touch or PointerType.Pen)

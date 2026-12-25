@@ -903,23 +903,15 @@ public partial class GalleryView : UserControl
                 menu.Items.RemoveAt(i);
         }
 
-        // Resolve the right-clicked ArtistCardViewModel (PlacementTarget/DataContext may not yet be set on first open)
-        ArtistCardViewModel? artist = menu.DataContext as ArtistCardViewModel
-            ?? (menu.PlacementTarget as Control)?.DataContext as ArtistCardViewModel;
-        if (artist == null && menu.PlacementTarget is Visual v)
-        {
-            for (var p = v.GetVisualParent(); p != null && artist == null; p = p.GetVisualParent())
-                if (p is Control { DataContext: ArtistCardViewModel a }) artist = a;
-        }
-        if (artist == null)
-            artist = menu.Items.OfType<Control>().Select(c => c.DataContext as ArtistCardViewModel).FirstOrDefault(a => a != null);
+        // Resolve the right-clicked ArtistCardViewModel (TopLevel right-click tracker guarantees 1st-click hit)
+        ArtistCardViewModel? artist = ViewerTabGroupMenuHelper.ResolveCard<ArtistCardViewModel>(menu)
+            ?? _lastRightClickedArtist;
         if (artist == null)
         {
             var tagId = menu.Items.OfType<MenuItem>().Select(m => m.Tag as string).FirstOrDefault(id => !string.IsNullOrWhiteSpace(id));
             if (!string.IsNullOrWhiteSpace(tagId))
                 artist = vm.Artists.FirstOrDefault(a => a.UserId == tagId);
         }
-        artist ??= _lastRightClickedArtist;
         if (artist == null || string.IsNullOrWhiteSpace(artist.UserId)) return;
 
         var existingTabs = vm.ArtistTabs.Where(t => t.UserId == artist.UserId).ToList();

@@ -4,8 +4,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Pikura.Avalonia.Controls;
 using Pikura.Avalonia.ViewModels;
 
@@ -20,13 +23,52 @@ internal static class ViewerTabGroupMenuHelper
 {
     private const string MenuTag = "AddToTabGroupMenu";
 
+    private static bool _trackerInstalled;
+    private static readonly List<object> _lastRightClickDataContexts = [];
+    private static DateTime _lastRightClickUtc;
+
+    /// <summary>
+    /// Installs a single TopLevel Tunnel right-click tracker so <see cref="ResolveCard{T}"/>
+    /// always knows the exact visual/DataContext under the cursor before Avalonia's
+    /// <c>ContextMenu.Opening</c> fires (where <c>PlacementTarget</c> may still be null or stale).
+    /// </summary>
+    public static void EnsureRightClickTrackerInstalled()
+    {
+        if (_trackerInstalled) return;
+        _trackerInstalled = true;
+        InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(
+            (topLevel, e) =>
+            {
+                if (!e.GetCurrentPoint(topLevel).Properties.IsRightButtonPressed) return;
+                _lastRightClickDataContexts.Clear();
+                _lastRightClickUtc = DateTime.UtcNow;
+                if (e.Source is Visual v)
+                {
+                    for (Visual? cur = v; cur != null; cur = cur.GetVisualParent())
+                    {
+                        if (cur is Control { DataContext: { } dc } && !_lastRightClickDataContexts.Contains(dc))
+                            _lastRightClickDataContexts.Add(dc);
+                    }
+                }
+            },
+            RoutingStrategies.Tunnel,
+            handledEventsToo: true);
+    }
+
     /// <summary>
     /// Resolves the card DataContext from a ContextMenu during <c>Opening</c>,
-    /// checking <see cref="Control.DataContext"/>, <see cref="ContextMenu.PlacementTarget"/>,
-    /// its visual ancestors, and child menu items so shared <c>StaticResource</c> menus always find the card.
+    /// preferring the exact visual chain from the just-pressed right-click and falling back
+    /// to <see cref="Control.DataContext"/>, <see cref="ContextMenu.PlacementTarget"/>,
+    /// its visual ancestors, and child menu items.
     /// </summary>
     public static T? ResolveCard<T>(ContextMenu? menu) where T : class
     {
+        EnsureRightClickTrackerInstalled();
+        if ((DateTime.UtcNow - _lastRightClickUtc).TotalSeconds <= 2.0)
+        {
+            foreach (var dc in _lastRightClickDataContexts)
+                if (dc is T hit) return hit;
+        }
         if (menu == null) return null;
         if (menu.DataContext is T direct) return direct;
         if (menu.PlacementTarget is Control pt)
