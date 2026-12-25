@@ -586,6 +586,23 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public static UpdateInfo? GetLocalReleaseNotes(string version) => version switch
     {
+        "2.9.3" => new UpdateInfo(
+            "2.9.3",
+            "Pikura 2.9.3",
+            """
+            ## Pikura 2.9.3
+
+            Happy Holidays to everyone! Thank you for using Pikura — hope you enjoy this holiday update.
+
+            ### New
+            - **Chrome-style Tab Groups & butter-smooth drag reordering** — organize Gallery Artist tabs, Inline Viewer tabs, Pixivision articles, and Search tabs into colored collapsible groups with Chrome-style underlines and zero-gap collapsed pills. Drag single tabs or entire groups smoothly without reloading, multi-select with Ctrl/Shift-click, and right-click artworks or Followed Artists to open independent instances or add/copy into one or multiple groups.
+            - **Group-aware batch downloads & notifications** — download a single tab, multi-selected tabs, an entire colored group into its own folder, or multiple groups at once (with All, Per-Artist, and Global round-robin caps for Artist groups), plus group-aware desktop notifications and automatic cleanup of temporary toast thumbnails.
+            - **Zero-429 persistent disk caching & instant full-res switching** — open Viewer tabs, Collages, artwork pages/details, and Artist gallery snapshots persist across restarts for instant zero-network tab restore, paired with an in-memory LRU cache for instant full-resolution switching.
+            - **Upgraded Fullscreen Viewer** — centered top-edge Artworks button with 2.5s idle auto-hide (stays visible while hovered or while the strip is open), strict Tab Group and Artist Gallery source scoping, locked Load more / arrow-key paging, and horizontal wheel scrolling over the bottom thumbnail/page strips without accidental image zoom.
+            - **Toolbar, hover & What's New polish** — Expanded (default) / Condensed Gallery toolbar toggle, flicker-free artwork card hover cursors across every view, hardened single-instance right-click menus, and keyboard-navigable View What's New (←/→/Esc) in Settings.
+            """,
+            "https://github.com/pikura-app/pikura/releases/tag/v2.9.3",
+            null),
         "2.1.0" => new UpdateInfo(
             "2.1.0",
             "Pikura 2.1.0",

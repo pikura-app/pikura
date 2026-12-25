@@ -1,12 +1,14 @@
 ## Pikura 2.9.3
 
+Happy Holidays to everyone! Thank you for using Pikura — hope you enjoy this holiday update.
+
 ### New
 
 - **Chrome-style Tab Groups & butter-smooth drag reordering**: organize Gallery Artist tabs, Inline Viewer tabs, Pixivision articles, and Search tabs into colored collapsible groups with Chrome-style underlines and zero-gap collapsed pills. Drag single tabs or entire groups smoothly without reloading, multi-select with `Ctrl`/`Shift`-click, and right-click artworks or Followed Artists across any view to open independent instances or add/copy into one or multiple groups.
-- **Group-aware batch downloads & notifications**: download a single tab, multi-selected tabs, an entire colored group into its own folder, or multiple groups at once — with **All**, **Per-Artist**, and **Global round-robin** caps for Artist groups and group-aware desktop/in-app notifications showing the group name and progress.
+- **Group-aware batch downloads & notifications**: download a single tab, multi-selected tabs, an entire colored group into its own folder, or multiple groups at once — with **All**, **Per-Artist**, and **Global round-robin** caps for Artist groups and group-aware desktop/in-app notifications showing the group name and progress (plus automatic cleanup of temporary toast thumbnails).
 - **Zero-429 persistent disk caching & instant full-res switching**: open Viewer tabs, Collages, artwork pages/details, and Artist gallery snapshots persist across restarts so rebooting restores tabs instantaneously with zero redundant Pixiv requests, while an in-memory LRU cache keeps full-resolution artworks instant when switching back.
 - **Upgraded Fullscreen Viewer**: the **Artworks** button now sits at the centered top edge and fades out after 2.5 seconds of mouse inactivity (staying visible while hovered or while the strip is open). Browse strictly within any Tab Group or Artist Gallery with **Load more** and arrow-key paging locked to your selection, and scroll the bottom thumbnail/page strips horizontally with the mouse wheel without accidentally zooming.
-- **Toolbar, hover & What's New polish**: Expanded (default) / Condensed Gallery toolbar toggle, flicker-free artwork card hover cursors across every view, hardened single-instance right-click menus, and keyboard-navigable **View What's New** (`←` / `→` / `Esc`) from Settings.
+- **Toolbar, hover & What's New polish**: Expanded (default) / Condensed Gallery toolbar toggle, flicker-free artwork card hover cursors across every view, hardened single-instance right-click menus, and keyboard-navigable **View What's New** (`←` / `→` / `Esc`) with new recordings in Settings.
 
 ## Pikura 2.9.2
 

@@ -4,6 +4,8 @@ All notable changes to Pikura are documented in this file.
 
 ## [2.9.3]
 
+Happy Holidays to everyone!
+
 ### Added
 
 - Chrome-style colored collapsible **Tab Groups** for **Inline Viewer tabs** alongside Gallery Artist tabs, Pixivision article tabs, and Search tabs — with Chrome-style bottom underlines, zero-gap collapsed pills, compact left `⊞` group trigger, and full restart persistence.
@@ -18,6 +20,7 @@ All notable changes to Pikura are documented in this file.
 
 - Scoped artwork card hover styles (`Border.artworkCard`) and unified `Hand` cursors across Gallery, Rankings, Search, Bookmarks, and Pixivision to eliminate Hand ↔ Arrow hover cursor flicker.
 - Hardened single-instance right-click context menus across all views and fixed multi-select cleanup on group actions and deselection.
+- Automatically prune temporary Windows toast thumbnail files (`%TEMP%\pikura-thumb-*`) after expiry and on app shutdown.
 
 ## [2.9.2]
 
