@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Pikura.Avalonia.Controls;
 using Pikura.Avalonia.ViewModels;
 
 namespace Pikura.Avalonia.Views.Gallery;
@@ -67,8 +68,53 @@ internal static class ViewerTabGroupMenuHelper
         {
             Header = header,
             Tag = MenuTag,
+            Icon = new AppIcon { Icon = "Folder", Size = 14 }
         };
 
+        PopulateAddToTabGroupItems(submenu.Items, ownerControl, galleryVm, cards, navList, source, afterAdd);
+
+        // Insert right after "Open in New Tab" when present, otherwise near the top.
+        int insertAt = -1;
+        for (int i = 0; i < menu.Items.Count; i++)
+        {
+            if (menu.Items[i] is MenuItem mi && mi.Header is string h &&
+                h.Contains("New Tab", StringComparison.OrdinalIgnoreCase))
+            {
+                insertAt = i + 1;
+                break;
+            }
+        }
+        if (insertAt < 0)
+            insertAt = Math.Min(2, menu.Items.Count);
+
+        menu.Items.Insert(insertAt, submenu);
+    }
+
+    /// <summary>Opens a top-bar dropdown menu for adding the given artworks to new/existing/multiple viewer tab groups.</summary>
+    public static void OpenAddToTabGroupMenu(
+        Control anchor,
+        Control ownerControl,
+        GalleryViewModel? galleryVm,
+        IReadOnlyList<ArtworkCardViewModel> cards,
+        IReadOnlyList<ArtworkCardViewModel>? navList = null,
+        string source = "Gallery",
+        Action? afterAdd = null)
+    {
+        if (galleryVm == null || cards.Count == 0) return;
+        var menu = new ContextMenu();
+        PopulateAddToTabGroupItems(menu.Items, ownerControl, galleryVm, cards, navList, source, afterAdd);
+        menu.Open(anchor);
+    }
+
+    private static void PopulateAddToTabGroupItems(
+        ItemCollection items,
+        Control ownerControl,
+        GalleryViewModel galleryVm,
+        IReadOnlyList<ArtworkCardViewModel> cards,
+        IReadOnlyList<ArtworkCardViewModel>? navList,
+        string source,
+        Action? afterAdd)
+    {
         var newRandom = new MenuItem { Header = "New group (random color)" };
         newRandom.Click += (_, _) =>
         {
@@ -80,7 +126,7 @@ internal static class ViewerTabGroupMenuHelper
                 afterAdd?.Invoke();
             }
         };
-        submenu.Items.Add(newRandom);
+        items.Add(newRandom);
 
         var newCustom = new MenuItem { Header = "New group (choose name & color…)" };
         newCustom.Click += async (_, _) =>
@@ -101,7 +147,7 @@ internal static class ViewerTabGroupMenuHelper
                 }
             }
         };
-        submenu.Items.Add(newCustom);
+        items.Add(newCustom);
 
         var multiItem = new MenuItem { Header = "Add to multiple groups…" };
         multiItem.Click += async (_, _) =>
@@ -151,11 +197,11 @@ internal static class ViewerTabGroupMenuHelper
                 afterAdd?.Invoke();
             }
         };
-        submenu.Items.Add(multiItem);
+        items.Add(multiItem);
 
         if (galleryVm.ViewerTabGroups.Count > 0)
         {
-            submenu.Items.Add(new Separator());
+            items.Add(new Separator());
             foreach (var group in galleryVm.ViewerTabGroups.ToList())
             {
                 var captured = group;
@@ -194,25 +240,9 @@ internal static class ViewerTabGroupMenuHelper
                         afterAdd?.Invoke();
                     }
                 };
-                submenu.Items.Add(item);
+                items.Add(item);
             }
         }
-
-        // Insert right after "Open in New Tab" when present, otherwise near the top.
-        int insertAt = -1;
-        for (int i = 0; i < menu.Items.Count; i++)
-        {
-            if (menu.Items[i] is MenuItem mi && mi.Header is string h &&
-                h.Contains("New Tab", StringComparison.OrdinalIgnoreCase))
-            {
-                insertAt = i + 1;
-                break;
-            }
-        }
-        if (insertAt < 0)
-            insertAt = Math.Min(2, menu.Items.Count);
-
-        menu.Items.Insert(insertAt, submenu);
     }
 
     internal sealed record MultiGroupSelection(

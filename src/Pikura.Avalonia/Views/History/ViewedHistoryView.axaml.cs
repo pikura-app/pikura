@@ -342,19 +342,37 @@ public partial class ViewedHistoryView : UserControl
         VM.IsViewerExpanded = true;
     }
 
-    private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    private void OnAddSelectedToTabGroupClicked(object? sender, RoutedEventArgs e)
     {
-        if (sender is not ContextMenu menu || VM == null) return;
-        var card = Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu);
-        if (card == null) return;
+        if (VM == null || sender is not Control anchor) return;
         try
         {
             var galleryVm = AppServices.Get<GalleryViewModel>();
             var list = VM.Results.ToList();
             var selected = list.Where(c => c.IsSelected).ToList();
-            System.Collections.Generic.IReadOnlyList<ArtworkCardViewModel> targets = selected.Count > 1 && selected.Any(c => c.Id == card.Id)
-                ? selected
-                : new[] { card };
+            if (selected.Count == 0) return;
+            Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.OpenAddToTabGroupMenu(
+                anchor, this, galleryVm, selected, list, "History");
+        }
+        catch { /* non-fatal */ }
+    }
+
+    private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || VM == null) return;
+        var card = Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu);
+        try
+        {
+            var galleryVm = AppServices.Get<GalleryViewModel>();
+            var list = VM.Results.ToList();
+            var selected = list.Where(c => c.IsSelected).ToList();
+            System.Collections.Generic.IReadOnlyList<ArtworkCardViewModel> targets;
+            if (selected.Count > 0 && (card == null || selected.Count > 1 || selected.Any(c => c.Id == card.Id)))
+                targets = selected;
+            else if (card != null)
+                targets = new[] { card };
+            else
+                return;
             Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
                 menu, this, galleryVm, targets, list, VM.ViewerSourceKey,
                 afterAdd: () => VM.ShowPreview = true);

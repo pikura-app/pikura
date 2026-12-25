@@ -393,19 +393,40 @@ public partial class EnhancedRankingsView : UserControl
         if (!card.IsNovel) VM.IsViewerExpanded = true;
     }
 
+    private void OnAddSelectedToTabGroupClicked(object? sender, RoutedEventArgs e)
+    {
+        if (VM == null || sender is not Control anchor) return;
+        try
+        {
+            var galleryVm = AppServices.Get<GalleryViewModel>();
+            var navList = VM.FilteredItems.Where(c => !c.IsNovel).Select(ToViewerCard).ToList();
+            var selected = VM.Items.Where(c => c.IsSelected && !c.IsNovel)
+                .Select(c => navList.FirstOrDefault(v => v.Id == c.Id) ?? ToViewerCard(c))
+                .ToList();
+            if (selected.Count == 0) return;
+            Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.OpenAddToTabGroupMenu(
+                anchor, this, galleryVm, selected, navList, RankingViewerSource);
+        }
+        catch { /* gallery service not yet ready */ }
+    }
+
     private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         if (sender is not ContextMenu menu) return;
         var card = Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.ResolveCard<RankingCardViewModel>(menu);
-        if (card == null || card.IsNovel) return;
+        if (card is { IsNovel: true }) return;
         try
         {
             var galleryVm = AppServices.Get<GalleryViewModel>();
             var navList = VM?.FilteredItems.Where(c => !c.IsNovel).Select(ToViewerCard).ToList();
             var selected = VM?.Items.Where(c => c.IsSelected && !c.IsNovel).ToList();
-            var targetCards = selected is { Count: > 0 } && (selected.Count > 1 || selected.Any(c => c.Id == card.Id))
-                ? selected.Select(c => navList?.FirstOrDefault(v => v.Id == c.Id) ?? ToViewerCard(c)).ToList()
-                : new List<ArtworkCardViewModel> { navList?.FirstOrDefault(v => v.Id == card.Id) ?? ToViewerCard(card) };
+            List<ArtworkCardViewModel> targetCards;
+            if (selected is { Count: > 0 } && (card == null || selected.Count > 1 || selected.Any(c => c.Id == card.Id)))
+                targetCards = selected.Select(c => navList?.FirstOrDefault(v => v.Id == c.Id) ?? ToViewerCard(c)).ToList();
+            else if (card != null)
+                targetCards = [navList?.FirstOrDefault(v => v.Id == card.Id) ?? ToViewerCard(card)];
+            else
+                return;
 
             Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
                 menu, this, galleryVm, targetCards, navList, RankingViewerSource);

@@ -231,9 +231,17 @@
                     </ItemsControl>
                 </ScrollViewer>
 
-                <!-- Right: tab list picker + zoom label -->
+                <!-- Right: groups menu + tab list picker + zoom label -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="6,0,4,0"
                             Height="{Binding #TabStrip.Bounds.Height}">
+                    <Button Name="GroupsMenuBtn" Classes="tb"
+                            ToolTip.Tip="Manage viewer tab groups (create, expand/collapse, download, close)"
+                            Click="OnGroupsMenuClick">
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <ctl:AppIcon Icon="Folder" Size="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="Groups" FontSize="11" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <Button Name="TabListBtn" Classes="tb"
                             ToolTip.Tip="{loc:Tr Viewer_AllOpenTabs}"
                             Click="OnTabListClick">

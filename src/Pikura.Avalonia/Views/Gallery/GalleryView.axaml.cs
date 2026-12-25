@@ -674,8 +674,29 @@ public partial class GalleryView : UserControl
         catch { }
     }
 
+    private void OnAddSelectedToTabGroupClicked(object? sender, RoutedEventArgs e)
+    {
+        if (VM == null || sender is not Control anchor) return;
+        var selected = VM.FilteredArtworks.Where(a => a.IsSelected).ToList();
+        if (selected.Count == 0) return;
+        ViewerTabGroupMenuHelper.OpenAddToTabGroupMenu(
+            anchor, this, VM, selected, VM.FilteredArtworks.ToList(),
+            VM.SelectedArtist != null ? $"Gallery:{VM.SelectedArtist.UserId}" : "Gallery");
+    }
+
     private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
-        => ApplyContextMenuVisibility(sender as ContextMenu);
+    {
+        if (sender is not ContextMenu menu) return;
+        ApplyContextMenuVisibility(menu);
+        if (VM != null && ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu) == null)
+        {
+            var selected = VM.FilteredArtworks.Where(a => a.IsSelected).ToList();
+            if (selected.Count > 0)
+                ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+                    menu, this, VM, selected, VM.FilteredArtworks.ToList(),
+                    VM.SelectedArtist != null ? $"Gallery:{VM.SelectedArtist.UserId}" : "Gallery");
+        }
+    }
 
     private void OnListCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
         => ApplyContextMenuVisibility(sender as ContextMenu);

@@ -530,6 +530,129 @@ public partial class InlineArtworkViewer : UserControl
         }
     }
 
+    private void OnGroupsMenuClick(object? sender, RoutedEventArgs e)
+    {
+        if (VM == null || sender is not Control anchor) return;
+        var menu = new ContextMenu();
+
+        var selectedGroups = VM.GetMultiSelectedViewerTabGroups();
+        if (selectedGroups.Count >= 2)
+        {
+            if (selectedGroups.Any(g => g.IsCollapsed))
+            {
+                var expSel = new MenuItem { Header = $"Expand {selectedGroups.Count} selected groups" };
+                expSel.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(selectedGroups, collapsed: false);
+                menu.Items.Add(expSel);
+            }
+            if (selectedGroups.Any(g => !g.IsCollapsed))
+            {
+                var colSel = new MenuItem { Header = $"Collapse {selectedGroups.Count} selected groups" };
+                colSel.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(selectedGroups, collapsed: true);
+                menu.Items.Add(colSel);
+            }
+            var dlSel = new MenuItem { Header = $"Download {selectedGroups.Count} selected groups" };
+            dlSel.Click += (_, _) => _ = VM.DownloadMultipleViewerTabGroupsAsync(selectedGroups, true);
+            menu.Items.Add(dlSel);
+            var closeSel = new MenuItem { Header = $"Close {selectedGroups.Count} selected groups" };
+            closeSel.Click += (_, _) => VM.CloseViewerTabGroups(selectedGroups);
+            menu.Items.Add(closeSel);
+            var clearSel = new MenuItem { Header = "Clear group selection" };
+            clearSel.Click += (_, _) => VM.ClearViewerTabGroupMultiSelection();
+            menu.Items.Add(clearSel);
+            menu.Items.Add(new Separator());
+        }
+
+        if (VM.SelectedViewerTab is { } cur)
+        {
+            var newFromCur = new MenuItem { Header = "New group from current tab" };
+            newFromCur.Click += (_, _) => VM.CreateViewerTabGroupForTabs([cur]);
+            menu.Items.Add(newFromCur);
+        }
+        var ungrouped = VM.ViewerTabs.Where(t => string.IsNullOrEmpty(t.GroupId)).ToList();
+        if (ungrouped.Count > 0)
+        {
+            var newFromUngrouped = new MenuItem { Header = $"Group all ungrouped tabs ({ungrouped.Count})" };
+            newFromUngrouped.Click += (_, _) => VM.CreateViewerTabGroupForTabs(ungrouped);
+            menu.Items.Add(newFromUngrouped);
+        }
+
+        if (VM.ViewerTabGroups.Count > 0)
+        {
+            menu.Items.Add(new Separator());
+            if (VM.ViewerTabGroups.Any(g => g.IsCollapsed))
+            {
+                var expandAll = new MenuItem { Header = "Expand all groups" };
+                expandAll.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(VM.ViewerTabGroups.ToList(), collapsed: false);
+                menu.Items.Add(expandAll);
+            }
+            if (VM.ViewerTabGroups.Any(g => !g.IsCollapsed))
+            {
+                var collapseAll = new MenuItem { Header = "Collapse all groups" };
+                collapseAll.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(VM.ViewerTabGroups.ToList(), collapsed: true);
+                menu.Items.Add(collapseAll);
+            }
+            var dlMulti = new MenuItem { Header = "Download multiple tab groups…" };
+            dlMulti.Click += async (_, _) => await OpenDownloadGroupsDialogAsync();
+            menu.Items.Add(dlMulti);
+
+            menu.Items.Add(new Separator());
+            foreach (var group in VM.ViewerTabGroups.ToList())
+            {
+                var captured = group;
+                var row = new StackPanel
+                {
+                    Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                    Spacing = 8,
+                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                    Children =
+                    {
+                        new Border
+                        {
+                            Width = 10, Height = 10,
+                            CornerRadius = new CornerRadius(5),
+                            Background = group.Brush,
+                            VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+                        },
+                        new TextBlock
+                        {
+                            Text = $"{group.DisplayName} ({group.MemberCount})",
+                            VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+                        }
+                    }
+                };
+                var gSub = new MenuItem { Header = row };
+                var toggle = new MenuItem { Header = group.IsCollapsed ? "Expand" : "Collapse" };
+                toggle.Click += (_, _) => VM.ToggleViewerTabGroupCollapse(captured);
+                gSub.Items.Add(toggle);
+
+                var dl = new MenuItem { Header = "Download group" };
+                dl.Click += (_, _) => _ = VM.DownloadViewerTabGroupAsync(captured, intoGroupFolder: true);
+                gSub.Items.Add(dl);
+
+                var rename = new MenuItem { Header = "Rename…" };
+                rename.Click += async (_, _) =>
+                {
+                    if (TopLevel.GetTopLevel(this) is not Window top) return;
+                    var newName = await GalleryView.ShowGroupRenameDialogAsync(top, captured.Name);
+                    if (newName != null) VM.RenameViewerTabGroup(captured, newName);
+                };
+                gSub.Items.Add(rename);
+
+                var ungroup = new MenuItem { Header = "Ungroup" };
+                ungroup.Click += (_, _) => VM.UngroupViewerTabGroup(captured);
+                gSub.Items.Add(ungroup);
+
+                var close = new MenuItem { Header = "Close group" };
+                close.Click += (_, _) => VM.CloseViewerTabGroup(captured);
+                gSub.Items.Add(close);
+
+                menu.Items.Add(gSub);
+            }
+        }
+
+        menu.Open(anchor);
+    }
+
     private void OnTabListClick(object? sender, RoutedEventArgs e)
     {
         if (VM == null || sender is not Button btn) return;

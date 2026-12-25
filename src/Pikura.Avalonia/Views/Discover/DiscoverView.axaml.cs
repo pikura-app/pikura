@@ -360,16 +360,30 @@ public partial class DiscoverView : UserControl
         OpenInlineViewer(card, fullScreen: true);
     }
 
+    private void OnAddSelectedToTabGroupClicked(object? sender, RoutedEventArgs e)
+    {
+        if (VM == null || sender is not Control anchor) return;
+        var list = VM.IsWorksTab ? VM.FilteredWorks.ToList() : VM.FilteredArtistWorks.ToList();
+        var selected = list.Where(c => c.IsSelected).ToList();
+        if (selected.Count == 0) return;
+        var source = VM.IsWorksTab ? "Discover:Works" : $"Discover:Artist:{VM.SelectedUser?.UserId}";
+        Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.OpenAddToTabGroupMenu(
+            anchor, this, VM.GalleryVm, selected, list, source);
+    }
+
     private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         if (sender is not ContextMenu menu || VM == null) return;
         var card = Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu);
-        if (card == null) return;
         var list = VM.IsWorksTab ? VM.FilteredWorks.ToList() : VM.FilteredArtistWorks.ToList();
         var selected = list.Where(c => c.IsSelected).ToList();
-        var targets = selected.Count > 1 && selected.Any(c => c.Id == card.Id)
-            ? selected
-            : new List<ArtworkCardViewModel> { list.FirstOrDefault(c => c.Id == card.Id) ?? card };
+        List<ArtworkCardViewModel> targets;
+        if (selected.Count > 0 && (card == null || selected.Count > 1 || selected.Any(c => c.Id == card.Id)))
+            targets = selected;
+        else if (card != null)
+            targets = new List<ArtworkCardViewModel> { list.FirstOrDefault(c => c.Id == card.Id) ?? card };
+        else
+            return;
         var source = VM.IsWorksTab ? "Discover:Works" : $"Discover:Artist:{VM.SelectedUser?.UserId}";
         Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
             menu, this, VM.GalleryVm, targets, list, source);

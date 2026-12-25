@@ -189,6 +189,15 @@
                             </StackPanel>
                         </Button>
                         <Button CornerRadius="8" Padding="10,6" FontSize="11"
+                                Click="OnAddSelectedToTabGroupClicked"
+                                IsVisible="{Binding SelectedCount}"
+                                ToolTip.Tip="Add selected artworks to a new, existing, or multiple viewer tab groups">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="Folder" Size="14" VerticalAlignment="Center"/>
+                                <TextBlock><Run Text="Group"/><Run Text="{Binding SelectedCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
+                            </StackPanel>
+                        </Button>
+                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
                                 Command="{Binding ViewSelectedAsCollageCommand}"
                                 IsVisible="{Binding CanViewSelectedAsCollage}"
                                 ToolTip.Tip="{loc:Tr Gallery_ShowTheCheckedArtworksInA}">
