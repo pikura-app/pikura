@@ -102,6 +102,87 @@ public partial class GalleryViewModel
 
     public ObservableCollection<GalleryArtistTab> ArtistTabs { get; } = [];
     public ObservableCollection<TabGroup> ArtistTabGroups { get; } = [];
+    private TabGroup? _artistGroupSelectionAnchor;
+
+    public List<TabGroup> GetMultiSelectedArtistTabGroups()
+        => ArtistTabGroups.Where(g => g.IsMultiSelected).ToList();
+
+    public void ClearArtistTabGroupMultiSelection()
+    {
+        foreach (var g in ArtistTabGroups)
+            g.IsMultiSelected = false;
+        _artistGroupSelectionAnchor = null;
+    }
+
+    public void ToggleArtistTabGroupMultiSelect(TabGroup group)
+    {
+        group.IsMultiSelected = !group.IsMultiSelected;
+        _artistGroupSelectionAnchor = group;
+    }
+
+    public void SelectArtistTabGroupRange(TabGroup toGroup)
+    {
+        var ordered = ArtistTabs
+            .Where(t => t.Group != null)
+            .Select(t => t.Group!)
+            .Distinct()
+            .ToList();
+        var anchor = _artistGroupSelectionAnchor ?? ordered.FirstOrDefault();
+        var i1 = anchor != null ? ordered.IndexOf(anchor) : -1;
+        var i2 = ordered.IndexOf(toGroup);
+        if (i1 < 0 || i2 < 0)
+        {
+            ToggleArtistTabGroupMultiSelect(toGroup);
+            return;
+        }
+        var lo = Math.Min(i1, i2);
+        var hi = Math.Max(i1, i2);
+        for (int i = lo; i <= hi; i++)
+            ordered[i].IsMultiSelected = true;
+    }
+
+    public void SetArtistTabGroupsCollapsed(IReadOnlyList<TabGroup> groups, bool collapsed)
+    {
+        if (groups.Count == 0) return;
+        foreach (var g in groups)
+            g.IsCollapsed = collapsed;
+        RefreshArtistTabGroupLayout();
+        SaveArtistTabs();
+    }
+
+    public void UngroupArtistTabGroups(IReadOnlyList<TabGroup> groups)
+    {
+        foreach (var g in groups.ToList())
+            UngroupArtistTabGroup(g);
+        ClearArtistTabGroupMultiSelection();
+    }
+
+    public void CloseArtistTabGroups(IReadOnlyList<TabGroup> groups)
+    {
+        foreach (var g in groups.ToList())
+            CloseArtistTabGroup(g);
+        ClearArtistTabGroupMultiSelection();
+    }
+
+    public TabGroup CreateArtistTabGroupForTabs(IReadOnlyList<GalleryArtistTab> tabs, string? name = null, string? colorHex = null)
+    {
+        var color = colorHex ?? TabGroup.PickRandomColor(ArtistTabGroups);
+        var singleName = tabs.Count == 1 ? tabs[0].Header : null;
+        var group = new TabGroup
+        {
+            Name = TabGroup.ResolveDefaultName(ArtistTabGroups, name, singleName),
+            ColorHex = color,
+        };
+        ArtistTabGroups.Add(group);
+        foreach (var t in tabs)
+        {
+            t.GroupId = group.Id;
+            t.Group = group;
+        }
+        RefreshArtistTabGroupLayout();
+        SaveArtistTabs();
+        return group;
+    }
     [ObservableProperty] private GalleryArtistTab? _selectedArtistTab;
 
     public bool ShowArtistTabs => ArtistTabs.Count > 0;

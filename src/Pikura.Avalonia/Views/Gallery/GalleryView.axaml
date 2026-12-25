@@ -481,7 +481,7 @@
                     <Binding Path="!IsViewerFullScreen"/>
                 </MultiBinding>
             </Border.IsVisible>
-            <Grid ColumnDefinitions="Auto,*">
+            <Grid ColumnDefinitions="Auto,*,Auto">
                 <Button Grid.Column="0" CornerRadius="6" Padding="8,3" Margin="0,0,8,0" FontSize="11"
                         VerticalAlignment="Center"
                         Command="{Binding ToggleSidebarCommand}"
@@ -506,12 +506,24 @@
                                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                     <!-- Chrome-style colored collapsible Tab Group pill -->
                                     <Border CornerRadius="6" Padding="8,3" Cursor="Hand" VerticalAlignment="Center"
+                                            BorderThickness="2" BorderBrush="Transparent"
                                             Background="{Binding GroupBrush}"
                                             IsVisible="{Binding IsGroupFirst}"
+                                            Classes.group-selected="{Binding Group.IsMultiSelected}"
                                             PointerPressed="OnArtistGroupPillPressed"
-                                            ToolTip.Tip="Click to collapse/expand group · Right-click to rename, recolor, or ungroup">
-                                        <TextBlock Text="{Binding Group.DisplayName}" FontSize="11" FontWeight="SemiBold"
-                                                   Foreground="White" VerticalAlignment="Center"/>
+                                            ToolTip.Tip="Click to collapse/expand · Ctrl/Shift+Click to select multiple groups · Right-click for actions">
+                                        <Border.Styles>
+                                            <Style Selector="Border.group-selected">
+                                                <Setter Property="BorderBrush" Value="White"/>
+                                            </Style>
+                                        </Border.Styles>
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <TextBlock Text="✓" FontSize="10" FontWeight="Bold"
+                                                       Foreground="White" VerticalAlignment="Center"
+                                                       IsVisible="{Binding Group.IsMultiSelected}"/>
+                                            <TextBlock Text="{Binding Group.DisplayName}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="White" VerticalAlignment="Center"/>
+                                        </StackPanel>
                                     </Border>
                                     <Border CornerRadius="6" Padding="4,2" MinWidth="80" MaxWidth="200" Cursor="Hand"
                                             Background="{DynamicResource Container2BackgroundBrush}"
@@ -569,6 +581,15 @@
                             ToolTip.Tip="{Binding AddArtistTabTip}" ToolTip.ShowOnDisabled="True"/>
                 </StackPanel>
             </ScrollViewer>
+                <Button Grid.Column="2" CornerRadius="6" Padding="8,3" Margin="8,0,0,0" FontSize="11"
+                        VerticalAlignment="Center"
+                        Click="OnArtistGroupsMenuClick"
+                        ToolTip.Tip="Manage artist tab groups (create, expand/collapse, ungroup, close)">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <ctl:AppIcon Icon="Folder" Size="12" VerticalAlignment="Center"/>
+                        <TextBlock Text="Groups" FontSize="11" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
             </Grid>
         </Border>
 

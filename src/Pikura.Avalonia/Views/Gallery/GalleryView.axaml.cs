@@ -936,6 +936,122 @@ public partial class GalleryView : UserControl
         menu.Open(border);
     }
 
+    private void OnArtistGroupsMenuClick(object? sender, RoutedEventArgs e)
+    {
+        if (VM is not { } vm || sender is not Control anchor) return;
+        var menu = new ContextMenu();
+
+        var selectedGroups = vm.GetMultiSelectedArtistTabGroups();
+        if (selectedGroups.Count >= 2)
+        {
+            if (selectedGroups.Any(g => g.IsCollapsed))
+            {
+                var expSel = new MenuItem { Header = $"Expand {selectedGroups.Count} selected groups" };
+                expSel.Click += (_, _) => vm.SetArtistTabGroupsCollapsed(selectedGroups, collapsed: false);
+                menu.Items.Add(expSel);
+            }
+            if (selectedGroups.Any(g => !g.IsCollapsed))
+            {
+                var colSel = new MenuItem { Header = $"Collapse {selectedGroups.Count} selected groups" };
+                colSel.Click += (_, _) => vm.SetArtistTabGroupsCollapsed(selectedGroups, collapsed: true);
+                menu.Items.Add(colSel);
+            }
+            var ungroupSel = new MenuItem { Header = $"Ungroup {selectedGroups.Count} selected groups" };
+            ungroupSel.Click += (_, _) => vm.UngroupArtistTabGroups(selectedGroups);
+            menu.Items.Add(ungroupSel);
+            var closeSel = new MenuItem { Header = $"Close {selectedGroups.Count} selected groups" };
+            closeSel.Click += (_, _) => vm.CloseArtistTabGroups(selectedGroups);
+            menu.Items.Add(closeSel);
+            var clearSel = new MenuItem { Header = "Clear group selection" };
+            clearSel.Click += (_, _) => vm.ClearArtistTabGroupMultiSelection();
+            menu.Items.Add(clearSel);
+            menu.Items.Add(new Separator());
+        }
+
+        if (vm.SelectedArtistTab is { } cur)
+        {
+            var newFromCur = new MenuItem { Header = "New group from current artist tab" };
+            newFromCur.Click += (_, _) => vm.CreateArtistTabGroup(cur);
+            menu.Items.Add(newFromCur);
+        }
+        var ungrouped = vm.ArtistTabs.Where(t => string.IsNullOrEmpty(t.GroupId)).ToList();
+        if (ungrouped.Count > 0)
+        {
+            var newFromUngrouped = new MenuItem { Header = $"Group all ungrouped artist tabs ({ungrouped.Count})" };
+            newFromUngrouped.Click += (_, _) => vm.CreateArtistTabGroupForTabs(ungrouped);
+            menu.Items.Add(newFromUngrouped);
+        }
+
+        if (vm.ArtistTabGroups.Count > 0)
+        {
+            menu.Items.Add(new Separator());
+            if (vm.ArtistTabGroups.Any(g => g.IsCollapsed))
+            {
+                var expandAll = new MenuItem { Header = "Expand all groups" };
+                expandAll.Click += (_, _) => vm.SetArtistTabGroupsCollapsed(vm.ArtistTabGroups.ToList(), collapsed: false);
+                menu.Items.Add(expandAll);
+            }
+            if (vm.ArtistTabGroups.Any(g => !g.IsCollapsed))
+            {
+                var collapseAll = new MenuItem { Header = "Collapse all groups" };
+                collapseAll.Click += (_, _) => vm.SetArtistTabGroupsCollapsed(vm.ArtistTabGroups.ToList(), collapsed: true);
+                menu.Items.Add(collapseAll);
+            }
+
+            menu.Items.Add(new Separator());
+            foreach (var group in vm.ArtistTabGroups.ToList())
+            {
+                var captured = group;
+                var row = new StackPanel
+                {
+                    Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                    Spacing = 8,
+                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                    Children =
+                    {
+                        new Border
+                        {
+                            Width = 10, Height = 10,
+                            CornerRadius = new CornerRadius(5),
+                            Background = group.Brush,
+                            VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+                        },
+                        new TextBlock
+                        {
+                            Text = $"{group.DisplayName} ({group.MemberCount})",
+                            VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+                        }
+                    }
+                };
+                var gSub = new MenuItem { Header = row };
+                var toggle = new MenuItem { Header = group.IsCollapsed ? "Expand" : "Collapse" };
+                toggle.Click += (_, _) => vm.ToggleArtistTabGroupCollapse(captured);
+                gSub.Items.Add(toggle);
+
+                var rename = new MenuItem { Header = "Rename…" };
+                rename.Click += async (_, _) =>
+                {
+                    if (TopLevel.GetTopLevel(this) is not Window top) return;
+                    var newName = await ShowGroupRenameDialogAsync(top, captured.Name);
+                    if (newName != null) vm.RenameArtistTabGroup(captured, newName);
+                };
+                gSub.Items.Add(rename);
+
+                var ungroup = new MenuItem { Header = "Ungroup" };
+                ungroup.Click += (_, _) => vm.UngroupArtistTabGroup(captured);
+                gSub.Items.Add(ungroup);
+
+                var close = new MenuItem { Header = "Close group" };
+                close.Click += (_, _) => vm.CloseArtistTabGroup(captured);
+                gSub.Items.Add(close);
+
+                menu.Items.Add(gSub);
+            }
+        }
+
+        menu.Open(anchor);
+    }
+
     private void OnArtistGroupPillPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Control { DataContext: GalleryArtistTab { Group: { } group } } pill || VM is not { } vm) return;
@@ -943,12 +1059,50 @@ public partial class GalleryView : UserControl
         e.Handled = true;
         if (props.IsLeftButtonPressed)
         {
+            var mods = e.KeyModifiers;
+            if (mods.HasFlag(KeyModifiers.Control))
+            {
+                vm.ToggleArtistTabGroupMultiSelect(group);
+                return;
+            }
+            if (mods.HasFlag(KeyModifiers.Shift))
+            {
+                vm.SelectArtistTabGroupRange(group);
+                return;
+            }
             vm.ToggleArtistTabGroupCollapse(group);
             return;
         }
         if (!props.IsRightButtonPressed) return;
 
         var menu = new ContextMenu();
+        var selectedGroups = vm.GetMultiSelectedArtistTabGroups();
+        if (selectedGroups.Count >= 2)
+        {
+            if (selectedGroups.Any(g => g.IsCollapsed))
+            {
+                var expSel = new MenuItem { Header = $"Expand {selectedGroups.Count} selected groups" };
+                expSel.Click += (_, _) => vm.SetArtistTabGroupsCollapsed(selectedGroups, collapsed: false);
+                menu.Items.Add(expSel);
+            }
+            if (selectedGroups.Any(g => !g.IsCollapsed))
+            {
+                var colSel = new MenuItem { Header = $"Collapse {selectedGroups.Count} selected groups" };
+                colSel.Click += (_, _) => vm.SetArtistTabGroupsCollapsed(selectedGroups, collapsed: true);
+                menu.Items.Add(colSel);
+            }
+            var ungroupSel = new MenuItem { Header = $"Ungroup {selectedGroups.Count} selected groups" };
+            ungroupSel.Click += (_, _) => vm.UngroupArtistTabGroups(selectedGroups);
+            menu.Items.Add(ungroupSel);
+            var closeSel = new MenuItem { Header = $"Close {selectedGroups.Count} selected groups" };
+            closeSel.Click += (_, _) => vm.CloseArtistTabGroups(selectedGroups);
+            menu.Items.Add(closeSel);
+            var clearSel = new MenuItem { Header = "Clear group selection" };
+            clearSel.Click += (_, _) => vm.ClearArtistTabGroupMultiSelection();
+            menu.Items.Add(clearSel);
+            menu.Items.Add(new Separator());
+        }
+
         var toggle = new MenuItem { Header = group.IsCollapsed ? "Expand group" : "Collapse group" };
         toggle.Click += (_, _) => vm.ToggleArtistTabGroupCollapse(group);
         menu.Items.Add(toggle);
