@@ -886,36 +886,137 @@ public partial class GalleryView : UserControl
         var props = e.GetCurrentPoint(border).Properties;
         e.Handled = true;
         if (props.IsMiddleButtonPressed) { vm.CloseArtistTab(tab); return; }
-        if (props.IsLeftButtonPressed) { vm.SelectedArtistTab = tab; return; }
+        if (props.IsLeftButtonPressed)
+        {
+            var mods = e.KeyModifiers;
+            if (mods.HasFlag(KeyModifiers.Control))
+            {
+                vm.ToggleArtistTabMultiSelect(tab);
+                return;
+            }
+            if (mods.HasFlag(KeyModifiers.Shift))
+            {
+                vm.SelectArtistTabRange(tab);
+                return;
+            }
+            vm.ClearArtistTabMultiSelection();
+            vm.SelectedArtistTab = tab;
+            return;
+        }
         if (!props.IsRightButtonPressed) return;
 
         var loc = LocalizationService.Instance;
         var menu = new ContextMenu();
 
-        // Tab Groups submenu (Chrome-style)
-        var groupMenu = new MenuItem { Header = "Add tab to group" };
-        var newGroup = new MenuItem { Header = "New group" };
-        newGroup.Click += (_, _) => vm.CreateArtistTabGroup(tab);
-        groupMenu.Items.Add(newGroup);
+        var selectedTabs = vm.GetMultiSelectedArtistTabs();
+        var hasMulti = selectedTabs.Count >= 2;
+        var targets = hasMulti ? selectedTabs : new List<GalleryArtistTab> { tab };
+        var noun = targets.Count > 1 ? $"{targets.Count} artist tabs" : "artist tab";
+
+        MenuItem BuildGroupSubmenu(string header, bool copy)
+        {
+            var sub = new MenuItem { Header = header };
+
+            var newRandom = new MenuItem { Header = "New group (random color)" };
+            newRandom.Click += (_, _) =>
+            {
+                if (copy) vm.CopyArtistTabsToNewGroup(targets);
+                else vm.CreateArtistTabGroupForTabs(targets);
+            };
+            sub.Items.Add(newRandom);
+
+            var newCustom = new MenuItem { Header = "New group (choose name & color…)" };
+            newCustom.Click += async (_, _) =>
+            {
+                if (TopLevel.GetTopLevel(this) is not Window top) return;
+                var singleName = targets.Count == 1 ? targets[0].Header : null;
+                var defaultName = TabGroup.ResolveDefaultName(vm.ArtistTabGroups, null, singleName);
+                var defaultColor = TabGroup.PickRandomColor(vm.ArtistTabGroups);
+                var res = await ShowNewGroupDialogAsync(top, defaultName, defaultColor);
+                if (res is { } picked)
+                {
+                    if (copy) vm.CopyArtistTabsToNewGroup(targets, picked.Name, picked.ColorHex);
+                    else vm.CreateArtistTabGroupForTabs(targets, picked.Name, picked.ColorHex);
+                }
+            };
+            sub.Items.Add(newCustom);
+
+            if (copy)
+            {
+                var multiCopy = new MenuItem { Header = "Copy to multiple groups…" };
+                multiCopy.Click += async (_, _) =>
+                {
+                    if (TopLevel.GetTopLevel(this) is not Window top) return;
+                    var singleName = targets.Count == 1 ? targets[0].Header : null;
+                    var res = await ViewerTabGroupMenuHelper.ShowMultiGroupDialogAsync(top, vm.ArtistTabGroups.ToList(), singleName);
+                    if (res == null) return;
+                    foreach (var targetGroup in res.SelectedGroups)
+                        vm.CopyArtistTabsToGroup(targets, targetGroup);
+                    if (res.CreateNewGroup)
+                    {
+                        var newNames = (res.NewGroupName ?? string.Empty)
+                            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                        if (newNames.Length == 0) newNames = [string.Empty];
+                        for (int i = 0; i < newNames.Length; i++)
+                        {
+                            var color = i == 0 ? res.NewGroupColorHex : TabGroup.PickRandomColor(vm.ArtistTabGroups);
+                            var name = string.IsNullOrWhiteSpace(newNames[i]) ? null : newNames[i];
+                            vm.CopyArtistTabsToNewGroup(targets, name, color);
+                        }
+                    }
+                };
+                sub.Items.Add(multiCopy);
+            }
+
+            if (vm.ArtistTabGroups.Count > 0)
+            {
+                sub.Items.Add(new Separator());
+                foreach (var g in vm.ArtistTabGroups.ToList())
+                {
+                    var grp = g;
+                    var mi = new MenuItem { Header = grp.DisplayName };
+                    mi.Icon = new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = grp.Brush };
+                    mi.Click += (_, _) =>
+                    {
+                        if (copy) vm.CopyArtistTabsToGroup(targets, grp);
+                        else vm.AddArtistTabsToGroup(targets, grp);
+                    };
+                    sub.Items.Add(mi);
+                }
+            }
+            return sub;
+        }
+
         if (vm.ArtistTabGroups.Count > 0)
         {
-            groupMenu.Items.Add(new Separator());
-            foreach (var g in vm.ArtistTabGroups)
-            {
-                var grp = g;
-                var mi = new MenuItem { Header = grp.Name };
-                mi.Icon = new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = grp.Brush };
-                mi.Click += (_, _) => vm.AddArtistTabToGroup(tab, grp);
-                groupMenu.Items.Add(mi);
-            }
+            menu.Items.Add(BuildGroupSubmenu($"Move {noun} to group", copy: false));
+            menu.Items.Add(BuildGroupSubmenu($"Copy {noun} to group", copy: true));
         }
-        menu.Items.Add(groupMenu);
-        if (tab.HasGroup)
+        else
         {
-            var removeGrp = new MenuItem { Header = "Remove from group" };
-            removeGrp.Click += (_, _) => vm.RemoveArtistTabFromGroup(tab);
+            menu.Items.Add(BuildGroupSubmenu($"Add {noun} to new group", copy: false));
+            menu.Items.Add(BuildGroupSubmenu($"Copy {noun} to new group(s)", copy: true));
+        }
+
+        if (targets.Any(t => t.HasGroup))
+        {
+            var removeGrp = new MenuItem { Header = targets.Count > 1 ? $"Remove {targets.Count} tabs from group" : "Remove from group" };
+            removeGrp.Click += (_, _) => vm.RemoveArtistTabsFromGroup(targets);
             menu.Items.Add(removeGrp);
         }
+
+        if (hasMulti)
+        {
+            menu.Items.Add(new Separator());
+            var closeSelected = new MenuItem { Header = $"Close {targets.Count} selected tabs" };
+            closeSelected.Click += (_, _) => vm.CloseSelectedArtistTabs(targets);
+            menu.Items.Add(closeSelected);
+
+            var clearSel = new MenuItem { Header = "Clear tab selection" };
+            clearSel.Click += (_, _) => vm.ClearArtistTabMultiSelection();
+            menu.Items.Add(clearSel);
+        }
+
         menu.Items.Add(new Separator());
 
         var close = new MenuItem { Header = loc["Viewer_CloseThisTab"] };

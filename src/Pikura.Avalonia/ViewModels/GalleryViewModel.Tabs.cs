@@ -30,6 +30,7 @@ public partial class GalleryArtistTab : ObservableObject
     [ObservableProperty] private Bitmap? _avatar;
 
     [ObservableProperty] private bool _isSelected;
+    [ObservableProperty] private bool _isMultiSelected;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGroup))]
@@ -98,11 +99,110 @@ public partial class GalleryArtistTab : ObservableObject
 
 public partial class GalleryViewModel
 {
-    public const int MaxArtistTabs = 10;
+    public const int MaxArtistTabs = 50;
 
     public ObservableCollection<GalleryArtistTab> ArtistTabs { get; } = [];
     public ObservableCollection<TabGroup> ArtistTabGroups { get; } = [];
     private TabGroup? _artistGroupSelectionAnchor;
+    private GalleryArtistTab? _artistTabSelectionAnchor;
+
+    public List<GalleryArtistTab> GetMultiSelectedArtistTabs()
+        => ArtistTabs.Where(t => t.IsMultiSelected).ToList();
+
+    public void ClearArtistTabMultiSelection()
+    {
+        foreach (var t in ArtistTabs)
+            t.IsMultiSelected = false;
+        _artistTabSelectionAnchor = null;
+    }
+
+    public void ToggleArtistTabMultiSelect(GalleryArtistTab tab)
+    {
+        if (!ArtistTabs.Contains(tab)) return;
+        if (!ArtistTabs.Any(t => t.IsMultiSelected) && SelectedArtistTab != null && !ReferenceEquals(SelectedArtistTab, tab))
+            SelectedArtistTab.IsMultiSelected = true;
+        tab.IsMultiSelected = !tab.IsMultiSelected;
+        _artistTabSelectionAnchor = tab;
+    }
+
+    public void SelectArtistTabRange(GalleryArtistTab toTab)
+    {
+        var anchor = _artistTabSelectionAnchor ?? SelectedArtistTab ?? ArtistTabs.FirstOrDefault();
+        var i1 = anchor != null ? ArtistTabs.IndexOf(anchor) : -1;
+        var i2 = ArtistTabs.IndexOf(toTab);
+        if (i1 < 0 || i2 < 0)
+        {
+            ToggleArtistTabMultiSelect(toTab);
+            return;
+        }
+        var lo = Math.Min(i1, i2);
+        var hi = Math.Max(i1, i2);
+        for (int i = lo; i <= hi; i++)
+            ArtistTabs[i].IsMultiSelected = true;
+    }
+
+    public List<GalleryArtistTab> DuplicateArtistTabs(IReadOnlyList<GalleryArtistTab> tabs)
+    {
+        var copies = new List<GalleryArtistTab>(tabs.Count);
+        foreach (var src in tabs)
+        {
+            if (ArtistTabs.Count >= MaxArtistTabs) break;
+            var copy = GalleryArtistTab.FromEntry(src.ToEntry());
+            copy.Avatar = src.Avatar;
+            copy.GroupId = null;
+            copy.Group = null;
+            ArtistTabs.Add(copy);
+            copies.Add(copy);
+        }
+        OnPropertyChanged(nameof(CanAddArtistTab));
+        OnPropertyChanged(nameof(AddArtistTabTip));
+        return copies;
+    }
+
+    public void AddArtistTabsToGroup(IReadOnlyList<GalleryArtistTab> tabs, TabGroup group)
+    {
+        if (!ArtistTabGroups.Contains(group)) return;
+        foreach (var t in tabs)
+        {
+            if (!ArtistTabs.Contains(t)) continue;
+            t.GroupId = group.Id;
+            t.Group = group;
+        }
+        RefreshArtistTabGroupLayout();
+        SaveArtistTabs();
+    }
+
+    public void CopyArtistTabsToGroup(IReadOnlyList<GalleryArtistTab> tabs, TabGroup group)
+    {
+        if (!ArtistTabGroups.Contains(group)) return;
+        var copies = DuplicateArtistTabs(tabs);
+        if (copies.Count > 0) AddArtistTabsToGroup(copies, group);
+    }
+
+    public TabGroup? CopyArtistTabsToNewGroup(IReadOnlyList<GalleryArtistTab> tabs, string? name = null, string? colorHex = null)
+    {
+        var copies = DuplicateArtistTabs(tabs);
+        if (copies.Count == 0) return null;
+        return CreateArtistTabGroupForTabs(copies, name, colorHex);
+    }
+
+    public void RemoveArtistTabsFromGroup(IReadOnlyList<GalleryArtistTab> tabs)
+    {
+        foreach (var t in tabs)
+        {
+            t.GroupId = null;
+            t.Group = null;
+        }
+        RefreshArtistTabGroupLayout();
+        SaveArtistTabs();
+    }
+
+    public void CloseSelectedArtistTabs(IReadOnlyList<GalleryArtistTab> tabs)
+    {
+        if (tabs.Count == 0) return;
+        CloseArtistTabs(tabs.ToList(), tabs[0]);
+        ClearArtistTabMultiSelection();
+    }
 
     public List<TabGroup> GetMultiSelectedArtistTabGroups()
         => ArtistTabGroups.Where(g => g.IsMultiSelected).ToList();

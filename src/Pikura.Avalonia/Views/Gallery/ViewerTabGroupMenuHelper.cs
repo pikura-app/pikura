@@ -255,14 +255,20 @@ internal static class ViewerTabGroupMenuHelper
     /// Dialog letting the user check multiple existing groups (and optionally create a new group)
     /// to copy/add artwork(s) or tab(s) into all of them at once.
     /// </summary>
-    internal static async Task<MultiGroupSelection?> ShowMultiGroupDialogAsync(
+    internal static Task<MultiGroupSelection?> ShowMultiGroupDialogAsync(
         Window owner,
         GalleryViewModel galleryVm,
+        string? singleItemName = null)
+        => ShowMultiGroupDialogAsync(owner, galleryVm.ViewerTabGroups.ToList(), singleItemName);
+
+    internal static async Task<MultiGroupSelection?> ShowMultiGroupDialogAsync(
+        Window owner,
+        IReadOnlyList<TabGroup> groups,
         string? singleItemName = null)
     {
         var checkMap = new List<(CheckBox Box, TabGroup Group)>();
         var listPanel = new StackPanel { Spacing = 6 };
-        foreach (var g in galleryVm.ViewerTabGroups.ToList())
+        foreach (var g in groups)
         {
             var cb = new CheckBox
             {
@@ -292,19 +298,19 @@ internal static class ViewerTabGroupMenuHelper
             listPanel.Children.Add(cb);
         }
 
-        var chosenHex = TabGroup.PickRandomColor(galleryVm.ViewerTabGroups);
-        var defaultNewName = TabGroup.ResolveDefaultName(galleryVm.ViewerTabGroups, null, singleItemName);
+        var chosenHex = TabGroup.PickRandomColor(groups);
+        var defaultNewName = TabGroup.ResolveDefaultName(groups, null, singleItemName);
 
         var newGroupCheck = new CheckBox
         {
             Content = "Create new group(s) (comma-separated for multiple):",
-            IsChecked = galleryVm.ViewerTabGroups.Count == 0
+            IsChecked = groups.Count == 0
         };
         var newNameBox = new TextBox
         {
             Text = defaultNewName,
             PlaceholderText = "Group A, Group B",
-            IsEnabled = galleryVm.ViewerTabGroups.Count == 0,
+            IsEnabled = groups.Count == 0,
             MinWidth = 180
         };
         var swatch = new Border
@@ -317,7 +323,7 @@ internal static class ViewerTabGroupMenuHelper
         var pickColorBtn = new Button
         {
             Content = "Color…",
-            IsEnabled = galleryVm.ViewerTabGroups.Count == 0,
+            IsEnabled = groups.Count == 0,
             Padding = new Thickness(8, 3)
         };
         newGroupCheck.IsCheckedChanged += (_, _) =>
