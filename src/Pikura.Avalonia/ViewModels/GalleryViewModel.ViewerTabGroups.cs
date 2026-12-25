@@ -262,24 +262,32 @@ public partial class GalleryViewModel
     internal Func<IReadOnlyList<ArtworkCardViewModel>, SettingsOverride?, string?, Task>? ViewerTabDownloadRunner { get; set; }
 
     /// <summary>
-    /// Downloads all downloadable artworks from one or more viewer tabs.
+    /// Downloads a list of artwork cards (deduplicating by ID and skipping local-only files).
     /// When <paramref name="folderName"/> is provided, files are saved under a sanitized subfolder
-    /// of the effective DownloadRoot (creating or reusing that named folder cleanly).
+    /// of the effective DownloadRoot.
     /// </summary>
-    public async Task<int> DownloadViewerTabsAsync(
-        IReadOnlyList<ViewerTab> tabs,
+    public async Task<int> DownloadArtworkCardsAsync(
+        IEnumerable<ArtworkCardViewModel> rawCards,
         string? folderName = null,
         string? jobName = null)
     {
-        var cards = CollectDownloadableArtworks(tabs);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var cards = new List<ArtworkCardViewModel>();
+        foreach (var card in rawCards)
+        {
+            if (card == null || string.IsNullOrEmpty(card.Id)) continue;
+            if (card.Id.StartsWith("local-", StringComparison.OrdinalIgnoreCase)) continue;
+            if (seen.Add(card.Id)) cards.Add(card);
+        }
+
         if (cards.Count == 0)
         {
-            StatusMessage = "No downloadable artworks in the selected tab(s).";
+            StatusMessage = "No downloadable artworks selected.";
             return 0;
         }
 
         SettingsOverride? acctOverride = null;
-        string effectiveJobName = jobName ?? (tabs.Count == 1 ? tabs[0].Header : $"{tabs.Count} viewer tabs");
+        string effectiveJobName = jobName ?? $"{cards.Count} artwork(s)";
 
         if (!string.IsNullOrWhiteSpace(folderName))
         {
@@ -299,6 +307,27 @@ public partial class GalleryViewModel
         else
             await DownloadCoreAsync(cards, acctOverride, jobName: effectiveJobName);
         return cards.Count;
+    }
+
+    /// <summary>
+    /// Downloads all downloadable artworks from one or more viewer tabs.
+    /// When <paramref name="folderName"/> is provided, files are saved under a sanitized subfolder
+    /// of the effective DownloadRoot (creating or reusing that named folder cleanly).
+    /// </summary>
+    public Task<int> DownloadViewerTabsAsync(
+        IReadOnlyList<ViewerTab> tabs,
+        string? folderName = null,
+        string? jobName = null)
+    {
+        var cards = CollectDownloadableArtworks(tabs);
+        if (cards.Count == 0)
+        {
+            StatusMessage = "No downloadable artworks in the selected tab(s).";
+            return Task.FromResult(0);
+        }
+
+        string effectiveJobName = jobName ?? (tabs.Count == 1 ? tabs[0].Header : $"{tabs.Count} viewer tabs");
+        return DownloadArtworkCardsAsync(cards, folderName, effectiveJobName);
     }
 
     /// <summary>

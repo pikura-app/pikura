@@ -815,6 +815,8 @@ public partial class FullscreenViewerWindow : Window
     }
 
     private bool _suppressSourceChanged;
+    private readonly HashSet<string> _stripSelectedIds = new(StringComparer.Ordinal);
+    private string? _stripSelectionAnchorId;
 
     private void OnArtworkSourceChanged(object? sender, SelectionChangedEventArgs e)
     {
@@ -869,6 +871,66 @@ public partial class FullscreenViewerWindow : Window
                 DownloadGroupButton.Content = $"Download \"{label}\"";
             }
         }
+
+        UpdateStripDownloadButtons();
+    }
+
+    private void UpdateStripDownloadButtons()
+    {
+        var loaded = StripList();
+        var loadedIds = loaded.Select(c => c.Id).Where(id => !string.IsNullOrEmpty(id)).ToHashSet(StringComparer.Ordinal);
+        _stripSelectedIds.RemoveWhere(id => !loadedIds.Contains(id));
+
+        if (DownloadSelectedButton != null)
+        {
+            var selectedCount = _stripSelectedIds.Count;
+            DownloadSelectedButton.IsVisible = selectedCount > 0;
+            if (selectedCount > 0)
+                DownloadSelectedButton.Content = $"Download selected ({selectedCount})";
+        }
+
+        if (DownloadLoadedButton != null)
+        {
+            var source = ArtworkSourceCombo?.SelectedItem as StripSource;
+            // When a Tab Group is active, Download "<Group>" already covers the whole loaded group.
+            var showLoaded = loaded.Count > 0 && source?.Group == null;
+            DownloadLoadedButton.IsVisible = showLoaded;
+            if (showLoaded)
+                DownloadLoadedButton.Content = $"Download loaded ({loaded.Count})";
+        }
+    }
+
+    private async void OnDownloadSelectedClicked(object? sender, RoutedEventArgs e)
+    {
+        if (_gallery is null || _stripSelectedIds.Count == 0) return;
+        var selected = StripList().Where(c => _stripSelectedIds.Contains(c.Id)).ToList();
+        if (selected.Count == 0) return;
+
+        var group = (ArtworkSourceCombo?.SelectedItem as StripSource)?.Group;
+        var folder = group != null ? (string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name) : null;
+        ShowEdgeNoteText($"Queueing {selected.Count} selected artwork(s)…");
+        var count = await _gallery.DownloadArtworkCardsAsync(selected, folderName: folder, jobName: $"Selected ({selected.Count})");
+        ShowEdgeNoteText(count > 0
+            ? $"Queued {count} selected artwork(s)"
+            : "No downloadable artworks selected");
+    }
+
+    private async void OnDownloadLoadedClicked(object? sender, RoutedEventArgs e)
+    {
+        if (_gallery is null) return;
+        var loaded = StripList();
+        if (loaded.Count == 0) return;
+
+        var source = ArtworkSourceCombo?.SelectedItem as StripSource;
+        var folder = source?.Group != null
+            ? (string.IsNullOrWhiteSpace(source.Group.Name) ? "Group" : source.Group.Name)
+            : null;
+        var label = source?.Label?.TrimStart('●', '⊞', ' ') ?? $"Loaded ({loaded.Count})";
+        ShowEdgeNoteText($"Queueing {loaded.Count} loaded artwork(s)…");
+        var count = await _gallery.DownloadArtworkCardsAsync(loaded, folderName: folder, jobName: label);
+        ShowEdgeNoteText(count > 0
+            ? $"Queued {count} loaded artwork(s)"
+            : "No downloadable artworks loaded");
     }
 
     private async void OnDownloadGroupClicked(object? sender, RoutedEventArgs e)
@@ -1004,8 +1066,10 @@ public partial class FullscreenViewerWindow : Window
             foreach (var b in ArtworkStripList.GetVisualDescendants().OfType<Button>())
             {
                 if (!b.Classes.Contains("stripItem")) continue;
-                var on = id != null && Equals(b.Tag, id);
+                var tagId = b.Tag as string;
+                var on = id != null && Equals(tagId, id);
                 b.Classes.Set("current", on);
+                b.Classes.Set("selected", tagId != null && _stripSelectedIds.Contains(tagId));
                 if (on) current ??= b;
             }
             current?.BringIntoView();
@@ -1058,10 +1122,58 @@ public partial class FullscreenViewerWindow : Window
         _stripThumbCts = null;
     }
 
+    private void OnArtworkStripItemPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not ArtworkCardViewModel card || string.IsNullOrEmpty(card.Id)) return;
+        if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed) return;
+
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            if (!_stripSelectedIds.Remove(card.Id))
+                _stripSelectedIds.Add(card.Id);
+            _stripSelectionAnchorId = card.Id;
+            UpdateStripDownloadButtons();
+            HighlightStripCurrent();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        {
+            var list = StripList();
+            var anchorId = _stripSelectionAnchorId ?? _gallery?.InlineViewerCard?.Id;
+            var start = -1;
+            var end = -1;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].Id == anchorId) start = i;
+                if (list[i].Id == card.Id) end = i;
+            }
+            if (start < 0) start = end;
+            if (start >= 0 && end >= 0)
+            {
+                if (start > end) (start, end) = (end, start);
+                _stripSelectedIds.Clear();
+                for (int i = start; i <= end; i++)
+                    if (!string.IsNullOrEmpty(list[i].Id))
+                        _stripSelectedIds.Add(list[i].Id);
+                UpdateStripDownloadButtons();
+                HighlightStripCurrent();
+                e.Handled = true;
+            }
+        }
+    }
+
     private void OnArtworkStripClick(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is not ArtworkCardViewModel card) return;
         if (_gallery is null) return;
+        if (_stripSelectedIds.Count > 0)
+        {
+            _stripSelectedIds.Clear();
+            UpdateStripDownloadButtons();
+        }
+        _stripSelectionAnchorId = card.Id;
         ShowCard(card, card.Thumbnail);
         // Keep the strip populated with the same scoped list after navigating.
         if (ArtworkStripList != null) ArtworkStripList.ItemsSource = StripList();
@@ -1121,6 +1233,33 @@ public partial class FullscreenViewerWindow : Window
             Close();
         };
         menu.Items.Add(openNewTab);
+
+        menu.Items.Add(new Separator());
+
+        var dlThis = new MenuItem { Header = "Download this artwork" };
+        dlThis.Click += async (_, _) =>
+        {
+            ShowEdgeNoteText("Queueing artwork download…");
+            var count = await _gallery.DownloadArtworkCardsAsync([card], jobName: card.Title);
+            ShowEdgeNoteText(count > 0 ? "Queued artwork download" : "Cannot download local artwork");
+        };
+        menu.Items.Add(dlThis);
+
+        if (_stripSelectedIds.Count > 0)
+        {
+            var selectedCount = _stripSelectedIds.Count;
+            var dlSelected = new MenuItem { Header = $"Download selected ({selectedCount})" };
+            dlSelected.Click += (_, _) => OnDownloadSelectedClicked(this, new RoutedEventArgs());
+            menu.Items.Add(dlSelected);
+        }
+
+        var loadedCount = StripList().Count;
+        if (loadedCount > 1)
+        {
+            var dlLoaded = new MenuItem { Header = $"Download loaded ({loadedCount})" };
+            dlLoaded.Click += (_, _) => OnDownloadLoadedClicked(this, new RoutedEventArgs());
+            menu.Items.Add(dlLoaded);
+        }
 
         menu.Items.Add(new Separator());
 
