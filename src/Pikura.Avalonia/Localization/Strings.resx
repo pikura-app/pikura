@@ -8923,6 +8923,9 @@ Click Sign in to try again.</value>
   <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
     <value>Download a single tab, multi-selected tabs, an entire colored group into its own folder, or multiple groups at once — with All, Per-Artist, and Global round-robin caps for Artist groups. Full-resolution images and thumbnails stay cached in memory by artwork ID across tabs and views, so switching back renders instantaneously.</value>
   </data>
+  <data name="Settings_ViewWhatsNew" xml:space="preserve">
+    <value>View What's New</value>
+  </data>
   <data name="WhatsNew29_WorkspaceTabs" xml:space="preserve">
     <value>Workspace tabs</value>
   </data>

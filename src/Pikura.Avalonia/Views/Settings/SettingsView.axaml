@@ -151,7 +151,7 @@
                                                   IsChecked="{Binding ShowFeatureHighlights, Mode=TwoWay}"
                                                   FontSize="12"
                                                   ToolTip.Tip="{loc:Tr Settings_WhatsNewTip}"/>
-                                        <Button Content="View What's New"
+                                        <Button Content="{loc:Tr Settings_ViewWhatsNew}"
                                                 Click="OnViewWhatsNewClick"
                                                 Padding="10,3" FontSize="11"
                                                 VerticalAlignment="Center"/>

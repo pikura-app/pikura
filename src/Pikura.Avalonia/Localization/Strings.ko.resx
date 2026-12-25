@@ -8865,6 +8865,9 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
     <value>단일 탭, 다중 선택 탭, 그룹 전체(그룹명 폴더 저장), 여러 그룹 일괄 다운로드를 지원하며 작가 그룹은 전체·작가별·전체 합계 상한을 지정할 수 있습니다. 한 번 본 원본 고해상도 이미지와 썸네일을 작품 ID별로 캐싱해 탭 전환 시 즉시 렌더링합니다.</value>
   </data>
+  <data name="Settings_ViewWhatsNew" xml:space="preserve">
+    <value>새로운 기능 보기</value>
+  </data>
   <data name="Analytics_DicTerms" xml:space="preserve">
     <value>백과사전 용어</value>
   </data>

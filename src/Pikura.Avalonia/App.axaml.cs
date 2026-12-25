@@ -524,15 +524,33 @@ public partial class App : Application
     /// <summary>True when the HighlightsRelease pages should be shown to a user whose last shown marker is <paramref name="lastShown"/>.</summary>
     public static bool ShouldShowHighlights(string currentVersion, string? lastShown) =>
         MajorMinor(currentVersion) == HighlightsRelease &&
+        UpdateCheckService.CompareSemVer(currentVersion, HighlightsFirstBuild) >= 0 &&
         (string.IsNullOrWhiteSpace(lastShown) || UpdateCheckService.CompareSemVer(lastShown, HighlightsFirstBuild) < 0);
 
     /// <summary>Opens the Feature Highlights dialog on demand (e.g. from Settings → View What's New).</summary>
     public static async Task ShowFeatureHighlightsAsync(Window owner)
     {
         var pages = BuildOnboardingPages();
+        PreloadOnboardingMedia(pages);
         var vm = new FeatureHighlightsViewModel(pages);
         var dialog = new FeatureHighlightsWindow(vm);
         await dialog.ShowDialog<bool>(owner);
+    }
+
+    private static void PreloadOnboardingMedia(List<OnboardingPage> pages)
+    {
+        _ = Task.Run(async () =>
+        {
+            foreach (var page in pages)
+            {
+                foreach (var shot in page.Screenshots)
+                {
+                    if (string.IsNullOrEmpty(shot)) continue;
+                    if (Converters.AssetPathConverter.Instance.Convert(shot, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture) is string localPath)
+                        await Controls.AnimatedImage.PreloadAsync(localPath);
+                }
+            }
+        });
     }
 
     private static string? MajorMinor(string? version) =>
@@ -551,21 +569,7 @@ public partial class App : Application
             return Task.FromResult<List<OnboardingPage>?>(null);
 
         var pages = BuildOnboardingPages();
-
-        // Pre-decode screenshots/GIFs in the background so the dialog can open
-        // immediately while assets continue to cache for faster page navigation.
-        _ = Task.Run(async () =>
-        {
-            foreach (var page in pages)
-            {
-                foreach (var shot in page.Screenshots)
-                {
-                    if (string.IsNullOrEmpty(shot)) continue;
-                    if (Converters.AssetPathConverter.Instance.Convert(shot, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture) is string localPath)
-                        await Controls.AnimatedImage.PreloadAsync(localPath);
-                }
-            }
-        });
+        PreloadOnboardingMedia(pages);
 
         return Task.FromResult<List<OnboardingPage>?>(pages);
     }
@@ -585,7 +589,7 @@ public partial class App : Application
         settings.Update(s => s.LastOnboardingVersionShown = GetCurrentVersionString());
     }
 
-    private static List<OnboardingPage> BuildOnboardingPages()
+    internal static List<OnboardingPage> BuildOnboardingPages()
     {
         var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
         string[] keys = ["Intro", "TabGroups", "GroupDownloads", "WorkspaceTabs", "SplitView", "CollectionsCollage", "Analytics", "Polish"];

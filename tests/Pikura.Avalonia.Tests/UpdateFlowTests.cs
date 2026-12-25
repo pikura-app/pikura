@@ -14,10 +14,29 @@ public class UpdateFlowTests
     [InlineData("2.9.4", "2.9.3", false)]
     [InlineData("2.9.3", "2.9.3", false)]
     [InlineData("2.9.3", "2.10.0", false)]
+    [InlineData("2.9.2", "2.9.2", false)]
+    [InlineData("2.9.2", null, false)]
     [InlineData("2.8.0", "2.7.7", false)]
     [InlineData("2.10.0", null, false)]
     public void HighlightsShownOnceFromFirstBuildWithThePages(string current, string? last, bool expected) =>
         Assert.Equal(expected, App.ShouldShowHighlights(current, last));
+
+    [Fact]
+    public void OnboardingPagesArePopulatedWithLocalizedContentAndIcons()
+    {
+        var pages = App.BuildOnboardingPages();
+        Assert.Equal(8, pages.Count);
+        foreach (var page in pages)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(page.Title));
+            Assert.False(string.IsNullOrWhiteSpace(page.Subtitle));
+            Assert.False(string.IsNullOrWhiteSpace(page.Description));
+            Assert.False(string.IsNullOrWhiteSpace(page.IconKey));
+            Assert.DoesNotContain("WhatsNew29_", page.Title);
+            Assert.DoesNotContain("WhatsNew29_", page.Subtitle);
+            Assert.DoesNotContain("WhatsNew29_", page.Description);
+        }
+    }
 
     [Fact]
     public void ReleasePageUsesTheReleasesOwnUrl()

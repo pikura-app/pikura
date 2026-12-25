@@ -8865,6 +8865,9 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
     <value>支持单个标签、多选标签、整个分组（自动按分组名建文件夹）及多分组批量下载，画师分组还支持全部、单画师上限与全局轮询上限。已浏览的原图与缩略图按作品 ID 跨标签缓存在内存中，切回瞬间渲染。</value>
   </data>
+  <data name="Settings_ViewWhatsNew" xml:space="preserve">
+    <value>查看新功能</value>
+  </data>
   <data name="Analytics_DicTerms" xml:space="preserve">
     <value>百科词条</value>
   </data>

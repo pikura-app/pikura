@@ -8865,6 +8865,9 @@ https://www.pixiv.net/en/artworks/12345678
   <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
     <value>単一タブ、複数選択タブ、グループ単位（グループ名フォルダへ保存）、複数グループの一括ダウンロードに対応（絵師グループは全件・絵師別上限・合計上限を選択可能）。表示済みのフル解像度画像やサムネイルを作品ID単位でキャッシュし、タブ切替時に即座に表示します。</value>
   </data>
+  <data name="Settings_ViewWhatsNew" xml:space="preserve">
+    <value>新機能を見る</value>
+  </data>
   <data name="Analytics_DicTerms" xml:space="preserve">
     <value>百科事典</value>
   </data>
