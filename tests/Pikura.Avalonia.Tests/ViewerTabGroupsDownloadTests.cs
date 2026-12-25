@@ -596,4 +596,29 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Same(c, vm.SelectedArtistTab);
         Assert.True(c.IsVisibleInStrip);
     }
+
+    [Fact]
+    public void MoveViewerTab_ReordersSkipsCollapsedGroupsAndSyncsMembership()
+    {
+        var t1 = new ViewerTab(MakeCard("1", "One"), [], 0);
+        var t2 = new ViewerTab(MakeCard("2", "Two"), [], 0);
+        var t3 = new ViewerTab(MakeCard("3", "Three"), [], 0);
+        var t4 = new ViewerTab(MakeCard("4", "Four"), [], 0);
+        var vm = CreateVm(t1, t2, t3, t4);
+
+        var g1 = vm.CreateViewerTabGroupForTabs([t1, t2], "G1", "#3B82F6");
+
+        // Reorder within G1
+        vm.MoveViewerTab(t1, 1, save: false);
+        Assert.Same(t2, vm.ViewerTabs[0]);
+        Assert.Same(t1, vm.ViewerTabs[1]);
+        Assert.Equal(g1.Id, t1.GroupId);
+
+        // Collapse G1 and drag t3 left over G1 -> skips collapsed block without joining
+        g1.IsCollapsed = true;
+        vm.RefreshViewerTabGroupLayout();
+        vm.MoveViewerTab(t3, 1, save: false);
+        Assert.Same(t3, vm.ViewerTabs[0]);
+        Assert.Null(t3.GroupId);
+    }
 }

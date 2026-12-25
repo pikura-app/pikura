@@ -605,26 +605,59 @@ public partial class GalleryViewModel
     }
 
     /// <summary>
+    /// Moves a single viewer tab to <paramref name="targetIndex"/>, skipping cleanly over collapsed groups
+    /// and immediately syncing group membership and pill layout.
+    /// </summary>
+    public void MoveViewerTab(ViewerTab tab, int targetIndex, bool save = true)
+    {
+        var fromIndex = ViewerTabs.IndexOf(tab);
+        if (fromIndex < 0 || targetIndex < 0 || targetIndex >= ViewerTabs.Count || fromIndex == targetIndex)
+            return;
+
+        var movingRight = targetIndex > fromIndex;
+        var targetTab = ViewerTabs[targetIndex];
+        if (targetTab.Group is { IsCollapsed: true } collapsedGroup && targetTab.GroupId != tab.GroupId)
+        {
+            if (movingRight)
+            {
+                while (targetIndex + 1 < ViewerTabs.Count && ViewerTabs[targetIndex + 1].GroupId == collapsedGroup.Id)
+                    targetIndex++;
+            }
+            else
+            {
+                while (targetIndex - 1 >= 0 && ViewerTabs[targetIndex - 1].GroupId == collapsedGroup.Id)
+                    targetIndex--;
+            }
+        }
+        if (fromIndex == targetIndex) return;
+
+        ViewerTabs.Move(fromIndex, targetIndex);
+        SyncDraggedTabGroupMembership(tab, save);
+    }
+
+    /// <summary>
     /// Chrome-style group membership update after dragging a single tab:
-    /// dropping between two members of a group joins that group; dragging away from all
+    /// dropping between two members of an expanded group joins that group; dragging away from all
     /// members of a multi-tab group detaches it (single-tab groups stay intact).
     /// </summary>
-    public void SyncDraggedTabGroupMembership(ViewerTab tab)
+    public void SyncDraggedTabGroupMembership(ViewerTab tab, bool save = true)
     {
         var idx = ViewerTabs.IndexOf(tab);
         if (idx < 0) return;
 
-        var prevGroupId = idx > 0 ? ViewerTabs[idx - 1].GroupId : null;
-        var nextGroupId = idx < ViewerTabs.Count - 1 ? ViewerTabs[idx + 1].GroupId : null;
+        var prevTab = idx > 0 ? ViewerTabs[idx - 1] : null;
+        var nextTab = idx < ViewerTabs.Count - 1 ? ViewerTabs[idx + 1] : null;
+        var prevGroupId = prevTab?.Group is { IsCollapsed: false } ? prevTab.GroupId : null;
+        var nextGroupId = nextTab?.Group is { IsCollapsed: false } ? nextTab.GroupId : null;
 
         if (!string.IsNullOrEmpty(prevGroupId) && prevGroupId == nextGroupId)
         {
-            // Dropped squarely inside a group -> join that group.
+            // Dropped squarely inside an expanded group -> join that group.
             tab.GroupId = prevGroupId;
         }
         else if (!string.IsNullOrEmpty(tab.GroupId)
-                 && prevGroupId != tab.GroupId
-                 && nextGroupId != tab.GroupId
+                 && prevTab?.GroupId != tab.GroupId
+                 && nextTab?.GroupId != tab.GroupId
                  && ViewerTabs.Any(t => !ReferenceEquals(t, tab) && t.GroupId == tab.GroupId))
         {
             // Dragged completely outside its old multi-tab group -> detach from group.
@@ -632,7 +665,7 @@ public partial class GalleryViewModel
         }
 
         RefreshViewerTabGroupLayout();
-        SaveViewerTabsState();
+        if (save) SaveViewerTabsState();
     }
 
     /// <summary>
