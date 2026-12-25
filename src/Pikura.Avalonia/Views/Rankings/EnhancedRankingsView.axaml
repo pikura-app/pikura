@@ -576,19 +576,13 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RankingCardViewModel">
                                     <!-- ── FIXED HEIGHT card ── -->
-                                    <Border Margin="0"
+                                    <Border Classes="artworkCard" Margin="0"
                                             Background="{DynamicResource Container1BackgroundBrush}"
                                             BorderBrush="{DynamicResource Container1BorderBrush}"
                                             BorderThickness="1" CornerRadius="8"
-                                            BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                            BoxShadow="{DynamicResource CardShadow}"
                                             PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                             ContextMenu="{StaticResource RankingCardContextMenu}">
-                                        <Border.Styles>
-                                            <Style Selector="Border:pointerover">
-                                                <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                            </Style>
-                                        </Border.Styles>
                                         <Grid RowDefinitions="*,Auto">
                                             <Border Grid.Row="0"
                                                     Height="{Binding $parent[UserControl].((vm:EnhancedRankingsViewModel)DataContext).FixedCardTotalHeight}"
@@ -743,19 +737,13 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RankingCardViewModel">
                                     <!-- ── NATURAL HEIGHT card ── -->
-                                    <Border Margin="0"
+                                    <Border Classes="artworkCard" Margin="0"
                                             Background="{DynamicResource Container1BackgroundBrush}"
                                             BorderBrush="{DynamicResource Container1BorderBrush}"
                                             BorderThickness="1" CornerRadius="8"
-                                            BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                            BoxShadow="{DynamicResource CardShadow}"
                                             PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                             ContextMenu="{StaticResource RankingCardContextMenu}">
-                                        <Border.Styles>
-                                            <Style Selector="Border:pointerover">
-                                                <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                            </Style>
-                                        </Border.Styles>
                                         <Grid RowDefinitions="*,Auto">
                                             <Border Grid.Row="0" CornerRadius="7" ClipToBounds="True">
                                                 <Panel>
@@ -916,17 +904,12 @@
                                   IsVisible="{Binding FilteredItems.Count}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RankingCardViewModel">
-                                <Border Margin="0,0,0,4"
+                                <Border Classes="artworkCard" Margin="0,0,0,4"
                                         Background="{DynamicResource Container1BackgroundBrush}"
                                         BorderBrush="{DynamicResource Container1BorderBrush}"
                                         BorderThickness="1" CornerRadius="6"
-                                        BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                        BoxShadow="{DynamicResource CardShadow}"
                                         PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped">
-                                    <Border.Styles>
-                                        <Style Selector="Border:pointerover">
-                                            <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                        </Style>
-                                    </Border.Styles>
                                     <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" Margin="6,4">
                                         <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}"
                                                   MinWidth="0" MinHeight="0" Margin="0,0,6,0"

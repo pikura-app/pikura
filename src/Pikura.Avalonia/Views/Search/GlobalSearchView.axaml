@@ -627,21 +627,15 @@
                                 <DataTemplate x:DataType="vm:ArtworkCardViewModel">
                                     <Panel>
                                         <!-- FIXED HEIGHT card -->
-                                        <Border Margin="0,0,6,6"
+                                        <Border Classes="artworkCard" Margin="0,0,6,6"
                                                 Width="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).CardSize}"
                                                 IsVisible="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).ShowFixedGrid}"
                                                 Background="{DynamicResource Container1BackgroundBrush}"
                                                 BorderBrush="{DynamicResource Container1BorderBrush}"
                                                 BorderThickness="1" CornerRadius="8"
-                                                BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                                BoxShadow="{DynamicResource CardShadow}"
                                                 PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                                 ContextMenu="{StaticResource SearchCardContextMenu}">
-                                            <Border.Styles>
-                                                <Style Selector="Border:pointerover">
-                                                    <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                </Style>
-                                            </Border.Styles>
                                             <Grid RowDefinitions="*,Auto">
                                                 <Border Grid.Row="0"
                                                         Height="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).FixedCardTotalHeight}"
@@ -729,21 +723,15 @@
                                         </Border>
 
                                         <!-- NATURAL HEIGHT card -->
-                                        <Border Margin="0,0,6,6"
+                                        <Border Classes="artworkCard" Margin="0,0,6,6"
                                                 Width="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).CardSize}"
                                                 IsVisible="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).ShowNaturalGrid}"
                                                 Background="{DynamicResource Container1BackgroundBrush}"
                                                 BorderBrush="{DynamicResource Container1BorderBrush}"
                                                 BorderThickness="1" CornerRadius="8"
-                                                BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                                BoxShadow="{DynamicResource CardShadow}"
                                                 PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                                 ContextMenu="{StaticResource SearchCardContextMenu}">
-                                            <Border.Styles>
-                                                <Style Selector="Border:pointerover">
-                                                    <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                </Style>
-                                            </Border.Styles>
                                             <Grid RowDefinitions="*,Auto">
                                                 <Border Grid.Row="0" CornerRadius="7" ClipToBounds="True">
                                                     <Panel>

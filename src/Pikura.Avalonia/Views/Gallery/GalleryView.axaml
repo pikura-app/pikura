@@ -1310,12 +1310,11 @@
                                         <!-- Drawn just outside the card, above it, so the outline never covers the image and the image cannot cover it. -->
                                         <Border Classes="hoverRing" Classes.revealed="{Binding IsRevealed}" Margin="-2,-2,0,0"/>
                                         <!-- FIXED HEIGHT MODE: Seamless cropped images, clean layout -->
-                                        <Border Margin="0,0,2,2"
+                                        <Border Classes="artworkCard" Margin="0,0,2,2"
                                                 Background="{DynamicResource Container1BackgroundBrush}"
                                                 BorderBrush="{DynamicResource Container2BorderBrush}"
                                                 BorderThickness="1" CornerRadius="8"
                                                 BoxShadow="{DynamicResource CardShadow}"
-                                                Cursor="Hand"
                                                 PointerPressed="OnArtworkCardClicked" Tapped="OnArtworkCardClickedTapped">
                                                 <Border.ContextMenu>
                                                     <ContextMenu Opening="OnCardContextMenuOpening">
@@ -1358,12 +1357,6 @@
                                                         <MenuItem Header="{loc:Tr Gallery_ExportMetadataOfSelected}" Click="OnContextExportSelectedMetadata"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon></MenuItem>
                                                     </ContextMenu>
                                                 </Border.ContextMenu>
-                                            <Border.Styles>
-                                                <Style Selector="Border:pointerover">
-                                                    <Setter Property="BoxShadow" Value="0 6 20 0 #55000000"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                </Style>
-                                            </Border.Styles>
                                             <Grid RowDefinitions="*,Auto">
                                                 <!-- Image area: clipped top corners only — image ONLY inside clip -->
                                                 <Border Grid.Row="0"
@@ -1498,14 +1491,13 @@
                                         </Border>
 
                                         <!-- NATURAL HEIGHT MODE: Full images with aspect ratio preservation -->
-                                        <Border Margin="0,0,6,6"
+                                        <Border Classes="artworkCard" Margin="0,0,6,6"
                                                 Width="{Binding $parent[UserControl].((vm:GalleryViewModel)DataContext).CardSize}"
                                                 IsVisible="{Binding $parent[UserControl].((vm:GalleryViewModel)DataContext).IsNaturalHeight}"
                                                 Background="{DynamicResource Container1BackgroundBrush}"
                                                 BorderBrush="{DynamicResource Container2BorderBrush}"
                                                 BorderThickness="1" CornerRadius="8"
                                                 BoxShadow="{DynamicResource CardShadow}"
-                                                Cursor="Hand"
                                                 PointerPressed="OnArtworkCardClicked" Tapped="OnArtworkCardClickedTapped">
                                                 <Border.ContextMenu>
                                                     <ContextMenu Opening="OnListCardContextMenuOpening">
@@ -1548,12 +1540,6 @@
                                                         <MenuItem Header="{loc:Tr Gallery_ExportMetadataOfSelected}" Click="OnContextExportSelectedMetadata"><MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon></MenuItem>
                                                     </ContextMenu>
                                                 </Border.ContextMenu>
-                                            <Border.Styles>
-                                                <Style Selector="Border:pointerover">
-                                                    <Setter Property="BoxShadow" Value="0 6 20 0 #55000000"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                </Style>
-                                            </Border.Styles>
                                             <Grid RowDefinitions="*,Auto">
                                                 <!-- Image area: natural height, clipped top corners — image ONLY inside clip -->
                                                 <Border Grid.Row="0" CornerRadius="7" ClipToBounds="True">
@@ -1723,13 +1709,12 @@
                                         <Border Classes="hoverRing" Classes.revealed="{Binding IsRevealed}" Margin="-2,-2,-2,4"/>
                                         <!-- Exactly one column wide: a right margin on top of Width=CardSize overflowed the
                                              column, and the centred card slid left over its outline. ItemSpacing is the gap. -->
-                                        <Border Margin="0,0,0,6"
+                                        <Border Classes="artworkCard" Margin="0,0,0,6"
                                                 Width="{Binding $parent[UserControl].((vm:GalleryViewModel)DataContext).CardSize}"
                                                 Background="{DynamicResource Container1BackgroundBrush}"
                                                 BorderBrush="{DynamicResource Container2BorderBrush}"
                                                 BorderThickness="1" CornerRadius="8"
                                                 BoxShadow="{DynamicResource CardShadow}"
-                                                Cursor="Hand"
                                                 PointerPressed="OnArtworkCardClicked" Tapped="OnArtworkCardClickedTapped">
                                             <Border.ContextMenu>
                                                 <ContextMenu Opening="OnListCardContextMenuOpening">
@@ -1768,12 +1753,6 @@
                                                     <MenuItem Header="{loc:Tr Search_UseAsAppBackground}" Click="OnContextUseAsBackground" IsVisible="{Binding IsEnabled, Source={x:Static services:AppServices.OverlayService}}"><MenuItem.Icon><ctl:AppIcon Icon="Image" Size="14"/></MenuItem.Icon></MenuItem>
                                                 </ContextMenu>
                                             </Border.ContextMenu>
-                                            <Border.Styles>
-                                                <Style Selector="Border:pointerover">
-                                                    <Setter Property="BoxShadow" Value="0 6 20 0 #55000000"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                </Style>
-                                            </Border.Styles>
                                             <Grid RowDefinitions="*,Auto">
                                                 <Border Grid.Row="0" CornerRadius="7" ClipToBounds="True">
                                                     <Panel>

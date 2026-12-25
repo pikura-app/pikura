@@ -230,9 +230,23 @@
         <!-- Card selection boxes appear on hover, keyboard focus, or once checked. -->
         <Style Selector="CheckBox.cardSelect">
             <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style Selector=":is(Panel):pointerover > CheckBox.cardSelect, CheckBox.cardSelect:checked, CheckBox.cardSelect:focus-visible">
             <Setter Property="Opacity" Value="1"/>
+        </Style>
+
+        <!-- Artwork card hover: scoped strictly to the outer card Border so nested Borders
+             (image clips, badges, tags) never re-trigger BoxShadow/BorderBrush or flicker Cursor. -->
+        <Style Selector="Border.artworkCard">
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Border.artworkCard:pointerover">
+            <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
+        </Style>
+        <Style Selector="Border.artworkCard Border, Border.artworkCard Image, Border.artworkCard TextBlock">
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
         <!-- Tab close buttons stay quiet until hovered. -->
