@@ -758,6 +758,23 @@ public partial class InlineArtworkViewer : UserControl
 
             if (VM.ViewerTabGroups.Count > 0)
             {
+                if (copy)
+                {
+                    var multiCopy = new MenuItem { Header = "Copy to multiple groups…" };
+                    multiCopy.Click += async (_, _) =>
+                    {
+                        if (TopLevel.GetTopLevel(this) is not Window top) return;
+                        var singleName = targets.Count == 1 ? targets[0].Header : null;
+                        var res = await ViewerTabGroupMenuHelper.ShowMultiGroupDialogAsync(top, VM, singleName);
+                        if (res == null) return;
+                        foreach (var targetGroup in res.SelectedGroups)
+                            VM.CopyViewerTabsToGroup(targets, targetGroup);
+                        if (res.CreateNewGroup)
+                            VM.CopyViewerTabsToNewGroup(targets, res.NewGroupName, res.NewGroupColorHex);
+                    };
+                    sub.Items.Add(multiCopy);
+                }
+
                 sub.Items.Add(new Separator());
                 foreach (var g in VM.ViewerTabGroups)
                 {

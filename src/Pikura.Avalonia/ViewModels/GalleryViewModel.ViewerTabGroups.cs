@@ -99,38 +99,73 @@ public partial class GalleryViewModel
     }
 
     /// <summary>
-    /// Ensures each given artwork card has an open <see cref="ViewerTab"/> (reusing any existing
-    /// tab for the same artwork ID, or opening a new tab otherwise) and returns those tabs.
+    /// Ensures each given artwork card has a <see cref="ViewerTab"/> ready for <paramref name="targetGroupId"/>:
+    /// - If the card is already in <paramref name="targetGroupId"/>, reuses that tab (no duplicate in the same group).
+    /// - If the card only exists as an ungrouped tab, reuses that ungrouped tab.
+    /// - If the card is already in a *different* group, creates a fresh copy so the original stays in its group.
     /// </summary>
     public List<ViewerTab> EnsureViewerTabsForCards(
         IReadOnlyList<ArtworkCardViewModel> cards,
         IReadOnlyList<ArtworkCardViewModel>? navList = null,
-        string source = "Gallery")
+        string source = "Gallery",
+        string? targetGroupId = null)
     {
         var result = new List<ViewerTab>(cards.Count);
         var seenIds = new HashSet<string>(StringComparer.Ordinal);
+        var effectiveNav = navList ?? cards;
+
         foreach (var card in cards)
         {
             if (card == null || string.IsNullOrWhiteSpace(card.Id) || !seenIds.Add(card.Id))
                 continue;
 
-            var existing = ViewerTabs.FirstOrDefault(t => !t.IsCollage && t.Card?.Id == card.Id);
-            if (existing != null)
+            // Already in the exact target group -> reuse (don't duplicate within same group).
+            if (!string.IsNullOrEmpty(targetGroupId))
             {
-                result.Add(existing);
+                var sameGroup = ViewerTabs.FirstOrDefault(
+                    t => !t.IsCollage && t.Card?.Id == card.Id && t.GroupId == targetGroupId);
+                if (sameGroup != null)
+                {
+                    result.Add(sameGroup);
+                    continue;
+                }
+            }
+
+            // Existing ungrouped tab -> reuse it cleanly.
+            var ungrouped = ViewerTabs.FirstOrDefault(
+                t => !t.IsCollage && t.Card?.Id == card.Id && string.IsNullOrEmpty(t.GroupId));
+            if (ungrouped != null)
+            {
+                result.Add(ungrouped);
                 continue;
             }
 
-            var effectiveNav = navList ?? cards;
-            OpenInNewTab(card, effectiveNav, effectiveNav.Count, null, source);
-            var created = ViewerTabs.FirstOrDefault(t => !t.IsCollage && t.Card?.Id == card.Id);
-            if (created != null)
-                result.Add(created);
+            // Otherwise (not open yet, or already in a different group) -> create a new ViewerTab
+            // so existing groups keep their original tab untouched.
+            var tab = new ViewerTab(card, effectiveNav, effectiveNav.Count, null, source);
+            ViewerTabs.Add(tab);
+            result.Add(tab);
         }
 
         if (result.Count > 0)
             ShowPreview = true;
         return result;
+    }
+
+    /// <summary>
+    /// Expands <paramref name="group"/> if collapsed and activates <paramref name="tabToOpen"/>
+    /// so adding an image to a group opens it immediately.
+    /// </summary>
+    public void ActivateTabInGroup(ViewerTab tabToOpen, TabGroup group)
+    {
+        if (group.IsCollapsed)
+        {
+            group.IsCollapsed = false;
+            RefreshViewerTabGroupLayout();
+        }
+        ShowPreview = true;
+        SelectedViewerTab = tabToOpen;
+        SaveViewerTabsState();
     }
 
     public TabGroup CreateViewerTabGroup(ViewerTab tab, string? name = null, string? colorHex = null)

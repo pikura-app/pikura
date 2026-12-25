@@ -375,4 +375,24 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Equal("942", tabs[1].Card?.Id);
         Assert.Equal(2, vm.ViewerTabs.Count);
     }
+
+    [Fact]
+    public void EnsureViewerTabsForCards_CopiesCardAlreadyInAnotherGroup()
+    {
+        var c1 = MakeCard("951", "Shared Art");
+        var t1 = new ViewerTab(c1);
+        var t2 = new ViewerTab(MakeCard("952", "Other"));
+        var vm = CreateVm(t1, t2);
+        var g1 = vm.CreateViewerTabGroupForTabs([t1], name: "Group A");
+        var g2 = vm.CreateViewerTabGroupForTabs([t2], name: "Group B");
+
+        // Adding c1 to g2 should create a copy instead of moving t1 out of g1.
+        var forG2 = vm.EnsureViewerTabsForCards([c1], source: "Rankings", targetGroupId: g2.Id);
+        vm.AddViewerTabsToGroup(forG2, g2);
+
+        Assert.Equal(g1.Id, t1.GroupId); // original stays in Group A
+        Assert.Single(forG2);
+        Assert.NotSame(t1, forG2[0]);
+        Assert.Equal(g2.Id, forG2[0].GroupId);
+    }
 }

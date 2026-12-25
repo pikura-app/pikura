@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -12,7 +13,7 @@ namespace Pikura.Avalonia.Views.Gallery;
 /// <summary>
 /// Shared helper that injects an "Add to tab group" submenu into any artwork card's
 /// right-click ContextMenu (Rankings, Gallery, Search, Pixivision, Discover, Collections,
-/// History, and the inline viewer image).
+/// History, and the inline viewer image), plus a shared multi-group dialog.
 /// </summary>
 internal static class ViewerTabGroupMenuHelper
 {
@@ -21,7 +22,7 @@ internal static class ViewerTabGroupMenuHelper
     /// <summary>
     /// Resolves the card DataContext from a ContextMenu during <c>Opening</c>,
     /// checking <see cref="Control.DataContext"/>, <see cref="ContextMenu.PlacementTarget"/>,
-    /// and its visual ancestors so shared <c>StaticResource</c> menus always find the card.
+    /// its visual ancestors, and child menu items so shared <c>StaticResource</c> menus always find the card.
     /// </summary>
     public static T? ResolveCard<T>(ContextMenu? menu) where T : class
     {
@@ -74,7 +75,8 @@ internal static class ViewerTabGroupMenuHelper
             var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source);
             if (tabs.Count > 0)
             {
-                galleryVm.CreateViewerTabGroupForTabs(tabs);
+                var group = galleryVm.CreateViewerTabGroupForTabs(tabs);
+                galleryVm.ActivateTabInGroup(tabs[0], group);
                 afterAdd?.Invoke();
             }
         };
@@ -93,7 +95,8 @@ internal static class ViewerTabGroupMenuHelper
                 var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source);
                 if (tabs.Count > 0)
                 {
-                    galleryVm.CreateViewerTabGroupForTabs(tabs, picked.Name, picked.ColorHex);
+                    var group = galleryVm.CreateViewerTabGroupForTabs(tabs, picked.Name, picked.ColorHex);
+                    galleryVm.ActivateTabInGroup(tabs[0], group);
                     afterAdd?.Invoke();
                 }
             }
@@ -102,6 +105,47 @@ internal static class ViewerTabGroupMenuHelper
 
         if (galleryVm.ViewerTabGroups.Count > 0)
         {
+            var multiItem = new MenuItem { Header = "Add to multiple groups…" };
+            multiItem.Click += async (_, _) =>
+            {
+                if (TopLevel.GetTopLevel(ownerControl) is not Window top) return;
+                var singleName = cards.Count == 1 ? cards[0].Title : null;
+                var res = await ShowMultiGroupDialogAsync(top, galleryVm, singleName);
+                if (res == null) return;
+
+                ViewerTab? firstTab = null;
+                TabGroup? firstGroup = null;
+
+                foreach (var targetGroup in res.SelectedGroups)
+                {
+                    var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source, targetGroup.Id);
+                    if (tabs.Count > 0)
+                    {
+                        galleryVm.AddViewerTabsToGroup(tabs, targetGroup);
+                        firstTab ??= tabs[0];
+                        firstGroup ??= targetGroup;
+                    }
+                }
+
+                if (res.CreateNewGroup)
+                {
+                    var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source);
+                    if (tabs.Count > 0)
+                    {
+                        var created = galleryVm.CreateViewerTabGroupForTabs(tabs, res.NewGroupName, res.NewGroupColorHex);
+                        firstTab ??= tabs[0];
+                        firstGroup ??= created;
+                    }
+                }
+
+                if (firstTab != null && firstGroup != null)
+                {
+                    galleryVm.ActivateTabInGroup(firstTab, firstGroup);
+                    afterAdd?.Invoke();
+                }
+            };
+            submenu.Items.Add(multiItem);
+
             submenu.Items.Add(new Separator());
             foreach (var group in galleryVm.ViewerTabGroups.ToList())
             {
@@ -131,10 +175,11 @@ internal static class ViewerTabGroupMenuHelper
                 var item = new MenuItem { Header = row };
                 item.Click += (_, _) =>
                 {
-                    var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source);
+                    var tabs = galleryVm.EnsureViewerTabsForCards(cards, navList, source, captured.Id);
                     if (tabs.Count > 0)
                     {
                         galleryVm.AddViewerTabsToGroup(tabs, captured);
+                        galleryVm.ActivateTabInGroup(tabs[0], captured);
                         afterAdd?.Invoke();
                     }
                 };
@@ -157,5 +202,156 @@ internal static class ViewerTabGroupMenuHelper
             insertAt = Math.Min(2, menu.Items.Count);
 
         menu.Items.Insert(insertAt, submenu);
+    }
+
+    internal sealed record MultiGroupSelection(
+        List<TabGroup> SelectedGroups,
+        bool CreateNewGroup,
+        string? NewGroupName,
+        string? NewGroupColorHex);
+
+    /// <summary>
+    /// Dialog letting the user check multiple existing groups (and optionally create a new group)
+    /// to copy/add artwork(s) or tab(s) into all of them at once.
+    /// </summary>
+    internal static async Task<MultiGroupSelection?> ShowMultiGroupDialogAsync(
+        Window owner,
+        GalleryViewModel galleryVm,
+        string? singleItemName = null)
+    {
+        var checkMap = new List<(CheckBox Box, TabGroup Group)>();
+        var listPanel = new StackPanel { Spacing = 6 };
+        foreach (var g in galleryVm.ViewerTabGroups.ToList())
+        {
+            var cb = new CheckBox
+            {
+                Content = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 8,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Children =
+                    {
+                        new Border
+                        {
+                            Width = 10, Height = 10,
+                            CornerRadius = new CornerRadius(5),
+                            Background = g.Brush,
+                            VerticalAlignment = VerticalAlignment.Center
+                        },
+                        new TextBlock
+                        {
+                            Text = g.DisplayName,
+                            VerticalAlignment = VerticalAlignment.Center
+                        }
+                    }
+                }
+            };
+            checkMap.Add((cb, g));
+            listPanel.Children.Add(cb);
+        }
+
+        var chosenHex = TabGroup.PickRandomColor(galleryVm.ViewerTabGroups);
+        var defaultNewName = TabGroup.ResolveDefaultName(galleryVm.ViewerTabGroups, null, singleItemName);
+
+        var newGroupCheck = new CheckBox { Content = "Also create new group:" };
+        var newNameBox = new TextBox
+        {
+            Text = defaultNewName,
+            PlaceholderText = "Group name",
+            IsEnabled = false,
+            MinWidth = 160
+        };
+        var swatch = new Border
+        {
+            Width = 22, Height = 22,
+            CornerRadius = new CornerRadius(5),
+            Background = Brush.Parse(chosenHex),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var pickColorBtn = new Button
+        {
+            Content = "Color…",
+            IsEnabled = false,
+            Padding = new Thickness(8, 3)
+        };
+        newGroupCheck.IsCheckedChanged += (_, _) =>
+        {
+            var on = newGroupCheck.IsChecked == true;
+            newNameBox.IsEnabled = on;
+            pickColorBtn.IsEnabled = on;
+        };
+
+        MultiGroupSelection? result = null;
+        var okBtn = new Button { Content = "Add to groups", IsDefault = true };
+        var cancelBtn = new Button { Content = "Cancel", IsCancel = true };
+
+        var newGroupRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { newNameBox, swatch, pickColorBtn }
+        };
+
+        var dlg = new Window
+        {
+            Title = "Add to multiple tab groups",
+            Width = 380,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(16),
+                Spacing = 12,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "Select every group to add/copy into:",
+                        FontWeight = FontWeight.SemiBold
+                    },
+                    new ScrollViewer
+                    {
+                        MaxHeight = 200,
+                        Content = listPanel
+                    },
+                    new Separator(),
+                    newGroupCheck,
+                    newGroupRow,
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        HorizontalAlignment = HorizontalAlignment.Right,
+                        Spacing = 8,
+                        Children = { cancelBtn, okBtn }
+                    }
+                }
+            }
+        };
+
+        pickColorBtn.Click += async (_, _) =>
+        {
+            var picked = await GalleryView.ShowGroupColorPickerDialogAsync(dlg, chosenHex);
+            if (!string.IsNullOrWhiteSpace(picked))
+            {
+                chosenHex = picked;
+                swatch.Background = Brush.Parse(chosenHex);
+            }
+        };
+
+        okBtn.Click += (_, _) =>
+        {
+            var selected = checkMap.Where(x => x.Box.IsChecked == true).Select(x => x.Group).ToList();
+            var createNew = newGroupCheck.IsChecked == true;
+            if (selected.Count > 0 || createNew)
+                result = new MultiGroupSelection(selected, createNew, newNameBox.Text, chosenHex);
+            dlg.Close();
+        };
+        cancelBtn.Click += (_, _) => dlg.Close();
+
+        await dlg.ShowDialog(owner);
+        return result;
     }
 }
