@@ -8863,7 +8863,16 @@ https://www.pixiv.net/en/artworks/12345678
     <value>グループ別保存・再読み込みゼロ</value>
   </data>
   <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
-    <value>単一タブ、複数選択タブ、グループ単位（グループ名フォルダへ保存）、複数グループの一括ダウンロードに対応（絵師グループは全件・絵師別上限・合計上限を選択可能）。表示済みのフル解像度画像やサムネイルを作品ID単位でキャッシュし、タブ切替時に即座に表示します。</value>
+    <value>単一タブ、複数選択タブ、グループ単位（グループ名フォルダへ保存）、複数グループの一括ダウンロードに対応し、デスクトップ通知でもグループ名を表示します。作品詳細・ページURL・絵師ギャラリー・フル解像度画像をディスクとメモリに永続キャッシュし、再起動後も429なしで即座に復元します。</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen" xml:space="preserve">
+    <value>フルスクリーンビューアーの強化</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen_Subtitle" xml:space="preserve">
+    <value>自動非表示ボタン・グループ別の厳密な切替</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen_Description" xml:space="preserve">
+    <value>「作品」ボタンを上端中央に配置し、カーソルを動かさないと自動で非表示になります（ホバー中やストリップ表示中は常時表示）。タブグループや絵師ギャラリー単位で厳密に切り替えられ、「さらに読み込む」や矢印キーでも選択を維持。下部ストリップ上ではマウスホイールで誤ズームせずに横スクロールできます。</value>
   </data>
   <data name="Settings_ViewWhatsNew" xml:space="preserve">
     <value>新機能を見る</value>

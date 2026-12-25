@@ -25,7 +25,7 @@ public class UpdateFlowTests
     public void OnboardingPagesArePopulatedWithLocalizedContentAndIcons()
     {
         var pages = App.BuildOnboardingPages();
-        Assert.Equal(8, pages.Count);
+        Assert.Equal(9, pages.Count);
         foreach (var page in pages)
         {
             Assert.False(string.IsNullOrWhiteSpace(page.Title));

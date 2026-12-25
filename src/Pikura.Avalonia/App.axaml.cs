@@ -592,8 +592,8 @@ public partial class App : Application
     internal static List<OnboardingPage> BuildOnboardingPages()
     {
         var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
-        string[] keys = ["Intro", "TabGroups", "GroupDownloads", "WorkspaceTabs", "SplitView", "CollectionsCollage", "Analytics", "Polish"];
-        string[] icons = ["NewIcon", "FolderIcon", "DownloadIcon", "NewTabIcon", "PanelIcon", "GridViewIcon", "StarIcon", "CheckIcon"];
+        string[] keys = ["Intro", "TabGroups", "GroupDownloads", "Fullscreen", "WorkspaceTabs", "SplitView", "CollectionsCollage", "Analytics", "Polish"];
+        string[] icons = ["NewIcon", "FolderIcon", "DownloadIcon", "FullscreenIcon", "NewTabIcon", "PanelIcon", "GridViewIcon", "StarIcon", "CheckIcon"];
         return keys.Select((k, i) =>
         {
             var page = new OnboardingPage
@@ -602,7 +602,7 @@ public partial class App : Application
                 Subtitle = loc[$"WhatsNew29_{k}_Subtitle"],
                 Description = loc[$"WhatsNew29_{k}_Description"],
                 IconKey = icons[i],
-                IsNew = k is "TabGroups" or "GroupDownloads" or "WorkspaceTabs" or "SplitView" or "CollectionsCollage" or "Analytics",
+                IsNew = k is "TabGroups" or "GroupDownloads" or "Fullscreen" or "WorkspaceTabs" or "SplitView" or "CollectionsCollage" or "Analytics",
             };
             if (k == "WorkspaceTabs")
             {

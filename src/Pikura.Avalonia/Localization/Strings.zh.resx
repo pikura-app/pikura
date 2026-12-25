@@ -8863,7 +8863,16 @@ https://www.pixiv.net/en/artworks/12345678
     <value>按分组保存 · 切换零重载</value>
   </data>
   <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
-    <value>支持单个标签、多选标签、整个分组（自动按分组名建文件夹）及多分组批量下载，画师分组还支持全部、单画师上限与全局轮询上限。已浏览的原图与缩略图按作品 ID 跨标签缓存在内存中，切回瞬间渲染。</value>
+    <value>支持单个标签、多选标签、整个分组（按分组名建文件夹）及多分组批量下载，并在系统通知中清晰标识分组下载状态。作品详情、页面列表、画师画廊与原图均持久化缓存至磁盘与内存，重启后秒开且不再触发 429 限流。</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen" xml:space="preserve">
+    <value>全屏查看器全面升级</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen_Subtitle" xml:space="preserve">
+    <value>自动隐藏顶部按钮 · 严格分组浏览</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen_Description" xml:space="preserve">
+    <value>“作品”按钮移至顶部居中并在鼠标静止几秒后自动淡出（悬停或展开缩略图栏时保持可见）。严格按标签分组与画师画廊隔离来源，“加载更多”和方向键翻页始终锁定当前选择，在底部缩略图栏滚动滚轮可流畅横向滚动而不会误缩放图片。</value>
   </data>
   <data name="Settings_ViewWhatsNew" xml:space="preserve">
     <value>查看新功能</value>

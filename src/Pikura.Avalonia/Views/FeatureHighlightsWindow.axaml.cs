@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
@@ -56,6 +57,29 @@ public partial class FeatureHighlightsWindow : Window
             AnimatedImage.ClearCache();
         };
         RestartAutoplayForCurrentMedia();
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || DataContext is not FeatureHighlightsViewModel vm) return;
+
+        if (e.Key == Key.Escape)
+        {
+            vm.SkipCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Right)
+        {
+            if (vm.IsLastPage) vm.FinishCommand.Execute(null);
+            else vm.NextCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Left && vm.CanGoPrevious)
+        {
+            vm.PreviousCommand.Execute(null);
+            e.Handled = true;
+        }
     }
 
     private void OnAutoplayTick(object? sender, EventArgs e)

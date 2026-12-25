@@ -8903,7 +8903,7 @@ Click Sign in to try again.</value>
     <value>What's new in this update</value>
   </data>
   <data name="WhatsNew29_Intro_Description" xml:space="preserve">
-    <value>Pikura 2.9 adds Chrome-style Tab Groups with butter-smooth drag reordering, group-aware batch downloads, instant full-resolution image caching, Workspace Tabs, multiple Split View pairs, and expanded Analytics.</value>
+    <value>Pikura 2.9 adds Chrome-style Tab Groups with butter-smooth drag reordering, group-aware batch downloads &amp; notifications, zero-429 persistent disk caching, an upgraded Fullscreen Viewer, Workspace Tabs, multiple Split View pairs, and expanded Analytics.</value>
   </data>
   <data name="WhatsNew29_TabGroups" xml:space="preserve">
     <value>Chrome-style Tab Groups &amp; Drag Reordering</value>
@@ -8921,7 +8921,16 @@ Click Sign in to try again.</value>
     <value>Batch save by group · zero redundant reloads</value>
   </data>
   <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
-    <value>Download a single tab, multi-selected tabs, an entire colored group into its own folder, or multiple groups at once — with All, Per-Artist, and Global round-robin caps for Artist groups. Full-resolution images and thumbnails stay cached in memory by artwork ID across tabs and views, so switching back renders instantaneously.</value>
+    <value>Download a single tab, multi-selected tabs, an entire colored group into its own folder, or multiple groups at once — with All, Per-Artist, and Global round-robin caps for Artist groups and group-aware desktop notifications. Artwork details, page lists, Artist galleries, and full-resolution images persist across restarts so tabs reopen instantly with zero 429s.</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen" xml:space="preserve">
+    <value>Upgraded Fullscreen Viewer</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen_Subtitle" xml:space="preserve">
+    <value>Auto-hiding HUD · strict group browsing</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen_Description" xml:space="preserve">
+    <value>The Artworks button now sits cleanly at the top edge and fades out automatically when your cursor is idle (staying visible while hovered or while the strip is open). Browse strictly within any Tab Group or Artist Gallery with Load More and arrow-key paging locked to your selection, and scroll the bottom thumbnail/page strips horizontally with the mouse wheel without accidentally zooming.</value>
   </data>
   <data name="Settings_ViewWhatsNew" xml:space="preserve">
     <value>View What's New</value>
@@ -8960,7 +8969,7 @@ Click Sign in to try again.</value>
     <value>Less chrome, more artwork</value>
   </data>
   <data name="WhatsNew29_Polish_Description" xml:space="preserve">
-    <value>Switch between Expanded (default) and Condensed Gallery toolbars in Settings, access Tab Groups from a compact left ⊞ trigger with zero-gap collapsed groups, and enjoy hardened single-instance right-click menus across Gallery, Rankings, Search, Bookmarks, Discover, Collections, Pixivision, and History.</value>
+    <value>Switch between Expanded (default) and Condensed Gallery toolbars in Settings, access Tab Groups from a compact left ⊞ trigger with zero-gap collapsed groups, enjoy flicker-free artwork card hover cursors across every view, keyboard-navigable What's New (←/→/Esc), and hardened single-instance right-click menus.</value>
   </data>
   <data name="WhatsNew29_Analytics" xml:space="preserve">
     <value>Expanded Analytics</value>

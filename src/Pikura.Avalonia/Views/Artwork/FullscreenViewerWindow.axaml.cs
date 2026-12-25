@@ -905,6 +905,7 @@ public partial class FullscreenViewerWindow : Window
         if (show) PopulateSourceCombo();
         RefreshArtworkStrip(show);
         LayoutArtworkStrip();
+        ShowArtworksToggle();
     }
 
     /// <summary>
@@ -1344,8 +1345,8 @@ public partial class FullscreenViewerWindow : Window
     private void OnHudHideTimerTick(object? sender, EventArgs e)
     {
         if (ArtworkStripToggle == null) return;
-        // Keep the button visible while hovered directly so it never vanishes under the pointer.
-        if (ArtworkStripToggle.IsPointerOver) return;
+        // Keep the button visible while hovered directly or while the artwork strip is open.
+        if (ArtworkStripToggle.IsPointerOver || ArtworkStripToggle.IsChecked == true) return;
         _hudHideTimer?.Stop();
         ArtworkStripToggle.Opacity = 0;
         ArtworkStripToggle.IsHitTestVisible = false;

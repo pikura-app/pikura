@@ -112,7 +112,10 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Equal(2, count);
         Assert.Single(calls);
         Assert.Equal(["201", "202"], calls[0].Ids);
-        Assert.Equal("Winter_ Snow_", calls[0].Job);
+        Assert.Equal("Tab group \"Winter: Snow?\"", calls[0].Job);
+        Assert.True(Pikura.Avalonia.Services.NotificationService.IsGroupDownloadJob(calls[0].Job));
+        Assert.True(Pikura.Avalonia.Services.NotificationService.IsGroupDownloadJob("Artist group \"Favorites\" (24 loaded)"));
+        Assert.False(Pikura.Avalonia.Services.NotificationService.IsGroupDownloadJob("Single Artwork"));
         var expectedFolder = Path.Combine(_tempRoot, "Winter_ Snow_");
         Assert.Equal(expectedFolder, calls[0].Root);
         Assert.True(Directory.Exists(expectedFolder));

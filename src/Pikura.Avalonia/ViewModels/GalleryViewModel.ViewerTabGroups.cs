@@ -535,7 +535,8 @@ public partial class GalleryViewModel
             acctOverride = BuildAccountSettingsOverride() ?? new SettingsOverride();
             acctOverride.UseGlobalSettings = false;
             acctOverride.DownloadRoot = folder;
-            effectiveJobName = safeName;
+            if (string.IsNullOrWhiteSpace(jobName))
+                effectiveJobName = safeName;
         }
 
         if (ViewerTabDownloadRunner != null)
@@ -574,7 +575,7 @@ public partial class GalleryViewModel
     {
         var members = ViewerTabs.Where(t => t.GroupId == group.Id).ToList();
         var label = string.IsNullOrWhiteSpace(group.Name) ? group.DisplayName : group.Name;
-        return DownloadViewerTabsAsync(members, folderName: intoGroupFolder ? label : null, jobName: label);
+        return DownloadViewerTabsAsync(members, folderName: intoGroupFolder ? label : null, jobName: $"Tab group \"{label}\"");
     }
 
     /// <summary>
