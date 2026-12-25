@@ -228,9 +228,6 @@
                                                     <ctl:AppIcon Icon="Close" Size="10" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                                 </Button>
                                             </StackPanel>
-                                            <Border Grid.Row="1" Height="2" CornerRadius="1" Margin="4,0,4,0"
-                                                    Background="{Binding GroupBrush}"
-                                                    IsVisible="{Binding HasGroup}"/>
                                         </Grid>
                                     </Border>
                                 </StackPanel>
