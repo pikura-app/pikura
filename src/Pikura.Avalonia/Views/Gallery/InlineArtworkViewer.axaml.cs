@@ -170,10 +170,41 @@ public partial class InlineArtworkViewer : UserControl
     private bool _fullResLoaded;
     private string? _currentOriginalUrl;
 
-    // Per-card page cache: every image+page the viewer has opened is remembered so
-    // switching between collage items, tabs, pages, or even different view instances
-    // never re-fetches the same bytes.
+    // Per-card + per-artwork-ID page cache: every image+page the viewer has opened at regular
+    // or full resolution is remembered by artwork ID as well as card instance, so re-opening the
+    // same artwork from any view or tab renders the already-decoded full-res bitmap instantly.
     private static readonly ConditionalWeakTable<ArtworkCardViewModel, CardPageCache> _cardPageCache = new();
+    private const int MaxArtworkIdCacheEntries = 80;
+    private static readonly Dictionary<string, CardPageCache> _artworkPageCacheById = new(StringComparer.Ordinal);
+    private static readonly LinkedList<string> _artworkPageCacheOrder = new();
+
+    private static CardPageCache GetOrCreateArtworkCache(ArtworkCardViewModel card)
+    {
+        var cardCache = _cardPageCache.GetValue(card, _ => new CardPageCache());
+        if (string.IsNullOrEmpty(card.Id)) return cardCache;
+
+        if (_artworkPageCacheById.TryGetValue(card.Id, out var idCache))
+        {
+            // Touch LRU order and share the decoded page bitmaps + full-res flags across card instances.
+            _artworkPageCacheOrder.Remove(card.Id);
+            _artworkPageCacheOrder.AddLast(card.Id);
+            if (cardCache.Pages.Count == 0 && idCache.Pages.Count > 0) cardCache.Pages = idCache.Pages;
+            cardCache.PageBitmaps = idCache.PageBitmaps;
+            cardCache.PageFullResLoaded = idCache.PageFullResLoaded;
+            if (string.IsNullOrEmpty(cardCache.CurrentOriginalUrl)) cardCache.CurrentOriginalUrl = idCache.CurrentOriginalUrl;
+            cardCache.FullResLoaded = cardCache.PageFullResLoaded.Contains(cardCache.CurrentPageIndex);
+            return cardCache;
+        }
+
+        _artworkPageCacheById[card.Id] = cardCache;
+        _artworkPageCacheOrder.AddLast(card.Id);
+        while (_artworkPageCacheOrder.Count > MaxArtworkIdCacheEntries && _artworkPageCacheOrder.First is { } oldest)
+        {
+            _artworkPageCacheById.Remove(oldest.Value);
+            _artworkPageCacheOrder.RemoveFirst();
+        }
+        return cardCache;
+    }
 
     private class CardPageCache
     {
@@ -1399,7 +1430,7 @@ public partial class InlineArtworkViewer : UserControl
         if (_dragTab == null && _dragGroup == null) return;
         if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
         {
-            EndViewerStripDrag(e.Pointer, completed: true);
+            EndViewerStripDrag(e.Pointer, completed: false);
             return;
         }
         if (TabStrip.ItemsPanelRoot is not Panel panel || panel.Children.Count == 0) return;
@@ -1461,7 +1492,7 @@ public partial class InlineArtworkViewer : UserControl
 
     private void OnViewerStripPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
-        if (_dragTab == null && _dragGroup == null) return;
+        if (!_isDragging && !_isDraggingGroup) return;
         EndViewerStripDrag(pointer: null, completed: false);
     }
 
@@ -1573,13 +1604,21 @@ public partial class InlineArtworkViewer : UserControl
         var vm = VM;
         if (_currentCard != null)
         {
-            var outCache = _cardPageCache.GetValue(_currentCard, _ => new CardPageCache());
+            var outCache = GetOrCreateArtworkCache(_currentCard);
             outCache.Pages = _pages;
             outCache.PageBitmaps = _pageBitmaps;
             outCache.PageFullResLoaded = _pageFullResLoaded;
             outCache.CurrentPageIndex = _currentPageIndex;
             outCache.CurrentOriginalUrl = _currentOriginalUrl;
             outCache.FullResLoaded = _fullResLoaded;
+            if (!string.IsNullOrEmpty(_currentCard.Id) && _artworkPageCacheById.TryGetValue(_currentCard.Id, out var outIdCache))
+            {
+                if (_pages.Count > 0) outIdCache.Pages = _pages;
+                outIdCache.PageBitmaps = _pageBitmaps;
+                outIdCache.PageFullResLoaded = _pageFullResLoaded;
+                outIdCache.CurrentOriginalUrl = _currentOriginalUrl;
+                outIdCache.FullResLoaded = _fullResLoaded;
+            }
 
             // Also snapshot the current bitmap onto the outgoing ViewerTab so plain
             // tab switching can still restore instantly.
@@ -1596,8 +1635,8 @@ public partial class InlineArtworkViewer : UserControl
             }
         }
 
-        // Restore (or create) the incoming card's cache and point the working aliases at it.
-        var cache = _cardPageCache.GetValue(card, _ => new CardPageCache());
+        // Restore (or create) the incoming card's cache (sharing decoded bitmaps by artwork ID).
+        var cache = GetOrCreateArtworkCache(card);
         _pages = cache.Pages;
         _pageBitmaps = cache.PageBitmaps;
         _pageFullResLoaded = cache.PageFullResLoaded;
@@ -1801,6 +1840,8 @@ public partial class InlineArtworkViewer : UserControl
                 if (ct.IsCancellationRequested) return;
                 _pages = pages;
                 cache.Pages = pages;
+                if (_artworkPageCacheById.TryGetValue(cardId, out var idCache))
+                    idCache.Pages = pages;
                 if (VM != null)
                 {
                     VM.InlinePageList.Clear();

@@ -872,6 +872,7 @@
                               PointerWheelChanged="OnArtistTabStripWheel">
                 <StackPanel Orientation="Horizontal" Spacing="0">
                     <ItemsControl x:Name="ArtistTabItems" ItemsSource="{Binding ArtistTabs}"
+                                  Background="Transparent"
                                   PointerMoved="OnArtistStripPointerMoved"
                                   PointerReleased="OnArtistStripPointerReleased"
                                   PointerCaptureLost="OnArtistStripPointerCaptureLost">

@@ -134,6 +134,7 @@
                 <ScrollViewer Grid.Column="1" Name="TabStripScroll" HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Disabled">
                     <ItemsControl Name="TabStrip" ItemsSource="{Binding ViewerTabs}"
+                                  Background="Transparent"
                                   PointerMoved="OnViewerStripPointerMoved"
                                   PointerReleased="OnViewerStripPointerReleased"
                                   PointerCaptureLost="OnViewerStripPointerCaptureLost">

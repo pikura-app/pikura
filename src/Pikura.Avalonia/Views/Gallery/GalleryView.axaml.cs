@@ -1555,7 +1555,7 @@ public partial class GalleryView : UserControl
         if (_dragArtistTab == null && _dragArtistGroup == null) return;
         if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
         {
-            EndArtistStripDrag(e.Pointer, completed: true);
+            EndArtistStripDrag(e.Pointer, completed: false);
             return;
         }
         if (ArtistTabItems.ItemsPanelRoot is not Panel panel || panel.Children.Count == 0) return;
@@ -1619,7 +1619,7 @@ public partial class GalleryView : UserControl
 
     private void OnArtistStripPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
-        if (_dragArtistTab == null && _dragArtistGroup == null) return;
+        if (!_isDraggingArtistTab && !_isDraggingArtistGroup) return;
         EndArtistStripDrag(pointer: null, completed: false);
     }
 
