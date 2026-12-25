@@ -356,11 +356,19 @@ public partial class InlineArtworkViewer : UserControl
     {
         // Only the visible instance should handle keys
         if (!IsEffectivelyVisible) return;
+        // Don't intercept when a text input has focus
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox or NumericUpDown) return;
+
+        if (e.Key == Key.W && e.KeyModifiers == KeyModifiers.Control && VM?.SelectedViewerTab is { } activeTab)
+        {
+            VM.CloseViewerTab(activeTab);
+            e.Handled = true;
+            return;
+        }
+
         if (VM?.InlineViewerCard == null) return;
         if (e.Key != Key.Left && e.Key != Key.Right) return;
         if (!AppServices.Get<Pikura.Core.Settings.SettingsService>().Current.GalleryKeyboardNavEnabled) return;
-        // Don't intercept when a text input has focus
-        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox or NumericUpDown) return;
 
         if (e.Key == Key.Left)
             NavigatePrevWithPages();
@@ -567,11 +575,71 @@ public partial class InlineArtworkViewer : UserControl
 
         foreach (var tab in ActiveTabs)
         {
-            var prefix = tab.Group is { } g ? $"[{g.DisplayName}] " : "";
-            var item = new MenuItem { Header = prefix + tab.Header };
             var captured = tab;
+            var row = new Grid
+            {
+                ColumnDefinitions = ColumnDefinitions.Parse("Auto,*,Auto"),
+                MinWidth = 220,
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+            };
+
+            if (tab.Group is { } g)
+            {
+                var badge = new Border
+                {
+                    CornerRadius = new CornerRadius(4),
+                    Padding = new Thickness(5, 1),
+                    Margin = new Thickness(0, 0, 6, 0),
+                    Background = g.Brush,
+                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                    Child = new TextBlock
+                    {
+                        Text = g.DisplayName,
+                        FontSize = 10,
+                        FontWeight = FontWeight.SemiBold,
+                        Foreground = Brushes.White
+                    }
+                };
+                Grid.SetColumn(badge, 0);
+                row.Children.Add(badge);
+            }
+
+            var title = new TextBlock
+            {
+                Text = tab.Header,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxWidth = 220,
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+            };
+            Grid.SetColumn(title, 1);
+            row.Children.Add(title);
+
+            var closeBtn = new Button
+            {
+                Content = "×",
+                FontSize = 13,
+                Padding = new Thickness(6, 0),
+                Margin = new Thickness(8, 0, 0, 0),
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                Cursor = new Cursor(StandardCursorType.Hand),
+            };
+            ToolTip.SetTip(closeBtn, "Close tab");
+            closeBtn.Click += (_, ce) =>
+            {
+                ce.Handled = true;
+                VM.CloseViewerTab(captured);
+                menu.Close();
+            };
+            Grid.SetColumn(closeBtn, 2);
+            row.Children.Add(closeBtn);
+
+            var item = new MenuItem { Header = row };
             item.Click += (_, _) =>
             {
+                if (captured.Group is { IsCollapsed: true } collapsedGroup)
+                    VM.ToggleViewerTabGroupCollapse(collapsedGroup);
                 VM.ClearViewerTabMultiSelection();
                 VM.SelectedViewerTab = captured;
             };
@@ -582,10 +650,23 @@ public partial class InlineArtworkViewer : UserControl
         menu.Open(btn);
     }
 
+    private void OnCloseCurrentTabClicked(object? sender, RoutedEventArgs e)
+    {
+        if (VM?.SelectedViewerTab is { } tab)
+            VM.CloseViewerTab(tab);
+    }
+
     private void OnTabHeaderPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Border border || border.DataContext is not ViewerTab tab || VM == null) return;
-        if (!e.GetCurrentPoint(null).Properties.IsRightButtonPressed) return;
+        var props = e.GetCurrentPoint(null).Properties;
+        if (props.IsMiddleButtonPressed)
+        {
+            VM.CloseViewerTab(tab);
+            e.Handled = true;
+            return;
+        }
+        if (!props.IsRightButtonPressed) return;
 
         var menu = new ContextMenu();
         var selectedTabs = VM.GetMultiSelectedViewerTabs();

@@ -194,6 +194,19 @@ public partial class GalleryViewModel
     {
         group.IsCollapsed = !group.IsCollapsed;
         RefreshViewerTabGroupLayout();
+
+        if (group.IsCollapsed)
+        {
+            if (SelectedViewerTab?.GroupId == group.Id)
+                SelectedViewerTab = ViewerTabs.FirstOrDefault(t => t.IsVisibleInStrip);
+        }
+        else if (SelectedViewerTab == null || !SelectedViewerTab.IsVisibleInStrip)
+        {
+            var first = ViewerTabs.FirstOrDefault(t => t.GroupId == group.Id);
+            if (first != null)
+                SelectedViewerTab = first;
+        }
+
         SaveViewerTabsState();
     }
 

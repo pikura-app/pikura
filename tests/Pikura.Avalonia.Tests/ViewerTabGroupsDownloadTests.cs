@@ -322,4 +322,25 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Single(vm.ViewerTabGroups);
         Assert.Equal(soloGroup.Id, t1.GroupId);
     }
+
+    [Fact]
+    public void ToggleViewerTabGroupCollapse_ParksActiveGroupAndReopensOnExpand()
+    {
+        var t1 = new ViewerTab(MakeCard("921", "Grouped A"));
+        var t2 = new ViewerTab(MakeCard("922", "Grouped B"));
+        var vm = CreateVm(t1, t2);
+        var group = vm.CreateViewerTabGroupForTabs([t1, t2], name: "G");
+        vm.SelectedViewerTab = t1;
+
+        // Collapsing the only group parks the active image (SelectedViewerTab = null) while keeping tabs intact.
+        vm.ToggleViewerTabGroupCollapse(group);
+        Assert.True(group.IsCollapsed);
+        Assert.Null(vm.SelectedViewerTab);
+        Assert.Equal(2, vm.ViewerTabs.Count);
+
+        // Expanding it brings its first tab right back.
+        vm.ToggleViewerTabGroupCollapse(group);
+        Assert.False(group.IsCollapsed);
+        Assert.Same(t1, vm.SelectedViewerTab);
+    }
 }

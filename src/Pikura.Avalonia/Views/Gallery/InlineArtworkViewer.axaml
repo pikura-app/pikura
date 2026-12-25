@@ -91,6 +91,15 @@
                         </StackPanel>
                     </Button>
                     <Button Classes="tb"
+                            Click="OnCloseCurrentTabClicked"
+                            IsVisible="{Binding SelectedViewerTab, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            ToolTip.Tip="Close current tab (Ctrl+W)">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                            <TextBlock Text="Close tab" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tb"
                             Click="OnCloseAllClicked"
                             ToolTip.Tip="{loc:Tr Viewer_CloseAllTabs}">
                         <StackPanel Orientation="Horizontal" Spacing="5">
