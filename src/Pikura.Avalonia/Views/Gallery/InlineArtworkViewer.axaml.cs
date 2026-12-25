@@ -478,6 +478,10 @@ public partial class InlineArtworkViewer : UserControl
             UpdateArtistButtonVisibility();
             _ = UpdateLibraryInfoAsync();
         }
+        else if (e.PropertyName == nameof(GalleryViewModel.MultiSelectedViewerTabCount))
+        {
+            UpdateTabHighlight();
+        }
         if (e.PropertyName == nameof(GalleryViewModel.SelectedArtist))
             UpdateArtistButtonVisibility();
         if (e.PropertyName == nameof(GalleryViewModel.NavListVersion))
@@ -821,7 +825,7 @@ public partial class InlineArtworkViewer : UserControl
 
         var menu = new ContextMenu();
         var selectedTabs = VM.GetMultiSelectedViewerTabs();
-        bool hasMulti = selectedTabs.Count >= 2;
+        bool hasMulti = selectedTabs.Count >= 2 && selectedTabs.Contains(tab);
 
         // ── Download actions ──
         if (hasMulti)
@@ -975,10 +979,17 @@ public partial class InlineArtworkViewer : UserControl
                 copy: true));
         }
 
-        if (tab.HasGroup)
+        if (targets.Any(t => t.HasGroup))
         {
-            var removeFromGroup = new MenuItem { Header = "Remove from group" };
-            removeFromGroup.Click += (_, _) => VM.RemoveViewerTabFromGroup(tab);
+            var removeFromGroup = new MenuItem
+            {
+                Header = targets.Count > 1 ? $"Remove {targets.Count} tabs from group" : "Remove from group"
+            };
+            removeFromGroup.Click += (_, _) =>
+            {
+                VM.RemoveViewerTabsFromGroup(targets);
+                UpdateTabHighlight();
+            };
             menu.Items.Add(removeFromGroup);
         }
 
@@ -1075,7 +1086,7 @@ public partial class InlineArtworkViewer : UserControl
 
         var menu = new ContextMenu();
         var selectedGroups = VM.GetMultiSelectedViewerTabGroups();
-        if (selectedGroups.Count >= 2)
+        if (selectedGroups.Count >= 2 && selectedGroups.Contains(group))
         {
             var targets = selectedGroups;
             if (targets.Any(g => g.IsCollapsed))

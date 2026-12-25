@@ -122,7 +122,14 @@ public partial class GalleryViewModel
         if (!ArtistTabs.Any(t => t.IsMultiSelected) && SelectedArtistTab != null && !ReferenceEquals(SelectedArtistTab, tab))
             SelectedArtistTab.IsMultiSelected = true;
         tab.IsMultiSelected = !tab.IsMultiSelected;
-        _artistTabSelectionAnchor = tab;
+
+        var remaining = ArtistTabs.Where(t => t.IsMultiSelected).ToList();
+        if (remaining.Count == 0 || (remaining.Count == 1 && ReferenceEquals(remaining[0], SelectedArtistTab)))
+        {
+            ClearArtistTabMultiSelection();
+            return;
+        }
+        _artistTabSelectionAnchor = tab.IsMultiSelected ? tab : remaining[^1];
     }
 
     public void SelectArtistTabRange(GalleryArtistTab toTab)
@@ -137,8 +144,8 @@ public partial class GalleryViewModel
         }
         var lo = Math.Min(i1, i2);
         var hi = Math.Max(i1, i2);
-        for (int i = lo; i <= hi; i++)
-            ArtistTabs[i].IsMultiSelected = true;
+        for (int i = 0; i < ArtistTabs.Count; i++)
+            ArtistTabs[i].IsMultiSelected = i >= lo && i <= hi && ArtistTabs[i].IsVisibleInStrip;
     }
 
     public List<GalleryArtistTab> DuplicateArtistTabs(IReadOnlyList<GalleryArtistTab> tabs)
@@ -179,6 +186,7 @@ public partial class GalleryViewModel
             }
         }
         RefreshArtistTabGroupLayout();
+        ClearArtistTabMultiSelection();
         SaveArtistTabs();
     }
 
@@ -187,23 +195,46 @@ public partial class GalleryViewModel
         if (!ArtistTabGroups.Contains(group)) return;
         var copies = DuplicateArtistTabs(tabs);
         if (copies.Count > 0) AddArtistTabsToGroup(copies, group);
+        else ClearArtistTabMultiSelection();
     }
 
     public TabGroup? CopyArtistTabsToNewGroup(IReadOnlyList<GalleryArtistTab> tabs, string? name = null, string? colorHex = null)
     {
         var copies = DuplicateArtistTabs(tabs);
-        if (copies.Count == 0) return null;
+        if (copies.Count == 0)
+        {
+            ClearArtistTabMultiSelection();
+            return null;
+        }
         return CreateArtistTabGroupForTabs(copies, name, colorHex);
     }
 
     public void RemoveArtistTabsFromGroup(IReadOnlyList<GalleryArtistTab> tabs)
     {
+        var removedList = new List<(GalleryArtistTab Tab, string FormerGroupId)>();
         foreach (var t in tabs)
         {
+            if (string.IsNullOrEmpty(t.GroupId)) continue;
+            removedList.Add((t, t.GroupId));
             t.GroupId = null;
             t.Group = null;
         }
+
+        // Move removed tabs right after the last remaining member of their former group
+        // so removing a middle tab never splits the remaining group into two pieces.
+        foreach (var (tab, formerGroupId) in removedList)
+        {
+            var lastRemainingIdx = -1;
+            for (int i = 0; i < ArtistTabs.Count; i++)
+                if (ArtistTabs[i].GroupId == formerGroupId)
+                    lastRemainingIdx = i;
+            var curIdx = ArtistTabs.IndexOf(tab);
+            if (lastRemainingIdx >= 0 && curIdx >= 0 && curIdx < lastRemainingIdx)
+                ArtistTabs.Move(curIdx, lastRemainingIdx);
+        }
+
         RefreshArtistTabGroupLayout();
+        ClearArtistTabMultiSelection();
         SaveArtistTabs();
     }
 

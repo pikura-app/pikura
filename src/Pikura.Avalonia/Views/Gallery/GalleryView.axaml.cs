@@ -1091,7 +1091,7 @@ public partial class GalleryView : UserControl
         var menu = new ContextMenu();
 
         var selectedTabs = vm.GetMultiSelectedArtistTabs();
-        var hasMulti = selectedTabs.Count >= 2;
+        var hasMulti = selectedTabs.Count >= 2 && selectedTabs.Contains(tab);
         var targets = hasMulti ? selectedTabs : new List<GalleryArtistTab> { tab };
         var noun = targets.Count > 1 ? $"{targets.Count} artist tabs" : "artist tab";
 
@@ -1193,7 +1193,11 @@ public partial class GalleryView : UserControl
             var closeSelected = new MenuItem { Header = $"Close {targets.Count} selected tabs" };
             closeSelected.Click += (_, _) => vm.CloseSelectedArtistTabs(targets);
             menu.Items.Add(closeSelected);
+        }
 
+        if (selectedTabs.Count > 0)
+        {
+            if (!hasMulti) menu.Items.Add(new Separator());
             var clearSel = new MenuItem { Header = "Clear tab selection" };
             clearSel.Click += (_, _) => vm.ClearArtistTabMultiSelection();
             menu.Items.Add(clearSel);
@@ -1637,7 +1641,7 @@ public partial class GalleryView : UserControl
 
         var menu = new ContextMenu();
         var selectedGroups = vm.GetMultiSelectedArtistTabGroups();
-        if (selectedGroups.Count >= 2)
+        if (selectedGroups.Count >= 2 && selectedGroups.Contains(group))
         {
             if (selectedGroups.Any(g => g.IsCollapsed))
             {

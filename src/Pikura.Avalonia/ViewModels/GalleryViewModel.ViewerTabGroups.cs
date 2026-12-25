@@ -101,6 +101,13 @@ public partial class GalleryViewModel
         if (MultiSelectedViewerTabCount == 0 && SelectedViewerTab != null && !ReferenceEquals(SelectedViewerTab, tab))
             SelectedViewerTab.IsMultiSelected = true;
         tab.IsMultiSelected = !tab.IsMultiSelected;
+
+        var remaining = ViewerTabs.Where(t => t.IsMultiSelected).ToList();
+        if (remaining.Count == 0 || (remaining.Count == 1 && ReferenceEquals(remaining[0], SelectedViewerTab)))
+        {
+            ClearViewerTabMultiSelection();
+            return;
+        }
         OnPropertyChanged(nameof(MultiSelectedViewerTabCount));
     }
 
@@ -113,7 +120,7 @@ public partial class GalleryViewModel
         var lo = Math.Min(fromIdx, toIdx);
         var hi = Math.Max(fromIdx, toIdx);
         for (int i = 0; i < ViewerTabs.Count; i++)
-            ViewerTabs[i].IsMultiSelected = i >= lo && i <= hi;
+            ViewerTabs[i].IsMultiSelected = i >= lo && i <= hi && ViewerTabs[i].IsVisibleInStrip;
         OnPropertyChanged(nameof(MultiSelectedViewerTabCount));
     }
 
@@ -265,6 +272,7 @@ public partial class GalleryViewModel
         }
         ReorderViewerGroupTogether(group);
         RefreshViewerTabGroupLayout();
+        ClearViewerTabMultiSelection();
         SaveViewerTabsState();
         return group;
     }
@@ -324,14 +332,43 @@ public partial class GalleryViewModel
         }
         ReorderViewerGroupTogether(group);
         RefreshViewerTabGroupLayout();
+        ClearViewerTabMultiSelection();
         SaveViewerTabsState();
     }
 
     public void RemoveViewerTabFromGroup(ViewerTab tab)
+        => RemoveViewerTabsFromGroup([tab]);
+
+    public void RemoveViewerTabsFromGroup(IReadOnlyList<ViewerTab> tabs)
     {
-        if (tab.GroupId == null) return;
-        tab.GroupId = null;
+        var removedList = new List<(ViewerTab Tab, string FormerGroupId)>();
+        foreach (var tab in tabs)
+        {
+            if (string.IsNullOrEmpty(tab.GroupId)) continue;
+            removedList.Add((tab, tab.GroupId));
+            tab.GroupId = null;
+        }
+        if (removedList.Count == 0)
+        {
+            ClearViewerTabMultiSelection();
+            return;
+        }
+
+        // Move removed tabs right after the last remaining member of their former group
+        // so removing a middle tab never splits the remaining group into two pieces.
+        foreach (var (tab, formerGroupId) in removedList)
+        {
+            var lastRemainingIdx = -1;
+            for (int i = 0; i < ViewerTabs.Count; i++)
+                if (ViewerTabs[i].GroupId == formerGroupId)
+                    lastRemainingIdx = i;
+            var curIdx = ViewerTabs.IndexOf(tab);
+            if (lastRemainingIdx >= 0 && curIdx >= 0 && curIdx < lastRemainingIdx)
+                ViewerTabs.Move(curIdx, lastRemainingIdx);
+        }
+
         RefreshViewerTabGroupLayout();
+        ClearViewerTabMultiSelection();
         SaveViewerTabsState();
     }
 

@@ -646,4 +646,49 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.Equal(8, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeTargetCollectionIndex(otherWhenDraggingToko, 1, 2, 7));
         Assert.Equal(0, Pikura.Avalonia.Views.Gallery.ChromeTabStripDragSession.ComputeTargetCollectionIndex(otherWhenDraggingToko, 1, 0, 7));
     }
+
+    [Fact]
+    public void MultiSelect_ClearsAfterGroupActions_CleansUpDeselect_SkipsCollapsedRange_AndKeepsGroupsContiguousOnRemove()
+    {
+        var t1 = new ViewerTab(MakeCard("1", "One"), [], 0);
+        var t2 = new ViewerTab(MakeCard("2", "Two"), [], 0);
+        var t3 = new ViewerTab(MakeCard("3", "Three"), [], 0);
+        var t4 = new ViewerTab(MakeCard("4", "Four"), [], 0);
+        var vm = CreateVm(t1, t2, t3, t4);
+        vm.SelectedViewerTab = t1;
+
+        // Ctrl+Click t2 -> selects t1 & t2; Ctrl+Click t2 again -> clears phantom 1-tab selection on t1
+        vm.ToggleViewerTabMultiSelect(t2);
+        Assert.Equal(2, vm.MultiSelectedViewerTabCount);
+        vm.ToggleViewerTabMultiSelect(t2);
+        Assert.Equal(0, vm.MultiSelectedViewerTabCount);
+        Assert.False(t1.IsMultiSelected);
+
+        // Multi-select t1 & t3 -> Create group -> clears multi-selection
+        vm.ToggleViewerTabMultiSelect(t3);
+        Assert.Equal(2, vm.MultiSelectedViewerTabCount);
+        var g1 = vm.CreateViewerTabGroupForTabs([t1, t2, t3], "G1", "#3B82F6");
+        Assert.Equal(0, vm.MultiSelectedViewerTabCount);
+
+        // Removing middle tab t2 from G1 keeps remaining members [t1, t3] contiguous
+        vm.RemoveViewerTabsFromGroup([t2]);
+        Assert.Null(t2.GroupId);
+        Assert.Equal(g1.Id, vm.ViewerTabs[0].GroupId);
+        Assert.Equal(g1.Id, vm.ViewerTabs[1].GroupId);
+        Assert.Null(vm.ViewerTabs[2].GroupId);
+
+        // Shift+Click range selection skips hidden tabs inside collapsed groups
+        g1.IsCollapsed = true;
+        vm.RefreshViewerTabGroupLayout();
+        vm.SelectedViewerTab = t2;
+        vm.SelectViewerTabRange(t4);
+        Assert.False(t1.IsMultiSelected);
+        Assert.False(t3.IsMultiSelected);
+        Assert.True(t2.IsMultiSelected);
+        Assert.True(t4.IsMultiSelected);
+
+        // Copy clears multi-selection cleanly
+        vm.CopyViewerTabsToGroup([t2, t4], g1);
+        Assert.Equal(0, vm.MultiSelectedViewerTabCount);
+    }
 }
