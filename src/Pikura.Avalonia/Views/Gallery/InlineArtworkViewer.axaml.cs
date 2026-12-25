@@ -700,12 +700,21 @@ public partial class InlineArtworkViewer : UserControl
             return sub;
         }
 
-        menu.Items.Add(BuildGroupSubmenu(
-            hasMulti ? $"Move {targets.Count} selected tabs to group" : "Move tab to group",
-            copy: false));
-        menu.Items.Add(BuildGroupSubmenu(
-            hasMulti ? $"Copy {targets.Count} selected tabs to group" : "Copy tab to group",
-            copy: true));
+        if (VM.ViewerTabGroups.Count == 0)
+        {
+            menu.Items.Add(BuildGroupSubmenu(
+                hasMulti ? $"Add {targets.Count} selected tabs to new group" : "Add tab to new group",
+                copy: false));
+        }
+        else
+        {
+            menu.Items.Add(BuildGroupSubmenu(
+                hasMulti ? $"Move {targets.Count} selected tabs to group" : "Move tab to group",
+                copy: false));
+            menu.Items.Add(BuildGroupSubmenu(
+                hasMulti ? $"Copy {targets.Count} selected tabs to group" : "Copy tab to group",
+                copy: true));
+        }
 
         if (tab.HasGroup)
         {
