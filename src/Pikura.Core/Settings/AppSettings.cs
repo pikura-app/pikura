@@ -680,6 +680,10 @@ public sealed class AppSettings
     /// <summary>Whether the side preview panel is visible.</summary>
     public bool ShowPreview { get; set; } = false;
 
+    /// <summary>When true, uses the condensed Gallery toolbar (Download SplitButton + Display flyout).
+    /// Default false keeps the expanded toolbar layout.</summary>
+    public bool CondensedGalleryToolbar { get; set; } = false;
+
     /// <summary>Last width of the browse/preview side panel in pixels (0 = use default).</summary>
     public double BrowsePanelWidth { get; set; } = 380;
 
@@ -1105,6 +1109,9 @@ public sealed class AppSettings
     /// <summary>Open inline-viewer tabs (artwork + collage tabs), saved on close and restored on next launch.</summary>
     public List<PersistedViewerTab> PersistedViewerTabs { get; set; } = [];
 
+    /// <summary>Named/colored tab groups for inline-viewer tabs, persisted across restarts.</summary>
+    public List<TabGroupEntry> ViewerTabGroups { get; set; } = [];
+
     /// <summary>Index into <see cref="PersistedViewerTabs"/> of the tab that was selected when the app closed.</summary>
     public int PersistedSelectedTabIndex { get; set; } = -1;
 
@@ -1125,6 +1132,9 @@ public sealed class PersistedViewerTab
     /// <summary>Tab header text shown in the tab strip.</summary>
     public string? Header { get; set; }
 
+    /// <summary>Optional TabGroup ID this viewer tab belongs to.</summary>
+    public string? GroupId { get; set; }
+
     /// <summary>True if this is the collage tab.</summary>
     public bool IsCollage { get; set; }
 
@@ -1134,8 +1144,14 @@ public sealed class PersistedViewerTab
     /// <summary>Artwork ID shown by a regular (non-collage) tab.</summary>
     public string? ArtworkId { get; set; }
 
+    /// <summary>Cached artwork metadata so startup restores the tab instantly with zero Pixiv API calls.</summary>
+    public Pikura.Core.Models.ArtworkPreview? CachedPreview { get; set; }
+
     /// <summary>Artwork IDs contained in the collage tab, in order.</summary>
     public List<string> CollageArtworkIds { get; set; } = [];
+
+    /// <summary>Cached metadata for collage items so startup restores collages instantly with zero Pixiv API calls.</summary>
+    public List<Pikura.Core.Models.ArtworkPreview>? CachedCollagePreviews { get; set; }
 
     /// <summary>Library tabs: the local file shown (restored from disk, no pixiv fetch needed).</summary>
     public string? LocalPath { get; set; }

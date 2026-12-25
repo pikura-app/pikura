@@ -515,6 +515,35 @@ public partial class CollectionsView : UserControl
         VM.IsViewerExpanded = true;
     }
 
+    private void OnAddSelectedToTabGroupClicked(object? sender, RoutedEventArgs e)
+    {
+        if (VM == null || sender is not Control anchor) return;
+        var works = VM.Works.ToList();
+        var selected = works.Where(w => w.IsSelected).ToList();
+        if (selected.Count == 0) return;
+        Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.OpenAddToTabGroupMenu(
+            anchor, this, VM.GalleryVm, selected, works, VM.ViewerSourceKey,
+            afterAdd: () => VM.ShowPreview = true);
+    }
+
+    private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || VM == null) return;
+        var card = Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu);
+        var works = VM.Works.ToList();
+        var selected = works.Where(w => w.IsSelected).ToList();
+        List<ArtworkCardViewModel> targets;
+        if (selected.Count > 0 && (card == null || selected.Count > 1 || selected.Any(w => w.Id == card.Id)))
+            targets = selected;
+        else if (card != null)
+            targets = new List<ArtworkCardViewModel> { card };
+        else
+            return;
+        Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+            menu, this, VM.GalleryVm, targets, works, VM.ViewerSourceKey,
+            afterAdd: () => VM.ShowPreview = true);
+    }
+
     private void OnContextOpenInNewTab(object? sender, RoutedEventArgs e)
     {
         if (GetCard(sender) is not { } card || VM == null) return;

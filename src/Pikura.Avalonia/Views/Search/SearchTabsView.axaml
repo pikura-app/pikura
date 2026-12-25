@@ -11,17 +11,17 @@
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                <StackPanel Orientation="Horizontal" Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="0">
                     <ItemsControl ItemsSource="{Binding Tabs}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="4"/>
+                                <StackPanel Orientation="Horizontal" Spacing="0"/>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:SearchTab">
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                    <Border CornerRadius="6" Padding="8,3" Cursor="Hand" VerticalAlignment="Center"
+                                <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                                    <Border CornerRadius="6" Padding="8,3" Margin="0,0,4,0" Cursor="Hand" VerticalAlignment="Center"
                                             Background="{Binding GroupBrush}"
                                             IsVisible="{Binding IsGroupFirst}"
                                             PointerPressed="OnGroupPillPressed"
@@ -29,7 +29,7 @@
                                         <TextBlock Text="{Binding Group.DisplayName}" FontSize="11" FontWeight="SemiBold"
                                                    Foreground="White" VerticalAlignment="Center"/>
                                     </Border>
-                                    <Border CornerRadius="6" Padding="4,2" MinWidth="80" MaxWidth="200" Cursor="Hand"
+                                    <Border CornerRadius="6" Padding="4,2" Margin="0,0,4,0" MinWidth="80" MaxWidth="200" Cursor="Hand"
                                             Background="{DynamicResource Container2BackgroundBrush}"
                                             BorderBrush="Transparent" BorderThickness="0,0,0,2"
                                             Classes.selected="{Binding IsSelected}"

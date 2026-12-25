@@ -67,6 +67,15 @@
                     <SolidColorBrush x:Key="R18ButtonForegroundBrush" Color="#F5F5F5"/>
                     <SolidColorBrush x:Key="HeartBadgeIconBrush" Color="#EF4444"/>
                     <SolidColorBrush x:Key="ImageCanvasBackgroundBrush" Color="#E2E8F0"/>
+                    <!-- Fluent ColorPicker / ColorView brushes (Actipro does not define Fluent SystemControl/TabItem keys) -->
+                    <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#18181B"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#18181B"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#18181B"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPressed" Color="#18181B"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#52525B"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#18181B"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPressed" Color="#18181B"/>
+                    <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="#6366F1"/>
                     <Color x:Key="SystemChromeLowColor">#F8FAFC</Color>
                     <BoxShadows x:Key="CardShadow">0 2 6 0 #18000000</BoxShadows>
                     <BoxShadows x:Key="CardShadowHover">0 6 12 0 #26000000</BoxShadows>
@@ -118,6 +127,15 @@
                     <SolidColorBrush x:Key="R18ButtonForegroundBrush" Color="#FFFFFF"/>
                     <SolidColorBrush x:Key="HeartBadgeIconBrush" Color="#EF4444"/>
                     <SolidColorBrush x:Key="ImageCanvasBackgroundBrush" Color="#1A1A1E"/>
+                    <!-- Fluent ColorPicker / ColorView brushes (Actipro does not define Fluent SystemControl/TabItem keys) -->
+                    <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#F4F4F5"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPressed" Color="#E4E4E7"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#B4B4BD"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#F4F4F5"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPressed" Color="#E4E4E7"/>
+                    <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="#60A5FA"/>
                     <Color x:Key="SystemChromeLowColor">#0F0F11</Color>
                     <BoxShadows x:Key="CardShadow">0 2 6 0 #80000000</BoxShadows>
                     <BoxShadows x:Key="CardShadowHover">0 6 12 0 #A0000000</BoxShadows>
@@ -150,6 +168,9 @@
 
         <!-- Avalonia ColorPicker requires its own theme styles; Actipro doesn't ship them. -->
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+        <Style Selector="ColorView PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}" />
+        </Style>
         
         <!-- Accessibility Styles -->
         <Style Selector="TextBlock">
@@ -209,9 +230,23 @@
         <!-- Card selection boxes appear on hover, keyboard focus, or once checked. -->
         <Style Selector="CheckBox.cardSelect">
             <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style Selector=":is(Panel):pointerover > CheckBox.cardSelect, CheckBox.cardSelect:checked, CheckBox.cardSelect:focus-visible">
             <Setter Property="Opacity" Value="1"/>
+        </Style>
+
+        <!-- Artwork card hover: scoped strictly to the outer card Border so nested Borders
+             (image clips, badges, tags) never re-trigger BoxShadow/BorderBrush or flicker Cursor. -->
+        <Style Selector="Border.artworkCard">
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Border.artworkCard:pointerover">
+            <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
+        </Style>
+        <Style Selector="Border.artworkCard Border, Border.artworkCard Image, Border.artworkCard TextBlock">
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
 
         <!-- Tab close buttons stay quiet until hovered. -->

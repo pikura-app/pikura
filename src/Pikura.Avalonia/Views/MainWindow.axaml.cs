@@ -29,6 +29,8 @@ public partial class MainWindow : Window
     private double _normalHeight;
     private int _normalX;
     private int _normalY;
+    private bool _hasLoadedWindowBounds;
+    private bool _isRestoringFromMaximize;
 
     public MainWindow()
     {
@@ -55,6 +57,7 @@ public partial class MainWindow : Window
         }, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
         // Touch mode: apply persisted mode, and "Auto" flips on first touch/pen press.
         AppServices.ApplyTouchMode(AppServices.Get<Pikura.Core.Settings.SettingsService>().Current.TouchMode);
+        Gallery.ViewerTabGroupMenuHelper.EnsureRightClickTrackerInstalled();
         AddHandler(PointerPressedEvent, (_, e) =>
         {
             if (e.Pointer.Type is PointerType.Touch or PointerType.Pen)
@@ -78,15 +81,48 @@ public partial class MainWindow : Window
         {
             UpdateCaptionIcons();
 
-            // Before maximizing, save the current normal bounds
-            if (WindowState == WindowState.Normal)
+            if (_hasLoadedWindowBounds && !_isRestoringFromMaximize && WindowState is WindowState.Normal or WindowState.Maximized)
             {
-                _normalWidth = Width;
-                _normalHeight = Height;
-                _normalX = Position.X;
-                _normalY = Position.Y;
+                var stateCode = WindowState == WindowState.Maximized ? 2 : 0;
+                try
+                {
+                    var settings = AppServices.Get<SettingsService>();
+                    settings.Update(s =>
+                    {
+                        s.WindowState = stateCode;
+                        if (_normalWidth > 0 && _normalHeight > 0)
+                        {
+                            s.WindowWidth = _normalWidth;
+                            s.WindowHeight = _normalHeight;
+                            s.WindowX = _normalX;
+                            s.WindowY = _normalY;
+                        }
+                    });
+                }
+                catch { /* best-effort */ }
             }
         }
+        else if (_hasLoadedWindowBounds && !_isRestoringFromMaximize && WindowState == WindowState.Normal &&
+                 (e.Property.Name == nameof(Width) || e.Property.Name == nameof(Height) || e.Property.Name == nameof(ClientSize)))
+        {
+            CaptureNormalBoundsIfValid();
+        }
+    }
+
+    private void CaptureNormalBoundsIfValid()
+    {
+        if (WindowState != WindowState.Normal || Width <= 0 || Height <= 0) return;
+        var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+        var area = screen?.WorkingArea ?? new PixelRect(0, 0, 1920, 1040);
+        var scaling = screen?.Scaling ?? 1.0;
+        var areaW = area.Width / scaling;
+        var areaH = area.Height / scaling;
+        // Ignore transient full-working-area bounds emitted mid-maximize/restore.
+        if (Width >= areaW * 0.98 && Height >= areaH * 0.98) return;
+        _normalWidth = Width;
+        _normalHeight = Height;
+        _normalX = Position.X;
+        _normalY = Position.Y;
     }
 
     private void OnLoaded(object? sender, RoutedEventArgs e)
@@ -134,17 +170,32 @@ public partial class MainWindow : Window
                 Position = new PixelPoint(area.X + Math.Max(0, (area.Width - pxW) / 2), area.Y + Math.Max(0, (area.Height - pxH) / 2));
             }
 
-            // Initialize normal bounds from saved settings (before any maximize)
-            _normalWidth = targetWidth;
-            _normalHeight = targetHeight;
-            _normalX = Position.X;
-            _normalY = Position.Y;
+            // Initialize normal bounds from saved settings (before any maximize).
+            // If a prior build saved full-screen dimensions as normal bounds, clamp to a usable restored size.
+            if (targetWidth >= areaW * 0.98 && targetHeight >= areaH * 0.98)
+            {
+                _normalWidth = Math.Min(1280, areaW * 0.85);
+                _normalHeight = Math.Min(820, areaH * 0.85);
+                var normPxW = (int)(_normalWidth * scaling);
+                var normPxH = (int)(_normalHeight * scaling);
+                _normalX = area.X + Math.Max(0, (area.Width - normPxW) / 2);
+                _normalY = area.Y + Math.Max(0, (area.Height - normPxH) / 2);
+            }
+            else
+            {
+                _normalWidth = targetWidth;
+                _normalHeight = targetHeight;
+                _normalX = Position.X;
+                _normalY = Position.Y;
+            }
 
             // Restore window state (Maximized only - don't start minimized)
             if (s.WindowState == 2) // Maximized
             {
                 WindowState = WindowState.Maximized;
             }
+            _hasLoadedWindowBounds = true;
+            UpdateCaptionIcons();
 
             // Ensure sidebar is visible on startup (not collapsed)
             if (RootGrid?.ColumnDefinitions.Count > 0)
@@ -1804,21 +1855,63 @@ public partial class MainWindow : Window
     {
         if (WindowState == WindowState.Maximized)
         {
-            WindowState = WindowState.Normal;
+            var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+            var area = screen?.WorkingArea ?? new PixelRect(0, 0, 1920, 1040);
+            var scaling = screen?.Scaling ?? 1.0;
+            var areaW = area.Width / scaling;
+            var areaH = area.Height / scaling;
 
-            // Avalonia's borderless/custom-chrome windows on Windows don't always
-            // restore the pre-maximize position correctly (the window can snap to
-            // the top-left corner instead). Restore explicitly from the bounds we
-            // tracked the last time the window was in the Normal state.
-            if (_normalWidth > 0 && _normalHeight > 0)
+            // Snapshot target restored bounds BEFORE changing WindowState so synchronous
+            // PropertyChanged callbacks never overwrite _normalWidth/_normalHeight with maximized size.
+            double restoreW = _normalWidth;
+            double restoreH = _normalHeight;
+            int restoreX = _normalX;
+            int restoreY = _normalY;
+            if (restoreW < MinWidth || restoreH < MinHeight || (restoreW >= areaW * 0.98 && restoreH >= areaH * 0.98))
             {
-                Width = _normalWidth;
-                Height = _normalHeight;
-                Position = new PixelPoint(_normalX, _normalY);
+                restoreW = Math.Max(MinWidth, Math.Min(1280, areaW * 0.85));
+                restoreH = Math.Max(MinHeight, Math.Min(820, areaH * 0.85));
+                var pxW = (int)(restoreW * scaling);
+                var pxH = (int)(restoreH * scaling);
+                restoreX = area.X + Math.Max(0, (area.Width - pxW) / 2);
+                restoreY = area.Y + Math.Max(0, (area.Height - pxH) / 2);
             }
+
+            _isRestoringFromMaximize = true;
+            try
+            {
+                WindowState = WindowState.Normal;
+                Width = restoreW;
+                Height = restoreH;
+                Position = new PixelPoint(restoreX, restoreY);
+                _normalWidth = restoreW;
+                _normalHeight = restoreH;
+                _normalX = restoreX;
+                _normalY = restoreY;
+            }
+            finally
+            {
+                _isRestoringFromMaximize = false;
+            }
+
+            // Persist restored Normal state immediately.
+            try
+            {
+                AppServices.Get<SettingsService>().Update(s =>
+                {
+                    s.WindowState = 0;
+                    s.WindowWidth = restoreW;
+                    s.WindowHeight = restoreH;
+                    s.WindowX = restoreX;
+                    s.WindowY = restoreY;
+                });
+            }
+            catch { /* best-effort */ }
+            UpdateCaptionIcons();
         }
         else
         {
+            CaptureNormalBoundsIfValid();
             WindowState = WindowState.Maximized;
         }
     }
@@ -1853,9 +1946,12 @@ public partial class MainWindow : Window
 
     private void UpdateCaptionIcons()
     {
-        // Swap vector icon data based on current window state.
+        // Swap vector icon data and tooltip based on current window state.
+        var isMax = WindowState == WindowState.Maximized;
         if (MaximizeIcon is { } maxIcon)
-            maxIcon.Data = (Geometry?)this.FindResource(WindowState == WindowState.Maximized ? "RestoreIcon" : "MaximizeIcon");
+            maxIcon.Data = (Geometry?)this.FindResource(isMax ? "RestoreIcon" : "MaximizeIcon");
+        if (MaximizeBtn is { } maxBtn)
+            ToolTip.SetTip(maxBtn, LocalizationService.Instance[isMax ? "Viewer_Restore" : "Common_Maximize"]);
 
         if (FullscreenIcon is { } fsIcon)
             fsIcon.Data = (Geometry?)this.FindResource(WindowState == WindowState.FullScreen ? "FullscreenExitIcon" : "FullscreenEnterIcon");

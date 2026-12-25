@@ -85,6 +85,25 @@ public partial class ViewerTab : ObservableObject
     public string? NovelId { get; init; }
     public bool IsNovel => Novel != null;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGroup))]
+    [NotifyPropertyChangedFor(nameof(GroupBrush))]
+    private TabGroup? _group;
+
+    [ObservableProperty] private bool _isGroupFirst;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsVisibleInStrip))]
+    private bool _isHiddenByCollapse;
+
+    [ObservableProperty] private bool _isMultiSelected;
+
+    public string? GroupId { get; set; }
+    public bool HasGroup => Group != null;
+    public global::Avalonia.Media.IBrush? GroupBrush => Group?.Brush;
+    public bool IsVisibleInStrip => !IsHiddenByCollapse;
+    internal void NotifyGroupBrushChanged() => OnPropertyChanged(nameof(GroupBrush));
+
     public ViewerTab(ArtworkCardViewModel? card, IReadOnlyList<ArtworkCardViewModel>? navList = null,
         int totalCount = 0, Func<Task<IReadOnlyList<ArtworkCardViewModel>>>? loadMoreAsync = null,
         string source = "Gallery", string? header = null, bool isCollage = false)
@@ -681,7 +700,11 @@ public partial class GalleryViewModel : ViewModelBase
 
     private void OnViewerTabsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
     {
-        if (!_restoringTabs) SaveViewerTabsState();
+        if (!_restoringTabs)
+        {
+            RefreshViewerTabGroupLayout();
+            SaveViewerTabsState();
+        }
         OnPropertyChanged(nameof(IsInlineViewerOpen));
         OnPropertyChanged(nameof(HasTabs));
         OnPropertyChanged(nameof(HasMultipleTabs));
@@ -973,6 +996,7 @@ public partial class GalleryViewModel : ViewModelBase
         _showInfo = s.ShowInfo;
         _showBadges = s.ShowBadges;
         _showPreview = s.ShowPreview;
+        _isCondensedToolbar = s.CondensedGalleryToolbar;
         _browsePanelWidth = s.BrowsePanelWidth >= 200 ? s.BrowsePanelWidth : 350;
         _showR18 = s.GalleryShowR18;
 
@@ -1053,9 +1077,15 @@ public partial class GalleryViewModel : ViewModelBase
                     RebuildFilteredArtworks();
                 });
             }
-            // Sync shared CardSize from settings (updated by other tabs)
+            // Sync shared CardSize and toolbar layout from settings
             var shared = _settingsService.Current.CardSize;
             if (CardSize != shared) CardSize = shared;
+            var condensed = _settingsService.Current.CondensedGalleryToolbar;
+            if (IsCondensedToolbar != condensed)
+            {
+                if (Dispatcher.UIThread.CheckAccess()) IsCondensedToolbar = condensed;
+                else Dispatcher.UIThread.Post(() => IsCondensedToolbar = condensed);
+            }
         };
         InitArtistTabs();
     }
@@ -1081,6 +1111,16 @@ public partial class GalleryViewModel : ViewModelBase
 
     partial void OnShowInfoChanged(bool value)
         => _settingsService.Update(s => s.ShowInfo = value);
+
+    [ObservableProperty] private bool _isCondensedToolbar;
+    public bool IsExpandedToolbar => !IsCondensedToolbar;
+
+    partial void OnIsCondensedToolbarChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsExpandedToolbar));
+        if (_settingsService.Current.CondensedGalleryToolbar != value)
+            _settingsService.Update(s => s.CondensedGalleryToolbar = value);
+    }
 
     partial void OnShowBadgesChanged(bool value)
         => _settingsService.Update(s => s.ShowBadges = value);
@@ -1114,7 +1154,11 @@ public partial class GalleryViewModel : ViewModelBase
 
     partial void OnSelectedViewerTabChanged(ViewerTab? value)
     {
-        if (!_restoringTabs) SaveViewerTabsState();
+        if (!_restoringTabs)
+        {
+            RefreshViewerTabGroupLayout();
+            SaveViewerTabsState();
+        }
         OnPropertyChanged(nameof(IsLibraryTab));
         OnPropertyChanged(nameof(SelectedNovel));
         OnPropertyChanged(nameof(IsNovelTabSelected));
@@ -1593,9 +1637,13 @@ public partial class GalleryViewModel : ViewModelBase
         // list, and — for unfollowed artists — fetching the artist profile below). Without
         // this, those steps ran strictly before LoadArtistArtworksAsync's own fetch of the
         // same data, adding a full extra network round trip to the time-to-first-card.
-        // Cached artists (e.g. ones open in Gallery tabs) reopen without a network request.
-        if (!_artworkCache.ContainsKey(userId) && !_profilePrefetch.ContainsKey(userId))
+        // Cached artists (in memory or on disk) reopen without a network request.
+        if (!_artworkCache.ContainsKey(userId)
+            && !_profilePrefetch.ContainsKey(userId)
+            && !Pikura.Core.Services.PixivMetadataCache.TryGetArtistGallery(userId, out _))
+        {
             _profilePrefetch[userId] = _pixivClient.GetUserProfileAllAsync(userId);
+        }
         var navigation = _artistTabNavigation;
 
         // First, check if already in followed artists list — if so, just select
@@ -1610,6 +1658,25 @@ public partial class GalleryViewModel : ViewModelBase
             else
                 _artistLoadTask = LoadArtistArtworksAsync(existing);
             RevealArtistRequested?.Invoke();
+            await _artistLoadTask;
+            return;
+        }
+
+        // Not in followed list: if we have a fresh on-disk gallery snapshot for this artist,
+        // construct the transient artist directly without firing GetArtistAsync on reboot.
+        if (Pikura.Core.Services.PixivMetadataCache.TryGetArtistGallery(userId, out var cachedTransient)
+            && cachedTransient is { Previews.Count: > 0 })
+        {
+            var cachedName = cachedTransient.Previews.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.UserName))?.UserName ?? userId;
+            var cachedArtist = new ArtistCardViewModel(new FollowedArtist
+            {
+                UserId = userId,
+                UserName = cachedName,
+                Following = false
+            });
+            ShowSearchInfo = true;
+            SearchInfoText = Pikura.Avalonia.Localization.LocalizationService.F("Gallery_ViewingTransient", cachedArtist.Name);
+            SelectedArtist = cachedArtist;
             await _artistLoadTask;
             return;
         }
@@ -2023,6 +2090,7 @@ ShowPreview = true;
         {
             _artworkCache.Clear();
             _artworkCacheOrder.Clear();
+            Pikura.Core.Services.PixivMetadataCache.ClearArtistGalleries();
             _currentArtistAllIds.Clear();
             _currentArtistLoadedCount = 0;
             SelectedArtist = null;
@@ -2678,6 +2746,21 @@ ShowPreview = true;
             _currentArtistLoadedCount,
             CanLoadMore);
 
+        // Persist lightweight metadata snapshot to disk so rebooting Pikura restores
+        // open Artist tabs instantly without re-hitting Pixiv (zero startup 429s).
+        if (VisibleArtworks.Count > 0)
+        {
+            Pikura.Core.Services.PixivMetadataCache.SetArtistGallery(
+                artist.UserId,
+                new Pikura.Core.Services.PixivMetadataCache.CachedArtistGallery(
+                    _currentArtistAllIds.ToList(),
+                    VisibleArtworks.Select(c => c.Artwork).ToList(),
+                    ArtworksTotal,
+                    _currentArtistLoadedCount,
+                    CanLoadMore,
+                    DateTimeOffset.UtcNow));
+        }
+
         // Refresh MRU order and evict least-recently-used entries beyond capacity. We don't
         // dispose the evicted cards' Bitmaps here — a pinned viewer tab can still be holding
         // a reference to one of them — just drop the cache's own reference so the GC can
@@ -3142,9 +3225,18 @@ ShowPreview = true;
             InlineViewerCardList = null;
             ShowPreview = false; // Close side panel when last tab closes
         }
-        else
+        else if (ReferenceEquals(SelectedViewerTab, tab))
         {
-            SelectedViewerTab = ViewerTabs[Math.Max(0, idx - 1)];
+            // Prefer the nearest visible (non-collapsed) neighbor; park as null if all remaining tabs are collapsed.
+            ViewerTab? next = null;
+            for (int i = Math.Min(idx - 1, ViewerTabs.Count - 1); i >= 0; i--)
+                if (ViewerTabs[i].IsVisibleInStrip) { next = ViewerTabs[i]; break; }
+            if (next == null)
+            {
+                for (int i = Math.Max(0, idx); i < ViewerTabs.Count; i++)
+                    if (ViewerTabs[i].IsVisibleInStrip) { next = ViewerTabs[i]; break; }
+            }
+            SelectedViewerTab = next;
         }
     }
 
@@ -3184,9 +3276,10 @@ ShowPreview = true;
             var entries = new List<Pikura.Core.Settings.PersistedViewerTab>();
             foreach (var tab in ViewerTabs)
             {
+                var groupId = tab.Group?.Id ?? tab.GroupId;
                 if (tab.NovelId is { } novelId)
                 {
-                    entries.Add(new Pikura.Core.Settings.PersistedViewerTab { Source = tab.Source, Header = tab.Header, NovelId = novelId });
+                    entries.Add(new Pikura.Core.Settings.PersistedViewerTab { Source = tab.Source, Header = tab.Header, NovelId = novelId, GroupId = groupId });
                 }
                 else if (tab.IsCollage)
                 {
@@ -3196,7 +3289,9 @@ ShowPreview = true;
                         IsCollage = true,
                         Source = tab.Source,
                         Header = tab.Header,
-                        CollageArtworkIds = tab.CollageItems.Select(c => c.Id).ToList()
+                        GroupId = groupId,
+                        CollageArtworkIds = tab.CollageItems.Select(c => c.Id).ToList(),
+                        CachedCollagePreviews = tab.CollageItems.Select(c => c.Artwork).ToList()
                     });
                 }
                 else if (tab.Card != null)
@@ -3206,26 +3301,66 @@ ShowPreview = true;
                         IsCollage = false,
                         Source = tab.Source,
                         Header = tab.Header,
+                        GroupId = groupId,
                         ArtworkId = tab.Card.Id,
+                        CachedPreview = tab.Card.LocalPath == null ? tab.Card.Artwork : null,
                         LocalPath = tab.Card.LocalPath,
                         LibraryFileId = tab.Card.LibraryFileId,
                     });
                 }
             }
 
+            var groups = (ViewerTabGroups ?? []).Select(g => new Pikura.Core.Settings.TabGroupEntry
+            {
+                Id = g.Id,
+                Name = g.Name,
+                ColorHex = g.ColorHex,
+                IsCollapsed = g.IsCollapsed,
+            }).ToList();
+
             var selectedIndex = SelectedViewerTab != null ? ViewerTabs.IndexOf(SelectedViewerTab) : -1;
             _settingsService.Update(s =>
             {
                 s.PersistedViewerTabs = entries;
+                s.ViewerTabGroups = groups;
                 s.PersistedSelectedTabIndex = selectedIndex;
             });
         }
         catch { /* non-fatal — worst case tabs just don't restore next launch */ }
     }
 
+    private ArtworkCardViewModel BuildCardFromPreview(ArtworkPreview preview, bool loadThumbnailIfUncached = false)
+    {
+        var vm = new ArtworkCardViewModel(preview) { IsFollowed = IsArtistFollowed(preview.UserId) };
+        if (loadThumbnailIfUncached || (!string.IsNullOrEmpty(preview.ThumbnailUrl) && _imageLoader.IsCached(preview.ThumbnailUrl)))
+            _ = vm.LoadThumbnailAsync(_imageLoader);
+        return vm;
+    }
+
+    private static ArtworkPreview DetailToPreview(ArtworkDetailBody b, string fallbackId) => new()
+    {
+        Id = b.IllustId ?? fallbackId,
+        Title = b.IllustTitle ?? fallbackId,
+        UserName = b.UserName ?? string.Empty,
+        UserId = b.UserId ?? string.Empty,
+        ThumbnailUrl = b.ThumbnailUrl,
+        PageCount = b.PageCount > 0 ? b.PageCount : 1,
+        IllustType = b.IllustType,
+        XRestrict = b.XRestrict,
+        AiType = b.AiType,
+        Width = b.Width,
+        Height = b.Height,
+        BookmarkCount = b.BookmarkCount,
+        LikeCount = b.LikeCount,
+        ViewCount = b.ViewCount,
+        Tags = b.Tags?.Tags?.Select(t => t.Tag ?? string.Empty).ToList() ?? []
+    };
+
     /// <summary>
-    /// Reopens the viewer tabs that were open when the app last closed, re-fetching each
-    /// artwork from Pixiv. Called once at startup, after the main window is ready.
+    /// Reopens the viewer tabs that were open when the app last closed.
+    /// Restores from persisted <see cref="Pikura.Core.Settings.PersistedViewerTab.CachedPreview"/>
+    /// and <see cref="Pikura.Core.Services.PixivMetadataCache"/> first (zero Pixiv API calls,
+    /// eliminating startup 429s), and only gently fetches genuinely uncached legacy entries.
     /// </summary>
     public async Task RestoreViewerTabsAsync()
     {
@@ -3237,35 +3372,94 @@ ShowPreview = true;
             var entries = settings.PersistedViewerTabs;
             if (entries == null || entries.Count == 0) return;
 
-            // Fetch cards with bounded parallelism (sequential under SafeMode),
-            // preserving tab order. Tabs are only added once their card arrives.
-            var maxParallel = settings.SafeMode ? 1 : 4;
-            var gate = new System.Threading.SemaphoreSlim(maxParallel);
-            var fetchTasks = entries.Select(async entry =>
+            // Deduplicate any legacy uncached IDs so duplicate tabs across groups never hit Pixiv twice.
+            var fetchedPreviews = new Dictionary<string, ArtworkPreview>(StringComparer.Ordinal);
+            async Task<ArtworkPreview?> ResolveUncachedPreviewAsync(string artworkId, string? fallbackTitle)
+            {
+                if (fetchedPreviews.TryGetValue(artworkId, out var seen)) return seen;
+                if (Pikura.Core.Services.PixivMetadataCache.TryGetArtworkDetail(artworkId, out var cachedDetail) && cachedDetail != null)
+                {
+                    var preview = DetailToPreview(cachedDetail, artworkId);
+                    fetchedPreviews[artworkId] = preview;
+                    return preview;
+                }
+                try
+                {
+                    var detail = await _pixivClient.GetArtworkDetailAsync(artworkId);
+                    if (detail != null)
+                    {
+                        var preview = DetailToPreview(detail, artworkId);
+                        fetchedPreviews[artworkId] = preview;
+                        return preview;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(ex, "Deferred restore fetch failed for artwork {Id}; keeping placeholder tab", artworkId);
+                }
+                // Never drop a user's tab on 429/offline — keep a lightweight placeholder that loads when clicked.
+                return new ArtworkPreview
+                {
+                    Id = artworkId,
+                    Title = string.IsNullOrWhiteSpace(fallbackTitle) ? artworkId : fallbackTitle,
+                    PageCount = 1,
+                };
+            }
+
+            var results = new List<(Pikura.Core.Settings.PersistedViewerTab Entry, List<ArtworkCardViewModel>? Cards)>(entries.Count);
+            var networkFetches = 0;
+
+            foreach (var entry in entries)
             {
                 try
                 {
                     if (!string.IsNullOrEmpty(entry.NovelId))
-                        return (entry, (List<ArtworkCardViewModel>?)null);
+                    {
+                        results.Add((entry, null));
+                        continue;
+                    }
                     if (entry.IsCollage)
                     {
-                        if (entry.CollageArtworkIds is not { Count: > 0 }) return (entry, (List<ArtworkCardViewModel>?)null);
-                        var inner = entry.CollageArtworkIds.Select(async id =>
+                        if (entry.CachedCollagePreviews is { Count: > 0 })
                         {
-                            await gate.WaitAsync();
-                            try { return await BuildCardForArtworkAsync(id); }
-                            finally { gate.Release(); }
-                        });
-                        var cards = (await Task.WhenAll(inner)).Where(c => c != null).Cast<ArtworkCardViewModel>().ToList();
-                        return (entry, cards.Count > 0 ? cards : null);
+                            var cachedCards = entry.CachedCollagePreviews
+                                .Select(p => BuildCardFromPreview(p, loadThumbnailIfUncached: false))
+                                .ToList();
+                            results.Add((entry, cachedCards));
+                            continue;
+                        }
+                        if (entry.CollageArtworkIds is not { Count: > 0 })
+                        {
+                            results.Add((entry, null));
+                            continue;
+                        }
+                        var cards = new List<ArtworkCardViewModel>();
+                        foreach (var id in entry.CollageArtworkIds)
+                        {
+                            var wasLocal = fetchedPreviews.ContainsKey(id) || Pikura.Core.Services.PixivMetadataCache.TryGetArtworkDetail(id, out _);
+                            if (!wasLocal && networkFetches > 0)
+                                await Task.Delay(250);
+                            var preview = await ResolveUncachedPreviewAsync(id, null);
+                            if (!wasLocal) networkFetches++;
+                            if (preview != null) cards.Add(BuildCardFromPreview(preview, loadThumbnailIfUncached: false));
+                        }
+                        results.Add((entry, cards.Count > 0 ? cards : null));
                     }
                     else
                     {
-                        if (string.IsNullOrEmpty(entry.ArtworkId)) return (entry, (List<ArtworkCardViewModel>?)null);
+                        if (string.IsNullOrEmpty(entry.ArtworkId))
+                        {
+                            results.Add((entry, null));
+                            continue;
+                        }
                         // Library tabs reopen straight from disk — no pixiv request, works for "local-…" files too.
                         if (!string.IsNullOrEmpty(entry.LocalPath))
                         {
-                            if (!System.IO.File.Exists(entry.LocalPath)) return (entry, (List<ArtworkCardViewModel>?)null);
+                            if (!System.IO.File.Exists(entry.LocalPath))
+                            {
+                                results.Add((entry, null));
+                                continue;
+                            }
                             var local = new ArtworkCardViewModel(new ArtworkPreview
                             {
                                 Id = entry.ArtworkId,
@@ -3273,22 +3467,32 @@ ShowPreview = true;
                                 PageCount = 1,
                             })
                             { LocalPath = entry.LocalPath, LibraryFileId = entry.LibraryFileId };
-                            return (entry, new List<ArtworkCardViewModel> { local });
+                            results.Add((entry, new List<ArtworkCardViewModel> { local }));
+                            continue;
                         }
                         if (entry.ArtworkId.StartsWith("local-", StringComparison.Ordinal))
-                            return (entry, (List<ArtworkCardViewModel>?)null);
-                        await gate.WaitAsync();
-                        try
                         {
-                            var card = await BuildCardForArtworkAsync(entry.ArtworkId);
-                            return (entry, card != null ? new List<ArtworkCardViewModel> { card } : null);
+                            results.Add((entry, null));
+                            continue;
                         }
-                        finally { gate.Release(); }
+
+                        // Fast path: restore directly from persisted preview — 0 Pixiv API requests!
+                        if (entry.CachedPreview != null && !string.IsNullOrEmpty(entry.CachedPreview.Id))
+                        {
+                            results.Add((entry, new List<ArtworkCardViewModel> { BuildCardFromPreview(entry.CachedPreview, loadThumbnailIfUncached: false) }));
+                            continue;
+                        }
+
+                        var wasCached = fetchedPreviews.ContainsKey(entry.ArtworkId) || Pikura.Core.Services.PixivMetadataCache.TryGetArtworkDetail(entry.ArtworkId, out _);
+                        if (!wasCached && networkFetches > 0)
+                            await Task.Delay(250);
+                        var preview = await ResolveUncachedPreviewAsync(entry.ArtworkId, entry.Header);
+                        if (!wasCached) networkFetches++;
+                        results.Add((entry, preview != null ? new List<ArtworkCardViewModel> { BuildCardFromPreview(preview, loadThumbnailIfUncached: false) } : null));
                     }
                 }
-                catch { return (entry, (List<ArtworkCardViewModel>?)null); }
-            }).ToList();
-            var results = await Task.WhenAll(fetchTasks);
+                catch { results.Add((entry, null)); }
+            }
 
             _restoringTabs = true;
             try
@@ -3296,34 +3500,55 @@ ShowPreview = true;
                 // Tab creation mutates ObservableCollection bindings — must run on the UI thread.
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
+                    ViewerTabGroups.Clear();
+                    foreach (var g in _settingsService.Current.ViewerTabGroups)
+                    {
+                        if (!string.IsNullOrWhiteSpace(g.Id))
+                            ViewerTabGroups.Add(new TabGroup { Id = g.Id, Name = g.Name, ColorHex = g.ColorHex, IsCollapsed = g.IsCollapsed });
+                    }
+
                     foreach (var (entry, cards) in results)
                     {
+                        ViewerTab? created = null;
                         if (!string.IsNullOrEmpty(entry.NovelId))
                         {
                             OpenNovelInNewTab(entry.NovelId, entry.Header, entry.Source ?? "Novels");
-                            continue;
+                            created = ViewerTabs.Count > 0 ? ViewerTabs[^1] : null;
                         }
-                        if (cards is not { Count: > 0 }) continue;
-                        if (entry.IsCollage)
+                        else if (cards is { Count: > 0 })
                         {
-                            var collageTab = CreateCollageTab();
-                            AddToCollage(cards, collageTab);
-                        }
-                        else
-                        {
-                            OpenInNewTab(cards[0], cards, cards.Count, null, entry.Source ?? "Gallery");
-                            if (cards[0].LocalPath != null && ViewerTabs.Count > 0)
+                            if (entry.IsCollage)
                             {
-                                var t = ViewerTabs[^1];
-                                t.LocalPath = cards[0].LocalPath;
-                                t.LibraryFileId = cards[0].LibraryFileId;
+                                var collageTab = CreateCollageTab(entry.Header);
+                                AddToCollage(cards, collageTab, activate: false);
+                                created = collageTab;
+                            }
+                            else
+                            {
+                                OpenInNewTab(cards[0], cards, cards.Count, null, entry.Source ?? "Gallery");
+                                if (ViewerTabs.Count > 0)
+                                {
+                                    created = ViewerTabs[^1];
+                                    if (!string.IsNullOrWhiteSpace(entry.Header))
+                                        created.Header = entry.Header;
+                                    if (cards[0].LocalPath != null)
+                                    {
+                                        created.LocalPath = cards[0].LocalPath;
+                                        created.LibraryFileId = cards[0].LibraryFileId;
+                                    }
+                                }
                             }
                         }
+
+                        if (created != null && !string.IsNullOrWhiteSpace(entry.GroupId))
+                            created.GroupId = entry.GroupId;
                     }
 
                     var selIdx = _settingsService.Current.PersistedSelectedTabIndex;
                     if (selIdx >= 0 && selIdx < ViewerTabs.Count)
                         SelectedViewerTab = ViewerTabs[selIdx];
+
+                    RefreshViewerTabGroupLayout();
 
                     // Non-user-initiated reveal: honor the saved hidden state.
                     if (ViewerTabs.Count > 0)
@@ -3444,7 +3669,7 @@ ShowPreview = true;
         _artworkLoadCts = cts;
         var ct = cts.Token;
 
-        // Restore from cache instantly — no spinner, no network call
+        // Restore from memory cache instantly — no spinner, no network call
         if (_artworkCache.TryGetValue(artist.UserId, out var cached))
         {
             using (DeferFilterRebuild())
@@ -3465,6 +3690,34 @@ ShowPreview = true;
             // Favorite happened elsewhere in the app — re-check them now that they're actually
             // the visible list, rather than relying on a live push having reached them.
             RefreshLikedBookmarkedFavoriteFlags();
+            return;
+        }
+
+        // Restore from on-disk metadata cache across restarts — zero Pixiv API calls,
+        // thumbnails served straight from PixivImageLoader's 14-day disk cache.
+        if (Pikura.Core.Services.PixivMetadataCache.TryGetArtistGallery(artist.UserId, out var diskCached)
+            && diskCached is { Previews.Count: > 0 })
+        {
+            var restoredCards = diskCached.Previews
+                .Select(p => new ArtworkCardViewModel(p) { IsFollowed = IsArtistFollowed(p.UserId) })
+                .ToList();
+            using (DeferFilterRebuild())
+            {
+                VisibleArtworks.Clear();
+                foreach (var c in restoredCards) AddArtworkCard(c, artist.UserId);
+            }
+            _currentArtistAllIds = diskCached.AllIds.ToList();
+            _currentArtistLoadedCount = diskCached.LoadedCount;
+            ArtworksTotal = diskCached.TotalIds;
+            CanLoadMore = diskCached.CanMore;
+            _artworkCache[artist.UserId] = (restoredCards, _currentArtistAllIds.ToList(), ArtworksTotal, _currentArtistLoadedCount, CanLoadMore);
+            _artworkCacheOrder.Remove(artist.UserId);
+            _artworkCacheOrder.Add(artist.UserId);
+            IsLoading = false;
+            UpdateArtworkCountStatus();
+            RefreshLikedBookmarkedFavoriteFlags();
+            foreach (var c in restoredCards)
+                _ = c.LoadThumbnailAsync(_imageLoader);
             return;
         }
 

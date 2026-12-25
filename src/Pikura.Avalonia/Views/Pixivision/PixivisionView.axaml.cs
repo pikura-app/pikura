@@ -430,17 +430,50 @@ public partial class PixivisionView : UserControl
         return null;
     }
 
+    private void OnAddSelectedToTabGroupClicked(object? sender, RoutedEventArgs e)
+    {
+        if (VM == null || sender is not Control anchor) return;
+        try
+        {
+            var galleryVm = AppServices.Get<GalleryViewModel>();
+            var list = VM.FeaturedWorks.ToList();
+            var selected = list.Where(c => c.IsSelected).ToList();
+            if (selected.Count == 0) return;
+            Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.OpenAddToTabGroupMenu(
+                anchor, this, galleryVm, selected, list, "Pixivision");
+        }
+        catch { /* non-fatal */ }
+    }
+
     private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         if (sender is not ContextMenu menu) return;
-        if (menu.PlacementTarget is not Control ctrl) return;
-        if (ctrl.DataContext is not ArtworkCardViewModel card) return;
+        var card = Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu);
 
-        foreach (var item in menu.Items)
+        if (card != null)
         {
-            if (item is not MenuItem mi) continue;
-            if (mi.Tag as string == "UgoiraOptions")
-                mi.IsVisible = card.IllustType == 2;
+            foreach (var item in menu.Items)
+            {
+                if (item is not MenuItem mi) continue;
+                if (mi.Tag as string == "UgoiraOptions")
+                    mi.IsVisible = card.IllustType == 2;
+            }
+        }
+
+        if (VM != null)
+        {
+            var works = VM.FeaturedWorks.ToList();
+            var selected = works.Where(w => w.IsSelected).ToList();
+            System.Collections.Generic.IReadOnlyList<ArtworkCardViewModel> targets;
+            if (selected.Count > 0 && (card == null || selected.Count > 1 || selected.Any(w => w.Id == card.Id)))
+                targets = selected;
+            else if (card != null)
+                targets = new[] { card };
+            else
+                return;
+            Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+                menu, this, VM.GalleryVm, targets, works, VM.ViewerSourceKey,
+                afterAdd: () => VM.ShowPreview = true);
         }
     }
 

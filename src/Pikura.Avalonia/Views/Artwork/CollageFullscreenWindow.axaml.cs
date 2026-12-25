@@ -82,9 +82,6 @@ public partial class CollageFullscreenWindow : Window, INotifyPropertyChanged
     public string StripHint =>
         $"{StripItems.Count} artwork(s) — click to jump, right-click to open in a new tab";
 
-    /// <summary>Caps per-artist gallery groups — see the equivalent in FullscreenViewerWindow.</summary>
-    private const int MaxArtistGroups = 12;
-
     /// <summary>
     /// Dropdown contents, in order: this collage, any other collage tab by name, the gallery
     /// grouped per artist (collages excluded), then everything including collages.
@@ -99,6 +96,33 @@ public partial class CollageFullscreenWindow : Window, INotifyPropertyChanged
         try
         {
             var gallery = AppServices.Get<GalleryViewModel>();
+
+            // Viewer Tab Groups, by name.
+            foreach (var group in gallery.ViewerTabGroups)
+            {
+                var groupTabs = gallery.ViewerTabs.Where(t => t.GroupId == group.Id).ToList();
+                if (groupTabs.Count == 0) continue;
+
+                var seenInGroup = new HashSet<string>(StringComparer.Ordinal);
+                var groupCards = new List<ArtworkCardViewModel>();
+                foreach (var tab in groupTabs)
+                {
+                    if (tab.IsCollage)
+                    {
+                        foreach (var c in tab.CollageItems)
+                            if (!string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                                groupCards.Add(c);
+                    }
+                    else if (tab.Card is { } c && !string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                    {
+                        groupCards.Add(c);
+                    }
+                }
+                if (groupCards.Count == 0) continue;
+
+                var groupLabel = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
+                sources.Add(new StripSource { Label = $"Group: {groupLabel}", Items = groupCards });
+            }
 
             // Other collages, by name.
             foreach (var tab in gallery.ViewerTabs.Where(t => t.IsCollage))
@@ -125,17 +149,27 @@ public partial class CollageFullscreenWindow : Window, INotifyPropertyChanged
             }
             // VisibleArtworks, not FilteredArtworks — the latter is paginated to one page (50).
             foreach (var card in gallery.VisibleArtworks) Add(card);
+            // Also include cached artworks from all other open Gallery artist tabs (grouped or ungrouped).
+            foreach (var artistTab in gallery.ArtistTabs)
+            {
+                if (artistTab.IsBlank || string.IsNullOrWhiteSpace(artistTab.UserId)) continue;
+                if (gallery.GetCachedArtworksForArtist(artistTab.UserId) is { } cached)
+                    foreach (var card in cached.Cards) Add(card);
+            }
 
             static string ArtistKey(ArtworkCardViewModel c) =>
-                !string.IsNullOrWhiteSpace(c.UserName) ? c.UserName
-                : !string.IsNullOrWhiteSpace(c.UserId) ? c.UserId
+                !string.IsNullOrWhiteSpace(c.UserId) ? c.UserId
+                : !string.IsNullOrWhiteSpace(c.UserName) ? c.UserName
                 : "Unknown artist";
 
             sources.AddRange(pool
                 .GroupBy(ArtistKey)
                 .OrderByDescending(g => g.Count())
-                .Take(MaxArtistGroups)
-                .Select(g => new StripSource { Label = $"{g.Key} — all in gallery", Items = g.ToList() }));
+                .Select(g =>
+                {
+                    var name = g.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.UserName))?.UserName ?? g.Key;
+                    return new StripSource { Label = $"{name} — all in gallery", Items = g.ToList() };
+                }));
 
             var everything = BuildOpenAcrossTabs(includeNavLists: true);
             if (everything.Count > _items.Count)

@@ -7,7 +7,6 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Media.Transformation;
-using AvaloniaAnimation = global::Avalonia.Animation;
 using Avalonia.Controls.Presenters;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -171,10 +170,41 @@ public partial class InlineArtworkViewer : UserControl
     private bool _fullResLoaded;
     private string? _currentOriginalUrl;
 
-    // Per-card page cache: every image+page the viewer has opened is remembered so
-    // switching between collage items, tabs, pages, or even different view instances
-    // never re-fetches the same bytes.
+    // Per-card + per-artwork-ID page cache: every image+page the viewer has opened at regular
+    // or full resolution is remembered by artwork ID as well as card instance, so re-opening the
+    // same artwork from any view or tab renders the already-decoded full-res bitmap instantly.
     private static readonly ConditionalWeakTable<ArtworkCardViewModel, CardPageCache> _cardPageCache = new();
+    private const int MaxArtworkIdCacheEntries = 80;
+    private static readonly Dictionary<string, CardPageCache> _artworkPageCacheById = new(StringComparer.Ordinal);
+    private static readonly LinkedList<string> _artworkPageCacheOrder = new();
+
+    private static CardPageCache GetOrCreateArtworkCache(ArtworkCardViewModel card)
+    {
+        var cardCache = _cardPageCache.GetValue(card, _ => new CardPageCache());
+        if (string.IsNullOrEmpty(card.Id)) return cardCache;
+
+        if (_artworkPageCacheById.TryGetValue(card.Id, out var idCache))
+        {
+            // Touch LRU order and share the decoded page bitmaps + full-res flags across card instances.
+            _artworkPageCacheOrder.Remove(card.Id);
+            _artworkPageCacheOrder.AddLast(card.Id);
+            if (cardCache.Pages.Count == 0 && idCache.Pages.Count > 0) cardCache.Pages = idCache.Pages;
+            cardCache.PageBitmaps = idCache.PageBitmaps;
+            cardCache.PageFullResLoaded = idCache.PageFullResLoaded;
+            if (string.IsNullOrEmpty(cardCache.CurrentOriginalUrl)) cardCache.CurrentOriginalUrl = idCache.CurrentOriginalUrl;
+            cardCache.FullResLoaded = cardCache.PageFullResLoaded.Contains(cardCache.CurrentPageIndex);
+            return cardCache;
+        }
+
+        _artworkPageCacheById[card.Id] = cardCache;
+        _artworkPageCacheOrder.AddLast(card.Id);
+        while (_artworkPageCacheOrder.Count > MaxArtworkIdCacheEntries && _artworkPageCacheOrder.First is { } oldest)
+        {
+            _artworkPageCacheById.Remove(oldest.Value);
+            _artworkPageCacheOrder.RemoveFirst();
+        }
+        return cardCache;
+    }
 
     private class CardPageCache
     {
@@ -206,26 +236,15 @@ public partial class InlineArtworkViewer : UserControl
     // gallery-listing endpoint doesn't return these counts, so the card starts at 0 for
     // artworks that haven't had their detail fetched yet.
     private readonly Dictionary<string, (int Likes, int Bookmarks, int Views)> _statsCache = [];
-    // Tab drag-reorder state
+    // Tab & Group drag-reorder state (pointer captured on stable TabStrip ItemsControl + 60fps GPU slide)
     private ViewerTab? _dragTab;
-    private Control? _draggedContainer;
-    private Panel? _tabPanel;
+    private TabGroup? _dragGroup;
+    private Point _dragGroupStart;
+    private bool _isDraggingGroup;
     private Point _dragStart;
-    private int _dragFromIndex = -1;
     private bool _isDragging;
-    private double _slotWidth;
-    private readonly List<AvaloniaAnimation.Transitions?> _savedTabTransitions = [];
-    private readonly Dictionary<Control, double> _preMoveX = [];
-    private const double DragThreshold = 6.0;
-    private static readonly AvaloniaAnimation.Transitions _tabMoveTransitions = new()
-    {
-        new AvaloniaAnimation.TransformOperationsTransition
-        {
-            Property = Visual.RenderTransformProperty,
-            Duration = TimeSpan.FromSeconds(0.2),
-            Easing = new AvaloniaAnimation.Easings.CubicEaseOut()
-        }
-    };
+    private ChromeTabStripDragSession? _viewerDragSession;
+    private const double DragThreshold = 4.0;
 
     public InlineArtworkViewer()
     {
@@ -296,7 +315,6 @@ public partial class InlineArtworkViewer : UserControl
         };
 
         DataContextChanged += OnDataContextChanged;
-        TabStrip.Loaded += (_, _) => RefreshDragHandlers();
     }
 
     /// <summary>
@@ -346,11 +364,19 @@ public partial class InlineArtworkViewer : UserControl
     {
         // Only the visible instance should handle keys
         if (!IsEffectivelyVisible) return;
+        // Don't intercept when a text input has focus
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox or NumericUpDown) return;
+
+        if (e.Key == Key.W && e.KeyModifiers == KeyModifiers.Control && VM?.SelectedViewerTab is { } activeTab)
+        {
+            VM.CloseViewerTab(activeTab);
+            e.Handled = true;
+            return;
+        }
+
         if (VM?.InlineViewerCard == null) return;
         if (e.Key != Key.Left && e.Key != Key.Right) return;
         if (!AppServices.Get<Pikura.Core.Settings.SettingsService>().Current.GalleryKeyboardNavEnabled) return;
-        // Don't intercept when a text input has focus
-        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox or NumericUpDown) return;
 
         if (e.Key == Key.Left)
             NavigatePrevWithPages();
@@ -434,25 +460,7 @@ public partial class InlineArtworkViewer : UserControl
 
     private void OnViewerTabsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_isDragging) return;
-        Dispatcher.UIThread.Post(RefreshDragHandlers);
-    }
-
-    private void RefreshDragHandlers()
-    {
-        var panel = TabStrip.ItemsPanelRoot as Panel;
-        if (panel == null) return;
-        foreach (var child in panel.Children)
-        {
-            child.RemoveHandler(PointerPressedEvent, OnTabPointerPressed);
-            child.RemoveHandler(PointerMovedEvent, OnTabPointerMoved);
-            child.RemoveHandler(PointerReleasedEvent, OnTabPointerReleased);
-            child.RemoveHandler(PointerCaptureLostEvent, OnTabPointerCaptureLost);
-            child.AddHandler(PointerPressedEvent, OnTabPointerPressed, RoutingStrategies.Tunnel);
-            child.AddHandler(PointerMovedEvent, OnTabPointerMoved, RoutingStrategies.Tunnel);
-            child.AddHandler(PointerReleasedEvent, OnTabPointerReleased, RoutingStrategies.Direct);
-            child.AddHandler(PointerCaptureLostEvent, OnTabPointerCaptureLost, RoutingStrategies.Direct);
-        }
+        // Strip-level drag handlers live on TabStrip / TabItem in XAML; no dynamic per-child reattachment needed.
     }
 
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -469,6 +477,10 @@ public partial class InlineArtworkViewer : UserControl
             UpdateTabHighlight();
             UpdateArtistButtonVisibility();
             _ = UpdateLibraryInfoAsync();
+        }
+        else if (e.PropertyName == nameof(GalleryViewModel.MultiSelectedViewerTabCount))
+        {
+            UpdateTabHighlight();
         }
         if (e.PropertyName == nameof(GalleryViewModel.SelectedArtist))
             UpdateArtistButtonVisibility();
@@ -494,20 +506,262 @@ public partial class InlineArtworkViewer : UserControl
         foreach (var border in strip.GetVisualDescendants().OfType<Border>()
                      .Where(b => b.Name == "TabItem"))
         {
-            bool isActive = border.DataContext == active;
-            border.Opacity = isActive ? 1.0 : 0.55;
+            var tab = border.DataContext as ViewerTab;
+            bool isActive = tab == active || (tab?.IsMultiSelected == true);
+            if (border.Child is Control inner)
+                inner.Opacity = isActive ? 1.0 : 0.6;
         }
+    }
+
+    private void OnGroupsMenuClick(object? sender, RoutedEventArgs e)
+    {
+        if (VM == null || sender is not Control anchor) return;
+        var menu = new ContextMenu();
+
+        var selectedGroups = VM.GetMultiSelectedViewerTabGroups();
+        if (selectedGroups.Count >= 2)
+        {
+            if (selectedGroups.Any(g => g.IsCollapsed))
+            {
+                var expSel = new MenuItem { Header = $"Expand {selectedGroups.Count} selected groups" };
+                expSel.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(selectedGroups, collapsed: false);
+                menu.Items.Add(expSel);
+            }
+            if (selectedGroups.Any(g => !g.IsCollapsed))
+            {
+                var colSel = new MenuItem { Header = $"Collapse {selectedGroups.Count} selected groups" };
+                colSel.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(selectedGroups, collapsed: true);
+                menu.Items.Add(colSel);
+            }
+            var dlSel = new MenuItem { Header = $"Download {selectedGroups.Count} selected groups" };
+            dlSel.Click += (_, _) => _ = VM.DownloadMultipleViewerTabGroupsAsync(selectedGroups, true);
+            menu.Items.Add(dlSel);
+            var closeSel = new MenuItem { Header = $"Close {selectedGroups.Count} selected groups" };
+            closeSel.Click += (_, _) => VM.CloseViewerTabGroups(selectedGroups);
+            menu.Items.Add(closeSel);
+            var clearSel = new MenuItem { Header = "Clear group selection" };
+            clearSel.Click += (_, _) => VM.ClearViewerTabGroupMultiSelection();
+            menu.Items.Add(clearSel);
+            menu.Items.Add(new Separator());
+        }
+
+        if (VM.SelectedViewerTab is { } cur)
+        {
+            var newFromCur = new MenuItem { Header = "New group from current tab" };
+            newFromCur.Click += (_, _) => VM.CreateViewerTabGroupForTabs([cur]);
+            menu.Items.Add(newFromCur);
+        }
+        var ungrouped = VM.ViewerTabs.Where(t => string.IsNullOrEmpty(t.GroupId)).ToList();
+        if (ungrouped.Count > 0)
+        {
+            var newFromUngrouped = new MenuItem { Header = $"Group all ungrouped tabs ({ungrouped.Count})" };
+            newFromUngrouped.Click += (_, _) => VM.CreateViewerTabGroupForTabs(ungrouped);
+            menu.Items.Add(newFromUngrouped);
+        }
+
+        if (VM.ViewerTabGroups.Count > 0)
+        {
+            menu.Items.Add(new Separator());
+            if (VM.ViewerTabGroups.Any(g => g.IsCollapsed))
+            {
+                var expandAll = new MenuItem { Header = "Expand all groups" };
+                expandAll.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(VM.ViewerTabGroups.ToList(), collapsed: false);
+                menu.Items.Add(expandAll);
+            }
+            if (VM.ViewerTabGroups.Any(g => !g.IsCollapsed))
+            {
+                var collapseAll = new MenuItem { Header = "Collapse all groups" };
+                collapseAll.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(VM.ViewerTabGroups.ToList(), collapsed: true);
+                menu.Items.Add(collapseAll);
+            }
+            var dlMulti = new MenuItem { Header = "Download multiple tab groups…" };
+            dlMulti.Click += async (_, _) => await OpenDownloadGroupsDialogAsync();
+            menu.Items.Add(dlMulti);
+
+            menu.Items.Add(new Separator());
+            foreach (var group in VM.ViewerTabGroups.ToList())
+            {
+                var captured = group;
+                var row = new StackPanel
+                {
+                    Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                    Spacing = 8,
+                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                    Children =
+                    {
+                        new Border
+                        {
+                            Width = 10, Height = 10,
+                            CornerRadius = new CornerRadius(5),
+                            Background = group.Brush,
+                            VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+                        },
+                        new TextBlock
+                        {
+                            Text = $"{group.DisplayName} ({group.MemberCount})",
+                            VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+                        }
+                    }
+                };
+                var gSub = new MenuItem { Header = row };
+                var toggle = new MenuItem { Header = group.IsCollapsed ? "Expand" : "Collapse" };
+                toggle.Click += (_, _) => VM.ToggleViewerTabGroupCollapse(captured);
+                gSub.Items.Add(toggle);
+
+                var dl = new MenuItem { Header = "Download group" };
+                dl.Click += (_, _) => _ = VM.DownloadViewerTabGroupAsync(captured, intoGroupFolder: true);
+                gSub.Items.Add(dl);
+
+                var rename = new MenuItem { Header = "Rename…" };
+                rename.Click += async (_, _) =>
+                {
+                    if (TopLevel.GetTopLevel(this) is not Window top) return;
+                    var newName = await GalleryView.ShowGroupRenameDialogAsync(top, captured.Name);
+                    if (newName != null) VM.RenameViewerTabGroup(captured, newName);
+                };
+                gSub.Items.Add(rename);
+
+                var ungroup = new MenuItem { Header = "Ungroup" };
+                ungroup.Click += (_, _) => VM.UngroupViewerTabGroup(captured);
+                gSub.Items.Add(ungroup);
+
+                var close = new MenuItem { Header = "Close group" };
+                close.Click += (_, _) => VM.CloseViewerTabGroup(captured);
+                gSub.Items.Add(close);
+
+                menu.Items.Add(gSub);
+            }
+        }
+
+        menu.Open(anchor);
     }
 
     private void OnTabListClick(object? sender, RoutedEventArgs e)
     {
         if (VM == null || sender is not Button btn) return;
         var menu = new ContextMenu();
+
+        var selectedTabs = VM.GetMultiSelectedViewerTabs();
+        if (selectedTabs.Count >= 2)
+        {
+            var selArtworks = GalleryViewModel.CollectDownloadableArtworks(selectedTabs).Count;
+            if (selArtworks > 0)
+            {
+                var dlSelected = new MenuItem { Header = $"Download selected tabs ({selectedTabs.Count} tabs · {selArtworks} artwork{(selArtworks == 1 ? "" : "s")})" };
+                dlSelected.Click += (_, _) => _ = VM.DownloadViewerTabsAsync(selectedTabs);
+                menu.Items.Add(dlSelected);
+
+                if (selectedTabs.Any(t => t.HasGroup))
+                {
+                    var dlSelectedByGroup = new MenuItem { Header = "Download selected tabs into their group folders" };
+                    dlSelectedByGroup.Click += (_, _) => _ = VM.DownloadViewerTabsByGroupFolderAsync(selectedTabs);
+                    menu.Items.Add(dlSelectedByGroup);
+                }
+            }
+        }
+
+        if (VM.ViewerTabGroups.Count > 0)
+        {
+            var dlGroups = new MenuItem { Header = "Download multiple tab groups…" };
+            dlGroups.Click += async (_, _) => await OpenDownloadGroupsDialogAsync();
+            menu.Items.Add(dlGroups);
+
+            if (VM.ViewerTabGroups.Any(g => g.IsCollapsed))
+            {
+                var expandAll = new MenuItem { Header = "Expand all groups" };
+                expandAll.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(VM.ViewerTabGroups.ToList(), collapsed: false);
+                menu.Items.Add(expandAll);
+            }
+            if (VM.ViewerTabGroups.Any(g => !g.IsCollapsed))
+            {
+                var collapseAll = new MenuItem { Header = "Collapse all groups" };
+                collapseAll.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(VM.ViewerTabGroups.ToList(), collapsed: true);
+                menu.Items.Add(collapseAll);
+            }
+        }
+
+        var allTabs = VM.ViewerTabs.ToList();
+        var allCount = GalleryViewModel.CollectDownloadableArtworks(allTabs).Count;
+        if (allCount > 0)
+        {
+            var dlAll = new MenuItem { Header = $"Download all open tabs ({allCount} artwork{(allCount == 1 ? "" : "s")})" };
+            dlAll.Click += (_, _) => _ = VM.DownloadViewerTabsAsync(allTabs, jobName: $"All viewer tabs ({allCount})");
+            menu.Items.Add(dlAll);
+        }
+
+        if (menu.Items.Count > 0)
+            menu.Items.Add(new Separator());
+
         foreach (var tab in ActiveTabs)
         {
-            var item = new MenuItem { Header = tab.Header };
             var captured = tab;
-            item.Click += (_, _) => VM.SelectedViewerTab = captured;
+            var row = new Grid
+            {
+                ColumnDefinitions = ColumnDefinitions.Parse("Auto,*,Auto"),
+                MinWidth = 220,
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+            };
+
+            if (tab.Group is { } g)
+            {
+                var badge = new Border
+                {
+                    CornerRadius = new CornerRadius(4),
+                    Padding = new Thickness(5, 1),
+                    Margin = new Thickness(0, 0, 6, 0),
+                    Background = g.Brush,
+                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                    Child = new TextBlock
+                    {
+                        Text = g.DisplayName,
+                        FontSize = 10,
+                        FontWeight = FontWeight.SemiBold,
+                        Foreground = Brushes.White
+                    }
+                };
+                Grid.SetColumn(badge, 0);
+                row.Children.Add(badge);
+            }
+
+            var title = new TextBlock
+            {
+                Text = tab.Header,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxWidth = 220,
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+            };
+            Grid.SetColumn(title, 1);
+            row.Children.Add(title);
+
+            var closeBtn = new Button
+            {
+                Content = "×",
+                FontSize = 13,
+                Padding = new Thickness(6, 0),
+                Margin = new Thickness(8, 0, 0, 0),
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                Cursor = new Cursor(StandardCursorType.Hand),
+            };
+            ToolTip.SetTip(closeBtn, "Close tab");
+            closeBtn.Click += (_, ce) =>
+            {
+                ce.Handled = true;
+                VM.CloseViewerTab(captured);
+                menu.Close();
+            };
+            Grid.SetColumn(closeBtn, 2);
+            row.Children.Add(closeBtn);
+
+            var item = new MenuItem { Header = row };
+            item.Click += (_, _) =>
+            {
+                if (captured.Group is { IsCollapsed: true } collapsedGroup)
+                    VM.ToggleViewerTabGroupCollapse(collapsedGroup);
+                VM.ClearViewerTabMultiSelection();
+                VM.SelectedViewerTab = captured;
+            };
             if (tab == VM.SelectedViewerTab)
                 item.Classes.Add("accent");
             menu.Items.Add(item);
@@ -515,12 +769,243 @@ public partial class InlineArtworkViewer : UserControl
         menu.Open(btn);
     }
 
+    private void OnCloseCurrentTabClicked(object? sender, RoutedEventArgs e)
+    {
+        if (VM?.SelectedViewerTab is { } tab)
+            VM.CloseViewerTab(tab);
+    }
+
     private void OnTabHeaderPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Border border || border.DataContext is not ViewerTab tab || VM == null) return;
-        if (!e.GetCurrentPoint(null).Properties.IsRightButtonPressed) return;
+        var props = e.GetCurrentPoint(null).Properties;
+        if (props.IsMiddleButtonPressed)
+        {
+            VM.CloseViewerTab(tab);
+            e.Handled = true;
+            return;
+        }
+        if (props.IsLeftButtonPressed)
+        {
+            // Let the close '×' button handle its own click without starting a drag.
+            if (e.Source is Visual src && src.FindAncestorOfType<Button>(includeSelf: true) is { Name: "TabCloseBtn" })
+                return;
+
+            if (ViewerTabGroupMenuHelper.IsCtrlPressed(e.KeyModifiers))
+            {
+                VM.ToggleViewerTabMultiSelect(tab);
+                UpdateTabHighlight();
+                e.Handled = true;
+                return;
+            }
+            if (ViewerTabGroupMenuHelper.IsShiftPressed(e.KeyModifiers))
+            {
+                VM.SelectViewerTabRange(tab);
+                UpdateTabHighlight();
+                e.Handled = true;
+                return;
+            }
+
+            if (TabStrip.ItemsPanelRoot is Panel panel)
+            {
+                _dragTab = tab;
+                _dragStart = e.GetPosition(panel);
+                _isDragging = false;
+                e.Pointer.Capture(TabStrip);
+            }
+            else
+            {
+                VM.ClearViewerTabMultiSelection();
+                VM.SelectedViewerTab = tab;
+            }
+            e.Handled = true;
+            return;
+        }
+        if (!props.IsRightButtonPressed) return;
 
         var menu = new ContextMenu();
+        var selectedTabs = VM.GetMultiSelectedViewerTabs();
+        bool hasMulti = selectedTabs.Count >= 2 && selectedTabs.Contains(tab);
+
+        // ── Download actions ──
+        if (hasMulti)
+        {
+            var selArtworks = GalleryViewModel.CollectDownloadableArtworks(selectedTabs).Count;
+            if (selArtworks > 0)
+            {
+                var dlSelected = new MenuItem { Header = $"Download selected tabs ({selectedTabs.Count} tabs · {selArtworks} artwork{(selArtworks == 1 ? "" : "s")})" };
+                dlSelected.Click += (_, _) => _ = VM.DownloadViewerTabsAsync(selectedTabs);
+                menu.Items.Add(dlSelected);
+
+                if (selectedTabs.Any(t => t.HasGroup))
+                {
+                    var dlSelectedByGroup = new MenuItem { Header = "Download selected tabs into their group folders" };
+                    dlSelectedByGroup.Click += (_, _) => _ = VM.DownloadViewerTabsByGroupFolderAsync(selectedTabs);
+                    menu.Items.Add(dlSelectedByGroup);
+                }
+            }
+        }
+
+        var tabArtworks = GalleryViewModel.CollectDownloadableArtworks([tab]).Count;
+        if (tabArtworks > 0)
+        {
+            var dlThis = new MenuItem
+            {
+                Header = tab.IsCollage
+                    ? $"Download collage tab ({tabArtworks} artwork{(tabArtworks == 1 ? "" : "s")})"
+                    : "Download this tab"
+            };
+            dlThis.Click += (_, _) => _ = VM.DownloadViewerTabsAsync([tab], folderName: tab.IsCollage ? tab.Header : null, jobName: tab.Header);
+            menu.Items.Add(dlThis);
+        }
+
+        if (tab.Group is { } tabGroup)
+        {
+            var groupCount = VM.GetDownloadableArtworkCount(tabGroup);
+            if (groupCount > 0)
+            {
+                var dlGroup = new MenuItem { Header = $"Download group \"{tabGroup.DisplayName}\" ({groupCount})" };
+                dlGroup.Click += (_, _) => _ = VM.DownloadViewerTabGroupAsync(tabGroup, intoGroupFolder: true);
+                menu.Items.Add(dlGroup);
+            }
+        }
+
+        if (VM.ViewerTabGroups.Count >= 2)
+        {
+            var dlMultiGroups = new MenuItem { Header = "Download multiple tab groups…" };
+            dlMultiGroups.Click += async (_, _) => await OpenDownloadGroupsDialogAsync();
+            menu.Items.Add(dlMultiGroups);
+        }
+
+        if (menu.Items.Count > 0)
+            menu.Items.Add(new Separator());
+
+        // ── Tab Group actions: Move to group & Copy to group ──
+        var targets = hasMulti ? selectedTabs : [tab];
+        var defaultNewName = TabGroup.ResolveDefaultName(
+            VM.ViewerTabGroups,
+            explicitName: null,
+            singleTabName: targets.Count == 1 ? targets[0].Header : null);
+
+        MenuItem BuildGroupSubmenu(string header, bool copy)
+        {
+            var sub = new MenuItem { Header = header };
+
+            var newGroupQuick = new MenuItem { Header = "New group (random color)" };
+            newGroupQuick.Click += (_, _) =>
+            {
+                if (copy) VM.CopyViewerTabsToNewGroup(targets);
+                else VM.CreateViewerTabGroupForTabs(targets);
+            };
+            sub.Items.Add(newGroupQuick);
+
+            var newGroupCustom = new MenuItem { Header = "New group (choose name & color…)" };
+            newGroupCustom.Click += async (_, _) =>
+            {
+                if (TopLevel.GetTopLevel(this) is not Window top) return;
+                var defaultHex = TabGroup.PickRandomColor(VM.ViewerTabGroups);
+                var picked = await GalleryView.ShowNewGroupDialogAsync(top, defaultNewName, defaultHex);
+                if (picked is not { } res) return;
+                if (copy) VM.CopyViewerTabsToNewGroup(targets, res.Name, res.ColorHex);
+                else VM.CreateViewerTabGroupForTabs(targets, res.Name, res.ColorHex);
+            };
+            sub.Items.Add(newGroupCustom);
+
+            if (VM.ViewerTabGroups.Count > 0)
+            {
+                if (copy)
+                {
+                    var multiCopy = new MenuItem { Header = "Copy to multiple groups…" };
+                    multiCopy.Click += async (_, _) =>
+                    {
+                        if (TopLevel.GetTopLevel(this) is not Window top) return;
+                        var singleName = targets.Count == 1 ? targets[0].Header : null;
+                        var res = await ViewerTabGroupMenuHelper.ShowMultiGroupDialogAsync(top, VM, singleName);
+                        if (res == null) return;
+                        foreach (var targetGroup in res.SelectedGroups)
+                            VM.CopyViewerTabsToGroup(targets, targetGroup);
+                        if (res.CreateNewGroup)
+                        {
+                            var newNames = (res.NewGroupName ?? string.Empty)
+                                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                            if (newNames.Length == 0) newNames = [string.Empty];
+                            for (int i = 0; i < newNames.Length; i++)
+                            {
+                                var color = i == 0 ? res.NewGroupColorHex : TabGroup.PickRandomColor(VM.ViewerTabGroups);
+                                var name = string.IsNullOrWhiteSpace(newNames[i]) ? null : newNames[i];
+                                VM.CopyViewerTabsToNewGroup(targets, name, color);
+                            }
+                        }
+                    };
+                    sub.Items.Add(multiCopy);
+                }
+
+                sub.Items.Add(new Separator());
+                foreach (var g in VM.ViewerTabGroups)
+                {
+                    var captured = g;
+                    var swatch = new Border
+                    {
+                        Width = 10,
+                        Height = 10,
+                        CornerRadius = new CornerRadius(5),
+                        Background = captured.Brush,
+                    };
+                    var gItem = new MenuItem { Header = captured.DisplayName, Icon = swatch };
+                    gItem.Click += (_, _) =>
+                    {
+                        if (copy) VM.CopyViewerTabsToGroup(targets, captured);
+                        else VM.AddViewerTabsToGroup(targets, captured);
+                    };
+                    sub.Items.Add(gItem);
+                }
+            }
+            return sub;
+        }
+
+        if (VM.ViewerTabGroups.Count == 0)
+        {
+            menu.Items.Add(BuildGroupSubmenu(
+                hasMulti ? $"Add {targets.Count} selected tabs to new group" : "Add tab to new group",
+                copy: false));
+        }
+        else
+        {
+            menu.Items.Add(BuildGroupSubmenu(
+                hasMulti ? $"Move {targets.Count} selected tabs to group" : "Move tab to group",
+                copy: false));
+            menu.Items.Add(BuildGroupSubmenu(
+                hasMulti ? $"Copy {targets.Count} selected tabs to group" : "Copy tab to group",
+                copy: true));
+        }
+
+        if (targets.Any(t => t.HasGroup))
+        {
+            var removeFromGroup = new MenuItem
+            {
+                Header = targets.Count > 1 ? $"Remove {targets.Count} tabs from group" : "Remove from group"
+            };
+            removeFromGroup.Click += (_, _) =>
+            {
+                VM.RemoveViewerTabsFromGroup(targets);
+                UpdateTabHighlight();
+            };
+            menu.Items.Add(removeFromGroup);
+        }
+
+        if (selectedTabs.Count > 0)
+        {
+            var clearSel = new MenuItem { Header = "Clear tab selection" };
+            clearSel.Click += (_, _) =>
+            {
+                VM.ClearViewerTabMultiSelection();
+                UpdateTabHighlight();
+            };
+            menu.Items.Add(clearSel);
+        }
+
+        menu.Items.Add(new Separator());
+
         var rename = new MenuItem { Header = Pikura.Avalonia.Localization.LocalizationService.Instance["Common_Rename"] };
         rename.Click += (_, _) => _ = RenameTabAsync(tab);
         menu.Items.Add(rename);
@@ -563,165 +1048,405 @@ public partial class InlineArtworkViewer : UserControl
         }
     }
 
-    private void OnTabPointerPressed(object? sender, PointerPressedEventArgs e)
+    private void OnGroupPillPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (sender is not ContentPresenter cp || cp.DataContext is not ViewerTab tab || VM == null) return;
-        if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed) return;
-
-        _tabPanel = TabStrip.ItemsPanelRoot as Panel;
-        if (_tabPanel == null) return;
-
-        _draggedContainer = cp;
-        VM.SelectedViewerTab = tab;
-        _dragTab = tab;
-        _dragFromIndex = _tabPanel.Children.IndexOf(cp);
-        _dragStart = e.GetPosition(_tabPanel);
-        _isDragging = false;
-    }
-
-    private void OnTabPointerMoved(object? sender, PointerEventArgs e)
-    {
-        if (_dragTab == null || _draggedContainer == null || _tabPanel == null) return;
-        var pos = e.GetPosition(_tabPanel);
-        if (!_isDragging)
+        if (sender is not Border pill || pill.DataContext is not ViewerTab tab || tab.Group is not { } group || VM == null) return;
+        var props = e.GetCurrentPoint(pill).Properties;
+        if (props.IsLeftButtonPressed)
         {
-            if (Math.Abs(pos.X - _dragStart.X) < DragThreshold &&
-                Math.Abs(pos.Y - _dragStart.Y) < DragThreshold) return;
-
-            _isDragging = true;
-            _draggedContainer.Classes.Add("dragging");
-            _draggedContainer.ZIndex = 100;
-            _draggedContainer.Cursor = new Cursor(StandardCursorType.DragMove);
-            if (_draggedContainer is IInputElement ie)
-                e.Pointer.Capture(ie);
-
-            // Disable transitions during the drag so siblings snap to new slots immediately
-            // and the dragged container follows the cursor without lag.
-            _savedTabTransitions.Clear();
-            foreach (var child in _tabPanel.Children)
+            var mods = e.KeyModifiers;
+            if (ViewerTabGroupMenuHelper.IsCtrlPressed(mods))
             {
-                if (child is Control c)
-                {
-                    _savedTabTransitions.Add(c.Transitions);
-                    c.Transitions = null;
-                }
-                else _savedTabTransitions.Add(null);
+                VM.ToggleViewerTabGroupMultiSelect(group);
+                e.Handled = true;
+                return;
+            }
+            if (ViewerTabGroupMenuHelper.IsShiftPressed(mods))
+            {
+                VM.SelectViewerTabGroupRange(group);
+                e.Handled = true;
+                return;
             }
 
-            if (_tabPanel.Children.Count > 1)
-                _slotWidth = Math.Abs(_tabPanel.Children[1].Bounds.X - _tabPanel.Children[0].Bounds.X);
+            if (TabStrip.ItemsPanelRoot is Panel panel)
+            {
+                _dragGroup = group;
+                _dragGroupStart = e.GetPosition(panel);
+                _isDraggingGroup = false;
+                e.Pointer.Capture(TabStrip);
+            }
             else
-                _slotWidth = _draggedContainer.Bounds.Width + 2; // 2 is the StackPanel Spacing
-        }
-
-        ApplyDragTransform(pos.X - _dragStart.X);
-
-        int toIndex = -1;
-        for (int i = 0; i < _tabPanel.Children.Count; i++)
-        {
-            var child = _tabPanel.Children[i];
-            var bounds = child.Bounds;
-            if (pos.X < bounds.X + bounds.Width / 2 && toIndex < 0)
-                toIndex = i;
-        }
-        if (toIndex < 0) toIndex = _tabPanel.Children.Count - 1;
-        if (toIndex == _dragFromIndex) return;
-
-        var tabs = VM?.ViewerTabs;
-        if (tabs == null || _dragFromIndex >= tabs.Count || toIndex >= tabs.Count) return;
-
-        var shift = (toIndex - _dragFromIndex) * _slotWidth;
-        _preMoveX.Clear();
-        foreach (var child in _tabPanel.Children)
-        {
-            if (child is Control c && c != _draggedContainer)
-                _preMoveX[c] = child.Bounds.X;
-        }
-
-        tabs.Move(_dragFromIndex, toIndex);
-        _dragFromIndex = _tabPanel.Children.IndexOf(_draggedContainer);
-        _dragStart = new Point(_dragStart.X + shift, _dragStart.Y);
-        ApplyDragTransform(pos.X - _dragStart.X);
-
-        // FLIP: move siblings visually back to their pre-Move positions, then let
-        // transitions animate them to the new layout slot.
-        int t = 0;
-        foreach (var child in _tabPanel.Children)
-        {
-            if (child is Control c && c != _draggedContainer && _preMoveX.TryGetValue(c, out var oldX))
             {
-                var newX = child.Bounds.X;
-                var delta = oldX - newX;
-                if (Math.Abs(delta) > 0.5)
+                VM.ToggleViewerTabGroupCollapse(group);
+            }
+            e.Handled = true;
+            return;
+        }
+        if (!props.IsRightButtonPressed) return;
+
+        var menu = new ContextMenu();
+        var selectedGroups = VM.GetMultiSelectedViewerTabGroups();
+        if (selectedGroups.Count >= 2 && selectedGroups.Contains(group))
+        {
+            var targets = selectedGroups;
+            if (targets.Any(g => g.IsCollapsed))
+            {
+                var expandSel = new MenuItem { Header = $"Expand {targets.Count} selected groups" };
+                expandSel.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(targets, collapsed: false);
+                menu.Items.Add(expandSel);
+            }
+            if (targets.Any(g => !g.IsCollapsed))
+            {
+                var collapseSel = new MenuItem { Header = $"Collapse {targets.Count} selected groups" };
+                collapseSel.Click += (_, _) => VM.SetViewerTabGroupsCollapsed(targets, collapsed: true);
+                menu.Items.Add(collapseSel);
+            }
+
+            var selArtworks = targets.Sum(g => VM.GetDownloadableArtworkCount(g));
+            if (selArtworks > 0)
+            {
+                var dlSel = new MenuItem { Header = $"Download {targets.Count} selected groups ({selArtworks} artwork{(selArtworks == 1 ? "" : "s")})" };
+                dlSel.Click += (_, _) => _ = VM.DownloadMultipleViewerTabGroupsAsync(targets, true);
+                menu.Items.Add(dlSel);
+            }
+
+            var ungroupSel = new MenuItem { Header = $"Ungroup {targets.Count} selected groups" };
+            ungroupSel.Click += (_, _) => VM.UngroupViewerTabGroups(targets);
+            menu.Items.Add(ungroupSel);
+
+            var closeSel = new MenuItem { Header = $"Close {targets.Count} selected groups" };
+            closeSel.Click += (_, _) => VM.CloseViewerTabGroups(targets);
+            menu.Items.Add(closeSel);
+
+            var clearSel = new MenuItem { Header = "Clear group selection" };
+            clearSel.Click += (_, _) => VM.ClearViewerTabGroupMultiSelection();
+            menu.Items.Add(clearSel);
+
+            menu.Items.Add(new Separator());
+        }
+
+        var groupArtworks = VM.GetDownloadableArtworkCount(group);
+        if (groupArtworks > 0)
+        {
+            var dlGroup = new MenuItem { Header = $"Download group \"{group.DisplayName}\" ({groupArtworks} artwork{(groupArtworks == 1 ? "" : "s")})" };
+            dlGroup.Click += (_, _) => _ = VM.DownloadViewerTabGroupAsync(group, intoGroupFolder: true);
+            menu.Items.Add(dlGroup);
+        }
+
+        if (VM.ViewerTabGroups.Count >= 2)
+        {
+            var dlMulti = new MenuItem { Header = "Download multiple tab groups…" };
+            dlMulti.Click += async (_, _) => await OpenDownloadGroupsDialogAsync();
+            menu.Items.Add(dlMulti);
+        }
+
+        if (menu.Items.Count > 0)
+            menu.Items.Add(new Separator());
+
+        var toggle = new MenuItem { Header = group.IsCollapsed ? "Expand group" : "Collapse group" };
+        toggle.Click += (_, _) => VM.ToggleViewerTabGroupCollapse(group);
+        menu.Items.Add(toggle);
+
+        var rename = new MenuItem { Header = "Rename group" };
+        rename.Click += async (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is not Window top) return;
+            var newName = await GalleryView.ShowGroupRenameDialogAsync(top, group.Name);
+            if (newName != null) VM.RenameViewerTabGroup(group, newName);
+        };
+        menu.Items.Add(rename);
+
+        var colorMenu = new MenuItem { Header = "Color" };
+        foreach (var (colorName, hex) in TabGroup.Palette)
+        {
+            var capturedHex = hex;
+            var swatch = new Border
+            {
+                Width = 10,
+                Height = 10,
+                CornerRadius = new CornerRadius(5),
+                Background = global::Avalonia.Media.Brush.Parse(hex),
+            };
+            var ci = new MenuItem { Header = colorName, Icon = swatch };
+            ci.Click += (_, _) => VM.RecolorViewerTabGroup(group, capturedHex);
+            colorMenu.Items.Add(ci);
+        }
+        colorMenu.Items.Add(new Separator());
+        var customColor = new MenuItem { Header = "Custom color…" };
+        customColor.Click += async (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is not Window top) return;
+            var picked = await GalleryView.ShowGroupColorPickerDialogAsync(top, group.ColorHex);
+            if (picked != null) VM.RecolorViewerTabGroup(group, picked);
+        };
+        colorMenu.Items.Add(customColor);
+        menu.Items.Add(colorMenu);
+
+        menu.Items.Add(new Separator());
+
+        var ungroup = new MenuItem { Header = "Ungroup" };
+        ungroup.Click += (_, _) => VM.UngroupViewerTabGroup(group);
+        menu.Items.Add(ungroup);
+
+        var closeGroup = new MenuItem { Header = "Close group" };
+        closeGroup.Click += (_, _) => VM.CloseViewerTabGroup(group);
+        menu.Items.Add(closeGroup);
+
+        menu.Open(pill);
+        e.Handled = true;
+    }
+
+    private async Task OpenDownloadGroupsDialogAsync()
+    {
+        if (VM == null || VM.ViewerTabGroups.Count == 0) return;
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+
+        var checks = new List<(TabGroup Group, CheckBox Box)>();
+        var listPanel = new StackPanel { Spacing = 6 };
+
+        foreach (var g in VM.ViewerTabGroups)
+        {
+            var artworkCount = VM.GetDownloadableArtworkCount(g);
+            var cb = new CheckBox
+            {
+                IsChecked = artworkCount > 0,
+                IsEnabled = artworkCount > 0,
+                Content = new StackPanel
                 {
-                    c.RenderTransform = TransformOperations.Parse($"translateX({delta:F2}px)");
-                    var saved = t < _savedTabTransitions.Count ? _savedTabTransitions[t] : null;
-                    c.Transitions = _tabMoveTransitions;
-                    Dispatcher.UIThread.Post(() =>
+                    Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                    Spacing = 8,
+                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                    Children =
                     {
-                        c.RenderTransform = null;
-                        c.Transitions = saved;
-                    });
+                        new Border
+                        {
+                            Width = 10,
+                            Height = 10,
+                            CornerRadius = new CornerRadius(5),
+                            Background = g.Brush,
+                            VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                        },
+                        new TextBlock
+                        {
+                            Text = $"{g.DisplayName} ({g.MemberCount} tab{(g.MemberCount == 1 ? "" : "s")} · {artworkCount} artwork{(artworkCount == 1 ? "" : "s")})",
+                            FontSize = 12,
+                            VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                        }
+                    }
                 }
-            }
-            t++;
-        }
-    }
-
-    private void ApplyDragTransform(double deltaX)
-    {
-        if (_draggedContainer == null) return;
-        var x = deltaX.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
-        _draggedContainer.RenderTransform = TransformOperations.Parse($"translateX({x}px) scale(1.03)");
-    }
-
-    private void OnTabPointerReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        e.Pointer.Capture(null);
-        EndDrag();
-    }
-
-    private void OnTabPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
-    {
-        EndDrag();
-    }
-
-    private void EndDrag()
-    {
-        if (_draggedContainer != null)
-        {
-            _draggedContainer.Classes.Remove("dragging");
-            _draggedContainer.ZIndex = 0;
-            _draggedContainer.RenderTransform = null;
-            _draggedContainer.Cursor = Cursor.Default;
-            _draggedContainer = null;
+            };
+            checks.Add((g, cb));
+            listPanel.Children.Add(cb);
         }
 
-        if (_tabPanel != null)
+        var separateFoldersCb = new CheckBox
         {
-            int t = 0;
-            foreach (var child in _tabPanel.Children)
+            IsChecked = true,
+            Content = "Save each group into its own folder",
+            FontSize = 12,
+            Margin = new Thickness(0, 6, 0, 0),
+        };
+
+        var selectAllBtn = new Button { Content = "Select all", Padding = new Thickness(10, 4), FontSize = 11 };
+        selectAllBtn.Click += (_, _) => { foreach (var (_, cb) in checks) if (cb.IsEnabled) cb.IsChecked = true; };
+        var selectNoneBtn = new Button { Content = "None", Padding = new Thickness(10, 4), FontSize = 11 };
+        selectNoneBtn.Click += (_, _) => { foreach (var (_, cb) in checks) cb.IsChecked = false; };
+
+        var cancelBtn = new Button { Content = "Cancel", Padding = new Thickness(14, 6) };
+        var downloadBtn = new Button { Content = "Download selected", Padding = new Thickness(14, 6), Classes = { "accent" } };
+
+        var dlg = new Window
+        {
+            Title = "Download tab groups",
+            Width = 380,
+            SizeToContent = SizeToContent.Height,
+            MaxHeight = 480,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
             {
-                if (child is Control c)
+                Margin = new Thickness(18),
+                Spacing = 10,
+                Children =
                 {
-                    c.RenderTransform = null;
-                    c.ZIndex = 0;
-                    c.Opacity = 1;
-                    c.Classes.Remove("dragging");
-                    c.Cursor = Cursor.Default;
-                    if (t < _savedTabTransitions.Count)
-                        c.Transitions = _savedTabTransitions[t];
+                    new TextBlock
+                    {
+                        Text = "Choose which tab groups to download:",
+                        FontSize = 13,
+                        FontWeight = FontWeight.SemiBold,
+                    },
+                    new ScrollViewer
+                    {
+                        MaxHeight = 240,
+                        Content = listPanel,
+                    },
+                    separateFoldersCb,
+                    new DockPanel
+                    {
+                        Margin = new Thickness(0, 6, 0, 0),
+                        Children =
+                        {
+                            new StackPanel
+                            {
+                                Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                                Spacing = 6,
+                                Children = { selectAllBtn, selectNoneBtn },
+                            },
+                            new StackPanel
+                            {
+                                Orientation = global::Avalonia.Layout.Orientation.Horizontal,
+                                HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Right,
+                                Spacing = 8,
+                                Children = { cancelBtn, downloadBtn },
+                            },
+                        }
+                    }
                 }
-                t++;
             }
+        };
+
+        List<TabGroup>? chosen = null;
+        cancelBtn.Click += (_, _) => dlg.Close();
+        downloadBtn.Click += (_, _) =>
+        {
+            chosen = checks.Where(x => x.Box.IsChecked == true).Select(x => x.Group).ToList();
+            dlg.Close();
+        };
+
+        await dlg.ShowDialog(owner);
+        if (chosen is { Count: > 0 })
+            await VM.DownloadMultipleViewerTabGroupsAsync(chosen, separateFoldersPerGroup: separateFoldersCb.IsChecked == true);
+    }
+
+    private void OnViewerStripPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (VM == null) return;
+        if (_dragTab == null && _dragGroup == null) return;
+        if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
+        {
+            EndViewerStripDrag(e.Pointer, completed: false);
+            return;
+        }
+        if (TabStrip.ItemsPanelRoot is not Panel panel || panel.Children.Count == 0) return;
+
+        ChromeTabStripDragSession.AutoScrollEdge(TabStripScroll, e);
+        var pos = e.GetPosition(panel);
+
+        if (_dragTab is { } tab)
+        {
+            if (!_isDragging)
+            {
+                if (Math.Abs(pos.X - _dragStart.X) < DragThreshold &&
+                    Math.Abs(pos.Y - _dragStart.Y) < DragThreshold) return;
+                var fromIdx = VM.ViewerTabs.IndexOf(tab);
+                if (fromIdx < 0) return;
+                _viewerDragSession = ChromeTabStripDragSession.TryBegin(
+                    panel,
+                    (child, _) => ReferenceEquals(child.DataContext, tab),
+                    fromIdx,
+                    _dragStart.X);
+                if (_viewerDragSession == null) return;
+                _isDragging = true;
+                TabStrip.Cursor = new Cursor(StandardCursorType.DragMove);
+            }
+
+            _viewerDragSession?.Update(pos.X);
+            e.Handled = true;
+            return;
         }
 
-        _savedTabTransitions.Clear();
-        _preMoveX.Clear();
-        _isDragging = false;
+        if (_dragGroup is { } group)
+        {
+            if (!_isDraggingGroup)
+            {
+                if (Math.Abs(pos.X - _dragGroupStart.X) < DragThreshold &&
+                    Math.Abs(pos.Y - _dragGroupStart.Y) < DragThreshold) return;
+                var firstMember = VM.ViewerTabs.FirstOrDefault(t => t.GroupId == group.Id);
+                if (firstMember == null) return;
+                var fromIdx = VM.ViewerTabs.IndexOf(firstMember);
+                if (fromIdx < 0) return;
+                _viewerDragSession = ChromeTabStripDragSession.TryBegin(
+                    panel,
+                    (child, _) => child.DataContext is ViewerTab t && t.GroupId == group.Id,
+                    fromIdx,
+                    _dragGroupStart.X,
+                    isGroupDrag: true);
+                if (_viewerDragSession == null) return;
+                _isDraggingGroup = true;
+                TabStrip.Cursor = new Cursor(StandardCursorType.DragMove);
+            }
+
+            _viewerDragSession?.Update(pos.X);
+            e.Handled = true;
+        }
+    }
+
+    private void OnViewerStripPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_dragTab == null && _dragGroup == null) return;
+        EndViewerStripDrag(e.Pointer, completed: true);
+        e.Handled = true;
+    }
+
+    private void OnViewerStripPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (!_isDragging && !_isDraggingGroup) return;
+        EndViewerStripDrag(pointer: null, completed: false);
+    }
+
+    private void EndViewerStripDrag(IPointer? pointer, bool completed)
+    {
+        // Snapshot and clear ALL drag state BEFORE calling pointer.Capture(null),
+        // because Avalonia synchronously raises PointerCaptureLost inside Capture(null).
+        // Clearing first prevents re-entrancy from wiping _dragTab/_dragGroup
+        // before the drop commit runs.
+        var session = _viewerDragSession;
+        var tab = _dragTab;
+        var wasDraggingTab = _isDragging;
+        var group = _dragGroup;
+        var wasDraggingGroup = _isDraggingGroup;
+
+        _viewerDragSession = null;
         _dragTab = null;
-        _dragFromIndex = -1;
-        _tabPanel = null;
+        _isDragging = false;
+        _dragGroup = null;
+        _isDraggingGroup = false;
+
+        session?.ClearVisuals();
+        TabStrip.Cursor = null;
+        pointer?.Capture(null);
+
+        if (tab != null)
+        {
+            if (wasDraggingTab)
+            {
+                if (session != null && session.TargetIndex != session.FromIndex)
+                    VM?.MoveViewerTab(tab, session.TargetIndex, save: true);
+                else
+                    VM?.SaveViewerTabsState();
+            }
+            else if (completed && VM != null)
+            {
+                VM.ClearViewerTabMultiSelection();
+                VM.SelectedViewerTab = tab;
+            }
+            return;
+        }
+
+        if (group != null)
+        {
+            if (wasDraggingGroup)
+            {
+                if (session != null && session.TargetIndex != session.FromIndex)
+                    VM?.MoveViewerTabGroup(group, session.TargetIndex, save: true);
+                else
+                    VM?.SaveViewerTabsState();
+            }
+            else if (completed)
+            {
+                VM?.ToggleViewerTabGroupCollapse(group);
+            }
+        }
     }
 
     private void OnTabCloseClick(object? sender, RoutedEventArgs e)
@@ -791,13 +1516,21 @@ public partial class InlineArtworkViewer : UserControl
         var vm = VM;
         if (_currentCard != null)
         {
-            var outCache = _cardPageCache.GetValue(_currentCard, _ => new CardPageCache());
+            var outCache = GetOrCreateArtworkCache(_currentCard);
             outCache.Pages = _pages;
             outCache.PageBitmaps = _pageBitmaps;
             outCache.PageFullResLoaded = _pageFullResLoaded;
             outCache.CurrentPageIndex = _currentPageIndex;
             outCache.CurrentOriginalUrl = _currentOriginalUrl;
             outCache.FullResLoaded = _fullResLoaded;
+            if (!string.IsNullOrEmpty(_currentCard.Id) && _artworkPageCacheById.TryGetValue(_currentCard.Id, out var outIdCache))
+            {
+                if (_pages.Count > 0) outIdCache.Pages = _pages;
+                outIdCache.PageBitmaps = _pageBitmaps;
+                outIdCache.PageFullResLoaded = _pageFullResLoaded;
+                outIdCache.CurrentOriginalUrl = _currentOriginalUrl;
+                outIdCache.FullResLoaded = _fullResLoaded;
+            }
 
             // Also snapshot the current bitmap onto the outgoing ViewerTab so plain
             // tab switching can still restore instantly.
@@ -814,8 +1547,8 @@ public partial class InlineArtworkViewer : UserControl
             }
         }
 
-        // Restore (or create) the incoming card's cache and point the working aliases at it.
-        var cache = _cardPageCache.GetValue(card, _ => new CardPageCache());
+        // Restore (or create) the incoming card's cache (sharing decoded bitmaps by artwork ID).
+        var cache = GetOrCreateArtworkCache(card);
         _pages = cache.Pages;
         _pageBitmaps = cache.PageBitmaps;
         _pageFullResLoaded = cache.PageFullResLoaded;
@@ -850,18 +1583,20 @@ public partial class InlineArtworkViewer : UserControl
         _loadCts = cts;
         var ct = cts.Token;
 
-        // Clear previous content — we're loading a genuinely new card with no cache.
+        // Clear previous Ugoira playback and show any cached bitmap (or thumbnail) immediately
+        // instead of wiping the restored per-card cache and flashing a loading spinner.
         if (UgoiraImage != null)
         {
             UgoiraImage.SourcePath = null;
             UgoiraImage.IsPlaying = false;
         }
-        if (ViewerImage != null) ViewerImage.Source = null;
+        var preCachedBmp = _pageBitmaps.TryGetValue(_currentPageIndex, out var restoredBmp)
+            ? restoredBmp
+            : (card.IllustType != 2 ? card.Thumbnail : null);
+        if (ViewerImage != null) ViewerImage.Source = preCachedBmp;
 
         _currentCard = card;
         UpdateEffectOverlay();
-        _pageBitmaps.Clear();
-        _pageFullResLoaded.Clear();
         // Re-apply the persisted Show/Hide stats toggle on every artwork navigation, not just
         // once at control-load time — the ToggleButton's hardcoded XAML default (IsChecked="True")
         // was winning back over the user's choice as soon as they moved to another submission.
@@ -910,7 +1645,7 @@ public partial class InlineArtworkViewer : UserControl
             }, ct);
         }
         _currentPageIndex = Math.Clamp(_currentPageIndex, 0, Math.Max(0, card.PageCount - 1));
-        _fullResLoaded = false;
+        _fullResLoaded = _pageFullResLoaded.Contains(_currentPageIndex);
         // If pages are already cached, the page strip will be rebuilt below.
         if (_pages.Count == 0) VM?.InlinePageList.Clear();
 
@@ -941,7 +1676,6 @@ public partial class InlineArtworkViewer : UserControl
         UpdateLikeButton();
         UpdateBookmarkButtons();
         UpdateFavoriteButton(card);
-        _currentOriginalUrl = null;
 
         // Library cards hide like/bookmark/follow, and the Library fills in title/artist itself —
         // skipping these 3 requests per click is what keeps browsing the library under pixiv's rate limit.
@@ -949,7 +1683,7 @@ public partial class InlineArtworkViewer : UserControl
 
         UpdatePageIndicator();
         UpdateArtworkCounter();
-        SetLoading(true);
+        SetLoading(preCachedBmp == null);
         ResetZoom();
 
         // Mark unloaded — only set _loadedCardId once content actually arrives.
@@ -1018,6 +1752,8 @@ public partial class InlineArtworkViewer : UserControl
                 if (ct.IsCancellationRequested) return;
                 _pages = pages;
                 cache.Pages = pages;
+                if (_artworkPageCacheById.TryGetValue(cardId, out var idCache))
+                    idCache.Pages = pages;
                 if (VM != null)
                 {
                     VM.InlinePageList.Clear();
@@ -1070,7 +1806,6 @@ public partial class InlineArtworkViewer : UserControl
     {
         session ??= _aiVm.CurrentSession;
         if (_pages.Count == 0 || index < 0 || index >= _pages.Count) return false;
-        SetLoading(true);
         var displayed = false;
 
         // Keep the per-card cache in sync with the page we are about to show.
@@ -1087,7 +1822,7 @@ public partial class InlineArtworkViewer : UserControl
             cache.CurrentOriginalUrl = _currentOriginalUrl;
         }
 
-        // If we already decoded this page, restore it instantly instead of re-fetching.
+        // If we already decoded this page, restore it instantly instead of re-fetching or flashing a spinner.
         if (_pageBitmaps.TryGetValue(index, out var cached))
         {
             _fullResLoaded = _pageFullResLoaded.Contains(index);
@@ -1136,6 +1871,10 @@ public partial class InlineArtworkViewer : UserControl
                 if (LoadingPanel != null) LoadingPanel.IsVisible = false;
                 ResetZoom();
             });
+        }
+        else
+        {
+            SetLoading(true);
         }
 
         var url = _pages[index].Urls.Regular ?? _pages[index].Urls.Small
@@ -3571,6 +4310,12 @@ if (result != null && presetWindow.DownloadClicked)
         // Toolbar button mirrors the menu item — keep them in sync
         if (GoToArtistBtn != null) GoToArtistBtn.IsVisible = !hide;
 
+        if (sender is ContextMenu menu && VM != null && _currentCard != null)
+        {
+            ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+                menu, this, VM, [_currentCard], VM.InlineViewerCardList,
+                VM.SelectedViewerTab?.Source ?? "Gallery");
+        }
     }
 
     private void OnTagContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)

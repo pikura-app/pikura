@@ -23,7 +23,7 @@
         <conv:BoolToBlurRadiusConverter x:Key="BoolToBlurRadiusConverter" />
 
         <!-- Shared context menu — DataContext is RankingCardViewModel -->
-        <ContextMenu x:Key="RankingCardContextMenu" x:DataType="vm:RankingCardViewModel">
+        <ContextMenu x:Key="RankingCardContextMenu" x:DataType="vm:RankingCardViewModel" Opening="OnCardContextMenuOpening">
             <MenuItem Header="{loc:Tr Search_OpenInSidePanel}" Click="OnContextPreview"
                       ToolTip.Tip="{loc:Tr Rankings_OpenInTheInlineViewerWith}"><MenuItem.Icon><ctl:AppIcon Icon="Eye" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Search_OpenFullScreen}" Click="OnContextOpenFullScreen"
@@ -411,6 +411,20 @@
                         <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                     </StackPanel>
                 </Button>
+                <Button CornerRadius="6" Padding="10,6" FontSize="11"
+                        Click="OnAddSelectedToTabGroupClicked"
+                        ToolTip.Tip="Add selected artworks to a new, existing, or multiple viewer tab groups">
+                    <Button.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="HasSelection"/>
+                            <Binding Path="!ShowNovelModes"/>
+                        </MultiBinding>
+                    </Button.IsVisible>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <ctl:AppIcon Icon="Folder" Size="14"/>
+                        <TextBlock><Run Text="Group"/><Run Text="{Binding SelectedCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
+                    </StackPanel>
+                </Button>
                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !ShowNovelModes}">
                 <Button CornerRadius="6" Padding="12,6" FontSize="11"
                         Command="{Binding ViewSelectedAsCollageCommand}"
@@ -562,19 +576,13 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RankingCardViewModel">
                                     <!-- ── FIXED HEIGHT card ── -->
-                                    <Border Margin="0"
+                                    <Border Classes="artworkCard" Margin="0"
                                             Background="{DynamicResource Container1BackgroundBrush}"
                                             BorderBrush="{DynamicResource Container1BorderBrush}"
                                             BorderThickness="1" CornerRadius="8"
-                                            BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                            BoxShadow="{DynamicResource CardShadow}"
                                             PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                             ContextMenu="{StaticResource RankingCardContextMenu}">
-                                        <Border.Styles>
-                                            <Style Selector="Border:pointerover">
-                                                <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                            </Style>
-                                        </Border.Styles>
                                         <Grid RowDefinitions="*,Auto">
                                             <Border Grid.Row="0"
                                                     Height="{Binding $parent[UserControl].((vm:EnhancedRankingsViewModel)DataContext).FixedCardTotalHeight}"
@@ -648,11 +656,11 @@
                                                 <!-- Rank + page-count stacked bottom-left -->
                                                 <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                                             Margin="6,0,0,6" Spacing="3">
-                                                    <Border Padding="6,3" CornerRadius="5" Background="#DD000000">
+                                                    <Border HorizontalAlignment="Left" Padding="6,3" CornerRadius="5" Background="#DD000000">
                                                         <TextBlock Text="{Binding Rank, StringFormat='#{0}'}"
                                                                    FontSize="11" FontWeight="Bold" Foreground="White"/>
                                                     </Border>
-                                                    <Border Padding="5,2" CornerRadius="4" Background="#BB000000"
+                                                    <Border HorizontalAlignment="Left" Padding="5,2" CornerRadius="4" Background="#BB000000"
                                                             IsVisible="{Binding IsMultiPage}">
                                                         <TextBlock Text="{Binding PageCount, StringFormat='{}{0}'}"
                                                                    FontSize="9" Foreground="White"/>
@@ -729,19 +737,13 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RankingCardViewModel">
                                     <!-- ── NATURAL HEIGHT card ── -->
-                                    <Border Margin="0"
+                                    <Border Classes="artworkCard" Margin="0"
                                             Background="{DynamicResource Container1BackgroundBrush}"
                                             BorderBrush="{DynamicResource Container1BorderBrush}"
                                             BorderThickness="1" CornerRadius="8"
-                                            BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                            BoxShadow="{DynamicResource CardShadow}"
                                             PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                             ContextMenu="{StaticResource RankingCardContextMenu}">
-                                        <Border.Styles>
-                                            <Style Selector="Border:pointerover">
-                                                <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                            </Style>
-                                        </Border.Styles>
                                         <Grid RowDefinitions="*,Auto">
                                             <Border Grid.Row="0" CornerRadius="7" ClipToBounds="True">
                                                 <Panel>
@@ -820,11 +822,11 @@
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left"
                                                             Margin="6,0,0,6" Spacing="3">
-                                                    <Border Padding="6,3" CornerRadius="5" Background="#DD000000">
+                                                    <Border HorizontalAlignment="Left" Padding="6,3" CornerRadius="5" Background="#DD000000">
                                                         <TextBlock Text="{Binding Rank, StringFormat='#{0}'}"
                                                                    FontSize="11" FontWeight="Bold" Foreground="White"/>
                                                     </Border>
-                                                    <Border Padding="5,2" CornerRadius="4" Background="#BB000000"
+                                                    <Border HorizontalAlignment="Left" Padding="5,2" CornerRadius="4" Background="#BB000000"
                                                             IsVisible="{Binding IsMultiPage}">
                                                         <TextBlock Text="{Binding PageCount, StringFormat='{}{0}'}"
                                                                    FontSize="9" Foreground="White"/>
@@ -902,17 +904,12 @@
                                   IsVisible="{Binding FilteredItems.Count}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RankingCardViewModel">
-                                <Border Margin="0,0,0,4"
+                                <Border Classes="artworkCard" Margin="0,0,0,4"
                                         Background="{DynamicResource Container1BackgroundBrush}"
                                         BorderBrush="{DynamicResource Container1BorderBrush}"
                                         BorderThickness="1" CornerRadius="6"
-                                        BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                        BoxShadow="{DynamicResource CardShadow}"
                                         PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped">
-                                    <Border.Styles>
-                                        <Style Selector="Border:pointerover">
-                                            <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                        </Style>
-                                    </Border.Styles>
                                     <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" Margin="6,4">
                                         <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}"
                                                   MinWidth="0" MinHeight="0" Margin="0,0,6,0"

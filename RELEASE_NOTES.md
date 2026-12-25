@@ -1,3 +1,25 @@
+## Pikura 2.9.3
+
+🎄🕎🎆❄️🎉 Happy Holidays to everyone — Merry Christmas, Happy Hanukkah, Happy Festivus, and Happy New Year! Thank you for using Pikura.
+
+### New Features
+
+- **Chrome-style Tab Groups & butter-smooth drag reordering**: organize Gallery Artist tabs, Inline Viewer tabs, Pixivision articles, and Search tabs into colored collapsible groups with Chrome-style underlines and zero-gap collapsed pills. Drag single tabs or entire groups smoothly without reloading, multi-select with `Ctrl`/`Shift`-click, and right-click artworks or Followed Artists across any view to open independent instances or add/copy into one or multiple groups.
+- **Group-aware batch downloads & notifications**: download a single tab, multi-selected tabs, an entire colored group into its own folder, or multiple groups at once — with **All**, **Per-Artist**, and **Global round-robin** caps for Artist groups and group-aware desktop/in-app notifications showing the group name and progress.
+- **Zero-429 persistent disk caching & instant full-res switching**: open Viewer tabs, Collages, artwork pages/details, and Artist gallery snapshots persist across restarts under `%LOCALAPPDATA%\Pikura\metacache\` so rebooting restores tabs instantaneously with zero redundant Pixiv requests, while an 80-artwork in-memory LRU cache keeps full-resolution artworks instant when switching back.
+- **Settings → General → View What's New**: reopen the 9-page Feature Highlights slideshow anytime (with `←` / `→` / `Esc` keyboard navigation and new Chrome drag & Artist/Viewer tab recordings).
+
+### Changes
+
+- **Upgraded Fullscreen Viewer**: moved the **Artworks** toggle to the centered top edge with 2.5s cursor-inactivity auto-hide (stays visible while hovered or while the strip is open), enforced strict Tab Group and Artist Gallery source scoping, locked **Load more** and arrow-key paging to the active selection, and translated vertical mouse-wheel scrolling over the bottom thumbnail/page strips into smooth horizontal scrolling instead of zooming.
+- **Toolbar & layout controls**: added an Expanded (default) / Condensed Gallery toolbar toggle in Settings, a compact left `⊞` Tab Groups trigger, and automatic inclusion of local release notes in **View Changelog** for pre-release/offline builds.
+
+### Fixes
+
+- **Window Maximize / Restore persistence & restore button**: fixed `Maximized → Normal` re-entrancy that overwrote normal bounds with full-screen dimensions and prevented restoring, persisted maximized/normal state immediately on toggle so it survives restarts and rebuilds, and updated the caption tooltip between **Maximize** and **Restore**.
+- **Hover cursor flicker**: scoped artwork card hover styles (`Border.artworkCard`) and unified `Hand` cursors across Gallery, Rankings, Search, Bookmarks, and Pixivision.
+- **Context menus, multi-select & privacy**: hardened single-instance right-click menus across all views, fixed multi-select cleanup on group actions/deselection, and auto-pruned temporary Windows toast thumbnails (`%TEMP%\pikura-thumb-*`) after expiry and on app shutdown.
+
 ## Pikura 2.9.2
 
 ### New

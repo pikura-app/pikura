@@ -13,7 +13,7 @@
     <UserControl.Resources>
         <conv:BoolToBlurRadiusConverter x:Key="BoolToBlurRadiusConverter"/>
 
-        <ContextMenu x:Key="ArtworkCardContextMenu" x:DataType="vm:ArtworkCardViewModel">
+        <ContextMenu x:Key="ArtworkCardContextMenu" x:DataType="vm:ArtworkCardViewModel" Opening="OnCardContextMenuOpening">
             <ContextMenu.Styles>
                 <Style Selector="ContextMenu">
                     <Setter Property="Background" Value="{DynamicResource Container1BackgroundBrush}"/>
@@ -272,6 +272,15 @@
                         <StackPanel Orientation="Horizontal" Spacing="5">
                             <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
                             <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
+                        </StackPanel>
+                    </Button>
+                    <Button CornerRadius="6" Padding="10,6" FontSize="11"
+                            IsVisible="{Binding HasSelection}"
+                            Click="OnAddSelectedToTabGroupClicked"
+                            ToolTip.Tip="Add selected artworks to a new, existing, or multiple viewer tab groups">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Icon="Folder" Size="14" VerticalAlignment="Center"/>
+                            <TextBlock><Run Text="Group"/><Run Text="{Binding SelectedCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
                         </StackPanel>
                     </Button>
                     <Button CornerRadius="6" Padding="10,6" FontSize="11"

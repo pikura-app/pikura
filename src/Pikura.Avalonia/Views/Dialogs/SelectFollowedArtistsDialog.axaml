@@ -20,8 +20,8 @@
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto">
                 <TextBox Grid.Column="0" x:Name="SearchTextBox" PlaceholderText="{loc:Tr Dialog_SearchArtistNameOrID}"
                          CornerRadius="6" Margin="0,0,8,0"/>
-                <Button x:Name="SearchButton" Content="{loc:Tr Nav_Search}" Margin="0,0,8,0"/>
-                <Button x:Name="ClearSearchButton" Content="{loc:Tr Common_Clear}"/>
+                <Button Grid.Column="1" x:Name="SearchButton" Content="{loc:Tr Nav_Search}" Margin="0,0,8,0"/>
+                <Button Grid.Column="2" x:Name="ClearSearchButton" Content="{loc:Tr Common_Clear}"/>
             </Grid>
 
             <!-- Artist List -->
@@ -36,19 +36,19 @@
 
             <!-- Pagination -->
             <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto">
-                <Button x:Name="PrevPageButton" Content="{loc:Tr Dialog_Previous}"/>
+                <Button Grid.Column="0" x:Name="PrevPageButton" Content="{loc:Tr Dialog_Previous}"/>
                 <TextBlock x:Name="PageInfoText" Grid.Column="1"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            Text="{loc:Tr Dialog_Page1Of1}"/>
-                <Button x:Name="NextPageButton" Content="{loc:Tr Dialog_Next}"/>
+                <Button Grid.Column="2" x:Name="NextPageButton" Content="{loc:Tr Dialog_Next}"/>
             </Grid>
 
             <!-- Bottom Controls -->
             <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto,Auto">
                 <TextBlock Grid.Column="0" x:Name="SummaryText" VerticalAlignment="Center" Text=""/>
-                <Button x:Name="SelectAllButton" Content="{loc:Tr Gallery_SelectAll}" Margin="0,0,8,0"/>
-                <Button x:Name="CancelButton" Content="{loc:Tr Common_Cancel}" Margin="0,0,8,0"/>
-                <Button x:Name="AddButton" Content="{loc:Tr Dialog_AddSelected}" Classes="accent"/>
+                <Button Grid.Column="1" x:Name="SelectAllButton" Content="{loc:Tr Gallery_SelectAll}" Margin="0,0,8,0"/>
+                <Button Grid.Column="2" x:Name="CancelButton" Content="{loc:Tr Common_Cancel}" Margin="0,0,8,0"/>
+                <Button Grid.Column="3" x:Name="AddButton" Content="{loc:Tr Dialog_AddSelected}" Classes="accent"/>
             </Grid>
         </Grid>
     </Border>

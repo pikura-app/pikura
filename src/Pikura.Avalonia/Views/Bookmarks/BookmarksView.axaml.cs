@@ -205,6 +205,27 @@ public partial class BookmarksView : UserControl
         VM.IsViewerExpanded = true;
     }
 
+    private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || VM == null) return;
+        var card = Gallery.ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu);
+        var list = VM.SelectedTabIndex switch
+        {
+            0 => VM.FilteredPublic.ToList(),
+            1 => VM.FilteredPrivate.ToList(),
+            _ => VM.FilteredFavorites.ToList(),
+        };
+        var selected = list.Where(c => c.IsSelected).ToList();
+        var targets = selected.Count > 1 || (card != null && selected.Any(c => c.Id == card.Id))
+            ? selected
+            : card != null ? new System.Collections.Generic.List<ArtworkCardViewModel> { card } : selected;
+        if (targets.Count == 0) return;
+        var source = VM.SelectedTabIndex switch { 0 => "Bookmarks:Public", 1 => "Bookmarks:Private", _ => "Bookmarks:Favorites" };
+        Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+            menu, this, VM.GalleryVm, targets, list, source,
+            afterAdd: () => VM.ShowPreview = true);
+    }
+
     private void OnContextOpenInNewTab(object? sender, RoutedEventArgs e)
     {
         if (GetCard(sender) is not { } card || VM == null) return;

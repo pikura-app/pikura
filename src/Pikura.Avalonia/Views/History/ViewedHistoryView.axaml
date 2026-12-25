@@ -17,7 +17,7 @@
     <UserControl.Resources>
         <conv:BoolToBlurRadiusConverter x:Key="BoolToBlurRadiusConverter"/>
 
-        <ContextMenu x:Key="ViewedCardContextMenu" x:DataType="vm:ArtworkCardViewModel">
+        <ContextMenu x:Key="ViewedCardContextMenu" x:DataType="vm:ArtworkCardViewModel" Opening="OnCardContextMenuOpening">
             <MenuItem Header="{loc:Tr Search_Select}" Click="OnContextToggleSelection" IsVisible="{Binding !IsSelected}"><MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Search_Deselect}" Click="OnContextToggleSelection" IsVisible="{Binding IsSelected}"><MenuItem.Icon><ctl:AppIcon Icon="Close" Size="14"/></MenuItem.Icon></MenuItem>
             <Separator/>
@@ -218,6 +218,15 @@
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <ctl:AppIcon Icon="Download" Size="14"/>
                         <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
+                    </StackPanel>
+                </Button>
+                <Button FontSize="11"
+                        IsVisible="{Binding HasSelection}"
+                        Click="OnAddSelectedToTabGroupClicked"
+                        ToolTip.Tip="Add selected artworks to a new, existing, or multiple viewer tab groups">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <ctl:AppIcon Icon="Folder" Size="14"/>
+                        <TextBlock><Run Text="Group"/><Run Text="{Binding SelectedCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
                     </StackPanel>
                 </Button>
                 <Button   FontSize="11"

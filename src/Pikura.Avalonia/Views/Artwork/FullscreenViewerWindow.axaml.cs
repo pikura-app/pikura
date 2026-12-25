@@ -65,6 +65,12 @@ public partial class FullscreenViewerWindow : Window
         // Belt and braces: if capture is taken away (popup opening, window losing focus) make sure
         // we don't stay stuck in panning mode.
         Canvas.PointerCaptureLost += (_, _) => _isPanning = false;
+        // Auto-hide the top-edge Artworks toggle after a few seconds of cursor inactivity,
+        // revealing it again on any real mouse movement.
+        _hudHideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+        _hudHideTimer.Tick += OnHudHideTimerTick;
+        AddHandler(PointerMovedEvent, OnWindowPointerMoved, global::Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        _hudHideTimer.Start();
         // An ugoira's size is only known once its first frame decodes (frames become Source);
         // fit then, once — later frames must not undo the user's zoom.
         UgoiraImage.PropertyChanged += (_, e) =>
@@ -262,13 +268,22 @@ public partial class FullscreenViewerWindow : Window
         /// starting point when the open tab has no list of its own (e.g. restored at startup).</summary>
         public bool IsCurrentArtist { get; init; }
 
+        /// <summary>Viewer tab group when this source represents a colored tab group.</summary>
+        public TabGroup? Group { get; init; }
+
+        /// <summary>Artist user ID when this source represents an artist's gallery.</summary>
+        public string? ArtistUserId { get; init; }
+
+        /// <summary>True only for the single-artwork "This submission" entry.</summary>
+        public bool IsThisSubmission { get; init; }
+
         /// <summary>True when more of this source can still be fetched.</summary>
         public bool CanPageMore => Pager?.CanMore() == true;
 
         /// <summary>ComboBox renders plain objects via ToString().</summary>
         public override string ToString()
         {
-            if (TotalAvailable is { } total && total > Items.Count)
+            if (CanPageMore && TotalAvailable is { } total && total > Items.Count)
                 return string.Format(LocalizationService.Instance["Viewer_StripCountOf"], Label, Items.Count, total);
             if (CanPageMore)
                 return $"{Label}  ({Items.Count}+)";
@@ -404,8 +419,13 @@ public partial class FullscreenViewerWindow : Window
 
         // Whatever the user picked in the dropdown wins, so the strip and the arrow keys always
         // agree on what "next artwork" means — except "This submission", a single artwork, which
-        // would leave the arrow keys nowhere to go.
-        if (_selectedSourceItems is { Count: > 1 }) return _selectedSourceItems;
+        // would leave the arrow keys nowhere to go. A selected Tab Group (even with 1 tab) stays
+        // strictly scoped to the tabs in that group.
+        var selectedSource = ArtworkSourceCombo?.SelectedItem as StripSource;
+        if (selectedSource is { IsThisSubmission: false } && _selectedSourceItems is { Count: > 0 })
+            return _selectedSourceItems;
+        if (selectedSource is null && _selectedSourceItems is { Count: > 1 })
+            return _selectedSourceItems;
 
         // An explicitly supplied list wins — that's how a collage keeps navigation scoped to its
         // own artworks instead of leaking into the surrounding gallery.
@@ -428,22 +448,21 @@ public partial class FullscreenViewerWindow : Window
     private IReadOnlyList<ArtworkCardViewModel> StripList() => ApplyR18Filter(RawStripList());
 
     private IReadOnlyList<ArtworkCardViewModel> RawStripList()
-        => _selectedSourceItems is { Count: > 0 } ? _selectedSourceItems : CurrentNavList();
+        => _selectedSourceItems != null ? _selectedSourceItems : CurrentNavList();
 
     /// <summary>How to fetch more of whatever the arrow keys are moving through.</summary>
     private SectionPager? NavPager()
     {
+        var selectedSource = ArtworkSourceCombo?.SelectedItem as StripSource;
+        if (selectedSource is { IsThisSubmission: false })
+            return selectedSource.Pager;
         if (_selectedSourceItems is { Count: > 1 })
-            return (ArtworkSourceCombo?.SelectedItem as StripSource)?.Pager;
+            return selectedSource?.Pager;
         if (_gallery.SelectedViewerTab is not { IsCollage: false } tab) return null;
         // A tab holding just one artwork (restored at startup, or opened on its own) has no list
         // to page; → at its end brings in the artist's gallery instead.
         return tab.NavList.Count <= 1 ? ArtistPager(tab.Card?.UserId) : PagerFor(tab.Source);
     }
-
-    /// <summary>Caps how many per-artist gallery groups are listed — a rankings page can contain
-    /// a hundred different artists, and a hundred dropdown entries is no more usable than none.</summary>
-    private const int MaxArtistGroups = 12;
 
     /// <summary>
     /// Builds the dropdown contents, in this order:
@@ -465,7 +484,108 @@ public partial class FullscreenViewerWindow : Window
         //    what made the picker confusing — opening one artwork appeared to select a hundred.
         var currentCard = _gallery.InlineViewerCard ?? active?.Card;
         if (currentCard != null)
-            sources.Add(new StripSource { Label = LocalizationService.Instance["Viewer_StripThisSubmission"], Items = [currentCard] });
+            sources.Add(new StripSource { Label = LocalizationService.Instance["Viewer_StripThisSubmission"], Items = [currentCard], IsThisSubmission = true });
+
+        // 1b. Viewer Tab Groups — lets you browse and download any colored tab group in fullscreen.
+        foreach (var group in _gallery.ViewerTabGroups)
+        {
+            var groupTabs = _gallery.ViewerTabs.Where(t => t.GroupId == group.Id).ToList();
+            if (groupTabs.Count == 0) continue;
+
+            var seenInGroup = new HashSet<string>(StringComparer.Ordinal);
+            var groupCards = new List<ArtworkCardViewModel>();
+            foreach (var tab in groupTabs)
+            {
+                if (tab.IsCollage)
+                {
+                    foreach (var c in tab.CollageItems)
+                        if (!string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                            groupCards.Add(c);
+                }
+                else if (tab.Card is { } c && !string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                {
+                    groupCards.Add(c);
+                }
+            }
+            if (groupCards.Count == 0) continue;
+
+            var groupLabel = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
+            var prefix = active?.GroupId == group.Id ? "● Group: " : "Group: ";
+            sources.Add(new StripSource
+            {
+                Label = prefix + groupLabel,
+                Items = groupCards,
+                Group = group,
+            });
+        }
+
+        // 1c. Gallery Artist Tab Groups — strictly the artist tabs in each Gallery group.
+        foreach (var group in _gallery.ArtistTabGroups)
+        {
+            var memberTabs = _gallery.ArtistTabs.Where(t => t.GroupId == group.Id && !t.IsBlank && !string.IsNullOrWhiteSpace(t.UserId)).ToList();
+            if (memberTabs.Count == 0) continue;
+
+            var seenInGroup = new HashSet<string>(StringComparer.Ordinal);
+            var groupCards = new List<ArtworkCardViewModel>();
+            var uncachedUserIds = new List<string>();
+            foreach (var artistTab in memberTabs)
+            {
+                if (_gallery.SelectedArtist?.UserId == artistTab.UserId)
+                {
+                    foreach (var c in _gallery.VisibleArtworks)
+                        if (c.UserId == artistTab.UserId && !string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                            groupCards.Add(c);
+                }
+                else if (_gallery.GetCachedArtworksForArtist(artistTab.UserId) is { } cached)
+                {
+                    foreach (var c in cached.Cards)
+                        if (!string.IsNullOrEmpty(c.Id) && seenInGroup.Add(c.Id))
+                            groupCards.Add(c);
+                }
+                else if (!string.IsNullOrWhiteSpace(artistTab.UserId))
+                {
+                    uncachedUserIds.Add(artistTab.UserId);
+                }
+            }
+
+            SectionPager? groupPager = uncachedUserIds.Count > 0
+                ? new SectionPager(
+                    () => uncachedUserIds.Any(uid => _gallery.SelectedArtist?.UserId != uid && _gallery.GetCachedArtworksForArtist(uid) is null),
+                    async () =>
+                    {
+                        var nextUid = uncachedUserIds.FirstOrDefault(uid => _gallery.SelectedArtist?.UserId != uid && _gallery.GetCachedArtworksForArtist(uid) is null);
+                        if (nextUid != null) await _gallery.LoadArtistByIdAsync(nextUid);
+                    },
+                    () =>
+                    {
+                        var ids = new HashSet<string>(StringComparer.Ordinal);
+                        foreach (var artistTab in memberTabs)
+                        {
+                            if (_gallery.SelectedArtist?.UserId == artistTab.UserId)
+                            {
+                                foreach (var c in _gallery.VisibleArtworks)
+                                    if (c.UserId == artistTab.UserId && !string.IsNullOrEmpty(c.Id)) ids.Add(c.Id);
+                            }
+                            else if (_gallery.GetCachedArtworksForArtist(artistTab.UserId) is { } cached)
+                            {
+                                foreach (var c in cached.Cards)
+                                    if (!string.IsNullOrEmpty(c.Id)) ids.Add(c.Id);
+                            }
+                        }
+                        return ids.Count;
+                    },
+                    null)
+                : null;
+
+            var groupLabel = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
+            sources.Add(new StripSource
+            {
+                Label = $"Gallery Group: {groupLabel}",
+                Items = groupCards,
+                Group = group,
+                Pager = groupPager,
+            });
+        }
 
         // 2. Every collage tab, individually, so you can hop straight between collages.
         foreach (var tab in _gallery.ViewerTabs.Where(t => t.IsCollage))
@@ -490,11 +610,15 @@ public partial class FullscreenViewerWindow : Window
             if (!seenLabels.Add(label)) continue;
 
             var pager = PagerFor(tab.Source);
+            string? tabArtistId = tab.Source.StartsWith("Gallery:", StringComparison.Ordinal)
+                ? tab.Source["Gallery:".Length..]
+                : null;
             sources.Add(new StripSource
             {
                 Label = label,
                 Items = tab.NavList.ToList(),
                 Pager = pager,
+                ArtistUserId = !string.IsNullOrWhiteSpace(tabArtistId) ? tabArtistId : null,
                 TotalAvailable = pager?.Total is { } t && t > tab.NavList.Count ? t : null,
             });
         }
@@ -615,7 +739,18 @@ public partial class FullscreenViewerWindow : Window
         // page no matter how much had actually been loaded.
         foreach (var card in _gallery.VisibleArtworks) Add(card);
 
-        if (pool.Count == 0) return [];
+        // Also pull cached artworks from all other open Gallery artist tabs (grouped or ungrouped)
+        // with zero extra network calls, and track any open tabs that haven't been loaded yet.
+        var openArtistTabsById = new Dictionary<string, GalleryArtistTab>(StringComparer.Ordinal);
+        foreach (var artistTab in _gallery.ArtistTabs)
+        {
+            if (artistTab.IsBlank || string.IsNullOrWhiteSpace(artistTab.UserId)) continue;
+            openArtistTabsById.TryAdd(artistTab.UserId, artistTab);
+            if (_gallery.GetCachedArtworksForArtist(artistTab.UserId) is { } cached)
+            {
+                foreach (var card in cached.Cards) Add(card);
+            }
+        }
 
         // Group by UserId, not display name. Names can be blank, duplicated, or differ between an
         // artwork's UserName and the followed-artist record's Name — matching on them meant the
@@ -640,24 +775,49 @@ public partial class FullscreenViewerWindow : Window
         // exists comes from CanLoadMore — ArtworksTotal is just for the nicer "50 of 112" label.
         var galleryArtistId = _gallery.SelectedArtist?.UserId;
 
-        return pool
+        var groups = pool
             .GroupBy(ArtistKey)
             // Current artist first so the common case is right at the top, then biggest groups.
             .OrderByDescending(g => g.Key == currentArtistId)
             .ThenByDescending(g => g.Count())
-            .Take(MaxArtistGroups)
-            .Select(g => new StripSource
+            .Select(g =>
             {
-                Label = string.Format(LocalizationService.Instance["Viewer_StripArtistAll"], ArtistLabel(g)),
-                Items = g.ToList(),
-                // Any artist can be paged: one the Gallery isn't showing is loaded there first.
-                Pager = g.Any(c => c.UserId == g.Key) ? ArtistPager(g.Key) : null,
-                IsCurrentArtist = g.Key == currentArtistId,
-                TotalAvailable = g.Key == galleryArtistId && _gallery.ArtworksTotal > g.Count()
-                    ? _gallery.ArtworksTotal
-                    : null,
+                int? totalAvail = null;
+                if (g.Key == galleryArtistId && _gallery.CanLoadMore && _gallery.ArtworksTotal > g.Count())
+                    totalAvail = _gallery.ArtworksTotal;
+                else if (_gallery.GetCachedArtworksForArtist(g.Key) is { CanMore: true } cached && cached.TotalIds > g.Count())
+                    totalAvail = cached.TotalIds;
+
+                return new StripSource
+                {
+                    Label = string.Format(LocalizationService.Instance["Viewer_StripArtistAll"], ArtistLabel(g)),
+                    Items = g.ToList(),
+                    // Any artist can be paged: one the Gallery isn't showing is loaded there first.
+                    Pager = g.Any(c => c.UserId == g.Key) ? ArtistPager(g.Key) : null,
+                    IsCurrentArtist = g.Key == currentArtistId,
+                    ArtistUserId = g.Any(c => c.UserId == g.Key) ? g.Key : null,
+                    TotalAvailable = totalAvail,
+                };
             })
             .ToList();
+
+        // Include any open Gallery artist tabs that haven't been loaded into _artworkCache yet
+        // so every unique gallery across tabs & groups is discoverable and loadable from fullscreen.
+        var coveredKeys = pool.Select(ArtistKey).ToHashSet(StringComparer.Ordinal);
+        foreach (var (uid, tab) in openArtistTabsById)
+        {
+            if (coveredKeys.Contains(uid)) continue;
+            groups.Add(new StripSource
+            {
+                Label = string.Format(LocalizationService.Instance["Viewer_StripArtistAll"], tab.Header),
+                Items = [],
+                Pager = ArtistPager(uid),
+                IsCurrentArtist = uid == currentArtistId,
+                ArtistUserId = uid,
+            });
+        }
+
+        return groups;
     }
 
     /// <summary>
@@ -700,6 +860,24 @@ public partial class FullscreenViewerWindow : Window
     {
         if (_gallery is null || string.IsNullOrEmpty(card.Id)) return null;
 
+        // If a Viewer Tab Group is currently selected in the strip, prefer a tab in that group
+        // so copied artworks stay inside the group being browsed.
+        var activeGroupId = (ArtworkSourceCombo?.SelectedItem as StripSource)?.Group?.Id;
+        if (!string.IsNullOrEmpty(activeGroupId))
+        {
+            foreach (var tab in _gallery.ViewerTabs.Where(t => t.GroupId == activeGroupId))
+            {
+                if (tab.IsCollage)
+                {
+                    if (tab.CollageItems.Any(c => c.Id == card.Id)) return tab;
+                }
+                else if (tab.Card?.Id == card.Id)
+                {
+                    return tab;
+                }
+            }
+        }
+
         foreach (var tab in _gallery.ViewerTabs)
         {
             if (tab.IsCollage)
@@ -727,18 +905,24 @@ public partial class FullscreenViewerWindow : Window
         if (show) PopulateSourceCombo();
         RefreshArtworkStrip(show);
         LayoutArtworkStrip();
+        ShowArtworksToggle();
     }
 
     /// <summary>
     /// Rebuilds the "Show" dropdown. Re-selects the entry the user was already on where possible,
     /// so reopening the strip (or opening it after switching tabs) doesn't silently reset the view.
     /// </summary>
-    private void PopulateSourceCombo()
+    private void PopulateSourceCombo(StripSource? preferred = null)
     {
         if (ArtworkSourceCombo is null) return;
 
-        var previous = ArtworkSourceCombo.SelectedItem as StripSource;
+        var previous = preferred ?? ArtworkSourceCombo.SelectedItem as StripSource;
         var previousLabel = previous?.Label;
+        var previousBareLabel = previousLabel?.StartsWith("● ", StringComparison.Ordinal) == true
+            ? previousLabel[2..]
+            : previousLabel;
+        var previousGroupId = previous?.Group?.Id;
+        var previousArtistId = previous?.ArtistUserId;
         var previousLabels = (ArtworkSourceCombo.ItemsSource as IEnumerable<StripSource>)?
             .Select(s => s.Label).ToHashSet() ?? [];
         var sources = DropDuplicateSources(BuildSources());
@@ -746,12 +930,20 @@ public partial class FullscreenViewerWindow : Window
         _suppressSourceChanged = true;
         ArtworkSourceCombo.ItemsSource = sources;
 
-        var restored = previousLabel is null
+        static string StripDot(string label) =>
+            label.StartsWith("● ", StringComparison.Ordinal) ? label[2..] : label;
+
+        var restored = previous is null
             ? null
-            : sources.FirstOrDefault(s => s.Label == previousLabel);
+            : (previousGroupId != null ? sources.FirstOrDefault(s => s.Group?.Id == previousGroupId) : null)
+              ?? (previousArtistId != null ? sources.FirstOrDefault(s => s.ArtistUserId == previousArtistId) : null)
+              ?? (previousLabel != null ? sources.FirstOrDefault(s => s.Label == previousLabel) : null)
+              ?? (previousBareLabel != null ? sources.FirstOrDefault(s => StripDot(s.Label) == previousBareLabel) : null);
         // Loading the gallery turned the single artwork's tab into a gallery tab: follow it rather
         // than staying on the one-artwork entry (or an artist entry the tab now duplicates).
-        if (previousLabel != null && (restored is null || restored.Items.Count <= 1)
+        // Never override an explicitly selected Tab Group or Artist source.
+        if (previousLabel != null
+            && (restored is null || (restored.Group is null && restored.ArtistUserId is null && restored.Items.Count <= 1))
             && sources.FirstOrDefault(s => s.Label.StartsWith("● ", StringComparison.Ordinal)
                                           && !previousLabels.Contains(s.Label)) is { } grown)
             restored = grown;
@@ -760,6 +952,7 @@ public partial class FullscreenViewerWindow : Window
         ArtworkSourceCombo.SelectedItem = restored
             ?? sources.FirstOrDefault(s => s.Label.StartsWith("● ", StringComparison.Ordinal))
             ?? sources.FirstOrDefault(s => s.IsCurrentArtist)
+            ?? sources.FirstOrDefault(s => !s.IsThisSubmission)
             ?? sources.FirstOrDefault();
         _suppressSourceChanged = false;
 
@@ -768,24 +961,53 @@ public partial class FullscreenViewerWindow : Window
     }
 
     /// <summary>Drops sources listing the same artworks as an earlier one, in any order — e.g. a restored
-    /// tab that joined the artist's gallery and that artist's "(all)" entry. "Everything" stays.</summary>
+    /// tab that joined the artist's gallery and that artist's "(all)" entry. Groups, open artist galleries,
+    /// and "Everything" are preserved so switching or paging never loses them.</summary>
     private static List<StripSource> DropDuplicateSources(List<StripSource> sources)
     {
         var everything = LocalizationService.Instance["Viewer_StripEverything"];
-        var seen = new HashSet<string>();
-        return sources.Where(s => s.Items.Count <= 1 || s.Label == everything
-                                  || seen.Add(string.Join(",", s.Items.Select(c => c.Id).Order(StringComparer.Ordinal))))
-                      .ToList();
+        var seenItemSets = new HashSet<string>();
+        var seenArtistIds = new HashSet<string>(StringComparer.Ordinal);
+        var result = new List<StripSource>(sources.Count);
+        foreach (var s in sources)
+        {
+            if (s.Group != null || s.Label == everything)
+            {
+                result.Add(s);
+                continue;
+            }
+            if (!string.IsNullOrEmpty(s.ArtistUserId))
+            {
+                if (seenArtistIds.Add(s.ArtistUserId))
+                {
+                    if (s.Items.Count > 1)
+                        seenItemSets.Add(string.Join(",", s.Items.Select(c => c.Id).Order(StringComparer.Ordinal)));
+                    result.Add(s);
+                }
+                continue;
+            }
+            if (s.Items.Count <= 1 || seenItemSets.Add(string.Join(",", s.Items.Select(c => c.Id).Order(StringComparer.Ordinal))))
+                result.Add(s);
+        }
+        return result;
     }
 
     private bool _suppressSourceChanged;
+    private readonly HashSet<string> _stripSelectedIds = new(StringComparer.Ordinal);
+    private string? _stripSelectionAnchorId;
 
-    private void OnArtworkSourceChanged(object? sender, SelectionChangedEventArgs e)
+    private async void OnArtworkSourceChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_suppressSourceChanged) return;
-        _selectedSourceItems = (ArtworkSourceCombo?.SelectedItem as StripSource)?.Items;
+        var source = ArtworkSourceCombo?.SelectedItem as StripSource;
+        _selectedSourceItems = source?.Items;
         UpdateStripHint();
         RefreshArtworkStrip(ArtworkStrip?.IsVisible == true);
+
+        // If the user picked an unvisited Artist tab whose gallery hasn't been fetched yet,
+        // automatically load its first page so the strip populates immediately instead of staying empty.
+        if (source is { Items.Count: 0, CanPageMore: true })
+            await PageSourceAsync(maxPages: 1);
     }
 
     private void UpdateStripHint()
@@ -822,6 +1044,104 @@ public partial class FullscreenViewerWindow : Window
                     : LocalizationService.Instance["Viewer_StripLoadAll"];
             }
         }
+
+        if (DownloadGroupButton != null)
+        {
+            var group = source?.Group;
+            DownloadGroupButton.IsVisible = group != null;
+            if (group != null)
+            {
+                var label = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
+                DownloadGroupButton.Content = $"Download \"{label}\"";
+            }
+        }
+
+        UpdateStripDownloadButtons();
+    }
+
+    private void UpdateStripDownloadButtons()
+    {
+        var loaded = StripList();
+        var loadedIds = loaded.Select(c => c.Id).Where(id => !string.IsNullOrEmpty(id)).ToHashSet(StringComparer.Ordinal);
+        _stripSelectedIds.RemoveWhere(id => !loadedIds.Contains(id));
+
+        if (DownloadSelectedButton != null)
+        {
+            var selectedCount = _stripSelectedIds.Count;
+            DownloadSelectedButton.IsVisible = selectedCount > 0;
+            if (selectedCount > 0)
+                DownloadSelectedButton.Content = $"Download selected ({selectedCount})";
+        }
+
+        if (DownloadLoadedButton != null)
+        {
+            var source = ArtworkSourceCombo?.SelectedItem as StripSource;
+            // When a Tab Group is active, Download "<Group>" already covers the whole loaded group.
+            var showLoaded = loaded.Count > 0 && source?.Group == null;
+            DownloadLoadedButton.IsVisible = showLoaded;
+            if (showLoaded)
+                DownloadLoadedButton.Content = $"Download loaded ({loaded.Count})";
+        }
+    }
+
+    private async void OnDownloadSelectedClicked(object? sender, RoutedEventArgs e)
+    {
+        if (_gallery is null || _stripSelectedIds.Count == 0) return;
+        var selected = StripList().Where(c => _stripSelectedIds.Contains(c.Id)).ToList();
+        if (selected.Count == 0) return;
+
+        var group = (ArtworkSourceCombo?.SelectedItem as StripSource)?.Group;
+        var folder = group != null ? (string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name) : null;
+        ShowEdgeNoteText($"Queueing {selected.Count} selected artwork(s)…");
+        var count = await _gallery.DownloadArtworkCardsAsync(selected, folderName: folder, jobName: $"Selected ({selected.Count})");
+        ShowEdgeNoteText(count > 0
+            ? $"Queued {count} selected artwork(s)"
+            : "No downloadable artworks selected");
+    }
+
+    private async void OnDownloadLoadedClicked(object? sender, RoutedEventArgs e)
+    {
+        if (_gallery is null) return;
+        var loaded = StripList();
+        if (loaded.Count == 0) return;
+
+        var source = ArtworkSourceCombo?.SelectedItem as StripSource;
+        var folder = source?.Group != null
+            ? (string.IsNullOrWhiteSpace(source.Group.Name) ? "Group" : source.Group.Name)
+            : null;
+        var label = source?.Label?.TrimStart('●', '⊞', ' ') ?? $"Loaded ({loaded.Count})";
+        ShowEdgeNoteText($"Queueing {loaded.Count} loaded artwork(s)…");
+        var count = await _gallery.DownloadArtworkCardsAsync(loaded, folderName: folder, jobName: label);
+        ShowEdgeNoteText(count > 0
+            ? $"Queued {count} loaded artwork(s)"
+            : "No downloadable artworks loaded");
+    }
+
+    private async void OnDownloadGroupClicked(object? sender, RoutedEventArgs e)
+    {
+        if (_gallery is null) return;
+        // Download both Viewer Tab Groups and Gallery Artist Tab Groups cleanly.
+        var source = ArtworkSourceCombo?.SelectedItem as StripSource;
+        var group = source?.Group;
+        if (group is null) return;
+
+        var label = string.IsNullOrWhiteSpace(group.Name) ? "Group" : group.Name;
+        ShowEdgeNoteText($"Downloading group \"{label}\"…");
+        var count = _gallery.ViewerTabGroups.Contains(group)
+            ? await _gallery.DownloadViewerTabGroupAsync(group, intoGroupFolder: true)
+            : await _gallery.DownloadArtworkCardsAsync(source!.Items, folderName: label, jobName: label);
+        ShowEdgeNoteText(count > 0
+            ? $"Queued {count} artwork(s) from \"{label}\""
+            : $"No downloadable artworks in \"{label}\"");
+    }
+
+    private void ShowEdgeNoteText(string text)
+    {
+        if (EdgeNote == null || EdgeNoteText == null) return;
+        EdgeNoteText.Text = text;
+        EdgeNote.IsVisible = true;
+        var token = ++_edgeNoteToken;
+        DispatcherTimer.RunOnce(() => { if (token == _edgeNoteToken) EdgeNote.IsVisible = false; }, TimeSpan.FromSeconds(2.5));
     }
 
     /// <summary>
@@ -847,7 +1167,8 @@ public partial class FullscreenViewerWindow : Window
     /// </summary>
     private async Task PageSourceAsync(int maxPages)
     {
-        var pager = (ArtworkSourceCombo?.SelectedItem as StripSource)?.Pager;
+        var selected = ArtworkSourceCombo?.SelectedItem as StripSource;
+        var pager = selected?.Pager;
         if (pager is null) return;
 
         if (LoadMoreButton != null) LoadMoreButton.IsEnabled = false;
@@ -865,8 +1186,8 @@ public partial class FullscreenViewerWindow : Window
                 // Nothing new came back — stop rather than loop forever.
                 if (pager.Count() <= before) break;
 
-                // Refresh as we go so the strip visibly fills up.
-                PopulateSourceCombo();
+                // Refresh as we go so the strip visibly fills up, keeping the paged source selected.
+                PopulateSourceCombo(selected);
                 RefreshArtworkStrip(ArtworkStrip?.IsVisible == true);
             }
         }
@@ -878,8 +1199,9 @@ public partial class FullscreenViewerWindow : Window
         {
             if (LoadMoreButton != null) LoadMoreButton.IsEnabled = true;
             if (LoadAllButton != null) LoadAllButton.IsEnabled = true;
-            // Final rebuild so every source — including "Everything" — reflects the new totals.
-            PopulateSourceCombo();
+            // Final rebuild so every source — including "Everything" — reflects the new totals,
+            // while staying locked on the source the user paged.
+            PopulateSourceCombo(selected);
             RefreshArtworkStrip(ArtworkStrip?.IsVisible == true);
         }
     }
@@ -934,8 +1256,10 @@ public partial class FullscreenViewerWindow : Window
             foreach (var b in ArtworkStripList.GetVisualDescendants().OfType<Button>())
             {
                 if (!b.Classes.Contains("stripItem")) continue;
-                var on = id != null && Equals(b.Tag, id);
+                var tagId = b.Tag as string;
+                var on = id != null && Equals(tagId, id);
                 b.Classes.Set("current", on);
+                b.Classes.Set("selected", tagId != null && _stripSelectedIds.Contains(tagId));
                 if (on) current ??= b;
             }
             current?.BringIntoView();
@@ -982,16 +1306,104 @@ public partial class FullscreenViewerWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        _hudHideTimer?.Stop();
         if (_gallery is not null) AppServices.Get<SettingsService>().Changed -= OnSettingsChanged;
         _stripThumbCts?.Cancel();
         _stripThumbCts?.Dispose();
         _stripThumbCts = null;
     }
 
+    private readonly DispatcherTimer? _hudHideTimer;
+    private Point? _lastHudPointerPos;
+
+    private void OnWindowPointerMoved(object? sender, PointerEventArgs e)
+    {
+        var pos = e.GetPosition(this);
+        if (_lastHudPointerPos is { } prev
+            && Math.Abs(pos.X - prev.X) < 1.0
+            && Math.Abs(pos.Y - prev.Y) < 1.0)
+            return;
+
+        _lastHudPointerPos = pos;
+        ShowArtworksToggle();
+    }
+
+    private void ShowArtworksToggle()
+    {
+        if (ArtworkStripToggle != null)
+        {
+            ArtworkStripToggle.Opacity = 1;
+            ArtworkStripToggle.IsHitTestVisible = true;
+        }
+        if (_hudHideTimer != null)
+        {
+            _hudHideTimer.Stop();
+            _hudHideTimer.Start();
+        }
+    }
+
+    private void OnHudHideTimerTick(object? sender, EventArgs e)
+    {
+        if (ArtworkStripToggle == null) return;
+        // Keep the button visible while hovered directly or while the artwork strip is open.
+        if (ArtworkStripToggle.IsPointerOver || ArtworkStripToggle.IsChecked == true) return;
+        _hudHideTimer?.Stop();
+        ArtworkStripToggle.Opacity = 0;
+        ArtworkStripToggle.IsHitTestVisible = false;
+    }
+
+    private void OnArtworkStripItemPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not ArtworkCardViewModel card || string.IsNullOrEmpty(card.Id)) return;
+        if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed) return;
+
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            if (!_stripSelectedIds.Remove(card.Id))
+                _stripSelectedIds.Add(card.Id);
+            _stripSelectionAnchorId = card.Id;
+            UpdateStripDownloadButtons();
+            HighlightStripCurrent();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        {
+            var list = StripList();
+            var anchorId = _stripSelectionAnchorId ?? _gallery?.InlineViewerCard?.Id;
+            var start = -1;
+            var end = -1;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].Id == anchorId) start = i;
+                if (list[i].Id == card.Id) end = i;
+            }
+            if (start < 0) start = end;
+            if (start >= 0 && end >= 0)
+            {
+                if (start > end) (start, end) = (end, start);
+                _stripSelectedIds.Clear();
+                for (int i = start; i <= end; i++)
+                    if (!string.IsNullOrEmpty(list[i].Id))
+                        _stripSelectedIds.Add(list[i].Id);
+                UpdateStripDownloadButtons();
+                HighlightStripCurrent();
+                e.Handled = true;
+            }
+        }
+    }
+
     private void OnArtworkStripClick(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is not ArtworkCardViewModel card) return;
         if (_gallery is null) return;
+        if (_stripSelectedIds.Count > 0)
+        {
+            _stripSelectedIds.Clear();
+            UpdateStripDownloadButtons();
+        }
+        _stripSelectionAnchorId = card.Id;
         ShowCard(card, card.Thumbnail);
         // Keep the strip populated with the same scoped list after navigating.
         if (ArtworkStripList != null) ArtworkStripList.ItemsSource = StripList();
@@ -1035,6 +1447,115 @@ public partial class FullscreenViewerWindow : Window
     /// Opens the right-clicked artwork as its own viewer tab rather than navigating this window to
     /// it, then exits fullscreen so the new tab is visible. Left-click still navigates in place.
     /// </summary>
+    private void OnStripItemContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || _gallery is null) return;
+        if ((menu.PlacementTarget as Control)?.DataContext is not ArtworkCardViewModel card) return;
+
+        menu.Items.Clear();
+
+        var openNewTab = new MenuItem { Header = LocalizationService.Instance["Gallery_OpenInNewTab_2"] };
+        openNewTab.Click += (_, _) =>
+        {
+            var list = StripList();
+            _gallery.OpenInNewTab(card, list, list.Count, source: _gallery.SelectedViewerTab?.Source ?? "Gallery");
+            _gallery.ShowPreview = true;
+            Close();
+        };
+        menu.Items.Add(openNewTab);
+
+        menu.Items.Add(new Separator());
+
+        var dlThis = new MenuItem { Header = "Download this artwork" };
+        dlThis.Click += async (_, _) =>
+        {
+            ShowEdgeNoteText("Queueing artwork download…");
+            var count = await _gallery.DownloadArtworkCardsAsync([card], jobName: card.Title);
+            ShowEdgeNoteText(count > 0 ? "Queued artwork download" : "Cannot download local artwork");
+        };
+        menu.Items.Add(dlThis);
+
+        if (_stripSelectedIds.Count > 0)
+        {
+            var selectedCount = _stripSelectedIds.Count;
+            var dlSelected = new MenuItem { Header = $"Download selected ({selectedCount})" };
+            dlSelected.Click += (_, _) => OnDownloadSelectedClicked(this, new RoutedEventArgs());
+            menu.Items.Add(dlSelected);
+        }
+
+        var loadedCount = StripList().Count;
+        if (loadedCount > 1)
+        {
+            var dlLoaded = new MenuItem { Header = $"Download loaded ({loadedCount})" };
+            dlLoaded.Click += (_, _) => OnDownloadLoadedClicked(this, new RoutedEventArgs());
+            menu.Items.Add(dlLoaded);
+        }
+
+        menu.Items.Add(new Separator());
+
+        var owningTab = FindOwningTab(card);
+        ViewerTab EnsureTabForCard()
+        {
+            if (owningTab != null) return owningTab;
+            var list = StripList();
+            _gallery.OpenInNewTab(card, list, list.Count, source: _gallery.SelectedViewerTab?.Source ?? "Gallery");
+            return FindOwningTab(card) ?? _gallery.SelectedViewerTab!;
+        }
+
+        var addToGroup = new MenuItem { Header = "Add to group" };
+        var newGroupItem = new MenuItem { Header = "New group" };
+        newGroupItem.Click += (_, _) =>
+        {
+            var tab = EnsureTabForCard();
+            var group = _gallery.CreateViewerTabGroup(tab);
+            PopulateSourceCombo();
+            ShowEdgeNoteText($"Added to \"{group.DisplayName}\"");
+        };
+        addToGroup.Items.Add(newGroupItem);
+
+        if (_gallery.ViewerTabGroups.Count > 0)
+        {
+            addToGroup.Items.Add(new Separator());
+            foreach (var g in _gallery.ViewerTabGroups)
+            {
+                var captured = g;
+                var dot = new Border
+                {
+                    Width = 10,
+                    Height = 10,
+                    CornerRadius = new CornerRadius(5),
+                    Background = captured.Brush,
+                };
+                var gItem = new MenuItem
+                {
+                    Header = string.IsNullOrWhiteSpace(captured.Name) ? "Group" : captured.Name,
+                    Icon = dot,
+                };
+                gItem.Click += (_, _) =>
+                {
+                    var tab = EnsureTabForCard();
+                    _gallery.AddViewerTabsToGroup([tab], captured);
+                    PopulateSourceCombo();
+                    ShowEdgeNoteText($"Added to \"{(string.IsNullOrWhiteSpace(captured.Name) ? "Group" : captured.Name)}\"");
+                };
+                addToGroup.Items.Add(gItem);
+            }
+        }
+        menu.Items.Add(addToGroup);
+
+        if (owningTab?.Group != null)
+        {
+            var removeFromGroup = new MenuItem { Header = "Remove from group" };
+            removeFromGroup.Click += (_, _) =>
+            {
+                _gallery.RemoveViewerTabFromGroup(owningTab);
+                PopulateSourceCombo();
+                ShowEdgeNoteText("Removed from group");
+            };
+            menu.Items.Add(removeFromGroup);
+        }
+    }
+
     private void OnOpenArtworkInNewTab(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is not ArtworkCardViewModel card) return;
@@ -1128,6 +1649,49 @@ public partial class FullscreenViewerWindow : Window
 
     private void OnWheel(object? sender, PointerWheelEventArgs e)
     {
+        // Scrolling over the bottom artwork/page strip or any HUD overlay must never zoom the image.
+        // For the horizontal strips, translate vertical mouse-wheel ticks into smooth horizontal scrolling.
+        if (e.Source is Visual source)
+        {
+            var inCombo = false;
+            var inArtworkStrip = false;
+            var inPageStrip = false;
+            foreach (var ancestor in source.GetSelfAndVisualAncestors())
+            {
+                if (ancestor is ComboBox) inCombo = true;
+                if (ReferenceEquals(ancestor, ArtworkStrip)) { inArtworkStrip = true; break; }
+                if (ReferenceEquals(ancestor, PageStrip)) { inPageStrip = true; break; }
+                if (ReferenceEquals(ancestor, Canvas)) break;
+            }
+
+            if (inArtworkStrip)
+            {
+                if (!inCombo && ArtworkStripScroll != null && Math.Abs(e.Delta.Y) > 0 && Math.Abs(e.Delta.X) < 0.01)
+                {
+                    var max = Math.Max(0, ArtworkStripScroll.Extent.Width - ArtworkStripScroll.Viewport.Width);
+                    var next = Math.Clamp(ArtworkStripScroll.Offset.X - e.Delta.Y * 72, 0, max);
+                    ArtworkStripScroll.Offset = new Vector(next, ArtworkStripScroll.Offset.Y);
+                    e.Handled = true;
+                }
+                return;
+            }
+
+            if (inPageStrip)
+            {
+                var sv = PageStrip?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+                if (sv != null && Math.Abs(e.Delta.Y) > 0 && Math.Abs(e.Delta.X) < 0.01)
+                {
+                    var max = Math.Max(0, sv.Extent.Width - sv.Viewport.Width);
+                    var next = Math.Clamp(sv.Offset.X - e.Delta.Y * 72, 0, max);
+                    sv.Offset = new Vector(next, sv.Offset.Y);
+                    e.Handled = true;
+                }
+                return;
+            }
+        }
+
+        if (IsChromeEvent(e)) return;
+
         var factor = e.Delta.Y > 0 ? 1.15 : 1.0 / 1.15;
         var pos = e.GetPosition(Canvas);
         ZoomAroundPoint(factor, pos.X, pos.Y);
@@ -1169,15 +1733,15 @@ public partial class FullscreenViewerWindow : Window
     /// the pan never ended — so the image kept following the mouse until you clicked back on it.
     /// </para>
     /// </summary>
-    private bool IsChromePress(PointerPressedEventArgs e)
+    private bool IsChromeEvent(PointerEventArgs e)
     {
-        // A child control that already dealt with the press (button, combo box) — leave it alone.
+        // A child control that already dealt with the event (button, combo box) — leave it alone.
         if (e.Handled) return true;
         if (e.Source is not Visual source) return false;
 
         foreach (var ancestor in source.GetSelfAndVisualAncestors())
         {
-            // Reached the image or the bare canvas background: a genuine pan.
+            // Reached the image or the bare canvas background: a genuine image gesture.
             if (ReferenceEquals(ancestor, Image) || ReferenceEquals(ancestor, UgoiraImage)) return false;
             if (ReferenceEquals(ancestor, Canvas)) return false;
 
@@ -1187,14 +1751,14 @@ public partial class FullscreenViewerWindow : Window
                 ReferenceEquals(ancestor, PageGridOverlay)) return true;
         }
 
-        // Didn't reach the Canvas at all — the press came from a popup, so it isn't the image.
+        // Didn't reach the Canvas at all — the event came from a popup, so it isn't the image.
         return true;
     }
 
     private void OnPressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(Canvas).Properties.IsLeftButtonPressed) return;
-        if (IsChromePress(e)) return;
+        if (IsChromeEvent(e)) return;
 
         _isPanning = true;
         _pressTime = DateTime.Now;
@@ -1326,13 +1890,16 @@ public partial class FullscreenViewerWindow : Window
         var currentCard = _gallery.InlineViewerCard;
         if (currentCard == null) return;
         var idx = list.TakeWhile(c => c.Id != currentCard.Id).Count();
-        if (idx >= list.Count) return;
 
-        // Step over artworks the R-18 filter hides. Indexing the unfiltered list keeps this working
-        // even when the artwork on screen is itself one the filter hides.
-        var nextIdx = NextMatchingIndex(list, idx, direction);
+        // Step over artworks the R-18 filter hides. If the user switched the "Show" dropdown to a
+        // different artist or tab group that doesn't contain the current artwork, jump into that
+        // selection (first matching work on →, last on ←) instead of getting stuck.
+        var nextIdx = idx >= list.Count
+            ? NextMatchingIndex(list, direction > 0 ? -1 : list.Count, direction)
+            : NextMatchingIndex(list, idx, direction);
         // Past the last loaded artwork: fetch the next page, like the inline viewer does. A page can
         // be entirely filtered out, so keep going for a few pages.
+        var selected = ArtworkSourceCombo?.SelectedItem as StripSource;
         for (var pages = 0; nextIdx >= list.Count && pages < 5 && NavPager() is { } pager && pager.CanMore(); pages++)
         {
             var before = list.Count;
@@ -1340,8 +1907,9 @@ public partial class FullscreenViewerWindow : Window
             try
             {
                 await pager.LoadMore();
-                // The chosen strip source is a snapshot; rebuild it even while the strip is hidden.
-                if (_selectedSourceItems != null) PopulateSourceCombo();
+                // The chosen strip source is a snapshot; rebuild it even while the strip is hidden,
+                // keeping the selected source locked.
+                if (_selectedSourceItems != null) PopulateSourceCombo(selected);
                 if (ArtworkStrip?.IsVisible == true) RefreshArtworkStrip(true);
                 list = CurrentNavList();
             }
@@ -1350,7 +1918,10 @@ public partial class FullscreenViewerWindow : Window
             // The user may have moved on while the page loaded.
             if (!ReferenceEquals(DataContext, currentVm)) return;
             if (list.Count <= before) break;
-            nextIdx = NextMatchingIndex(list, idx, direction);
+            idx = list.TakeWhile(c => c.Id != currentCard.Id).Count();
+            nextIdx = idx >= list.Count
+                ? NextMatchingIndex(list, direction > 0 ? -1 : list.Count, direction)
+                : NextMatchingIndex(list, idx, direction);
         }
         if (nextIdx < 0 || nextIdx >= list.Count)
         {

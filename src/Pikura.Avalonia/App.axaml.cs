@@ -517,14 +517,42 @@ public partial class App : Application
             : $"{currentVersion.Major}.{currentVersion.Minor}.{currentVersion.Build}";
     }
 
-    // Highlights describe a feature release, so patch updates (2.9.0 -> 2.9.1) don't re-show them.
+    // Highlights describe a feature release (or a major feature drop like 2.9.3), so minor follow-ups don't re-show them.
     private const string HighlightsRelease = "2.9";
-    private const string HighlightsFirstBuild = "2.9.0";
+    private const string HighlightsFirstBuild = "2.9.3";
 
     /// <summary>True when the HighlightsRelease pages should be shown to a user whose last shown marker is <paramref name="lastShown"/>.</summary>
     public static bool ShouldShowHighlights(string currentVersion, string? lastShown) =>
         MajorMinor(currentVersion) == HighlightsRelease &&
-        (string.IsNullOrWhiteSpace(lastShown) || UpdateCheckService.CompareSemVer(lastShown, HighlightsFirstBuild) < 0);
+        (string.IsNullOrWhiteSpace(lastShown) ||
+         (UpdateCheckService.CompareSemVer(currentVersion, HighlightsFirstBuild) >= 0 &&
+          UpdateCheckService.CompareSemVer(lastShown, HighlightsFirstBuild) < 0));
+
+    /// <summary>Opens the Feature Highlights dialog on demand (e.g. from Settings → View What's New).</summary>
+    public static async Task ShowFeatureHighlightsAsync(Window owner)
+    {
+        var pages = BuildOnboardingPages();
+        PreloadOnboardingMedia(pages);
+        var vm = new FeatureHighlightsViewModel(pages);
+        var dialog = new FeatureHighlightsWindow(vm);
+        await dialog.ShowDialog<bool>(owner);
+    }
+
+    private static void PreloadOnboardingMedia(List<OnboardingPage> pages)
+    {
+        _ = Task.Run(async () =>
+        {
+            foreach (var page in pages)
+            {
+                foreach (var shot in page.Screenshots)
+                {
+                    if (string.IsNullOrEmpty(shot)) continue;
+                    if (Converters.AssetPathConverter.Instance.Convert(shot, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture) is string localPath)
+                        await Controls.AnimatedImage.PreloadAsync(localPath);
+                }
+            }
+        });
+    }
 
     private static string? MajorMinor(string? version) =>
         Version.TryParse(version, out var v) ? $"{v.Major}.{v.Minor}" : version;
@@ -542,21 +570,7 @@ public partial class App : Application
             return Task.FromResult<List<OnboardingPage>?>(null);
 
         var pages = BuildOnboardingPages();
-
-        // Pre-decode screenshots/GIFs in the background so the dialog can open
-        // immediately while assets continue to cache for faster page navigation.
-        _ = Task.Run(async () =>
-        {
-            foreach (var page in pages)
-            {
-                foreach (var shot in page.Screenshots)
-                {
-                    if (string.IsNullOrEmpty(shot)) continue;
-                    if (Converters.AssetPathConverter.Instance.Convert(shot, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture) is string localPath)
-                        await Controls.AnimatedImage.PreloadAsync(localPath);
-                }
-            }
-        });
+        PreloadOnboardingMedia(pages);
 
         return Task.FromResult<List<OnboardingPage>?>(pages);
     }
@@ -576,11 +590,11 @@ public partial class App : Application
         settings.Update(s => s.LastOnboardingVersionShown = GetCurrentVersionString());
     }
 
-    private static List<OnboardingPage> BuildOnboardingPages()
+    internal static List<OnboardingPage> BuildOnboardingPages()
     {
         var loc = Pikura.Avalonia.Localization.LocalizationService.Instance;
-        string[] keys = ["Intro", "WorkspaceTabs", "SplitView", "CollectionsCollage", "Analytics", "Polish"];
-        string[] icons = ["NewIcon", "NewTabIcon", "PanelIcon", "GridViewIcon", "StarIcon", "CheckIcon"];
+        string[] keys = ["Intro", "TabGroups", "GroupDownloads", "Fullscreen", "WorkspaceTabs", "SplitView", "CollectionsCollage", "Analytics", "Polish"];
+        string[] icons = ["NewIcon", "FolderIcon", "DownloadIcon", "FullscreenIcon", "NewTabIcon", "PanelIcon", "GridViewIcon", "StarIcon", "CheckIcon"];
         return keys.Select((k, i) =>
         {
             var page = new OnboardingPage
@@ -589,9 +603,22 @@ public partial class App : Application
                 Subtitle = loc[$"WhatsNew29_{k}_Subtitle"],
                 Description = loc[$"WhatsNew29_{k}_Description"],
                 IconKey = icons[i],
-                IsNew = k is "WorkspaceTabs" or "SplitView" or "CollectionsCollage" or "Analytics",
+                IsNew = k is "TabGroups" or "GroupDownloads" or "Fullscreen" or "WorkspaceTabs" or "SplitView" or "CollectionsCollage" or "Analytics",
             };
-            if (k == "WorkspaceTabs")
+            if (k == "TabGroups")
+            {
+                page.Screenshots =
+                [
+                    "avares://Pikura/Assets/FeatureHighlights/chrome-tab-drag-29.gif",
+                    "avares://Pikura/Assets/FeatureHighlights/artist-viewer-tabs-29.gif",
+                    "avares://Pikura/Assets/FeatureHighlights/artist-viewer-tabs-29.png",
+                ];
+            }
+            else if (k == "GroupDownloads")
+            {
+                page.Screenshot = "avares://Pikura/Assets/FeatureHighlights/artist-viewer-tabs-29.png";
+            }
+            else if (k == "WorkspaceTabs")
             {
                 page.Screenshot = "avares://Pikura/Assets/FeatureHighlights/workspace-tabs-29.gif";
             }
@@ -736,6 +763,7 @@ public partial class App : Application
             Task.Run(() => coordinator.PauseAllRunningForShutdownAsync()).GetAwaiter().GetResult();
         }
         catch { /* best-effort: startup recovery will re-pause any orphans */ }
+        Services.NotificationService.CleanupTempThumbnails();
     }
 
     private void OnTrayIconClicked(object? sender, EventArgs e) => ShowMainWindow();

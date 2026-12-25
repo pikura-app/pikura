@@ -188,10 +188,10 @@ public partial class PixivisionViewModel
 
     public TabGroup CreateArticleTabGroup(PixivisionArticleTab tab, string? name = null, string? colorHex = null)
     {
-        var color = colorHex ?? TabGroup.Palette[ArticleTabGroups.Count % TabGroup.Palette.Length].Hex;
+        var color = colorHex ?? TabGroup.PickRandomColor(ArticleTabGroups);
         var group = new TabGroup
         {
-            Name = string.IsNullOrWhiteSpace(name) ? $"Group {ArticleTabGroups.Count + 1}" : name.Trim(),
+            Name = TabGroup.ResolveDefaultName(ArticleTabGroups, name, tab.Title),
             ColorHex = color,
         };
         ArticleTabGroups.Add(group);
@@ -293,7 +293,7 @@ public partial class PixivisionViewModel
             if (t.Group is { } g)
             {
                 t.IsGroupFirst = seen.Add(g.Id);
-                t.IsHiddenByCollapse = g.IsCollapsed && !t.IsSelected;
+                t.IsHiddenByCollapse = g.IsCollapsed;
             }
             else
             {

@@ -18,7 +18,7 @@
     <UserControl.Resources>
         <conv:BoolToBlurRadiusConverter x:Key="BoolToBlurRadiusConverter"/>
 
-        <ContextMenu x:Key="SearchCardContextMenu" x:DataType="vm:ArtworkCardViewModel">
+        <ContextMenu x:Key="SearchCardContextMenu" x:DataType="vm:ArtworkCardViewModel" Opening="OnCardContextMenuOpening">
             <MenuItem Header="{loc:Tr Search_Select}" Click="OnContextToggleSelection" IsVisible="{Binding !IsSelected}"><MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon></MenuItem>
             <MenuItem Header="{loc:Tr Search_Deselect}" Click="OnContextToggleSelection" IsVisible="{Binding IsSelected}"><MenuItem.Icon><ctl:AppIcon Icon="Close" Size="14"/></MenuItem.Icon></MenuItem>
             <Separator/>
@@ -445,6 +445,15 @@
                         <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                     </StackPanel>
                 </Button>
+                <Button CornerRadius="6" Padding="10,6" FontSize="11"
+                        IsVisible="{Binding HasSelection}"
+                        Click="OnAddSelectedToTabGroupClicked"
+                        ToolTip.Tip="Add selected artworks to a new, existing, or multiple viewer tab groups">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <ctl:AppIcon Icon="Folder" Size="14"/>
+                        <TextBlock><Run Text="Group"/><Run Text="{Binding SelectedCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
+                    </StackPanel>
+                </Button>
                 <Button CornerRadius="6" Padding="12,6" FontSize="11"
                         Command="{Binding ViewSelectedAsCollageCommand}"
                         IsVisible="{Binding CanViewSelectedAsCollage}"
@@ -618,21 +627,15 @@
                                 <DataTemplate x:DataType="vm:ArtworkCardViewModel">
                                     <Panel>
                                         <!-- FIXED HEIGHT card -->
-                                        <Border Margin="0,0,6,6"
+                                        <Border Classes="artworkCard" Margin="0,0,6,6"
                                                 Width="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).CardSize}"
                                                 IsVisible="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).ShowFixedGrid}"
                                                 Background="{DynamicResource Container1BackgroundBrush}"
                                                 BorderBrush="{DynamicResource Container1BorderBrush}"
                                                 BorderThickness="1" CornerRadius="8"
-                                                BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                                BoxShadow="{DynamicResource CardShadow}"
                                                 PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                                 ContextMenu="{StaticResource SearchCardContextMenu}">
-                                            <Border.Styles>
-                                                <Style Selector="Border:pointerover">
-                                                    <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                </Style>
-                                            </Border.Styles>
                                             <Grid RowDefinitions="*,Auto">
                                                 <Border Grid.Row="0"
                                                         Height="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).FixedCardTotalHeight}"
@@ -720,21 +723,15 @@
                                         </Border>
 
                                         <!-- NATURAL HEIGHT card -->
-                                        <Border Margin="0,0,6,6"
+                                        <Border Classes="artworkCard" Margin="0,0,6,6"
                                                 Width="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).CardSize}"
                                                 IsVisible="{Binding $parent[UserControl].((vm:GlobalSearchViewModel)DataContext).ShowNaturalGrid}"
                                                 Background="{DynamicResource Container1BackgroundBrush}"
                                                 BorderBrush="{DynamicResource Container1BorderBrush}"
                                                 BorderThickness="1" CornerRadius="8"
-                                                BoxShadow="{DynamicResource CardShadow}" Cursor="Hand"
+                                                BoxShadow="{DynamicResource CardShadow}"
                                                 PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped"
                                                 ContextMenu="{StaticResource SearchCardContextMenu}">
-                                            <Border.Styles>
-                                                <Style Selector="Border:pointerover">
-                                                    <Setter Property="BoxShadow" Value="{DynamicResource CardShadowHover}"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-                                                </Style>
-                                            </Border.Styles>
                                             <Grid RowDefinitions="*,Auto">
                                                 <Border Grid.Row="0" CornerRadius="7" ClipToBounds="True">
                                                     <Panel>

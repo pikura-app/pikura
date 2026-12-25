@@ -190,10 +190,33 @@ public class NotificationService
         return url;
     }
 
+    /// <summary>
+    /// Removes temporary Windows toast thumbnail files created in %TEMP% so artwork previews
+    /// don't linger on disk after notifications expire or the app exits.
+    /// </summary>
+    public static void CleanupTempThumbnails(TimeSpan? olderThan = null)
+    {
+        try
+        {
+            var cutoff = olderThan.HasValue ? DateTime.UtcNow - olderThan.Value : DateTime.MaxValue;
+            foreach (var file in Directory.EnumerateFiles(Path.GetTempPath(), "pikura-thumb-*"))
+            {
+                try
+                {
+                    if (!olderThan.HasValue || File.GetLastWriteTimeUtc(file) < cutoff)
+                        File.Delete(file);
+                }
+                catch { /* best-effort */ }
+            }
+        }
+        catch { /* best-effort */ }
+    }
+
     private static string? DownloadThumbnailToTemp(string url)
     {
         try
         {
+            CleanupTempThumbnails(TimeSpan.FromMinutes(5));
             var upgraded = UpgradeThumbnailUrl(url);
             var ext      = Path.GetExtension(new Uri(upgraded).AbsolutePath);
             if (string.IsNullOrEmpty(ext)) ext = ".jpg";
@@ -327,12 +350,18 @@ public class NotificationService
         ShowNotification(title, message, NotificationType.Info);
     }
 
+    internal static bool IsGroupDownloadJob(string? jobName) =>
+        !string.IsNullOrWhiteSpace(jobName) &&
+        (jobName.StartsWith("Tab group ", StringComparison.OrdinalIgnoreCase)
+         || jobName.StartsWith("Artist group ", StringComparison.OrdinalIgnoreCase)
+         || jobName.Contains("tab group", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>
     /// Shows a notification when a download job starts.
     /// </summary>
     public void ShowJobStartedNotification(string jobName, int targetCount, string? thumbnailUrl = null)
     {
-        var title   = "⬇️ Download started";
+        var title   = IsGroupDownloadJob(jobName) ? "📂 Group download started" : "⬇️ Download started";
         var message = string.Format(Pikura.Avalonia.Localization.LocalizationService.Instance["Jobs_JobItemCount"], jobName, targetCount);
         _lastNotification = new NotificationClickedEventArgs(title, message, null, null, NotificationType.Info);
         ShowNotification(title, message, NotificationType.Info, thumbnailUrl);
@@ -343,7 +372,7 @@ public class NotificationService
     /// </summary>
     public void ShowJobFailedNotification(string jobName, string? errorMessage, string? thumbnailUrl = null)
     {
-        var title   = "❌ Download failed";
+        var title   = IsGroupDownloadJob(jobName) ? "❌ Group download failed" : "❌ Download failed";
         var message = string.IsNullOrEmpty(errorMessage) ? jobName : $"{jobName}\n{errorMessage}";
         _lastNotification = new NotificationClickedEventArgs(title, message, null, null, NotificationType.Error);
         ShowNotification(title, message, NotificationType.Error, thumbnailUrl);
@@ -351,7 +380,7 @@ public class NotificationService
 
     public void ShowJobPausedNotification(string jobName, int completed, int total, string? thumbnailUrl = null)
     {
-        var title   = "⏸ Download paused";
+        var title   = IsGroupDownloadJob(jobName) ? "⏸ Group download paused" : "⏸ Download paused";
         var message = total > 0
             ? $"{jobName}\n{completed}/{total} artwork{(total == 1 ? "" : "s")} downloaded so far"
             : $"{jobName}\nPaused";
@@ -361,7 +390,7 @@ public class NotificationService
 
     public void ShowJobResumedNotification(string jobName, int completed, int total, string? thumbnailUrl = null)
     {
-        var title   = "▶ Download resumed";
+        var title   = IsGroupDownloadJob(jobName) ? "▶ Group download resumed" : "▶ Download resumed";
         var message = total > 0
             ? $"{jobName}\nResuming from {completed}/{total} artwork{(total == 1 ? "" : "s")}"
             : $"{jobName}\nResuming";
@@ -374,7 +403,10 @@ public class NotificationService
     /// </summary>
     public void ShowJobCompletedNotification(string jobName, int succeeded, int failed, string? firstArtworkId = null, string? thumbnailUrl = null)
     {
-        var title = failed > 0 ? "⚠️ Download completed with errors" : "✅ Download complete";
+        var isGroup = IsGroupDownloadJob(jobName);
+        var title = failed > 0
+            ? (isGroup ? "⚠️ Group download completed with errors" : "⚠️ Download completed with errors")
+            : (isGroup ? "✅ Group download complete" : "✅ Download complete");
         var message = failed > 0
             ? $"{jobName}\n{succeeded} artwork{(succeeded == 1 ? "" : "s")} · {failed} failed"
             : $"{jobName}\n{succeeded} artwork{(succeeded == 1 ? "" : "s")} downloaded";

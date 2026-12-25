@@ -30,6 +30,7 @@ public partial class GalleryArtistTab : ObservableObject
     [ObservableProperty] private Bitmap? _avatar;
 
     [ObservableProperty] private bool _isSelected;
+    [ObservableProperty] private bool _isMultiSelected;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGroup))]
@@ -98,10 +99,428 @@ public partial class GalleryArtistTab : ObservableObject
 
 public partial class GalleryViewModel
 {
-    public const int MaxArtistTabs = 10;
+    public const int MaxArtistTabs = 50;
 
     public ObservableCollection<GalleryArtistTab> ArtistTabs { get; } = [];
     public ObservableCollection<TabGroup> ArtistTabGroups { get; } = [];
+    private TabGroup? _artistGroupSelectionAnchor;
+    private GalleryArtistTab? _artistTabSelectionAnchor;
+
+    public List<GalleryArtistTab> GetMultiSelectedArtistTabs()
+        => ArtistTabs.Where(t => t.IsMultiSelected).ToList();
+
+    public void ClearArtistTabMultiSelection()
+    {
+        foreach (var t in ArtistTabs)
+            t.IsMultiSelected = false;
+        _artistTabSelectionAnchor = null;
+    }
+
+    public void ToggleArtistTabMultiSelect(GalleryArtistTab tab)
+    {
+        if (!ArtistTabs.Contains(tab)) return;
+        if (!ArtistTabs.Any(t => t.IsMultiSelected) && SelectedArtistTab != null && !ReferenceEquals(SelectedArtistTab, tab))
+            SelectedArtistTab.IsMultiSelected = true;
+        tab.IsMultiSelected = !tab.IsMultiSelected;
+
+        var remaining = ArtistTabs.Where(t => t.IsMultiSelected).ToList();
+        if (remaining.Count == 0 || (remaining.Count == 1 && ReferenceEquals(remaining[0], SelectedArtistTab)))
+        {
+            ClearArtistTabMultiSelection();
+            return;
+        }
+        _artistTabSelectionAnchor = tab.IsMultiSelected ? tab : remaining[^1];
+    }
+
+    public void SelectArtistTabRange(GalleryArtistTab toTab)
+    {
+        var anchor = _artistTabSelectionAnchor ?? SelectedArtistTab ?? ArtistTabs.FirstOrDefault();
+        var i1 = anchor != null ? ArtistTabs.IndexOf(anchor) : -1;
+        var i2 = ArtistTabs.IndexOf(toTab);
+        if (i1 < 0 || i2 < 0)
+        {
+            ToggleArtistTabMultiSelect(toTab);
+            return;
+        }
+        var lo = Math.Min(i1, i2);
+        var hi = Math.Max(i1, i2);
+        for (int i = 0; i < ArtistTabs.Count; i++)
+            ArtistTabs[i].IsMultiSelected = i >= lo && i <= hi && ArtistTabs[i].IsVisibleInStrip;
+    }
+
+    public List<GalleryArtistTab> DuplicateArtistTabs(IReadOnlyList<GalleryArtistTab> tabs)
+    {
+        var copies = new List<GalleryArtistTab>(tabs.Count);
+        foreach (var src in tabs)
+        {
+            if (ArtistTabs.Count >= MaxArtistTabs) break;
+            var copy = GalleryArtistTab.FromEntry(src.ToEntry());
+            copy.Avatar = src.Avatar;
+            copy.GroupId = null;
+            copy.Group = null;
+            ArtistTabs.Add(copy);
+            copies.Add(copy);
+        }
+        OnPropertyChanged(nameof(CanAddArtistTab));
+        OnPropertyChanged(nameof(AddArtistTabTip));
+        return copies;
+    }
+
+    public void AddArtistTabsToGroup(IReadOnlyList<GalleryArtistTab> tabs, TabGroup group)
+    {
+        if (!ArtistTabGroups.Contains(group)) return;
+        foreach (var t in tabs)
+        {
+            if (!ArtistTabs.Contains(t)) continue;
+            t.GroupId = group.Id;
+            t.Group = group;
+            var lastMemberIdx = -1;
+            for (int i = 0; i < ArtistTabs.Count; i++)
+                if (!ReferenceEquals(ArtistTabs[i], t) && ArtistTabs[i].GroupId == group.Id)
+                    lastMemberIdx = i;
+            var curIdx = ArtistTabs.IndexOf(t);
+            if (lastMemberIdx >= 0 && curIdx >= 0 && curIdx != lastMemberIdx + 1)
+            {
+                var target = curIdx < lastMemberIdx ? lastMemberIdx : lastMemberIdx + 1;
+                ArtistTabs.Move(curIdx, target);
+            }
+        }
+        RefreshArtistTabGroupLayout();
+        ClearArtistTabMultiSelection();
+        SaveArtistTabs();
+    }
+
+    public void CopyArtistTabsToGroup(IReadOnlyList<GalleryArtistTab> tabs, TabGroup group)
+    {
+        if (!ArtistTabGroups.Contains(group)) return;
+        var copies = DuplicateArtistTabs(tabs);
+        if (copies.Count > 0) AddArtistTabsToGroup(copies, group);
+        else ClearArtistTabMultiSelection();
+    }
+
+    public TabGroup? CopyArtistTabsToNewGroup(IReadOnlyList<GalleryArtistTab> tabs, string? name = null, string? colorHex = null)
+    {
+        var copies = DuplicateArtistTabs(tabs);
+        if (copies.Count == 0)
+        {
+            ClearArtistTabMultiSelection();
+            return null;
+        }
+        return CreateArtistTabGroupForTabs(copies, name, colorHex);
+    }
+
+    public void RemoveArtistTabsFromGroup(IReadOnlyList<GalleryArtistTab> tabs)
+    {
+        var removedList = new List<(GalleryArtistTab Tab, string FormerGroupId)>();
+        foreach (var t in tabs)
+        {
+            if (string.IsNullOrEmpty(t.GroupId)) continue;
+            removedList.Add((t, t.GroupId));
+            t.GroupId = null;
+            t.Group = null;
+        }
+
+        // Move removed tabs right after the last remaining member of their former group
+        // so removing a middle tab never splits the remaining group into two pieces.
+        foreach (var (tab, formerGroupId) in removedList)
+        {
+            var lastRemainingIdx = -1;
+            for (int i = 0; i < ArtistTabs.Count; i++)
+                if (ArtistTabs[i].GroupId == formerGroupId)
+                    lastRemainingIdx = i;
+            var curIdx = ArtistTabs.IndexOf(tab);
+            if (lastRemainingIdx >= 0 && curIdx >= 0 && curIdx < lastRemainingIdx)
+                ArtistTabs.Move(curIdx, lastRemainingIdx);
+        }
+
+        RefreshArtistTabGroupLayout();
+        ClearArtistTabMultiSelection();
+        SaveArtistTabs();
+    }
+
+    public void CloseSelectedArtistTabs(IReadOnlyList<GalleryArtistTab> tabs)
+    {
+        if (tabs.Count == 0) return;
+        CloseArtistTabs(tabs.ToList(), tabs[0]);
+        ClearArtistTabMultiSelection();
+    }
+
+    public enum ArtistGroupDownloadMode
+    {
+        LoadedOnly,
+        AllArtworks,
+        PerArtistCap,
+        GlobalCap
+    }
+
+    public sealed record ArtistGroupDownloadOptions(
+        ArtistGroupDownloadMode Mode,
+        int CapCount = 20,
+        bool SingleBatchJob = true,
+        bool IntoGroupFolder = true);
+
+    /// <summary>
+    /// Selects artwork IDs per artist according to <paramref name="mode"/> and <paramref name="capCount"/>.
+    /// For <see cref="ArtistGroupDownloadMode.GlobalCap"/>, distributes slots round-robin across artists so
+    /// every artist in the group is represented fairly.
+    /// </summary>
+    public static List<(string ArtistId, List<string> ArtworkIds)> SelectArtistGroupArtworkIds(
+        IReadOnlyList<(string ArtistId, IReadOnlyList<string> ArtworkIds)> artistLists,
+        ArtistGroupDownloadMode mode,
+        int capCount)
+    {
+        var cap = Math.Max(1, capCount);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var result = new List<(string ArtistId, List<string> ArtworkIds)>();
+
+        if (mode == ArtistGroupDownloadMode.GlobalCap)
+        {
+            var buckets = artistLists.Select(a => (a.ArtistId, List: new List<string>())).ToList();
+            int remaining = cap;
+            int round = 0;
+            bool anyLeft = true;
+            while (remaining > 0 && anyLeft)
+            {
+                anyLeft = false;
+                for (int i = 0; i < artistLists.Count && remaining > 0; i++)
+                {
+                    var ids = artistLists[i].ArtworkIds;
+                    if (round < ids.Count)
+                    {
+                        anyLeft = true;
+                        var id = ids[round];
+                        if (!string.IsNullOrWhiteSpace(id) && seen.Add(id))
+                        {
+                            buckets[i].List.Add(id);
+                            remaining--;
+                        }
+                    }
+                }
+                round++;
+            }
+            return buckets.Where(b => b.List.Count > 0).ToList();
+        }
+
+        foreach (var (artistId, ids) in artistLists)
+        {
+            var picked = new List<string>();
+            foreach (var id in ids)
+            {
+                if (string.IsNullOrWhiteSpace(id) || !seen.Add(id)) continue;
+                picked.Add(id);
+                if (mode == ArtistGroupDownloadMode.PerArtistCap && picked.Count >= cap)
+                    break;
+            }
+            if (picked.Count > 0)
+                result.Add((artistId, picked));
+        }
+        return result;
+    }
+
+    public (int ArtistCount, int LoadedCount) GetArtistGroupDownloadStats(IReadOnlyList<TabGroup> groups)
+    {
+        var seenArtists = new HashSet<string>(StringComparer.Ordinal);
+        var seenArtworks = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var g in groups)
+        {
+            foreach (var tab in ArtistTabs.Where(t => t.GroupId == g.Id && !string.IsNullOrWhiteSpace(t.UserId)))
+            {
+                if (!seenArtists.Add(tab.UserId!)) continue;
+                if (_artworkCache.TryGetValue(tab.UserId!, out var cached))
+                {
+                    foreach (var c in cached.Cards)
+                        if (!string.IsNullOrWhiteSpace(c.Id) && !c.Id.StartsWith("local-", StringComparison.Ordinal))
+                            seenArtworks.Add(c.Id);
+                }
+            }
+        }
+        return (seenArtists.Count, seenArtworks.Count);
+    }
+
+    public async Task DownloadArtistTabGroupsAsync(IReadOnlyList<TabGroup> groups, ArtistGroupDownloadOptions options)
+    {
+        if (groups.Count == 0) return;
+
+        foreach (var group in groups.ToList())
+        {
+            var artistTabs = ArtistTabs
+                .Where(t => t.GroupId == group.Id && !string.IsNullOrWhiteSpace(t.UserId))
+                .GroupBy(t => t.UserId!, StringComparer.Ordinal)
+                .Select(grp => grp.First())
+                .ToList();
+            if (artistTabs.Count == 0) continue;
+
+            string? folderName = options.IntoGroupFolder ? group.DisplayName : null;
+
+            if (options.Mode == ArtistGroupDownloadMode.LoadedOnly)
+            {
+                var perArtistCards = new List<(string Name, List<ArtworkCardViewModel> Cards)>();
+                foreach (var tab in artistTabs)
+                {
+                    if (_artworkCache.TryGetValue(tab.UserId!, out var cached) && cached.Cards.Count > 0)
+                    {
+                        var valid = cached.Cards.Where(c => !string.IsNullOrWhiteSpace(c.Id) && !c.Id.StartsWith("local-", StringComparison.Ordinal)).ToList();
+                        if (valid.Count > 0) perArtistCards.Add((tab.Header, valid));
+                    }
+                }
+                if (perArtistCards.Count == 0) continue;
+
+                if (options.SingleBatchJob)
+                {
+                    var all = perArtistCards.SelectMany(x => x.Cards)
+                        .GroupBy(c => c.Id, StringComparer.Ordinal).Select(g => g.First()).ToList();
+                    await DownloadArtworkCardsAsync(all, folderName, jobName: $"Artist group \"{group.DisplayName}\" ({all.Count} loaded)");
+                }
+                else
+                {
+                    foreach (var (name, cards) in perArtistCards)
+                        await DownloadArtworkCardsAsync(cards, folderName, jobName: $"{group.DisplayName} · {name} ({cards.Count} loaded)");
+                }
+                continue;
+            }
+
+            // AllArtworks / PerArtistCap / GlobalCap: use cached IDs when available, otherwise fetch full profile IDs
+            var idLists = new List<(string ArtistId, IReadOnlyList<string> ArtworkIds)>();
+            var artistNames = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var tab in artistTabs)
+            {
+                var uid = tab.UserId!;
+                artistNames[uid] = tab.Header;
+                if (_artworkCache.TryGetValue(uid, out var cached) && cached.AllIds.Count > 0)
+                {
+                    idLists.Add((uid, cached.AllIds));
+                    continue;
+                }
+                try
+                {
+                    var profile = await _pixivClient.GetUserProfileAllAsync(uid);
+                    var ids = profile.AllArtworkIds().Distinct(StringComparer.Ordinal).ToList();
+                    if (ids.Count > 0) idLists.Add((uid, ids));
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(ex, "Failed profile fetch for artist {Artist}", tab.Header);
+                }
+            }
+
+            var selectedIds = SelectArtistGroupArtworkIds(idLists, options.Mode, options.CapCount);
+            if (selectedIds.Count == 0) continue;
+
+            var fetchedByArtist = new List<(string Name, List<ArtworkCardViewModel> Cards)>();
+            const int batchSize = 48;
+            foreach (var (uid, ids) in selectedIds)
+            {
+                var name = artistNames.GetValueOrDefault(uid, uid);
+                var cards = new List<ArtworkCardViewModel>(ids.Count);
+                for (int i = 0; i < ids.Count; i += batchSize)
+                {
+                    var batch = ids.Skip(i).Take(batchSize).ToList();
+                    SetStatus("Gallery_Status_LoadingMeta", name, Math.Min(i + batchSize, ids.Count), ids.Count);
+                    try
+                    {
+                        var meta = await _pixivClient.GetArtworksMetadataAsync(uid, batch, isFirstPage: i == 0);
+                        foreach (var id in batch)
+                            if (meta.TryGetValue(id, out var preview))
+                                cards.Add(new ArtworkCardViewModel(preview));
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.LogWarning(ex, "Failed metadata batch for artist {Artist}", name);
+                    }
+                    await Task.Yield();
+                }
+                if (cards.Count > 0) fetchedByArtist.Add((name, cards));
+            }
+
+            if (fetchedByArtist.Count == 0) continue;
+
+            if (options.SingleBatchJob)
+            {
+                var all = fetchedByArtist.SelectMany(x => x.Cards)
+                    .GroupBy(c => c.Id, StringComparer.Ordinal).Select(g => g.First()).ToList();
+                await DownloadArtworkCardsAsync(all, folderName, jobName: $"Artist group \"{group.DisplayName}\" ({all.Count})");
+            }
+            else
+            {
+                foreach (var (name, cards) in fetchedByArtist)
+                    await DownloadArtworkCardsAsync(cards, folderName, jobName: $"{group.DisplayName} · {name} ({cards.Count})");
+            }
+        }
+    }
+
+    public List<TabGroup> GetMultiSelectedArtistTabGroups()
+        => ArtistTabGroups.Where(g => g.IsMultiSelected).ToList();
+
+    public void ClearArtistTabGroupMultiSelection()
+    {
+        foreach (var g in ArtistTabGroups)
+            g.IsMultiSelected = false;
+        _artistGroupSelectionAnchor = null;
+    }
+
+    public void ToggleArtistTabGroupMultiSelect(TabGroup group)
+    {
+        group.IsMultiSelected = !group.IsMultiSelected;
+        _artistGroupSelectionAnchor = group;
+    }
+
+    public void SelectArtistTabGroupRange(TabGroup toGroup)
+    {
+        var ordered = ArtistTabs
+            .Where(t => t.Group != null)
+            .Select(t => t.Group!)
+            .Distinct()
+            .ToList();
+        var anchor = _artistGroupSelectionAnchor ?? ordered.FirstOrDefault();
+        var i1 = anchor != null ? ordered.IndexOf(anchor) : -1;
+        var i2 = ordered.IndexOf(toGroup);
+        if (i1 < 0 || i2 < 0)
+        {
+            ToggleArtistTabGroupMultiSelect(toGroup);
+            return;
+        }
+        var lo = Math.Min(i1, i2);
+        var hi = Math.Max(i1, i2);
+        for (int i = lo; i <= hi; i++)
+            ordered[i].IsMultiSelected = true;
+    }
+
+    public void SetArtistTabGroupsCollapsed(IReadOnlyList<TabGroup> groups, bool collapsed)
+    {
+        if (groups.Count == 0) return;
+        foreach (var g in groups)
+            g.IsCollapsed = collapsed;
+        RefreshArtistTabGroupLayout();
+        SaveArtistTabs();
+    }
+
+    public void UngroupArtistTabGroups(IReadOnlyList<TabGroup> groups)
+    {
+        foreach (var g in groups.ToList())
+            UngroupArtistTabGroup(g);
+        ClearArtistTabGroupMultiSelection();
+    }
+
+    public void CloseArtistTabGroups(IReadOnlyList<TabGroup> groups)
+    {
+        foreach (var g in groups.ToList())
+            CloseArtistTabGroup(g);
+        ClearArtistTabGroupMultiSelection();
+    }
+
+    public TabGroup CreateArtistTabGroupForTabs(IReadOnlyList<GalleryArtistTab> tabs, string? name = null, string? colorHex = null)
+    {
+        var color = colorHex ?? TabGroup.PickRandomColor(ArtistTabGroups);
+        var singleName = tabs.Count == 1 ? tabs[0].Header : null;
+        var group = new TabGroup
+        {
+            Name = TabGroup.ResolveDefaultName(ArtistTabGroups, name, singleName),
+            ColorHex = color,
+        };
+        ArtistTabGroups.Add(group);
+        AddArtistTabsToGroup(tabs, group);
+        return group;
+    }
     [ObservableProperty] private GalleryArtistTab? _selectedArtistTab;
 
     public bool ShowArtistTabs => ArtistTabs.Count > 0;
@@ -113,7 +532,7 @@ public partial class GalleryViewModel
     private bool _artistTabsRestored;
     // Bumped on every tab switch so an artist lookup started in the previous tab can't land in this one.
     private int _artistTabNavigation;
-    private static readonly TimeSpan ReleaseHiddenTabThumbnailsAfter = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan ReleaseHiddenTabThumbnailsAfter = TimeSpan.FromMinutes(15);
     private DispatcherTimer? _tabReleaseTimer;
 
     private void InitArtistTabs()
@@ -309,12 +728,12 @@ public partial class GalleryViewModel
     /// Opens an artist in a new Gallery tab at the end of the strip. With <paramref name="activate"/> false the tab
     /// opens in the background and the current gallery stays on screen.
     /// </summary>
-    public async Task OpenArtistInNewTabAsync(string userId, bool activate = true, string? name = null)
+    public async Task OpenArtistInNewTabAsync(string userId, bool activate = true, string? name = null, bool allowDuplicate = false)
     {
         if (string.IsNullOrWhiteSpace(userId)) return;
         var artist = Artists.FirstOrDefault(a => a.UserId == userId);
         if (string.IsNullOrWhiteSpace(name)) name = artist?.Name;
-        if (ArtistTabs.FirstOrDefault(t => t.UserId == userId) is { } open)
+        if (!allowDuplicate && ArtistTabs.FirstOrDefault(t => t.UserId == userId) is { } open)
         {
             if (!activate)
             {
@@ -328,7 +747,7 @@ public partial class GalleryViewModel
         }
 
         // A blank current tab takes the artist instead of leaving an empty tab behind.
-        if (SelectedArtistTab is { UserId: null } blank)
+        if (!allowDuplicate && SelectedArtistTab is { UserId: null } blank)
         {
             CaptureArtistTab(blank, includeScroll: false);
             blank.UserId = userId;
@@ -355,6 +774,32 @@ public partial class GalleryViewModel
         if (artist != null) BindTabAvatar(tab, artist);
         SaveArtistTabs();
         SetStatus("Gallery_ArtistOpenedInBackground", name ?? userId);
+    }
+
+    /// <summary>Creates a fresh artist tab instance (allowing multiple instances of the same artist)
+    /// and optionally places it into <paramref name="targetGroup"/>, expanding &amp; activating it.</summary>
+    public GalleryArtistTab? OpenFreshArtistTabInstance(string userId, string? name = null, TabGroup? targetGroup = null, bool activate = true)
+    {
+        if (string.IsNullOrWhiteSpace(userId) || !CanAddArtistTab) return null;
+        var artist = Artists.FirstOrDefault(a => a.UserId == userId);
+        if (string.IsNullOrWhiteSpace(name)) name = artist?.Name;
+
+        var tab = new GalleryArtistTab { UserId = userId, Name = name, SortMode = SortMode };
+        if (artist != null) BindTabAvatar(tab, artist);
+        ArtistTabs.Add(tab);
+
+        if (targetGroup != null)
+        {
+            if (targetGroup.IsCollapsed) targetGroup.IsCollapsed = false;
+            AddArtistTabsToGroup([tab], targetGroup);
+        }
+        else
+        {
+            SaveArtistTabs();
+        }
+
+        if (activate) SelectedArtistTab = tab;
+        return tab;
     }
 
     [RelayCommand]
@@ -389,8 +834,10 @@ public partial class GalleryViewModel
         {
             var selectedIndex = ArtistTabs.IndexOf(selected);
             var remaining = ArtistTabs.Where(t => !closing.Contains(t)).ToList();
-            next = !closing.Contains(anchor) ? anchor
-                : remaining.LastOrDefault(t => ArtistTabs.IndexOf(t) < selectedIndex) ?? remaining.FirstOrDefault();
+            var visibleRemaining = remaining.Where(t => t.IsVisibleInStrip).ToList();
+            var pool = visibleRemaining.Count > 0 ? visibleRemaining : remaining;
+            next = !closing.Contains(anchor) && anchor.IsVisibleInStrip ? anchor
+                : pool.LastOrDefault(t => ArtistTabs.IndexOf(t) < selectedIndex) ?? pool.FirstOrDefault();
         }
         foreach (var tab in closing) ArtistTabs.Remove(tab);
         if (ArtistTabs.Count == 0)
@@ -405,10 +852,10 @@ public partial class GalleryViewModel
 
     public TabGroup CreateArtistTabGroup(GalleryArtistTab tab, string? name = null, string? colorHex = null)
     {
-        var color = colorHex ?? TabGroup.Palette[ArtistTabGroups.Count % TabGroup.Palette.Length].Hex;
+        var color = colorHex ?? TabGroup.PickRandomColor(ArtistTabGroups);
         var group = new TabGroup
         {
-            Name = string.IsNullOrWhiteSpace(name) ? $"Group {ArtistTabGroups.Count + 1}" : name.Trim(),
+            Name = TabGroup.ResolveDefaultName(ArtistTabGroups, name, tab.Header),
             ColorHex = color,
         };
         ArtistTabGroups.Add(group);
@@ -488,6 +935,121 @@ public partial class GalleryViewModel
         else SaveArtistTabs();
     }
 
+    /// <summary>
+    /// Reorders a single artist tab (within its group, into an expanded group, or outside groups)
+    /// while skipping cleanly over any collapsed group so dragged tabs never vanish into collapsed groups.
+    /// </summary>
+    public void MoveArtistTab(GalleryArtistTab tab, int targetIndex, bool save = true)
+    {
+        var fromIndex = ArtistTabs.IndexOf(tab);
+        if (fromIndex < 0 || targetIndex < 0 || targetIndex >= ArtistTabs.Count || fromIndex == targetIndex) return;
+
+        var movingRight = targetIndex > fromIndex;
+        var targetTab = ArtistTabs[targetIndex];
+        if (targetTab.Group is { IsCollapsed: true } collapsedGroup && targetTab.GroupId != tab.GroupId)
+        {
+            if (movingRight)
+            {
+                while (targetIndex + 1 < ArtistTabs.Count && ArtistTabs[targetIndex + 1].GroupId == collapsedGroup.Id)
+                    targetIndex++;
+            }
+            else
+            {
+                while (targetIndex - 1 >= 0 && ArtistTabs[targetIndex - 1].GroupId == collapsedGroup.Id)
+                    targetIndex--;
+            }
+        }
+
+        if (fromIndex == targetIndex) return;
+        ArtistTabs.Move(fromIndex, targetIndex);
+        SyncDraggedArtistTabGroupMembership(tab, save);
+    }
+
+    /// <summary>
+    /// Chrome-style group membership update after dragging an artist tab:
+    /// dropping between two members of an expanded group joins that group; dragging away from all
+    /// members of a multi-tab group detaches it (single-tab groups stay intact).
+    /// </summary>
+    public void SyncDraggedArtistTabGroupMembership(GalleryArtistTab tab, bool save = true)
+    {
+        var idx = ArtistTabs.IndexOf(tab);
+        if (idx < 0) return;
+
+        var prevTab = idx > 0 ? ArtistTabs[idx - 1] : null;
+        var nextTab = idx < ArtistTabs.Count - 1 ? ArtistTabs[idx + 1] : null;
+        var prevGroupId = prevTab?.Group is { IsCollapsed: false } ? prevTab.GroupId : null;
+        var nextGroupId = nextTab?.Group is { IsCollapsed: false } ? nextTab.GroupId : null;
+
+        if (!string.IsNullOrEmpty(prevGroupId) && prevGroupId == nextGroupId)
+        {
+            tab.GroupId = prevGroupId;
+        }
+        else if (!string.IsNullOrEmpty(tab.GroupId)
+                 && prevTab?.GroupId != tab.GroupId
+                 && nextTab?.GroupId != tab.GroupId
+                 && ArtistTabs.Any(t => !ReferenceEquals(t, tab) && t.GroupId == tab.GroupId))
+        {
+            tab.GroupId = null;
+            tab.Group = null;
+        }
+
+        RefreshArtistTabGroupLayout();
+        if (save) SaveArtistTabs();
+    }
+
+    /// <summary>
+    /// Moves an entire artist tab group (all member tabs together as one contiguous block)
+    /// to <paramref name="targetIndex"/> without splitting any other group in half.
+    /// </summary>
+    public void MoveArtistTabGroup(TabGroup group, int targetIndex, bool save = true)
+    {
+        if (targetIndex < 0 || targetIndex >= ArtistTabs.Count) return;
+        var members = ArtistTabs.Where(t => t.GroupId == group.Id).ToList();
+        if (members.Count == 0) return;
+
+        var firstMemberIdx = ArtistTabs.IndexOf(members[0]);
+        var lastMemberIdx = ArtistTabs.IndexOf(members[^1]);
+        if (targetIndex >= firstMemberIdx && targetIndex <= lastMemberIdx) return;
+
+        var targetTab = ArtistTabs[targetIndex];
+        var movingRight = targetIndex > lastMemberIdx;
+        if (!string.IsNullOrEmpty(targetTab.GroupId) && targetTab.GroupId != group.Id)
+        {
+            var otherGroupId = targetTab.GroupId;
+            if (movingRight)
+            {
+                while (targetIndex + 1 < ArtistTabs.Count && ArtistTabs[targetIndex + 1].GroupId == otherGroupId)
+                    targetIndex++;
+            }
+            else
+            {
+                while (targetIndex - 1 >= 0 && ArtistTabs[targetIndex - 1].GroupId == otherGroupId)
+                    targetIndex--;
+            }
+        }
+
+        var remaining = ArtistTabs.Where(t => t.GroupId != group.Id).ToList();
+        var anchor = ArtistTabs[targetIndex];
+        var insertAt = remaining.IndexOf(anchor);
+        if (insertAt < 0) return;
+        if (movingRight) insertAt++;
+
+        var desired = new List<GalleryArtistTab>(ArtistTabs.Count);
+        desired.AddRange(remaining.Take(insertAt));
+        desired.AddRange(members);
+        desired.AddRange(remaining.Skip(insertAt));
+
+        for (int i = 0; i < desired.Count; i++)
+        {
+            var cur = ArtistTabs.IndexOf(desired[i]);
+            if (cur >= 0 && cur != i)
+                ArtistTabs.Move(cur, i);
+        }
+
+        RefreshArtistTabGroupLayout();
+        if (save) SaveArtistTabs();
+    }
+
     internal void RefreshArtistTabGroupLayout()
     {
         if (ArtistTabGroups == null || ArtistTabs == null) return;
@@ -518,7 +1080,7 @@ public partial class GalleryViewModel
             if (t.Group is { } g)
             {
                 t.IsGroupFirst = seen.Add(g.Id);
-                t.IsHiddenByCollapse = g.IsCollapsed && !t.IsSelected;
+                t.IsHiddenByCollapse = g.IsCollapsed;
             }
             else
             {
@@ -528,7 +1090,30 @@ public partial class GalleryViewModel
         }
     }
 
-    private void SaveArtistTabs()
+    /// <summary>
+    /// Returns already-loaded artworks cached for an artist tab (zero network calls),
+    /// or null if that artist hasn't been fetched in this session yet.
+    /// </summary>
+    internal (IReadOnlyList<ArtworkCardViewModel> Cards, int TotalIds, bool CanMore)? GetCachedArtworksForArtist(string? userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId)) return null;
+        if (_artworkCache.TryGetValue(userId, out var cached))
+            return (cached.Cards, cached.TotalIds, cached.CanMore);
+        if (Pikura.Core.Services.PixivMetadataCache.TryGetArtistGallery(userId, out var diskCached)
+            && diskCached is { Previews.Count: > 0 })
+        {
+            var cards = diskCached.Previews
+                .Select(p => new ArtworkCardViewModel(p) { IsFollowed = IsArtistFollowed(p.UserId) })
+                .ToList();
+            _artworkCache[userId] = (cards, diskCached.AllIds.ToList(), diskCached.TotalIds, diskCached.LoadedCount, diskCached.CanMore);
+            _artworkCacheOrder.Remove(userId);
+            _artworkCacheOrder.Add(userId);
+            return (cards, diskCached.TotalIds, diskCached.CanMore);
+        }
+        return null;
+    }
+
+    internal void SaveArtistTabs()
     {
         if (_settingsService == null || ArtistTabs.Count == 0) return;
         if (SelectedArtistTab is { } current) CaptureArtistTab(current, includeScroll: false);

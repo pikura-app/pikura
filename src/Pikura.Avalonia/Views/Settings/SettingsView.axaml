@@ -146,10 +146,16 @@
                                               IsChecked="{Binding ShowSplashScreen, Mode=TwoWay}"
                                               FontSize="12"
                                               ToolTip.Tip="{loc:Tr Settings_SplashTip}"/>
-                                    <CheckBox Content="{loc:Tr Settings_WhatsNew}"
-                                              IsChecked="{Binding ShowFeatureHighlights, Mode=TwoWay}"
-                                              FontSize="12"
-                                              ToolTip.Tip="{loc:Tr Settings_WhatsNewTip}"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <CheckBox Content="{loc:Tr Settings_WhatsNew}"
+                                                  IsChecked="{Binding ShowFeatureHighlights, Mode=TwoWay}"
+                                                  FontSize="12"
+                                                  ToolTip.Tip="{loc:Tr Settings_WhatsNewTip}"/>
+                                        <Button Content="{loc:Tr Settings_ViewWhatsNew}"
+                                                Click="OnViewWhatsNewClick"
+                                                Padding="10,3" FontSize="11"
+                                                VerticalAlignment="Center"/>
+                                    </StackPanel>
                                     <CheckBox Content="{loc:Tr Settings_StartWithWindows}"
                                               IsChecked="{Binding StartWithWindows, Mode=TwoWay}" FontSize="12"/>
                                     <CheckBox Content="{loc:Tr Settings_RestoreViewerTabs}"
@@ -358,6 +364,12 @@
                                         </TextBlock></DataTemplate></ComboBox.ItemTemplate>
                                     </ComboBox>
                                     <ctl:IconLabel Icon="Download" Text="{loc:Tr Common_Download}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="Gallery toolbar layout" FontSize="13" VerticalAlignment="Center"/>
+                                    <ComboBox ItemsSource="{Binding AvailableGalleryToolbarLayouts}"
+                                              SelectedItem="{Binding GalleryToolbarLayout, Mode=TwoWay}" MinWidth="180"
+                                              ToolTip.Tip="Expanded shows all Gallery download &amp; display controls inline (default). Condensed groups them into compact dropdowns for smaller screens."/>
                                 </StackPanel>
                                 <Border Height="1" Background="{DynamicResource Container1BorderBrush}"/>
                                 <Grid ColumnDefinitions="*,Auto">

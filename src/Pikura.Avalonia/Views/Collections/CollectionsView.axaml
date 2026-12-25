@@ -336,6 +336,14 @@
                             <TextBlock FontSize="11"><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedWorksCount, StringFormat=' ({0})'}"/></TextBlock>
                         </StackPanel>
                     </Button>
+                    <Button CornerRadius="6" Padding="9,4" FontSize="11"
+                            Click="OnAddSelectedToTabGroupClicked" IsVisible="{Binding HasWorksSelection}"
+                            ToolTip.Tip="Add selected artworks to a new, existing, or multiple viewer tab groups">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Icon="Folder" Size="12" VerticalAlignment="Center"/>
+                            <TextBlock FontSize="11"><Run Text="Group"/><Run Text="{Binding SelectedWorksCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
+                        </StackPanel>
+                    </Button>
                     <Button Classes="tb-chip" Padding="9,4"
                             Command="{Binding DownloadSelectedWorksWithPresetCommand}"
                             IsEnabled="{Binding !IsDownloading}"
@@ -822,7 +830,7 @@
                                         Background="{DynamicResource Container1BackgroundBrush}"
                                         PointerPressed="OnCardClicked" Tapped="OnCardClickedTapped">
                                     <Border.ContextMenu>
-                                        <ContextMenu>
+                                        <ContextMenu Opening="OnCardContextMenuOpening">
                                             <MenuItem Header="{loc:Tr Collections_Select}" Click="OnContextToggleSelection" IsVisible="{Binding !IsSelected}">
                                                 <MenuItem.Icon><ctl:AppIcon Icon="Check" Size="14"/></MenuItem.Icon>
                                             </MenuItem>

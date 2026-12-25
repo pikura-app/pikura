@@ -8845,7 +8845,37 @@ https://www.pixiv.net/en/artworks/12345678
     <value>减少干扰，聚焦作品</value>
   </data>
   <data name="WhatsNew29_Polish_Description" xml:space="preserve">
-    <value>移除了重复的下载按钮和面板隐藏按钮，在拼图网格模式下隐藏了不适用的缩放百分比，将下载拼图整合到主查看器栏，并统一了各页面按钮样式。</value>
+    <value>支持在设置中切换画廊工具栏展开（默认）与精简布局，新增左侧 ⊞ 紧凑分组按钮、折叠分组零间隙排版，并全面加固了所有页面的右键菜单。</value>
+  </data>
+  <data name="WhatsNew29_TabGroups" xml:space="preserve">
+    <value>Chrome 风格标签分组与丝滑拖拽</value>
+  </data>
+  <data name="WhatsNew29_TabGroups_Subtitle" xml:space="preserve">
+    <value>高效整理画师与作品标签</value>
+  </data>
+  <data name="WhatsNew29_TabGroups_Description" xml:space="preserve">
+    <value>可将画廊画师标签、查看器标签、Pixivision 与搜索标签整理为彩色可折叠标签组。支持零重载丝滑拖拽排序、Ctrl/Shift 多选批量操作、右键打开独立画师标签实例或添加/复制到多个分组，重启后自动保留状态。</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads" xml:space="preserve">
+    <value>分组批量下载与原图即时缓存</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads_Subtitle" xml:space="preserve">
+    <value>按分组保存 · 切换零重载</value>
+  </data>
+  <data name="WhatsNew29_GroupDownloads_Description" xml:space="preserve">
+    <value>支持单个标签、多选标签、整个分组（按分组名建文件夹）及多分组批量下载，并在系统通知中清晰标识分组下载状态。作品详情、页面列表、画师画廊与原图均持久化缓存至磁盘与内存，重启后秒开且不再触发 429 限流。</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen" xml:space="preserve">
+    <value>全屏查看器全面升级</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen_Subtitle" xml:space="preserve">
+    <value>自动隐藏顶部按钮 · 严格分组浏览</value>
+  </data>
+  <data name="WhatsNew29_Fullscreen_Description" xml:space="preserve">
+    <value>“作品”按钮移至顶部居中并在鼠标静止几秒后自动淡出（悬停或展开缩略图栏时保持可见）。严格按标签分组与画师画廊隔离来源，“加载更多”和方向键翻页始终锁定当前选择，在底部缩略图栏滚动滚轮可流畅横向滚动而不会误缩放图片。</value>
+  </data>
+  <data name="Settings_ViewWhatsNew" xml:space="preserve">
+    <value>查看新功能</value>
   </data>
   <data name="Analytics_DicTerms" xml:space="preserve">
     <value>百科词条</value>

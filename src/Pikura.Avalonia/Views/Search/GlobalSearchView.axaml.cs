@@ -343,6 +343,42 @@ public partial class GlobalSearchView : UserControl
         if (CardFrom(sender) is { } card) VM?.OpenCard(card);
     }
 
+    private void OnAddSelectedToTabGroupClicked(object? sender, RoutedEventArgs e)
+    {
+        if (VM == null || sender is not Control anchor) return;
+        try
+        {
+            var galleryVm = AppServices.Get<GalleryViewModel>();
+            var selected = VM.Results.Where(r => r.IsSelected).ToList();
+            if (selected.Count == 0) return;
+            Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.OpenAddToTabGroupMenu(
+                anchor, this, galleryVm, selected, VM.Results.ToList(), "Search");
+        }
+        catch { /* non-fatal */ }
+    }
+
+    private void OnCardContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (sender is not ContextMenu menu || VM == null) return;
+        var card = Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.ResolveCard<ArtworkCardViewModel>(menu);
+        try
+        {
+            var galleryVm = AppServices.Get<GalleryViewModel>();
+            var selected = VM.Results.Where(r => r.IsSelected).ToList();
+            System.Collections.Generic.IReadOnlyList<ArtworkCardViewModel> targets;
+            if (selected.Count > 0 && (card == null || selected.Count > 1 || selected.Any(r => r.Id == card.Id)))
+                targets = selected;
+            else if (card != null)
+                targets = new[] { card };
+            else
+                return;
+            Pikura.Avalonia.Views.Gallery.ViewerTabGroupMenuHelper.InjectAddToTabGroupMenu(
+                menu, this, galleryVm, targets, VM.Results.ToList(), VM.ViewerSourceKey,
+                afterAdd: () => VM.ShowPreview = true);
+        }
+        catch { /* non-fatal */ }
+    }
+
     private void OnContextOpenInNewTab(object? sender, RoutedEventArgs e)
     {
         if (CardFrom(sender) is not { } card || VM == null) return;
