@@ -212,13 +212,15 @@ public partial class InlineArtworkViewer : UserControl
     private Border? _dragGroupPill;
     private Point _dragGroupStart;
     private bool _isDraggingGroup;
+    private int _lastGroupTargetIndex = -1;
     private Control? _draggedContainer;
     private Panel? _tabPanel;
     private Point _dragStart;
     private int _dragFromIndex = -1;
     private bool _isDragging;
     private bool _suppressCaptureLost;
-    private double _slotWidth;
+    private readonly TranslateTransform _dragTranslate = new();
+    private readonly TransformGroup _dragTransformGroup;
     private readonly List<AvaloniaAnimation.Transitions?> _savedTabTransitions = [];
     private readonly Dictionary<Control, double> _preMoveX = [];
     private const double DragThreshold = 6.0;
@@ -235,6 +237,9 @@ public partial class InlineArtworkViewer : UserControl
     public InlineArtworkViewer()
     {
         InitializeComponent();
+        _dragTransformGroup = new TransformGroup();
+        _dragTransformGroup.Children.Add(_dragTranslate);
+        _dragTransformGroup.Children.Add(new ScaleTransform(1.03, 1.03));
 
         _pixivClient = AppServices.Get<PixivClient>();
         _imageLoader = AppServices.Get<PixivImageLoader>();
@@ -775,6 +780,7 @@ public partial class InlineArtworkViewer : UserControl
             _dragGroupPill = pill;
             _dragGroupStart = _tabPanel != null ? e.GetPosition(_tabPanel) : default;
             _isDraggingGroup = false;
+            _lastGroupTargetIndex = -1;
             e.Pointer.Capture(pill);
             e.Handled = true;
             return;
@@ -882,12 +888,18 @@ public partial class InlineArtworkViewer : UserControl
             }
         }
         if (toIndex < 0) toIndex = panel.Children.Count - 1;
+        if (toIndex == _lastGroupTargetIndex)
+        {
+            e.Handled = true;
+            return;
+        }
+        _lastGroupTargetIndex = toIndex;
 
         var group = _dragGroup;
         _suppressCaptureLost = true;
         try
         {
-            VM.MoveViewerTabGroup(group, toIndex);
+            VM.MoveViewerTabGroup(group, toIndex, save: false);
         }
         finally
         {
@@ -910,9 +922,12 @@ public partial class InlineArtworkViewer : UserControl
         _dragGroup = null;
         _dragGroupPill = null;
         _isDraggingGroup = false;
+        _lastGroupTargetIndex = -1;
         e.Pointer.Capture(null);
 
-        if (!wasDragging)
+        if (wasDragging)
+            VM?.SaveViewerTabsState();
+        else
             VM?.ToggleViewerTabGroupCollapse(group);
         e.Handled = true;
     }
@@ -1044,6 +1059,16 @@ public partial class InlineArtworkViewer : UserControl
         if (sender is not ContentPresenter cp || cp.DataContext is not ViewerTab tab || VM == null) return;
         if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed) return;
 
+        // Ignore clicks on the colored group pill — OnGroupPillPressed owns collapsing and group-dragging.
+        if (e.Source is Visual srcVisual)
+        {
+            for (Visual? v = srcVisual; v != null && !ReferenceEquals(v, cp); v = v.GetVisualParent())
+            {
+                if (v is Border b && b.Name == "GroupPill")
+                    return;
+            }
+        }
+
         if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             VM.ToggleViewerTabMultiSelect(tab);
@@ -1105,30 +1130,45 @@ public partial class InlineArtworkViewer : UserControl
                 }
                 else _savedTabTransitions.Add(null);
             }
-
-            if (_tabPanel.Children.Count > 1)
-                _slotWidth = Math.Abs(_tabPanel.Children[1].Bounds.X - _tabPanel.Children[0].Bounds.X);
-            else
-                _slotWidth = _draggedContainer.Bounds.Width + 2; // 2 is the StackPanel Spacing
         }
 
         ApplyDragTransform(pos.X - _dragStart.X);
 
-        int toIndex = -1;
+        // Compute target slot using actual child midpoints with a 6px hysteresis band to prevent jitter.
+        const double hysteresis = 6.0;
+        int toIndex = _dragFromIndex;
         for (int i = 0; i < _tabPanel.Children.Count; i++)
         {
-            var child = _tabPanel.Children[i];
-            var bounds = child.Bounds;
-            if (pos.X < bounds.X + bounds.Width / 2 && toIndex < 0)
+            if (i == _dragFromIndex) continue;
+            var bounds = _tabPanel.Children[i].Bounds;
+            var mid = bounds.X + bounds.Width / 2;
+            if (i < _dragFromIndex && pos.X < mid - hysteresis)
+            {
                 toIndex = i;
+                break;
+            }
+            if (i > _dragFromIndex && pos.X > mid + hysteresis)
+            {
+                toIndex = i;
+            }
         }
-        if (toIndex < 0) toIndex = _tabPanel.Children.Count - 1;
         if (toIndex == _dragFromIndex) return;
 
         var tabs = VM?.ViewerTabs;
         if (tabs == null || _dragFromIndex >= tabs.Count || toIndex >= tabs.Count) return;
 
-        var shift = (toIndex - _dragFromIndex) * _slotWidth;
+        // Compute exact shift from actual widths of the children crossed (handles variable tab widths & group pills).
+        double shift = 0;
+        if (toIndex > _dragFromIndex)
+        {
+            for (int i = _dragFromIndex + 1; i <= toIndex && i < _tabPanel.Children.Count; i++)
+                shift += _tabPanel.Children[i].Bounds.Width + 2;
+        }
+        else
+        {
+            for (int i = toIndex; i < _dragFromIndex && i < _tabPanel.Children.Count; i++)
+                shift -= _tabPanel.Children[i].Bounds.Width + 2;
+        }
         _preMoveX.Clear();
         foreach (var child in _tabPanel.Children)
         {
@@ -1223,8 +1263,9 @@ public partial class InlineArtworkViewer : UserControl
     private void ApplyDragTransform(double deltaX)
     {
         if (_draggedContainer == null) return;
-        var x = deltaX.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
-        _draggedContainer.RenderTransform = TransformOperations.Parse($"translateX({x}px) scale(1.03)");
+        _dragTranslate.X = deltaX;
+        if (!ReferenceEquals(_draggedContainer.RenderTransform, _dragTransformGroup))
+            _draggedContainer.RenderTransform = _dragTransformGroup;
     }
 
     private void OnTabPointerReleased(object? sender, PointerReleasedEventArgs e)

@@ -126,7 +126,7 @@
                             <DataTemplate x:DataType="vm:ViewerTab">
                                 <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
                                     <!-- Colored collapsible group pill before the first tab of a group -->
-                                    <Border CornerRadius="6" Padding="8,4" Cursor="Hand"
+                                    <Border Name="GroupPill" CornerRadius="6" Padding="8,4" Cursor="Hand"
                                             VerticalAlignment="Center"
                                             Background="{Binding GroupBrush}"
                                             IsVisible="{Binding IsGroupFirst}"

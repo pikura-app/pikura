@@ -307,4 +307,19 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         Assert.NotSame(t1, copy);
         Assert.Equal("901", copy.Card?.Id);
     }
+
+    [Fact]
+    public void SyncDraggedTabGroupMembership_PreservesSingleTabGroup()
+    {
+        var t1 = new ViewerTab(MakeCard("911", "Solo"));
+        var t2 = new ViewerTab(MakeCard("912", "Other"));
+        var vm = CreateVm(t1, t2);
+
+        var soloGroup = vm.CreateViewerTabGroupForTabs([t1], name: "Solo Group");
+        vm.ViewerTabs.Move(0, 1);
+        vm.SyncDraggedTabGroupMembership(t1);
+
+        Assert.Single(vm.ViewerTabGroups);
+        Assert.Equal(soloGroup.Id, t1.GroupId);
+    }
 }

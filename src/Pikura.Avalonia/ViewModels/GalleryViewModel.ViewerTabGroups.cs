@@ -386,7 +386,7 @@ public partial class GalleryViewModel
     /// Moves an entire tab group (all of its member tabs together as one contiguous block)
     /// to the slot of <paramref name="targetIndex"/> without splitting any other group in half.
     /// </summary>
-    public void MoveViewerTabGroup(TabGroup group, int targetIndex)
+    public void MoveViewerTabGroup(TabGroup group, int targetIndex, bool save = true)
     {
         if (targetIndex < 0 || targetIndex >= ViewerTabs.Count) return;
         var members = ViewerTabs.Where(t => t.GroupId == group.Id).ToList();
@@ -443,13 +443,13 @@ public partial class GalleryViewModel
         }
 
         RefreshViewerTabGroupLayout();
-        SaveViewerTabsState();
+        if (save) SaveViewerTabsState();
     }
 
     /// <summary>
     /// Chrome-style group membership update after dragging a single tab:
     /// dropping between two members of a group joins that group; dragging away from all
-    /// members of its previous group detaches it.
+    /// members of a multi-tab group detaches it (single-tab groups stay intact).
     /// </summary>
     public void SyncDraggedTabGroupMembership(ViewerTab tab)
     {
@@ -466,9 +466,10 @@ public partial class GalleryViewModel
         }
         else if (!string.IsNullOrEmpty(tab.GroupId)
                  && prevGroupId != tab.GroupId
-                 && nextGroupId != tab.GroupId)
+                 && nextGroupId != tab.GroupId
+                 && ViewerTabs.Any(t => !ReferenceEquals(t, tab) && t.GroupId == tab.GroupId))
         {
-            // Dragged completely outside its old group -> detach from group.
+            // Dragged completely outside its old multi-tab group -> detach from group.
             tab.GroupId = null;
         }
 
