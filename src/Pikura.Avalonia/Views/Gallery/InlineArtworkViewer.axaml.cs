@@ -205,20 +205,16 @@ public partial class InlineArtworkViewer : UserControl
     // gallery-listing endpoint doesn't return these counts, so the card starts at 0 for
     // artworks that haven't had their detail fetched yet.
     private readonly Dictionary<string, (int Likes, int Bookmarks, int Views)> _statsCache = [];
-    // Tab & Group drag-reorder state
+    // Tab & Group drag-reorder state (pointer captured on stable TabStrip ItemsControl so Move() never drops capture)
     private ViewerTab? _dragTab;
+    private double _dragTabGrabOffsetX;
     private TabGroup? _dragGroup;
-    private Border? _dragGroupPill;
     private Point _dragGroupStart;
+    private double _dragGroupGrabOffsetX;
     private bool _isDraggingGroup;
-    private int _lastGroupTargetIndex = -1;
-    private Control? _draggedContainer;
-    private Panel? _tabPanel;
     private Point _dragStart;
-    private int _dragFromIndex = -1;
     private bool _isDragging;
-    private bool _suppressCaptureLost;
-    private const double DragThreshold = 6.0;
+    private const double DragThreshold = 4.0;
 
     public InlineArtworkViewer()
     {
@@ -442,13 +438,7 @@ public partial class InlineArtworkViewer : UserControl
     private void AttachDragHandlersToChild(Control child)
     {
         child.RemoveHandler(PointerPressedEvent, OnTabPointerPressed);
-        child.RemoveHandler(PointerMovedEvent, OnTabPointerMoved);
-        child.RemoveHandler(PointerReleasedEvent, OnTabPointerReleased);
-        child.RemoveHandler(PointerCaptureLostEvent, OnTabPointerCaptureLost);
         child.AddHandler(PointerPressedEvent, OnTabPointerPressed, RoutingStrategies.Tunnel);
-        child.AddHandler(PointerMovedEvent, OnTabPointerMoved, RoutingStrategies.Tunnel);
-        child.AddHandler(PointerReleasedEvent, OnTabPointerReleased, RoutingStrategies.Direct);
-        child.AddHandler(PointerCaptureLostEvent, OnTabPointerCaptureLost, RoutingStrategies.Direct);
     }
 
     private void RefreshDragHandlers()
@@ -1025,13 +1015,18 @@ public partial class InlineArtworkViewer : UserControl
                 return;
             }
 
-            _tabPanel = TabStrip.ItemsPanelRoot as Panel;
-            _dragGroup = group;
-            _dragGroupPill = pill;
-            _dragGroupStart = _tabPanel != null ? e.GetPosition(_tabPanel) : default;
-            _isDraggingGroup = false;
-            _lastGroupTargetIndex = -1;
-            e.Pointer.Capture(pill);
+            if (TabStrip.ItemsPanelRoot is Panel panel)
+            {
+                _dragGroup = group;
+                _dragGroupStart = e.GetPosition(panel);
+                _dragGroupGrabOffsetX = e.GetPosition(pill).X;
+                _isDraggingGroup = false;
+                e.Pointer.Capture(TabStrip);
+            }
+            else
+            {
+                VM.ToggleViewerTabGroupCollapse(group);
+            }
             e.Handled = true;
             return;
         }
@@ -1146,78 +1141,6 @@ public partial class InlineArtworkViewer : UserControl
         menu.Items.Add(closeGroup);
 
         menu.Open(pill);
-        e.Handled = true;
-    }
-
-    private void OnGroupPillMoved(object? sender, PointerEventArgs e)
-    {
-        if (_dragGroup == null || _dragGroupPill == null || VM == null) return;
-        var panel = _tabPanel ?? TabStrip.ItemsPanelRoot as Panel;
-        if (panel == null || panel.Children.Count == 0) return;
-        _tabPanel = panel;
-
-        var pos = e.GetPosition(panel);
-        if (!_isDraggingGroup)
-        {
-            if (Math.Abs(pos.X - _dragGroupStart.X) < DragThreshold &&
-                Math.Abs(pos.Y - _dragGroupStart.Y) < DragThreshold)
-                return;
-            _isDraggingGroup = true;
-            _dragGroupPill.Cursor = new Cursor(StandardCursorType.DragMove);
-        }
-
-        int toIndex = -1;
-        for (int i = 0; i < panel.Children.Count; i++)
-        {
-            var bounds = panel.Children[i].Bounds;
-            if (pos.X < bounds.X + bounds.Width / 2)
-            {
-                toIndex = i;
-                break;
-            }
-        }
-        if (toIndex < 0) toIndex = panel.Children.Count - 1;
-        if (toIndex == _lastGroupTargetIndex)
-        {
-            e.Handled = true;
-            return;
-        }
-        _lastGroupTargetIndex = toIndex;
-
-        var group = _dragGroup;
-        _suppressCaptureLost = true;
-        try
-        {
-            VM.MoveViewerTabGroup(group, toIndex, save: false);
-        }
-        finally
-        {
-            _suppressCaptureLost = false;
-        }
-
-        _tabPanel = TabStrip.ItemsPanelRoot as Panel ?? panel;
-        if (_dragGroupPill != null && _dragGroupPill.IsAttachedToVisualTree())
-            e.Pointer.Capture(_dragGroupPill);
-        e.Handled = true;
-    }
-
-    private void OnGroupPillReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        if (_dragGroup == null) return;
-        var group = _dragGroup;
-        var wasDragging = _isDraggingGroup;
-        if (_dragGroupPill != null)
-            _dragGroupPill.Cursor = new Cursor(StandardCursorType.Hand);
-        _dragGroup = null;
-        _dragGroupPill = null;
-        _isDraggingGroup = false;
-        _lastGroupTargetIndex = -1;
-        e.Pointer.Capture(null);
-
-        if (wasDragging)
-            VM?.SaveViewerTabsState();
-        else
-            VM?.ToggleViewerTabGroupCollapse(group);
         e.Handled = true;
     }
 
@@ -1374,172 +1297,198 @@ public partial class InlineArtworkViewer : UserControl
         }
 
         VM.ClearViewerTabMultiSelection();
-        _tabPanel = TabStrip.ItemsPanelRoot as Panel;
-        if (_tabPanel == null) return;
+        var panel = TabStrip.ItemsPanelRoot as Panel;
+        if (panel == null) return;
 
-        _draggedContainer = cp;
         VM.SelectedViewerTab = tab;
         _dragTab = tab;
-        _dragFromIndex = _tabPanel.Children.IndexOf(cp);
-        _dragStart = e.GetPosition(_tabPanel);
+        _dragStart = e.GetPosition(panel);
+        var tabBorder = cp.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "TabItem");
+        _dragTabGrabOffsetX = tabBorder != null ? e.GetPosition(tabBorder).X : e.GetPosition(cp).X;
         _isDragging = false;
+        e.Pointer.Capture(TabStrip);
     }
 
-    private void OnTabPointerMoved(object? sender, PointerEventArgs e)
+    private static void ClearViewerStripDragVisuals(Panel? panel)
     {
-        if (_dragTab == null || _draggedContainer == null || _tabPanel == null || VM == null) return;
-        if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
+        if (panel == null) return;
+        foreach (var child in panel.Children)
         {
-            e.Pointer.Capture(null);
-            EndDrag();
-            return;
+            child.ZIndex = 0;
+            child.RenderTransform = null;
+            child.Classes.Remove("dragging");
+            foreach (var b in child.GetVisualDescendants().OfType<Border>())
+            {
+                if (b.Name is "TabItem" or "GroupPill")
+                    b.RenderTransform = null;
+            }
         }
-        var panel = TabStrip.ItemsPanelRoot as Panel ?? _tabPanel;
-        _tabPanel = panel;
-        if (panel == null || panel.Children.Count == 0) return;
+    }
 
-        var pos = e.GetPosition(panel);
-        if (!_isDragging)
+    private static void ApplyViewerStripGlideVisual(Panel panel, object targetDataContext, string borderName, double pointerX, double grabOffsetX)
+    {
+        foreach (var child in panel.Children)
         {
-            if (Math.Abs(pos.X - _dragStart.X) < DragThreshold &&
-                Math.Abs(pos.Y - _dragStart.Y) < DragThreshold) return;
-
-            _isDragging = true;
-            _draggedContainer.Classes.Add("dragging");
-            _draggedContainer.Cursor = new Cursor(StandardCursorType.DragMove);
-            if (_draggedContainer is IInputElement ie)
-                e.Pointer.Capture(ie);
+            bool match = ReferenceEquals(child.DataContext, targetDataContext);
+            child.ZIndex = match ? 100 : 0;
+            foreach (var b in child.GetVisualDescendants().OfType<Border>())
+            {
+                if (b.Name is not ("TabItem" or "GroupPill")) continue;
+                if (match && b.Name == borderName && b.Bounds.Width > 0)
+                {
+                    b.RenderTransform = null;
+                    var origin = b.TranslatePoint(default, panel);
+                    if (origin is { } pt)
+                    {
+                        var maxGlide = Math.Max(12.0, b.Bounds.Width * 0.45);
+                        var dx = Math.Clamp(pointerX - (pt.X + grabOffsetX), -maxGlide, maxGlide);
+                        b.RenderTransform = new TranslateTransform(dx, 0);
+                    }
+                }
+                else
+                {
+                    b.RenderTransform = null;
+                }
+            }
         }
+    }
 
-        // Compute target slot using ONLY visible (non-zero-width) children so collapsed groups never cause overlap or jitter.
-        const double hysteresis = 6.0;
-        int toIndex = _dragFromIndex;
+    private static int FindViewerStripDropIndex(Panel panel, int currentIndex, double pointerX)
+    {
+        const double hysteresis = 4.0;
+        int toIndex = currentIndex;
         for (int i = 0; i < panel.Children.Count; i++)
         {
-            if (i == _dragFromIndex) continue;
+            if (i == currentIndex) continue;
             var bounds = panel.Children[i].Bounds;
             if (bounds.Width <= 0) continue;
             var mid = bounds.X + bounds.Width / 2;
-            if (i < _dragFromIndex && pos.X < mid - hysteresis)
-            {
+            if (i < currentIndex && pointerX < mid - hysteresis)
+                return i;
+            if (i > currentIndex && pointerX > mid + hysteresis)
                 toIndex = i;
-                break;
-            }
-            if (i > _dragFromIndex && pos.X > mid + hysteresis)
-            {
-                toIndex = i;
-            }
         }
-        if (toIndex == _dragFromIndex)
+        return toIndex;
+    }
+
+    private void AutoScrollViewerStripEdge(PointerEventArgs e)
+    {
+        if (TabStripScroll == null || TabStripScroll.Bounds.Width <= 0) return;
+        var viewX = e.GetPosition(TabStripScroll).X;
+        const double edgeZone = 36.0;
+        const double step = 16.0;
+        if (viewX < edgeZone && TabStripScroll.Offset.X > 0)
+            TabStripScroll.Offset = new Vector(Math.Max(0, TabStripScroll.Offset.X - step), TabStripScroll.Offset.Y);
+        else if (viewX > TabStripScroll.Bounds.Width - edgeZone)
+            TabStripScroll.Offset = new Vector(TabStripScroll.Offset.X + step, TabStripScroll.Offset.Y);
+    }
+
+    private void OnViewerStripPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (VM == null) return;
+        if (_dragTab == null && _dragGroup == null) return;
+        if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
         {
+            EndViewerStripDrag(e.Pointer, completed: true);
+            return;
+        }
+        if (TabStrip.ItemsPanelRoot is not Panel panel || panel.Children.Count == 0) return;
+
+        AutoScrollViewerStripEdge(e);
+        var pos = e.GetPosition(panel);
+
+        if (_dragTab is { } tab)
+        {
+            if (!_isDragging)
+            {
+                if (Math.Abs(pos.X - _dragStart.X) < DragThreshold &&
+                    Math.Abs(pos.Y - _dragStart.Y) < DragThreshold) return;
+                _isDragging = true;
+                TabStrip.Cursor = new Cursor(StandardCursorType.DragMove);
+            }
+
+            var curIdx = VM.ViewerTabs.IndexOf(tab);
+            if (curIdx >= 0)
+            {
+                var toIdx = FindViewerStripDropIndex(panel, curIdx, pos.X);
+                if (toIdx != curIdx)
+                    VM.MoveViewerTab(tab, toIdx, save: false);
+                ApplyViewerStripGlideVisual(panel, tab, "TabItem", pos.X, _dragTabGrabOffsetX);
+            }
             e.Handled = true;
             return;
         }
 
-        var dragTab = _dragTab;
-        _suppressCaptureLost = true;
-        try
+        if (_dragGroup is { } group)
         {
-            VM.MoveViewerTab(dragTab, toIndex, save: false);
-        }
-        finally
-        {
-            _suppressCaptureLost = false;
-        }
-
-        panel = TabStrip.ItemsPanelRoot as Panel ?? panel;
-        _tabPanel = panel;
-        if (panel == null || dragTab == null)
-        {
-            EndDrag();
-            return;
-        }
-
-        // Re-locate the dragged container in case ItemsControl detached/recreated it during Move().
-        Control? movedContainer = null;
-        int newFromIndex = -1;
-        for (int i = 0; i < panel.Children.Count; i++)
-        {
-            if (panel.Children[i] is Control c && ReferenceEquals(c.DataContext, dragTab))
+            if (!_isDraggingGroup)
             {
-                movedContainer = c;
-                newFromIndex = i;
-                break;
+                if (Math.Abs(pos.X - _dragGroupStart.X) < DragThreshold &&
+                    Math.Abs(pos.Y - _dragGroupStart.Y) < DragThreshold) return;
+                _isDraggingGroup = true;
+                TabStrip.Cursor = new Cursor(StandardCursorType.DragMove);
             }
-        }
-        if (movedContainer == null || newFromIndex < 0)
-        {
-            EndDrag();
-            return;
-        }
 
-        if (!ReferenceEquals(_draggedContainer, movedContainer))
-        {
-            _draggedContainer.Classes.Remove("dragging");
-            _draggedContainer.RenderTransform = null;
-            _draggedContainer.Cursor = Cursor.Default;
+            var firstMember = VM.ViewerTabs.FirstOrDefault(t => t.GroupId == group.Id);
+            if (firstMember != null)
+            {
+                var curIdx = VM.ViewerTabs.IndexOf(firstMember);
+                var toIdx = FindViewerStripDropIndex(panel, curIdx, pos.X);
+                if (toIdx != curIdx)
+                    VM.MoveViewerTabGroup(group, toIdx, save: false);
+                ApplyViewerStripGlideVisual(panel, firstMember, "GroupPill", pos.X, _dragGroupGrabOffsetX);
+            }
+            e.Handled = true;
         }
+    }
 
-        _draggedContainer = movedContainer;
-        _dragFromIndex = newFromIndex;
-        AttachDragHandlersToChild(_draggedContainer);
-        if (!_draggedContainer.Classes.Contains("dragging"))
-            _draggedContainer.Classes.Add("dragging");
-        _draggedContainer.Cursor = new Cursor(StandardCursorType.DragMove);
-        if (_draggedContainer is IInputElement movedInput)
-            e.Pointer.Capture(movedInput);
+    private void OnViewerStripPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_dragTab == null && _dragGroup == null) return;
+        EndViewerStripDrag(e.Pointer, completed: true);
         e.Handled = true;
     }
 
-    private void OnTabPointerReleased(object? sender, PointerReleasedEventArgs e)
+    private void OnViewerStripPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
-        e.Pointer.Capture(null);
-        EndDrag();
+        if (_dragTab == null && _dragGroup == null) return;
+        EndViewerStripDrag(pointer: null, completed: false);
     }
 
-    private void OnTabPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    private void EndViewerStripDrag(IPointer? pointer, bool completed)
     {
-        if (_suppressCaptureLost) return;
-        EndDrag();
-    }
+        ClearViewerStripDragVisuals(TabStrip.ItemsPanelRoot as Panel);
+        TabStrip.Cursor = null;
+        pointer?.Capture(null);
 
-    private void EndDrag()
-    {
-        var draggedTab = _isDragging ? _dragTab : null;
-        if (_draggedContainer != null)
+        if (_dragTab != null)
         {
-            _draggedContainer.Classes.Remove("dragging");
-            _draggedContainer.ZIndex = 0;
-            _draggedContainer.RenderTransform = null;
-            _draggedContainer.Cursor = Cursor.Default;
-            _draggedContainer = null;
+            var wasDragging = _isDragging;
+            _dragTab = null;
+            _isDragging = false;
+            if (wasDragging)
+            {
+                VM?.SaveViewerTabsState();
+                Dispatcher.UIThread.Post(RefreshDragHandlers);
+            }
+            return;
         }
 
-        var panel = _tabPanel ?? TabStrip.ItemsPanelRoot as Panel;
-        if (panel != null)
+        if (_dragGroup is { } group)
         {
-            foreach (var child in panel.Children)
+            var wasDragging = _isDraggingGroup;
+            _dragGroup = null;
+            _isDraggingGroup = false;
+            if (wasDragging)
             {
-                if (child is Control c)
-                {
-                    c.RenderTransform = null;
-                    c.ZIndex = 0;
-                    c.Opacity = 1;
-                    c.Classes.Remove("dragging");
-                    c.Cursor = Cursor.Default;
-                }
+                VM?.SaveViewerTabsState();
+                Dispatcher.UIThread.Post(RefreshDragHandlers);
+            }
+            else if (completed)
+            {
+                VM?.ToggleViewerTabGroupCollapse(group);
             }
         }
-
-        _isDragging = false;
-        _dragTab = null;
-        _dragFromIndex = -1;
-        _tabPanel = null;
-
-        if (draggedTab != null)
-            VM?.SyncDraggedTabGroupMembership(draggedTab);
-
-        Dispatcher.UIThread.Post(RefreshDragHandlers);
     }
 
     private void OnTabCloseClick(object? sender, RoutedEventArgs e)

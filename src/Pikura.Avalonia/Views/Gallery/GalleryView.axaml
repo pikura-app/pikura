@@ -871,7 +871,10 @@
                 <ScrollViewer Grid.Column="1" x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
                               PointerWheelChanged="OnArtistTabStripWheel">
                 <StackPanel Orientation="Horizontal" Spacing="0">
-                    <ItemsControl x:Name="ArtistTabItems" ItemsSource="{Binding ArtistTabs}">
+                    <ItemsControl x:Name="ArtistTabItems" ItemsSource="{Binding ArtistTabs}"
+                                  PointerMoved="OnArtistStripPointerMoved"
+                                  PointerReleased="OnArtistStripPointerReleased"
+                                  PointerCaptureLost="OnArtistStripPointerCaptureLost">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal" Spacing="0"/>
@@ -881,14 +884,12 @@
                             <DataTemplate x:DataType="vm:GalleryArtistTab">
                                 <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
                                     <!-- Chrome-style colored collapsible Tab Group pill -->
-                                    <Border CornerRadius="6" Padding="8,3" Margin="0,0,4,0" Cursor="Hand" VerticalAlignment="Center"
+                                    <Border Name="ArtistGroupPill" CornerRadius="6" Padding="8,3" Margin="0,0,4,0" Cursor="Hand" VerticalAlignment="Center"
                                             BorderThickness="2" BorderBrush="Transparent"
                                             Background="{Binding GroupBrush}"
                                             IsVisible="{Binding IsGroupFirst}"
                                             Classes.group-selected="{Binding Group.IsMultiSelected}"
                                             PointerPressed="OnArtistGroupPillPressed"
-                                            PointerMoved="OnArtistGroupPillMoved"
-                                            PointerReleased="OnArtistGroupPillReleased"
                                             ToolTip.Tip="Click to collapse/expand · Drag to reorder · Ctrl/Shift+Click to select multiple groups · Right-click for actions">
                                         <Border.Styles>
                                             <Style Selector="Border.group-selected">
@@ -903,17 +904,14 @@
                                                        Foreground="White" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
-                                    <Border CornerRadius="6" Padding="4,2" Margin="0,0,4,0" MinWidth="80" MaxWidth="200" Cursor="Hand"
+                                    <Border Name="ArtistTabItem" CornerRadius="6" Padding="4,2" Margin="0,0,4,0" MinWidth="80" MaxWidth="200" Cursor="Hand"
                                             Background="{DynamicResource Container2BackgroundBrush}"
                                             BorderBrush="{Binding GroupBrush}" BorderThickness="0,0,0,2.5"
                                             Classes.selected="{Binding IsSelected}"
                                             Classes.multi-selected="{Binding IsMultiSelected}"
                                             IsVisible="{Binding IsVisibleInStrip}"
                                             ToolTip.Tip="{Binding Header}"
-                                            PointerPressed="OnArtistTabPressed"
-                                            PointerMoved="OnArtistTabMoved"
-                                            PointerReleased="OnArtistTabReleased"
-                                            PointerCaptureLost="OnArtistTabCaptureLost">
+                                            PointerPressed="OnArtistTabPressed">
                                         <Border.Styles>
                                             <Style Selector="Border.multi-selected">
                                                 <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>

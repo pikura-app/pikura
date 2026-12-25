@@ -1042,31 +1042,88 @@ public partial class GalleryView : UserControl
         }
     }
 
-    private const double ArtistTabDragThreshold = 6.0;
+    private const double ArtistTabDragThreshold = 4.0;
     private GalleryArtistTab? _dragArtistTab;
-    private Control? _dragArtistTabControl;
     private Point _dragArtistTabStart;
+    private double _dragArtistGrabOffsetX;
     private bool _isDraggingArtistTab;
-    private int _lastArtistTabTargetIndex = -1;
 
     private TabGroup? _dragArtistGroup;
-    private Control? _dragArtistGroupPill;
     private Point _dragArtistGroupStart;
+    private double _dragArtistGroupGrabOffsetX;
     private bool _isDraggingArtistGroup;
-    private int _lastArtistGroupTargetIndex = -1;
 
-    private int FindArtistStripDropIndex(Panel panel, double pointerX)
+    private static void ClearStripDragVisuals(Panel? panel)
     {
-        int lastVisible = -1;
+        if (panel == null) return;
+        foreach (var child in panel.Children)
+        {
+            child.ZIndex = 0;
+            child.RenderTransform = null;
+            foreach (var b in child.GetVisualDescendants().OfType<Border>())
+            {
+                if (b.Name is "ArtistTabItem" or "ArtistGroupPill")
+                    b.RenderTransform = null;
+            }
+        }
+    }
+
+    private static void ApplyStripGlideVisual(Panel panel, object targetDataContext, string borderName, double pointerX, double grabOffsetX)
+    {
+        foreach (var child in panel.Children)
+        {
+            bool match = ReferenceEquals(child.DataContext, targetDataContext);
+            child.ZIndex = match ? 100 : 0;
+            foreach (var b in child.GetVisualDescendants().OfType<Border>())
+            {
+                if (b.Name is not ("ArtistTabItem" or "ArtistGroupPill")) continue;
+                if (match && b.Name == borderName && b.Bounds.Width > 0)
+                {
+                    b.RenderTransform = null;
+                    var origin = b.TranslatePoint(default, panel);
+                    if (origin is { } pt)
+                    {
+                        var maxGlide = Math.Max(12.0, b.Bounds.Width * 0.45);
+                        var dx = Math.Clamp(pointerX - (pt.X + grabOffsetX), -maxGlide, maxGlide);
+                        b.RenderTransform = new global::Avalonia.Media.TranslateTransform(dx, 0);
+                    }
+                }
+                else
+                {
+                    b.RenderTransform = null;
+                }
+            }
+        }
+    }
+
+    private static void AutoScrollStripEdge(ScrollViewer? scroll, PointerEventArgs e)
+    {
+        if (scroll == null || scroll.Bounds.Width <= 0) return;
+        var viewX = e.GetPosition(scroll).X;
+        const double edgeZone = 36.0;
+        const double step = 16.0;
+        if (viewX < edgeZone && scroll.Offset.X > 0)
+            scroll.Offset = new Vector(Math.Max(0, scroll.Offset.X - step), scroll.Offset.Y);
+        else if (viewX > scroll.Bounds.Width - edgeZone)
+            scroll.Offset = new Vector(scroll.Offset.X + step, scroll.Offset.Y);
+    }
+
+    private static int FindArtistStripDropIndex(Panel panel, int currentIndex, double pointerX)
+    {
+        const double hysteresis = 4.0;
+        int toIndex = currentIndex;
         for (int i = 0; i < panel.Children.Count; i++)
         {
+            if (i == currentIndex) continue;
             var bounds = panel.Children[i].Bounds;
             if (bounds.Width <= 0) continue;
-            lastVisible = i;
-            if (pointerX < bounds.X + bounds.Width / 2)
+            var mid = bounds.X + bounds.Width / 2;
+            if (i < currentIndex && pointerX < mid - hysteresis)
                 return i;
+            if (i > currentIndex && pointerX > mid + hysteresis)
+                toIndex = i;
         }
-        return lastVisible >= 0 ? lastVisible : panel.Children.Count - 1;
+        return toIndex;
     }
 
     private void OnArtistTabPressed(object? sender, PointerPressedEventArgs e)
@@ -1094,11 +1151,10 @@ public partial class GalleryView : UserControl
             if (ArtistTabItems.ItemsPanelRoot is Panel panel)
             {
                 _dragArtistTab = tab;
-                _dragArtistTabControl = border;
                 _dragArtistTabStart = e.GetPosition(panel);
+                _dragArtistGrabOffsetX = e.GetPosition(border).X;
                 _isDraggingArtistTab = false;
-                _lastArtistTabTargetIndex = -1;
-                e.Pointer.Capture(border);
+                e.Pointer.Capture(ArtistTabItems);
             }
             return;
         }
@@ -1486,75 +1542,103 @@ public partial class GalleryView : UserControl
         menu.Open(anchor);
     }
 
-    private bool _suppressArtistDragCaptureLost;
-
-    private void OnArtistTabMoved(object? sender, PointerEventArgs e)
+    private void OnArtistStripPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (_dragArtistTab == null || _dragArtistTabControl == null || VM is not { } vm) return;
+        if (VM is not { } vm) return;
+        if (_dragArtistTab == null && _dragArtistGroup == null) return;
         if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
         {
-            EndArtistTabDrag(e.Pointer, save: _isDraggingArtistTab);
+            EndArtistStripDrag(e.Pointer, completed: true);
             return;
         }
         if (ArtistTabItems.ItemsPanelRoot is not Panel panel || panel.Children.Count == 0) return;
 
+        AutoScrollStripEdge(ArtistTabScroll, e);
         var pos = e.GetPosition(panel);
-        if (!_isDraggingArtistTab)
-        {
-            if (Math.Abs(pos.X - _dragArtistTabStart.X) < ArtistTabDragThreshold &&
-                Math.Abs(pos.Y - _dragArtistTabStart.Y) < ArtistTabDragThreshold)
-                return;
-            _isDraggingArtistTab = true;
-            _dragArtistTabControl.Cursor = new Cursor(StandardCursorType.DragMove);
-        }
 
-        int toIndex = FindArtistStripDropIndex(panel, pos.X);
-        if (toIndex < 0 || toIndex == _lastArtistTabTargetIndex)
+        if (_dragArtistTab is { } tab)
         {
+            if (!_isDraggingArtistTab)
+            {
+                if (Math.Abs(pos.X - _dragArtistTabStart.X) < ArtistTabDragThreshold &&
+                    Math.Abs(pos.Y - _dragArtistTabStart.Y) < ArtistTabDragThreshold)
+                    return;
+                _isDraggingArtistTab = true;
+                ArtistTabItems.Cursor = new Cursor(StandardCursorType.DragMove);
+            }
+
+            var curIdx = vm.ArtistTabs.IndexOf(tab);
+            if (curIdx >= 0)
+            {
+                var toIdx = FindArtistStripDropIndex(panel, curIdx, pos.X);
+                if (toIdx != curIdx)
+                    vm.MoveArtistTab(tab, toIdx, save: false);
+                ApplyStripGlideVisual(panel, tab, "ArtistTabItem", pos.X, _dragArtistGrabOffsetX);
+            }
             e.Handled = true;
             return;
         }
-        _lastArtistTabTargetIndex = toIndex;
 
-        var tab = _dragArtistTab;
-        _suppressArtistDragCaptureLost = true;
-        try
+        if (_dragArtistGroup is { } group)
         {
-            vm.MoveArtistTab(tab, toIndex, save: false);
-        }
-        finally
-        {
-            _suppressArtistDragCaptureLost = false;
-        }
+            if (!_isDraggingArtistGroup)
+            {
+                if (Math.Abs(pos.X - _dragArtistGroupStart.X) < ArtistTabDragThreshold &&
+                    Math.Abs(pos.Y - _dragArtistGroupStart.Y) < ArtistTabDragThreshold)
+                    return;
+                _isDraggingArtistGroup = true;
+                ArtistTabItems.Cursor = new Cursor(StandardCursorType.DragMove);
+            }
 
-        if (_dragArtistTabControl.IsAttachedToVisualTree())
-            e.Pointer.Capture(_dragArtistTabControl);
+            var firstMember = vm.ArtistTabs.FirstOrDefault(t => t.GroupId == group.Id);
+            if (firstMember != null)
+            {
+                var curIdx = vm.ArtistTabs.IndexOf(firstMember);
+                var toIdx = FindArtistStripDropIndex(panel, curIdx, pos.X);
+                if (toIdx != curIdx)
+                    vm.MoveArtistTabGroup(group, toIdx, save: false);
+                ApplyStripGlideVisual(panel, firstMember, "ArtistGroupPill", pos.X, _dragArtistGroupGrabOffsetX);
+            }
+            e.Handled = true;
+        }
+    }
+
+    private void OnArtistStripPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_dragArtistTab == null && _dragArtistGroup == null) return;
+        EndArtistStripDrag(e.Pointer, completed: true);
         e.Handled = true;
     }
 
-    private void OnArtistTabReleased(object? sender, PointerReleasedEventArgs e)
+    private void OnArtistStripPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
-        if (_dragArtistTab == null) return;
-        EndArtistTabDrag(e.Pointer, save: _isDraggingArtistTab);
-        e.Handled = true;
+        if (_dragArtistTab == null && _dragArtistGroup == null) return;
+        EndArtistStripDrag(pointer: null, completed: false);
     }
 
-    private void OnArtistTabCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    private void EndArtistStripDrag(IPointer? pointer, bool completed)
     {
-        if (_suppressArtistDragCaptureLost || _dragArtistTab == null) return;
-        EndArtistTabDrag(pointer: null, save: _isDraggingArtistTab);
-    }
-
-    private void EndArtistTabDrag(IPointer? pointer, bool save)
-    {
-        if (_dragArtistTabControl != null)
-            _dragArtistTabControl.Cursor = new Cursor(StandardCursorType.Hand);
-        _dragArtistTab = null;
-        _dragArtistTabControl = null;
-        _isDraggingArtistTab = false;
-        _lastArtistTabTargetIndex = -1;
+        ClearStripDragVisuals(ArtistTabItems.ItemsPanelRoot as Panel);
+        ArtistTabItems.Cursor = null;
         pointer?.Capture(null);
-        if (save) VM?.SaveArtistTabs();
+
+        if (_dragArtistTab != null)
+        {
+            var wasDragging = _isDraggingArtistTab;
+            _dragArtistTab = null;
+            _isDraggingArtistTab = false;
+            if (wasDragging) VM?.SaveArtistTabs();
+            return;
+        }
+
+        if (_dragArtistGroup is { } group)
+        {
+            var wasDragging = _isDraggingArtistGroup;
+            _dragArtistGroup = null;
+            _isDraggingArtistGroup = false;
+            if (wasDragging) VM?.SaveArtistTabs();
+            else if (completed) VM?.ToggleArtistTabGroupCollapse(group);
+        }
     }
 
     private void OnArtistGroupPillPressed(object? sender, PointerPressedEventArgs e)
@@ -1578,11 +1662,10 @@ public partial class GalleryView : UserControl
             if (ArtistTabItems.ItemsPanelRoot is Panel panel)
             {
                 _dragArtistGroup = group;
-                _dragArtistGroupPill = pill;
                 _dragArtistGroupStart = e.GetPosition(panel);
+                _dragArtistGroupGrabOffsetX = e.GetPosition(pill).X;
                 _isDraggingArtistGroup = false;
-                _lastArtistGroupTargetIndex = -1;
-                e.Pointer.Capture(pill);
+                e.Pointer.Capture(ArtistTabItems);
             }
             else
             {
@@ -1672,65 +1755,6 @@ public partial class GalleryView : UserControl
         menu.Items.Add(closeGrp);
 
         menu.Open(pill);
-    }
-
-    private void OnArtistGroupPillMoved(object? sender, PointerEventArgs e)
-    {
-        if (_dragArtistGroup == null || _dragArtistGroupPill == null || VM is not { } vm) return;
-        if (ArtistTabItems.ItemsPanelRoot is not Panel panel || panel.Children.Count == 0) return;
-
-        var pos = e.GetPosition(panel);
-        if (!_isDraggingArtistGroup)
-        {
-            if (Math.Abs(pos.X - _dragArtistGroupStart.X) < ArtistTabDragThreshold &&
-                Math.Abs(pos.Y - _dragArtistGroupStart.Y) < ArtistTabDragThreshold)
-                return;
-            _isDraggingArtistGroup = true;
-            _dragArtistGroupPill.Cursor = new Cursor(StandardCursorType.DragMove);
-        }
-
-        int toIndex = FindArtistStripDropIndex(panel, pos.X);
-        if (toIndex < 0 || toIndex == _lastArtistGroupTargetIndex)
-        {
-            e.Handled = true;
-            return;
-        }
-        _lastArtistGroupTargetIndex = toIndex;
-
-        var group = _dragArtistGroup;
-        _suppressArtistDragCaptureLost = true;
-        try
-        {
-            vm.MoveArtistTabGroup(group, toIndex, save: false);
-        }
-        finally
-        {
-            _suppressArtistDragCaptureLost = false;
-        }
-
-        if (_dragArtistGroupPill.IsAttachedToVisualTree())
-            e.Pointer.Capture(_dragArtistGroupPill);
-        e.Handled = true;
-    }
-
-    private void OnArtistGroupPillReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        if (_dragArtistGroup == null) return;
-        var group = _dragArtistGroup;
-        var wasDragging = _isDraggingArtistGroup;
-        if (_dragArtistGroupPill != null)
-            _dragArtistGroupPill.Cursor = new Cursor(StandardCursorType.Hand);
-        _dragArtistGroup = null;
-        _dragArtistGroupPill = null;
-        _isDraggingArtistGroup = false;
-        _lastArtistGroupTargetIndex = -1;
-        e.Pointer.Capture(null);
-
-        if (wasDragging)
-            VM?.SaveArtistTabs();
-        else
-            VM?.ToggleArtistTabGroupCollapse(group);
-        e.Handled = true;
     }
 
     internal static async Task<string?> ShowGroupRenameDialogAsync(Window owner, string currentName)

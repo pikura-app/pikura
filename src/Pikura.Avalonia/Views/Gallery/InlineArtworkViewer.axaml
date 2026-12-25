@@ -131,9 +131,12 @@
                         </Button>
                         <Rectangle Width="1" Height="18" Fill="{DynamicResource Container1BorderBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
-                <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto"
+                <ScrollViewer Grid.Column="1" Name="TabStripScroll" HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Disabled">
-                    <ItemsControl Name="TabStrip" ItemsSource="{Binding ViewerTabs}">
+                    <ItemsControl Name="TabStrip" ItemsSource="{Binding ViewerTabs}"
+                                  PointerMoved="OnViewerStripPointerMoved"
+                                  PointerReleased="OnViewerStripPointerReleased"
+                                  PointerCaptureLost="OnViewerStripPointerCaptureLost">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal" Spacing="0"/>
@@ -151,8 +154,6 @@
                                             IsVisible="{Binding IsGroupFirst}"
                                             Classes.group-selected="{Binding Group.IsMultiSelected}"
                                             PointerPressed="OnGroupPillPressed"
-                                            PointerMoved="OnGroupPillMoved"
-                                            PointerReleased="OnGroupPillReleased"
                                             ToolTip.Tip="Click to collapse/expand · Ctrl/Shift+Click to select multiple groups · Drag to reorder · Right-click for actions">
                                         <Border.Styles>
                                             <Style Selector="Border.group-selected">
