@@ -200,4 +200,83 @@ public sealed class ViewerTabGroupsDownloadTests : IDisposable
         var unnamed = new TabGroup { Name = "" };
         Assert.Equal("Group", unnamed.DisplayName);
     }
+
+    [Fact]
+    public void MoveViewerTabGroup_MovesWholeGroupWithoutSplittingOtherGroups()
+    {
+        var t1 = new ViewerTab(MakeCard("601", "A1"));
+        var t2 = new ViewerTab(MakeCard("602", "A2"));
+        var t3 = new ViewerTab(MakeCard("603", "B1"));
+        var t4 = new ViewerTab(MakeCard("604", "B2"));
+        var vm = CreateVm(t1, t2, t3, t4);
+
+        var g1 = vm.CreateViewerTabGroupForTabs([t1, t2], name: "Group A");
+        var g2 = vm.CreateViewerTabGroupForTabs([t3, t4], name: "Group B");
+
+        // Drag Group A right past Group B (even targeting index 2 inside Group B snaps past Group B)
+        vm.MoveViewerTabGroup(g1, 2);
+        Assert.Equal(["603", "604", "601", "602"], vm.ViewerTabs.Select(t => t.Card!.Id));
+        Assert.True(t3.IsGroupFirst);
+        Assert.True(t1.IsGroupFirst);
+
+        // Drag Group A back left before Group B
+        vm.MoveViewerTabGroup(g1, 1);
+        Assert.Equal(["601", "602", "603", "604"], vm.ViewerTabs.Select(t => t.Card!.Id));
+        Assert.Equal(g2.Id, t3.GroupId);
+    }
+
+    [Fact]
+    public void SyncDraggedTabGroupMembership_JoinsWhenDroppedInsideAndDetachesWhenDraggedOut()
+    {
+        var t1 = new ViewerTab(MakeCard("701", "G1"));
+        var t2 = new ViewerTab(MakeCard("702", "G2"));
+        var t3 = new ViewerTab(MakeCard("703", "Free"));
+        var vm = CreateVm(t1, t2, t3);
+
+        var g = vm.CreateViewerTabGroupForTabs([t1, t2], name: "Blue");
+
+        // Move ungrouped t3 between t1 and t2 -> joins Blue
+        vm.ViewerTabs.Move(2, 1);
+        vm.SyncDraggedTabGroupMembership(t3);
+        Assert.Equal(g.Id, t3.GroupId);
+
+        // Move t1 to the far right past an ungrouped tab -> detaches
+        var free = new ViewerTab(MakeCard("704", "Other"));
+        vm.ViewerTabs.Add(free);
+        vm.ViewerTabs.Move(0, 3); // order: t3(Blue), t2(Blue), free(null), t1(was Blue)
+        vm.SyncDraggedTabGroupMembership(t1);
+        Assert.Null(t1.GroupId);
+    }
+
+    [Fact]
+    public async Task DownloadViewerTabsByGroupFolder_RoutesSelectedTabsAcrossGroupsIntoGroupFolders()
+    {
+        var t1 = new ViewerTab(MakeCard("801", "Blue 1"));
+        var t2 = new ViewerTab(MakeCard("802", "Blue 2"));
+        var t3 = new ViewerTab(MakeCard("803", "Pink 1"));
+        var t4 = new ViewerTab(MakeCard("804", "Ungrouped"));
+        var vm = CreateVm(t1, t2, t3, t4);
+
+        vm.CreateViewerTabGroupForTabs([t1, t2], name: "Blue");
+        vm.CreateViewerTabGroupForTabs([t3], name: "Pink");
+
+        var calls = new List<(List<string> Ids, string? Root)>();
+        vm.ViewerTabDownloadRunner = (cards, ov, _) =>
+        {
+            calls.Add((cards.Select(c => c.Id).ToList(), ov?.DownloadRoot));
+            return Task.CompletedTask;
+        };
+
+        // Select 1 tab from Blue, 1 from Pink, and 1 ungrouped tab
+        var count = await vm.DownloadViewerTabsByGroupFolderAsync([t1, t3, t4]);
+
+        Assert.Equal(3, count);
+        Assert.Equal(3, calls.Count);
+        Assert.Equal(["801"], calls[0].Ids);
+        Assert.Equal(Path.Combine(_tempRoot, "Blue"), calls[0].Root);
+        Assert.Equal(["803"], calls[1].Ids);
+        Assert.Equal(Path.Combine(_tempRoot, "Pink"), calls[1].Root);
+        Assert.Equal(["804"], calls[2].Ids);
+        Assert.Null(calls[2].Root);
+    }
 }

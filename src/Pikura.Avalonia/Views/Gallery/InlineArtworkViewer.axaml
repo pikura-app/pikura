@@ -131,7 +131,9 @@
                                             Background="{Binding GroupBrush}"
                                             IsVisible="{Binding IsGroupFirst}"
                                             PointerPressed="OnGroupPillPressed"
-                                            ToolTip.Tip="Click to collapse/expand group · Right-click to download, rename, recolor, or ungroup">
+                                            PointerMoved="OnGroupPillMoved"
+                                            PointerReleased="OnGroupPillReleased"
+                                            ToolTip.Tip="Click to collapse/expand · Drag to reorder group · Right-click to download, rename, recolor, or ungroup">
                                         <TextBlock Text="{Binding Group.DisplayName}"
                                                    FontSize="11" FontWeight="SemiBold"
                                                    Foreground="White" VerticalAlignment="Center"/>

@@ -313,6 +313,130 @@ public partial class GalleryViewModel
     }
 
     /// <summary>
+    /// Moves an entire tab group (all of its member tabs together as one contiguous block)
+    /// to the slot of <paramref name="targetIndex"/> without splitting any other group in half.
+    /// </summary>
+    public void MoveViewerTabGroup(TabGroup group, int targetIndex)
+    {
+        if (targetIndex < 0 || targetIndex >= ViewerTabs.Count) return;
+        var members = ViewerTabs.Where(t => t.GroupId == group.Id).ToList();
+        if (members.Count == 0) return;
+
+        var firstMemberIdx = ViewerTabs.IndexOf(members[0]);
+        var lastMemberIdx = ViewerTabs.IndexOf(members[^1]);
+        if (targetIndex >= firstMemberIdx && targetIndex <= lastMemberIdx) return;
+
+        // Snap targetIndex past any other group so we never drop inside the middle of another group.
+        var targetTab = ViewerTabs[targetIndex];
+        var movingRight = targetIndex > lastMemberIdx;
+        if (!string.IsNullOrEmpty(targetTab.GroupId) && targetTab.GroupId != group.Id)
+        {
+            var otherGroupId = targetTab.GroupId;
+            if (movingRight)
+            {
+                while (targetIndex + 1 < ViewerTabs.Count && ViewerTabs[targetIndex + 1].GroupId == otherGroupId)
+                    targetIndex++;
+            }
+            else
+            {
+                while (targetIndex - 1 >= 0 && ViewerTabs[targetIndex - 1].GroupId == otherGroupId)
+                    targetIndex--;
+            }
+        }
+
+        // Rebuild order cleanly: remove members, then insert at the adjusted index.
+        var remaining = ViewerTabs.Where(t => t.GroupId != group.Id).ToList();
+        var anchor = ViewerTabs[targetIndex];
+        var insertAt = remaining.IndexOf(anchor);
+        if (insertAt < 0) return;
+        if (movingRight) insertAt++;
+
+        var wasRestoring = _restoringTabs;
+        _restoringTabs = true;
+        try
+        {
+            var desired = new List<ViewerTab>(ViewerTabs.Count);
+            desired.AddRange(remaining.Take(insertAt));
+            desired.AddRange(members);
+            desired.AddRange(remaining.Skip(insertAt));
+
+            for (int i = 0; i < desired.Count; i++)
+            {
+                var cur = ViewerTabs.IndexOf(desired[i]);
+                if (cur >= 0 && cur != i)
+                    ViewerTabs.Move(cur, i);
+            }
+        }
+        finally
+        {
+            _restoringTabs = wasRestoring;
+        }
+
+        RefreshViewerTabGroupLayout();
+        SaveViewerTabsState();
+    }
+
+    /// <summary>
+    /// Chrome-style group membership update after dragging a single tab:
+    /// dropping between two members of a group joins that group; dragging away from all
+    /// members of its previous group detaches it.
+    /// </summary>
+    public void SyncDraggedTabGroupMembership(ViewerTab tab)
+    {
+        var idx = ViewerTabs.IndexOf(tab);
+        if (idx < 0) return;
+
+        var prevGroupId = idx > 0 ? ViewerTabs[idx - 1].GroupId : null;
+        var nextGroupId = idx < ViewerTabs.Count - 1 ? ViewerTabs[idx + 1].GroupId : null;
+
+        if (!string.IsNullOrEmpty(prevGroupId) && prevGroupId == nextGroupId)
+        {
+            // Dropped squarely inside a group -> join that group.
+            tab.GroupId = prevGroupId;
+        }
+        else if (!string.IsNullOrEmpty(tab.GroupId)
+                 && prevGroupId != tab.GroupId
+                 && nextGroupId != tab.GroupId)
+        {
+            // Dragged completely outside its old group -> detach from group.
+            tab.GroupId = null;
+        }
+
+        RefreshViewerTabGroupLayout();
+        SaveViewerTabsState();
+    }
+
+    /// <summary>
+    /// Downloads selected tabs across multiple groups, saving each group's selected images
+    /// into that group's named subfolder (and any ungrouped selected images into the default root).
+    /// </summary>
+    public async Task<int> DownloadViewerTabsByGroupFolderAsync(IReadOnlyList<ViewerTab> tabs)
+    {
+        if (tabs.Count == 0) return 0;
+
+        int total = 0;
+        var grouped = tabs
+            .GroupBy(t => t.Group?.Id ?? string.Empty)
+            .ToList();
+
+        foreach (var bucket in grouped)
+        {
+            var bucketTabs = bucket.ToList();
+            if (string.IsNullOrEmpty(bucket.Key))
+            {
+                total += await DownloadViewerTabsAsync(bucketTabs, folderName: null, jobName: $"Selected tabs ({bucketTabs.Count})");
+            }
+            else
+            {
+                var group = bucketTabs[0].Group;
+                var label = group != null && !string.IsNullOrWhiteSpace(group.Name) ? group.Name : group?.DisplayName ?? "Group";
+                total += await DownloadViewerTabsAsync(bucketTabs, folderName: label, jobName: label);
+            }
+        }
+        return total;
+    }
+
+    /// <summary>
     /// Downloads artworks from multiple selected tab groups — either each group into its own
     /// named folder, or combined into a single deduplicated batch download.
     /// </summary>

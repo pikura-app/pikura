@@ -206,8 +206,12 @@ public partial class InlineArtworkViewer : UserControl
     // gallery-listing endpoint doesn't return these counts, so the card starts at 0 for
     // artworks that haven't had their detail fetched yet.
     private readonly Dictionary<string, (int Likes, int Bookmarks, int Views)> _statsCache = [];
-    // Tab drag-reorder state
+    // Tab & Group drag-reorder state
     private ViewerTab? _dragTab;
+    private TabGroup? _dragGroup;
+    private Border? _dragGroupPill;
+    private Point _dragGroupStart;
+    private bool _isDraggingGroup;
     private Control? _draggedContainer;
     private Panel? _tabPanel;
     private Point _dragStart;
@@ -509,9 +513,20 @@ public partial class InlineArtworkViewer : UserControl
         var selectedTabs = VM.GetMultiSelectedViewerTabs();
         if (selectedTabs.Count >= 2)
         {
-            var dlSelected = new MenuItem { Header = $"Download selected tabs ({selectedTabs.Count})" };
-            dlSelected.Click += (_, _) => _ = VM.DownloadViewerTabsAsync(selectedTabs);
-            menu.Items.Add(dlSelected);
+            var selArtworks = GalleryViewModel.CollectDownloadableArtworks(selectedTabs).Count;
+            if (selArtworks > 0)
+            {
+                var dlSelected = new MenuItem { Header = $"Download selected tabs ({selectedTabs.Count} tabs · {selArtworks} artwork{(selArtworks == 1 ? "" : "s")})" };
+                dlSelected.Click += (_, _) => _ = VM.DownloadViewerTabsAsync(selectedTabs);
+                menu.Items.Add(dlSelected);
+
+                if (selectedTabs.Any(t => t.HasGroup))
+                {
+                    var dlSelectedByGroup = new MenuItem { Header = "Download selected tabs into their group folders" };
+                    dlSelectedByGroup.Click += (_, _) => _ = VM.DownloadViewerTabsByGroupFolderAsync(selectedTabs);
+                    menu.Items.Add(dlSelectedByGroup);
+                }
+            }
         }
 
         if (VM.ViewerTabGroups.Count > 0)
@@ -557,7 +572,7 @@ public partial class InlineArtworkViewer : UserControl
 
         var menu = new ContextMenu();
         var selectedTabs = VM.GetMultiSelectedViewerTabs();
-        bool hasMulti = selectedTabs.Count >= 2 && selectedTabs.Contains(tab);
+        bool hasMulti = selectedTabs.Count >= 2;
 
         // ── Download actions ──
         if (hasMulti)
@@ -568,6 +583,13 @@ public partial class InlineArtworkViewer : UserControl
                 var dlSelected = new MenuItem { Header = $"Download selected tabs ({selectedTabs.Count} tabs · {selArtworks} artwork{(selArtworks == 1 ? "" : "s")})" };
                 dlSelected.Click += (_, _) => _ = VM.DownloadViewerTabsAsync(selectedTabs);
                 menu.Items.Add(dlSelected);
+
+                if (selectedTabs.Any(t => t.HasGroup))
+                {
+                    var dlSelectedByGroup = new MenuItem { Header = "Download selected tabs into their group folders" };
+                    dlSelectedByGroup.Click += (_, _) => _ = VM.DownloadViewerTabsByGroupFolderAsync(selectedTabs);
+                    menu.Items.Add(dlSelectedByGroup);
+                }
             }
         }
 
@@ -700,7 +722,12 @@ public partial class InlineArtworkViewer : UserControl
         var props = e.GetCurrentPoint(pill).Properties;
         if (props.IsLeftButtonPressed)
         {
-            VM.ToggleViewerTabGroupCollapse(group);
+            _tabPanel = TabStrip.ItemsPanelRoot as Panel;
+            _dragGroup = group;
+            _dragGroupPill = pill;
+            _dragGroupStart = _tabPanel != null ? e.GetPosition(_tabPanel) : default;
+            _isDraggingGroup = false;
+            e.Pointer.Capture(pill);
             e.Handled = true;
             return;
         }
@@ -767,6 +794,51 @@ public partial class InlineArtworkViewer : UserControl
         menu.Items.Add(closeGroup);
 
         menu.Open(pill);
+        e.Handled = true;
+    }
+
+    private void OnGroupPillMoved(object? sender, PointerEventArgs e)
+    {
+        if (_dragGroup == null || _dragGroupPill == null || _tabPanel == null || VM == null) return;
+        var pos = e.GetPosition(_tabPanel);
+        if (!_isDraggingGroup)
+        {
+            if (Math.Abs(pos.X - _dragGroupStart.X) < DragThreshold &&
+                Math.Abs(pos.Y - _dragGroupStart.Y) < DragThreshold)
+                return;
+            _isDraggingGroup = true;
+            _dragGroupPill.Cursor = new Cursor(StandardCursorType.DragMove);
+        }
+
+        int toIndex = -1;
+        for (int i = 0; i < _tabPanel.Children.Count; i++)
+        {
+            var bounds = _tabPanel.Children[i].Bounds;
+            if (pos.X < bounds.X + bounds.Width / 2)
+            {
+                toIndex = i;
+                break;
+            }
+        }
+        if (toIndex < 0) toIndex = _tabPanel.Children.Count - 1;
+        VM.MoveViewerTabGroup(_dragGroup, toIndex);
+        e.Handled = true;
+    }
+
+    private void OnGroupPillReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_dragGroup == null) return;
+        var group = _dragGroup;
+        var wasDragging = _isDraggingGroup;
+        if (_dragGroupPill != null)
+            _dragGroupPill.Cursor = new Cursor(StandardCursorType.Hand);
+        _dragGroup = null;
+        _dragGroupPill = null;
+        _isDraggingGroup = false;
+        e.Pointer.Capture(null);
+
+        if (!wasDragging)
+            VM?.ToggleViewerTabGroupCollapse(group);
         e.Handled = true;
     }
 
@@ -1033,6 +1105,7 @@ public partial class InlineArtworkViewer : UserControl
 
     private void EndDrag()
     {
+        var draggedTab = _isDragging ? _dragTab : null;
         if (_draggedContainer != null)
         {
             _draggedContainer.Classes.Remove("dragging");
@@ -1067,6 +1140,9 @@ public partial class InlineArtworkViewer : UserControl
         _dragTab = null;
         _dragFromIndex = -1;
         _tabPanel = null;
+
+        if (draggedTab != null)
+            VM?.SyncDraggedTabGroupMembership(draggedTab);
     }
 
     private void OnTabCloseClick(object? sender, RoutedEventArgs e)
