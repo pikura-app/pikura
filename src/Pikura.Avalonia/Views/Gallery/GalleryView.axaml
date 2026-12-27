@@ -1186,30 +1186,7 @@
                     </Panel>
                     </Border>
 
-                    <!-- 3-way R-18 filter (Safe | All | R-18) at the bottom of the sidebar -->
-                    <Border Grid.Row="2" Margin="10,6,10,10"
-                            Background="{DynamicResource Container1BackgroundBrush}"
-                            BorderBrush="{DynamicResource Container1BorderBrush}"
-                            BorderThickness="1" CornerRadius="8"
-                            IsVisible="{Binding ShowR18Buttons}">
-                        <Grid ColumnDefinitions="*,Auto" Margin="12,10">
-                            <TextBlock Grid.Column="0" Text="{loc:Tr Settings_R18Content}" FontSize="12" FontWeight="SemiBold"
-                                       VerticalAlignment="Center"/>
-                            <Border Grid.Column="1" Classes="segments" ToolTip.Tip="{loc:Tr R18Filter_FilterTip}">
-                                <StackPanel Orientation="Horizontal" Spacing="1">
-                                    <ToggleButton FontSize="11" Content="{loc:Tr Search_Safe}"
-                                                  IsChecked="{Binding IsR18FilterSafe, Mode=OneWay}"
-                                                  Command="{Binding SetR18FilterCommand}" CommandParameter="safe"/>
-                                    <ToggleButton FontSize="11" Content="{loc:Tr R18Filter_All}"
-                                                  IsChecked="{Binding IsR18FilterAll, Mode=OneWay}"
-                                                  Command="{Binding SetR18FilterCommand}" CommandParameter="all"/>
-                                    <ToggleButton FontSize="11" Content="R-18" Classes="r18"
-                                                  IsChecked="{Binding IsR18FilterOnly, Mode=OneWay}"
-                                                  Command="{Binding SetR18FilterCommand}" CommandParameter="only"/>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-                    </Border>
+                    <!-- 3-way R-18 filter lives in the top command bar to keep the Followed Artists list full-height -->
                 </Grid>
             </Border>
 
