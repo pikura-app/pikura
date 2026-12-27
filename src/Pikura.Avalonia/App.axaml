@@ -230,13 +230,16 @@
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Border.segments ToggleButton.r18:checked">
-            <Setter Property="Background" Value="#2AF43F5E"/>
-            <Setter Property="Foreground" Value="#F43F5E"/>
+            <Setter Property="Background" Value="#38F43F5E"/>
+            <Setter Property="Foreground" Value="#FB7185"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style Selector="Border.segments ToggleButton.r18:checked /template/ ContentPresenter">
-            <Setter Property="Background" Value="#2AF43F5E"/>
-            <Setter Property="Foreground" Value="#F43F5E"/>
+            <Setter Property="Background" Value="#38F43F5E"/>
+            <Setter Property="Foreground" Value="#FB7185"/>
+        </Style>
+        <Style Selector="Border.segments ToggleButton.r18:checked /template/ Border">
+            <Setter Property="Background" Value="#38F43F5E"/>
         </Style>
 
         <!-- Card selection boxes appear on hover, keyboard focus, or once checked. -->

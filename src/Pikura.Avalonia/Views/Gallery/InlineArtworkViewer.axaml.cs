@@ -3168,8 +3168,8 @@ if (result != null && presetWindow.DownloadClicked)
         if (FollowToggleBtn == null || FollowToggleLabel == null) return;
         FollowToggleBtn.IsVisible = _currentCard != null;
         FollowToggleLabel.Text = _isFollowing ? Pikura.Avalonia.Localization.LocalizationService.Instance["Artwork_Following"] : Pikura.Avalonia.Localization.LocalizationService.Instance["Viewer_Follow"];
-        if (_isFollowing) FollowToggleBtn.Classes.Add("accent");
-        else FollowToggleBtn.Classes.Remove("accent");
+        // Keep Following calm so the primary Download SplitButton stays the single high-contrast CTA.
+        FollowToggleBtn.Classes.Remove("accent");
     }
 
     private async Task LoadArtworkStateAsync(ArtworkCardViewModel card)

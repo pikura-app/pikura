@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Pikura.Avalonia.Localization"
@@ -372,201 +372,53 @@
             </WrapPanel>
         </Border>
 
-        <!-- ── Action dock (below info row; hidden in collage grid mode where Download Collage lives in the top bar) ── -->
+        <!-- ── Atelier Single-Row Action Dock (Download SplitButton · Like · Bookmark · Hoshi · Artist · Comments · More · Zoom) ── -->
         <Border Grid.Row="3"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1"
-                Padding="8,5"
+                Padding="10,6"
                 IsVisible="{Binding !IsCollageGridVisible}">
-            <Grid ColumnDefinitions="*,Auto">
-                <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
-                              VerticalAlignment="Center"
-                              IsVisible="{Binding !IsCollageGridVisible}">
-                    <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4" VerticalAlignment="Center">
-                    <!-- Zoom controls -->
-                    <Button Classes="tb"
-                            Name="ZoomOutBtn" Click="OnZoomOut" ToolTip.Tip="{loc:Tr Viewer_ZoomOut}">
-                        <ctl:AppIcon Icon="Minus" Size="14" VerticalAlignment="Center"/>
-                    </Button>
-                    <Button Classes="tb"
-                            Name="ZoomFitBtn" Click="OnZoomFit" ToolTip.Tip="{loc:Tr Viewer_FitToWindow}">
-                        <ctl:AppIcon Icon="Maximize" Size="14" VerticalAlignment="Center"/>
-                    </Button>
-                    <Button Classes="tb"
-                            Name="ZoomInBtn" Click="OnZoomIn" ToolTip.Tip="{loc:Tr Viewer_ZoomIn}">
-                        <ctl:AppIcon Icon="Plus" Size="14" VerticalAlignment="Center"/>
-                    </Button>
-                    <Button Classes="tb" Name="EffectToggleBtn" Click="OnToggleEffect" IsVisible="False">
-                        <TextBlock Text="✨" FontSize="13" VerticalAlignment="Center" FontFamily="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji"/>
-                    </Button>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="5" LineSpacing="4" VerticalAlignment="Center">
 
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"/>
+                    <!-- Primary Download SplitButton (replaces 4 separate Page/All/Range/Preset buttons) -->
+                    <SplitButton Name="DlPageBtn" Classes="tb accent"
+                                 Click="OnDownloadCurrentPage"
+                                 IsVisible="{Binding !IsLibraryTab}"
+                                 ToolTip.Tip="{loc:Tr Viewer_DownloadCurrentPage}">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <ctl:AppIcon Icon="Download" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Common_Download}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <SplitButton.Flyout>
+                            <MenuFlyout Placement="TopEdgeAlignedLeft">
+                                <MenuItem Header="{loc:Tr Viewer_DownloadCurrentPage}" Click="OnDownloadCurrentPage">
+                                    <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="13"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Name="DlAllBtn" Header="{loc:Tr Viewer_DownloadAllPages}" Click="OnDownloadAllPages"
+                                          IsVisible="{Binding InlineViewerCard.IsMultiPage}">
+                                    <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="13"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Name="DlRangeBtn" Header="{loc:Tr Viewer_DownloadPageRange}" Click="OnDownloadPageRange"
+                                          IsVisible="{Binding InlineViewerCard.IsMultiPage}">
+                                    <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="13"/></MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Name="DlPresetBtn" Header="{loc:Tr Viewer_Preset}" Click="OnDownloadWithPreset">
+                                    <MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="13"/></MenuItem.Icon>
+                                </MenuItem>
+                            </MenuFlyout>
+                        </SplitButton.Flyout>
+                    </SplitButton>
 
-                    <!-- Page navigation (multi-page only) -->
-                    <Button Classes="tb"
-                            Name="PrevPageBtn" Click="OnPrevPage"
-                            IsVisible="{Binding InlineViewerCard.IsMultiPage}"
-                            ToolTip.Tip="{loc:Tr Viewer_PreviousPage}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="ChevronLeft" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Viewer_Prev}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Border Background="{DynamicResource Container1BackgroundBrush}"
-                            CornerRadius="6" Padding="9,5"
-                            IsVisible="{Binding InlineViewerCard.IsMultiPage}">
-                        <TextBlock Name="PageIndicatorText" FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                    </Border>
-                    <Button Classes="tb"
-                            Name="NextPageBtn" Click="OnNextPage"
-                            IsVisible="{Binding InlineViewerCard.IsMultiPage}"
-                            ToolTip.Tip="{loc:Tr Viewer_NextPage}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Tr Common_Next}" FontSize="12" VerticalAlignment="Center"/>
-                            <ctl:AppIcon Icon="ChevronRight" Size="14" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-
-                    <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding !IsLibraryTab}">
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"/>
-
-                    <!-- Downloads -->
-                    <Button Classes="tb"
-                            Name="DlPageBtn" Click="OnDownloadCurrentPage"
-                            ToolTip.Tip="{loc:Tr Viewer_DownloadCurrentPage}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Viewer_Page}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb accent" Name="DlAllBtn" Click="OnDownloadAllPages"
-                            IsVisible="{Binding InlineViewerCard.IsMultiPage}"
-                            ToolTip.Tip="{loc:Tr Viewer_DownloadAllPages}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Viewer_AllPages}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb"
-                            Name="DlRangeBtn" Click="OnDownloadPageRange"
-                            IsVisible="{Binding InlineViewerCard.IsMultiPage}"
-                            ToolTip.Tip="{loc:Tr Viewer_DownloadPageRange}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Viewer_Range}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb"
-                            Name="DlPresetBtn" Click="OnDownloadWithPreset"
-                            ToolTip.Tip="{loc:Tr Search_DownloadWithImageProcessingPreset}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Palette" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Viewer_Preset}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    </StackPanel>
-
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"/>
-
-                    <Button Classes="tb"
-                            Name="OpenPixivBtn" Click="OnOpenInPixiv"
-                            ToolTip.Tip="{loc:Tr Viewer_OpenOnPixivNet}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Globe" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="Pixiv" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="GoToArtistBtn"
-                            Classes="tb"
-                            Click="OnGoToArtist"
-                            ToolTip.Tip="{loc:Tr Hoshi_OpenThisArtistSGallery}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Person" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Viewer_Artist}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb"
-                            Click="OnOpenPopup"
-                            ToolTip.Tip="{loc:Tr Viewer_OpenInFloatingPopupWindow}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Popup" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Viewer_Popup}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb"
-                            Click="OnCopyImage"
-                            ToolTip.Tip="{loc:Tr Viewer_CopyThisImageToTheClipboard}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Copy" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Common_Copy}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-
-                    <!-- Library tab actions -->
-                    <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsLibraryTab}">
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"/>
-                    <Button Classes="tb" Click="OnLibraryOpenFile" ToolTip.Tip="{loc:Tr Library_OpenFile}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Popup" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Library_OpenFile}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb" Click="OnLibraryShowInFolder" ToolTip.Tip="{loc:Tr Library_ShowInFolder}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Folder" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Library_ShowInFolder}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb" Click="OnLibraryCopyPath" ToolTip.Tip="{loc:Tr Library_CopyPath}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Copy" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Library_CopyPath}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb" Click="OnLibraryFindOriginal" ToolTip.Tip="{loc:Tr Library_FindOriginal}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Search" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Library_FindOriginal}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb" Click="OnLibraryTagWithAi" ToolTip.Tip="{loc:Tr Library_TagWithAi}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Tag" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Library_TagWithAi}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb" Click="OnLibraryDelete" ToolTip.Tip="{loc:Tr Library_Delete}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Trash" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Library_Delete}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding !IsLibraryTab}">
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"/>
-
-                    <!-- ★ Local favorite toggle -->
-                    <Button Name="LocalFavBtn" Classes="tb"
-                            Click="OnToggleLocalFavorite"
-                            ToolTip.Tip="{loc:Tr Viewer_AddRemoveFromLocalFavorites}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Star" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Name="LocalFavLabel" Text="{loc:Tr Viewer_Favorite}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    </StackPanel>
-
-                    <Rectangle IsVisible="{Binding !IsLibraryTab}" Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"/>
-
-                    <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding !IsLibraryTab}">
                     <!-- Pixiv Like -->
                     <Button Name="LikeBtn" Classes="tb"
                             Click="OnLikeClicked"
-                            IsVisible="{Binding InlineViewerCard, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            IsVisible="{Binding !IsLibraryTab}"
                             ToolTip.Tip="{loc:Tr Viewer_LikeThisArtworkOnPixiv}">
                         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <PathIcon Data="{StaticResource HeartIcon}" Width="14" Height="14" VerticalAlignment="Center" Name="LikeBtnIcon" Foreground="{Binding $parent[Button].Foreground}" />
+                            <PathIcon Data="{StaticResource HeartIcon}" Width="13" Height="13" VerticalAlignment="Center" Name="LikeBtnIcon" Foreground="{Binding $parent[Button].Foreground}" />
                             <TextBlock Name="LikeBtnLabel" Text="{loc:Tr Viewer_Like}" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -574,14 +426,14 @@
                     <!-- Pixiv Bookmark -->
                     <SplitButton Name="BookmarkSplitBtn" Classes="tb"
                                  Click="OnBookmarkMainClicked"
-                                 IsVisible="{Binding InlineViewerCard, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                 IsVisible="{Binding !IsLibraryTab}"
                                  ToolTip.Tip="{loc:Tr Viewer_MainClickAddsAPublicPixiv}">
                         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <PathIcon Data="{StaticResource BookmarkIcon}" Width="14" Height="14" VerticalAlignment="Center" Name="BookmarkBtnIcon"/>
+                            <PathIcon Data="{StaticResource BookmarkIcon}" Width="13" Height="13" VerticalAlignment="Center" Name="BookmarkBtnIcon"/>
                             <TextBlock Name="BookmarkBtnLabel" Text="{loc:Tr Viewer_Bookmark}" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                         <SplitButton.Flyout>
-                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                            <MenuFlyout Placement="TopEdgeAlignedLeft">
                                 <MenuItem Header="{loc:Tr Viewer_PublicBookmark}" Click="OnBookmarkPublicClicked" Name="BookmarkPublicMenuItem"
                                           ToolTip.Tip="{loc:Tr Viewer_AddAsAPublicPixivBookmark}"/>
                                 <MenuItem Header="{loc:Tr Viewer_PrivateBookmark}" Click="OnBookmarkPrivateClicked" Name="BookmarkPrivateMenuItem"
@@ -590,23 +442,43 @@
                         </SplitButton.Flyout>
                     </SplitButton>
 
+                    <!-- Hoshi AI assistant toggle -->
+                    <Button Name="AiToggleBtn" Classes="tb"
+                            Click="OnAiToggleClicked"
+                            ToolTip.Tip="{loc:Tr Viewer_ToggleHoshiAIAssistant}">
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <ctl:AppIcon Icon="New" Tone="Sky" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Name="AiToggleBtnLabel" Text="Hoshi" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Go to Artist -->
+                    <Button x:Name="GoToArtistBtn" Classes="tb"
+                            Click="OnGoToArtist"
+                            ToolTip.Tip="{loc:Tr Hoshi_OpenThisArtistSGallery}">
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <ctl:AppIcon Icon="Person" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Viewer_Artist}" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
                     <!-- Comments -->
-                    <Panel>
+                    <Panel IsVisible="{Binding !IsLibraryTab}">
                         <Button Name="CommentsBtn" Classes="tb"
                                 Click="OnCommentsClicked"
                                 IsVisible="{Binding InlineViewerCard, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 ToolTip.Tip="{loc:Tr Viewer_ViewAndPostComments}">
                             <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                <ctl:AppIcon Icon="Comment" Size="14" VerticalAlignment="Center"/>
+                                <ctl:AppIcon Icon="Comment" Size="13" VerticalAlignment="Center"/>
                                 <TextBlock Name="CommentsBtnLabel" Text="{loc:Tr Viewer_Comments}" FontSize="12" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Popup Name="CommentsPopup" PlacementTarget="{Binding #CommentsBtn}"
-                               Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="True"
+                               Placement="TopEdgeAlignedLeft" IsLightDismissEnabled="True"
                                Width="380" MaxHeight="480" Closed="OnCommentsPopupClosed">
                             <Border Background="{DynamicResource Container1BackgroundBrush}"
                                     BorderBrush="{DynamicResource Container1BorderBrush}"
-                                    BorderThickness="1" CornerRadius="8" Margin="0,4,0,0"
+                                    BorderThickness="1" CornerRadius="8" Margin="0,0,0,4"
                                     BoxShadow="0 4 16 0 #55000000">
                                 <Grid RowDefinitions="Auto,*,Auto" MaxHeight="480">
                                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="12,10,12,6">
@@ -647,9 +519,6 @@
                                                             BorderThickness="1" CornerRadius="8" Margin="0,0,0,4"
                                                             BoxShadow="0 4 16 0 #55000000">
                                                         <StackPanel>
-                                                            <!-- Mirrors Pixiv's own Emoji/Stickers tabs — Emoji inserts a
-                                                                 plain Unicode character into the comment text (click "Post"
-                                                                 yourself after), Stickers sends immediately on click. -->
                                                             <StackPanel Orientation="Horizontal" Spacing="4" Margin="8,8,8,0">
                                                                 <ToggleButton Name="EmojiTabBtn" Content="{loc:Tr Viewer_Emoji}" FontSize="11"
                                                                               Padding="8,3" CornerRadius="5" IsChecked="True"
@@ -686,31 +555,101 @@
                             </Border>
                         </Popup>
                     </Panel>
-                    </StackPanel>
 
+                    <!-- Return to Collage (contextual) -->
                     <Button Classes="tb"
                             Command="{Binding ReturnToCollageCommand}"
                             IsVisible="{Binding CanReturnToCollage}"
                             ToolTip.Tip="{loc:Tr Viewer_ReturnToTheStoredCollageView}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="GridView" Size="13" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Collage_Return}" FontSize="12" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"/>
 
-                    <!-- Hoshi AI assistant toggle -->
-                    <Button Name="AiToggleBtn" Classes="tb"
-                            Click="OnAiToggleClicked"
-                            ToolTip.Tip="{loc:Tr Viewer_ToggleHoshiAIAssistant}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="New" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Name="AiToggleBtnLabel" Text="Hoshi" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
+                    <!-- Library tab actions (only shown when viewing a local library file) -->
+                    <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsLibraryTab}">
+                        <Button Classes="tb" Click="OnLibraryOpenFile" ToolTip.Tip="{loc:Tr Library_OpenFile}">
+                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <ctl:AppIcon Icon="Popup" Size="13" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Library_OpenFile}" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="tb" Click="OnLibraryShowInFolder" ToolTip.Tip="{loc:Tr Library_ShowInFolder}">
+                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <ctl:AppIcon Icon="Folder" Size="13" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Library_ShowInFolder}" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="tb" Click="OnLibraryCopyPath" ToolTip.Tip="{loc:Tr Library_CopyPath}">
+                            <ctl:AppIcon Icon="Copy" Size="13" VerticalAlignment="Center"/>
+                        </Button>
+                        <Button Classes="tb" Click="OnLibraryFindOriginal" ToolTip.Tip="{loc:Tr Library_FindOriginal}">
+                            <ctl:AppIcon Icon="Search" Size="13" VerticalAlignment="Center"/>
+                        </Button>
+                        <Button Classes="tb" Click="OnLibraryTagWithAi" ToolTip.Tip="{loc:Tr Library_TagWithAi}">
+                            <ctl:AppIcon Icon="Tag" Size="13" VerticalAlignment="Center"/>
+                        </Button>
+                        <Button Classes="tb" Click="OnLibraryDelete" ToolTip.Tip="{loc:Tr Library_Delete}">
+                            <ctl:AppIcon Icon="Trash" Size="13" VerticalAlignment="Center"/>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- More (⋯) overflow: Favorite · Open on Pixiv · Floating Popup · Copy Image -->
+                    <Button Classes="tb" Padding="8,0" ToolTip.Tip="More actions (Favorite, Pixiv, Popup, Copy)">
+                        <TextBlock Text="⋯" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Button.Flyout>
+                            <MenuFlyout Placement="TopEdgeAlignedRight">
+                                <MenuItem Name="LocalFavBtn" Click="OnToggleLocalFavorite" IsVisible="{Binding !IsLibraryTab}">
+                                    <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="13"/></MenuItem.Icon>
+                                    <MenuItem.Header>
+                                        <TextBlock Name="LocalFavLabel" Text="{loc:Tr Viewer_Favorite}" FontSize="12"/>
+                                    </MenuItem.Header>
+                                </MenuItem>
+                                <MenuItem Name="OpenPixivBtn" Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnOpenInPixiv">
+                                    <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="13"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{loc:Tr Viewer_Popup}" Click="OnOpenPopup">
+                                    <MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="13"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{loc:Tr Common_Copy}" Click="OnCopyImage">
+                                    <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="13"/></MenuItem.Icon>
+                                </MenuItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button Classes="tb" Name="EffectToggleBtn" Click="OnToggleEffect" IsVisible="False">
+                        <TextBlock Text="✨" FontSize="13" VerticalAlignment="Center" FontFamily="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji"/>
                     </Button>
                 </WrapPanel>
-            </ScrollViewer>
 
+                <!-- Right edge: compact Page Prev/Next + Zoom − □ + -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                    <Button Classes="tb" Padding="6,0" Name="PrevPageBtn" Click="OnPrevPage"
+                            IsVisible="{Binding InlineViewerCard.IsMultiPage}"
+                            ToolTip.Tip="{loc:Tr Viewer_PreviousPage}">
+                        <ctl:AppIcon Icon="ChevronLeft" Size="13" VerticalAlignment="Center"/>
+                    </Button>
+                    <TextBlock Name="PageIndicatorText" FontSize="11" VerticalAlignment="Center" Margin="2,0"
+                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                               IsVisible="{Binding InlineViewerCard.IsMultiPage}"/>
+                    <Button Classes="tb" Padding="6,0" Name="NextPageBtn" Click="OnNextPage"
+                            IsVisible="{Binding InlineViewerCard.IsMultiPage}"
+                            ToolTip.Tip="{loc:Tr Viewer_NextPage}">
+                        <ctl:AppIcon Icon="ChevronRight" Size="13" VerticalAlignment="Center"/>
+                    </Button>
+                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"
+                               IsVisible="{Binding InlineViewerCard.IsMultiPage}"/>
+                    <Button Classes="tb" Padding="6,0" Name="ZoomOutBtn" Click="OnZoomOut" ToolTip.Tip="{loc:Tr Viewer_ZoomOut}">
+                        <ctl:AppIcon Icon="Minus" Size="12" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button Classes="tb" Padding="6,0" Name="ZoomFitBtn" Click="OnZoomFit" ToolTip.Tip="{loc:Tr Viewer_FitToWindow}">
+                        <ctl:AppIcon Icon="Maximize" Size="12" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button Classes="tb" Padding="6,0" Name="ZoomInBtn" Click="OnZoomIn" ToolTip.Tip="{loc:Tr Viewer_ZoomIn}">
+                        <ctl:AppIcon Icon="Plus" Size="12" VerticalAlignment="Center"/>
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
 

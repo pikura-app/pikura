@@ -1044,11 +1044,10 @@
                         </Grid>
                     </Border>
 
-                    <Border Grid.Row="1" Margin="10,0,10,0"
-                            Background="{DynamicResource Container1BackgroundBrush}"
-                            BorderBrush="{DynamicResource Container1BorderBrush}"
-                            BorderThickness="1" CornerRadius="12"
-                            BoxShadow="{DynamicResource CardShadow}"
+                    <!-- Frameless Atelier Followed Artists list (no nested box-in-box border) -->
+                    <Border Grid.Row="1" Margin="6,0,6,0"
+                            Background="Transparent"
+                            BorderThickness="0"
                             ClipToBounds="True">
                     <Panel>
                     <ListBox x:Name="ArtistList" ItemsSource="{Binding FilteredArtists}"
