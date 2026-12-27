@@ -266,6 +266,12 @@ public partial class EnhancedRankingsViewModel : ViewModelBase
         OnPropertyChanged(nameof(FormattedDate));
     }
 
+    [RelayCommand]
+    private void SetAllAgesFeed() => ShowR18 = false;
+
+    [RelayCommand]
+    private void SetR18Feed() => ShowR18 = true;
+
     partial void OnShowR18Changed(bool value)
     {
         // Save the R-18 toggle state

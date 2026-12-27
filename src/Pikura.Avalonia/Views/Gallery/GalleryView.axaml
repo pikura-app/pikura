@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:ctl="using:Pikura.Avalonia.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Pikura.Avalonia.Localization"
@@ -157,30 +157,36 @@
                     </Grid>
                 </Border>
 
-                <!-- RIGHT: downloads | grid/list+preview+filters | size slider -->
+                <!-- RIGHT: Atelier command cluster — Download SplitButton | 3-way R-18 | Filters | Sort | Display popover -->
                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
 
-                    <!-- Download buttons — only shown when an artist is selected -->
+                    <!-- Primary Download SplitButton + contextual selection actions — only shown when an artist is selected -->
                     <StackPanel Orientation="Horizontal" Spacing="4"
                                 IsVisible="{Binding SelectedArtist}">
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
-                                Classes="accent"
-                                Click="OnDownloadAllClicked"
-                                ToolTip.Tip="{loc:Tr Gallery_DownloadEveryArtworkFromThisArtist}">
+                        <SplitButton CornerRadius="7" Padding="10,6" FontSize="11"
+                                     Classes="accent"
+                                     Click="OnDownloadAllClicked"
+                                     ToolTip.Tip="{loc:Tr Gallery_DownloadEveryArtworkFromThisArtist}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_DownloadAll}" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Gallery_DownloadAll}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </Button>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
-                                Click="OnDownloadLoadedClicked"
-                                ToolTip.Tip="{loc:Tr Gallery_DownloadOnlyTheArtworksCurrentlyShown}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_DownloadLoaded}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
+                            <SplitButton.Flyout>
+                                <MenuFlyout>
+                                    <MenuItem Header="{loc:Tr Gallery_DownloadLoaded}" Click="OnDownloadLoadedClicked">
+                                        <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="{loc:Tr Gallery_DownloadRange}" Click="OnDownloadRangeClicked">
+                                        <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator/>
+                                    <MenuItem Header="{loc:Tr Gallery_DownloadPreset}" Click="OnDownloadPresetClicked">
+                                        <MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon>
+                                    </MenuItem>
+                                </MenuFlyout>
+                            </SplitButton.Flyout>
+                        </SplitButton>
+                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
                                 Click="OnDownloadSelectedClicked"
                                 IsVisible="{Binding SelectedCount}"
                                 ToolTip.Tip="{loc:Tr Gallery_DownloadOnlyTheCheckedArtworks}">
@@ -189,7 +195,7 @@
                                 <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                             </StackPanel>
                         </Button>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
+                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
                                 Click="OnAddSelectedToTabGroupClicked"
                                 IsVisible="{Binding SelectedCount}"
                                 ToolTip.Tip="Add selected artworks to a new, existing, or multiple viewer tab groups">
@@ -198,7 +204,7 @@
                                 <TextBlock><Run Text="Group"/><Run Text="{Binding SelectedCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
                             </StackPanel>
                         </Button>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
+                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
                                 Command="{Binding ViewSelectedAsCollageCommand}"
                                 IsVisible="{Binding CanViewSelectedAsCollage}"
                                 ToolTip.Tip="{loc:Tr Gallery_ShowTheCheckedArtworksInA}">
@@ -207,7 +213,7 @@
                                 <TextBlock Text="{loc:Tr Collage_ViewAsCollage}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <SplitButton CornerRadius="8" Padding="10,6" FontSize="11"
+                        <SplitButton CornerRadius="7" Padding="10,6" FontSize="11"
                                 Command="{Binding AddSelectedToCollageCommand}"
                                 IsVisible="{Binding CanAddSelectedToCollage}"
                                 ToolTip.Tip="{loc:Tr Gallery_AddTheCheckedArtworksToThe}">
@@ -222,7 +228,7 @@
                                 </MenuFlyout>
                             </SplitButton.Flyout>
                         </SplitButton>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
+                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
                                 Command="{Binding ViewSelectedInNewTabsCommand}"
                                 IsVisible="{Binding CanViewSelectedInNewTabs}"
                                 ToolTip.Tip="{loc:Tr Search_OpenEachSelectedArtworkInIts}">
@@ -231,7 +237,7 @@
                                 <TextBlock Text="{loc:Tr Search_ViewInNewTabs}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
+                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
                                 Command="{Binding ClearSelectionCommand}"
                                 IsVisible="{Binding SelectedCount}"
                                 ToolTip.Tip="{loc:Tr Gallery_ClearSelection}">
@@ -240,23 +246,6 @@
                                 <TextBlock>
                                     <Run Text="{loc:Tr Gallery_DeselectAll}"/><Run Text="{Binding SelectedCount}"/><Run Text=")"/>
                                 </TextBlock>
-                            </StackPanel>
-                        </Button>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
-                                Click="OnDownloadRangeClicked"
-                                ToolTip.Tip="{loc:Tr Gallery_ChooseANumberedRangeToDownload}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_DownloadRange}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button CornerRadius="8" Padding="10,6" FontSize="11"
-                                Classes="accent"
-                                Click="OnDownloadPresetClicked"
-                                ToolTip.Tip="{loc:Tr Search_DownloadWithImageProcessingPreset}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ctl:AppIcon Icon="Palette" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_DownloadPreset}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Border IsVisible="{Binding HasQueuedDownloads}"
@@ -273,13 +262,30 @@
                         </Border>
                     </StackPanel>
 
-                    <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"
+                    <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"
                                IsVisible="{Binding SelectedArtist, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-                    <!-- Preview + Filters (Show Panel only shown when side panel is hidden; open viewer has Hide Panel) -->
+                    <!-- 3-way R-18 filter (Safe | All | R-18) -->
+                    <Border Classes="segments" Margin="0,0,4,0"
+                            IsVisible="{Binding ShowR18Buttons}"
+                            ToolTip.Tip="{loc:Tr R18Filter_FilterTip}">
+                        <StackPanel Orientation="Horizontal" Spacing="1">
+                            <ToggleButton FontSize="11" Content="{loc:Tr Search_Safe}"
+                                          IsChecked="{Binding IsR18FilterSafe, Mode=OneWay}"
+                                          Command="{Binding SetR18FilterCommand}" CommandParameter="safe"/>
+                            <ToggleButton FontSize="11" Content="{loc:Tr R18Filter_All}"
+                                          IsChecked="{Binding IsR18FilterAll, Mode=OneWay}"
+                                          Command="{Binding SetR18FilterCommand}" CommandParameter="all"/>
+                            <ToggleButton FontSize="11" Content="R-18" Classes="r18"
+                                          IsChecked="{Binding IsR18FilterOnly, Mode=OneWay}"
+                                          Command="{Binding SetR18FilterCommand}" CommandParameter="only"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Preview + Filters + Sort -->
                     <Button Command="{Binding TogglePreviewCommand}"
                             IsVisible="{Binding !ShowPreview}"
-                            CornerRadius="6" Padding="10,6" FontSize="11"
+                            CornerRadius="7" Padding="10,6" FontSize="11" Margin="0,0,4,0"
                             ToolTip.Tip="{loc:Tr Rankings_ToggleTheSidePanelBrowseArtworks}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
@@ -287,7 +293,7 @@
                         </StackPanel>
                     </Button>
                     <ToggleButton IsChecked="{Binding ShowFilters}"
-                                  CornerRadius="8" Padding="10,6" FontSize="11"
+                                  CornerRadius="7" Padding="10,6" FontSize="11" Margin="0,0,4,0"
                                   ToolTip.Tip="{loc:Tr Gallery_ToggleTagAndDateFilters}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ctl:AppIcon Icon="Filter" Size="14" VerticalAlignment="Center"/>
@@ -295,10 +301,10 @@
                         </StackPanel>
                     </ToggleButton>
 
-                    <!-- Sort — standalone dropdown styled like other buttons -->
+                    <!-- Sort dropdown -->
                     <ComboBox Name="SortCombo" SelectedIndex="0"
-                              FontSize="11" CornerRadius="8"
-                              Padding="10,6" MaxDropDownHeight="400"
+                              FontSize="11" CornerRadius="7"
+                              Padding="10,6" MaxDropDownHeight="400" Margin="0,0,4,0"
                               SelectionChanged="OnSortComboChanged"
                               ToolTip.Tip="{loc:Tr Gallery_SortArtworks}">
                         <ComboBoxItem>
@@ -329,83 +335,99 @@
                         </ComboBoxItem>
                     </ComboBox>
 
-                    <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-
-                    <!-- Card size + height mode + Grid/List — far right -->
-                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
-                                IsVisible="{Binding IsGridView}">
-                        <Border Classes="segments">
-                            <StackPanel Orientation="Horizontal" Spacing="2">
-                                <ToggleButton IsChecked="{Binding IsFixedHeight}"
-                                      Command="{Binding SetFixedHeightCommand}" FontSize="11"
-                                      ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ctl:AppIcon Icon="Maximize" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ToggleButton>
-                                <ToggleButton IsChecked="{Binding IsNaturalHeight}"
-                                      Command="{Binding SetNaturalHeightCommand}" FontSize="11"
-                                      ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ctl:AppIcon Icon="ResizeVertical" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ToggleButton>
-                            </StackPanel>
-                        </Border>
-                        <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowTags}" FontSize="11"
-                                      ToolTip.Tip="{loc:Tr Gallery_ShowHideTagsOnCards}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ctl:AppIcon Icon="Tag" Size="12" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </CheckBox>
-                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowInfo}" FontSize="11"
-                                      ToolTip.Tip="{loc:Tr Gallery_ShowHideCardInfoStripTitle}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ctl:AppIcon Icon="Info" Size="12" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </CheckBox>
-                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowBadges}" FontSize="11"
-                                      ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}" />
-                                <TextBlock Text="{loc:Tr Search_Badges}" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </CheckBox>
-                        <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-                        <TextBlock Text="{loc:Tr Gallery_Size}" FontSize="11"
-                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                                   VerticalAlignment="Center"/>
-                        <Slider Value="{Binding CardSize}" Minimum="120" Maximum="300" Width="68"
-                                VerticalAlignment="Center"/>
-                    </StackPanel>
-
-                    <!-- View mode — compact segmented pair matching Fixed/Natural -->
-                    <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"/>
-                    <Border Classes="segments" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" Spacing="2">
-                            <ToggleButton IsChecked="{Binding IsGridView}"
-                                          Command="{Binding SetGridViewCommand}" FontSize="11"
-                                          ToolTip.Tip="{loc:Tr Rankings_GridView}">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <ctl:AppIcon Icon="GridView" Size="13" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{loc:Tr Gallery_Grid}" FontSize="11" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </ToggleButton>
-                            <ToggleButton IsChecked="{Binding IsListView}"
-                                          Command="{Binding SetListViewCommand}" FontSize="11"
-                                          ToolTip.Tip="{loc:Tr Rankings_ListView}">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <ctl:AppIcon Icon="ListView" Size="13" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{loc:Tr Gallery_List}" FontSize="11" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </ToggleButton>
+                    <!-- Display popover (Grid/List, Fixed/Natural, Card Size, Tags/Info/Badges) -->
+                    <Button CornerRadius="7" Padding="10,6" FontSize="11"
+                            ToolTip.Tip="Display options (layout, card height, size, overlays)">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Icon="GridView" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="Display ▾" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Border>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <StackPanel Spacing="10" Width="236" Margin="4">
+                                    <!-- View mode -->
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Layout" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" Classes="segments">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <ToggleButton IsChecked="{Binding IsGridView}"
+                                                              Command="{Binding SetGridViewCommand}" FontSize="11"
+                                                              ToolTip.Tip="{loc:Tr Rankings_GridView}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <ctl:AppIcon Icon="GridView" Size="12" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{loc:Tr Gallery_Grid}" FontSize="11" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </ToggleButton>
+                                                <ToggleButton IsChecked="{Binding IsListView}"
+                                                              Command="{Binding SetListViewCommand}" FontSize="11"
+                                                              ToolTip.Tip="{loc:Tr Rankings_ListView}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <ctl:AppIcon Icon="ListView" Size="12" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{loc:Tr Gallery_List}" FontSize="11" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </ToggleButton>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <!-- Height mode -->
+                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsGridView}">
+                                        <TextBlock Grid.Column="0" Text="Cards" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" Classes="segments">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <ToggleButton IsChecked="{Binding IsFixedHeight}"
+                                                              Command="{Binding SetFixedHeightCommand}" FontSize="11"
+                                                              ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}">
+                                                    <TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="11" VerticalAlignment="Center"/>
+                                                </ToggleButton>
+                                                <ToggleButton IsChecked="{Binding IsNaturalHeight}"
+                                                              Command="{Binding SetNaturalHeightCommand}" FontSize="11"
+                                                              ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}">
+                                                    <TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="11" VerticalAlignment="Center"/>
+                                                </ToggleButton>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <!-- Card size -->
+                                    <StackPanel Spacing="4" IsVisible="{Binding IsGridView}">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{loc:Tr Gallery_Size}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding CardSize, StringFormat='{}{0} px'}" FontSize="11"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                        </Grid>
+                                        <Slider Value="{Binding CardSize}" Minimum="120" Maximum="300"/>
+                                    </StackPanel>
+                                    <Rectangle Height="1" Fill="{DynamicResource Container1BorderBrush}" IsVisible="{Binding IsGridView}"/>
+                                    <!-- Card overlays -->
+                                    <StackPanel Spacing="6" IsVisible="{Binding IsGridView}">
+                                        <CheckBox IsChecked="{Binding ShowTags}" FontSize="11"
+                                                  ToolTip.Tip="{loc:Tr Gallery_ShowHideTagsOnCards}">
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <ctl:AppIcon Icon="Tag" Size="12" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <CheckBox IsChecked="{Binding ShowInfo}" FontSize="11"
+                                                  ToolTip.Tip="{loc:Tr Gallery_ShowHideCardInfoStripTitle}">
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <ctl:AppIcon Icon="Info" Size="12" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <CheckBox IsChecked="{Binding ShowBadges}" FontSize="11"
+                                                  ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}"/>
+                                                <TextBlock Text="{loc:Tr Search_Badges}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
                 </WrapPanel>
 
             </WrapPanel>
@@ -1164,61 +1186,28 @@
                     </Panel>
                     </Border>
 
-                    <!-- R-18 toggle at the bottom of the sidebar -->
+                    <!-- 3-way R-18 filter (Safe | All | R-18) at the bottom of the sidebar -->
                     <Border Grid.Row="2" Margin="10,6,10,10"
                             Background="{DynamicResource Container1BackgroundBrush}"
                             BorderBrush="{DynamicResource Container1BorderBrush}"
-                            BorderThickness="1" CornerRadius="10"
+                            BorderThickness="1" CornerRadius="8"
                             IsVisible="{Binding ShowR18Buttons}">
-                        <Grid ColumnDefinitions="*,Auto" Margin="14,12">
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="{loc:Tr Settings_R18Content}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{loc:Tr Gallery_ShowExplicitContent}" FontSize="10"
-                                           Foreground="{DynamicResource DefaultForegroundBrushDisabled}"/>
-                            </StackPanel>
-                            <!-- Pill toggle switch -->
-                            <ToggleButton Grid.Column="1" IsChecked="{Binding ShowR18}"
-                                          VerticalAlignment="Center"
-                                          Width="44" Height="24"
-                                          Padding="0" CornerRadius="12"
-                                          Background="Transparent" BorderThickness="0"
-                                          ToolTip.Tip="{loc:Tr Gallery_ShowHideR18Content}">
-                                <ToggleButton.Styles>
-                                    <Style Selector="ToggleButton">
-                                        <Setter Property="Template">
-                                            <ControlTemplate>
-                                                <Border Width="44" Height="24" CornerRadius="12"
-                                                        Background="#374151">
-                                                    <Border.Styles>
-                                                        <Style Selector="Border:pointerover">
-                                                            <Setter Property="Background" Value="#4B5563"/>
-                                                        </Style>
-                                                    </Border.Styles>
-                                                    <Canvas Width="44" Height="24" ClipToBounds="False">
-                                                        <Ellipse Width="18" Height="18"
-                                                                 Canvas.Left="3" Canvas.Top="3"
-                                                                 Fill="White" Opacity="0.5"/>
-                                                    </Canvas>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter>
-                                    </Style>
-                                    <Style Selector="ToggleButton:checked">
-                                        <Setter Property="Template">
-                                            <ControlTemplate>
-                                                <Border Width="44" Height="24" CornerRadius="12"
-                                                        Background="#EF4444">
-                                                    <Canvas Width="44" Height="24" ClipToBounds="False">
-                                                        <Ellipse Width="18" Height="18"
-                                                                 Canvas.Left="23" Canvas.Top="3"
-                                                                 Fill="White"/>
-                                                    </Canvas>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter>
-                                    </Style>
-                                </ToggleButton.Styles>
-                            </ToggleButton>
+                        <Grid ColumnDefinitions="*,Auto" Margin="12,10">
+                            <TextBlock Grid.Column="0" Text="{loc:Tr Settings_R18Content}" FontSize="12" FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Classes="segments" ToolTip.Tip="{loc:Tr R18Filter_FilterTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="1">
+                                    <ToggleButton FontSize="11" Content="{loc:Tr Search_Safe}"
+                                                  IsChecked="{Binding IsR18FilterSafe, Mode=OneWay}"
+                                                  Command="{Binding SetR18FilterCommand}" CommandParameter="safe"/>
+                                    <ToggleButton FontSize="11" Content="{loc:Tr R18Filter_All}"
+                                                  IsChecked="{Binding IsR18FilterAll, Mode=OneWay}"
+                                                  Command="{Binding SetR18FilterCommand}" CommandParameter="all"/>
+                                    <ToggleButton FontSize="11" Content="R-18" Classes="r18"
+                                                  IsChecked="{Binding IsR18FilterOnly, Mode=OneWay}"
+                                                  Command="{Binding SetR18FilterCommand}" CommandParameter="only"/>
+                                </StackPanel>
+                            </Border>
                         </Grid>
                     </Border>
                 </Grid>

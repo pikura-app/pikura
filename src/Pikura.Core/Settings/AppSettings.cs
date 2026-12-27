@@ -179,8 +179,11 @@ public sealed class AppSettings
     /// <summary>Blur intensity/radius (0-50). Higher = more blur.</summary>
     public int BlurIntensity { get; set; } = 15;
 
-    /// <summary>R-18 toggle state in Gallery (persisted).</summary>
+    /// <summary>R-18 toggle state in Gallery (persisted, kept in sync with GalleryR18Filter).</summary>
     public bool GalleryShowR18 { get; set; } = false;
+
+    /// <summary>3-way R-18 filter in Gallery: "safe", "all", or "only" (persisted).</summary>
+    public string? GalleryR18Filter { get; set; }
 
     /// <summary>R-18 toggle state in Rankings (persisted).</summary>
     public bool RankingsShowR18 { get; set; } = false;

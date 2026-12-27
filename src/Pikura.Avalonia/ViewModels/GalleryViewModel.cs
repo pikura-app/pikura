@@ -277,6 +277,53 @@ public partial class GalleryViewModel : ViewModelBase
         }
     }
     [ObservableProperty] private bool _showR18;
+    private string _r18Filter = "safe";
+    private bool _syncingR18;
+
+    public string R18Filter
+    {
+        get => _r18Filter;
+        set
+        {
+            var normalized = value?.ToLowerInvariant() switch
+            {
+                "all" => "all",
+                "only" => "only",
+                _ => "safe"
+            };
+            if (_r18Filter == normalized) return;
+            _r18Filter = normalized;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsR18FilterSafe));
+            OnPropertyChanged(nameof(IsR18FilterAll));
+            OnPropertyChanged(nameof(IsR18FilterOnly));
+            _settingsService.Update(s =>
+            {
+                s.GalleryR18Filter = normalized;
+                s.GalleryShowR18 = normalized != "safe";
+            });
+            if (!_syncingR18)
+            {
+                _syncingR18 = true;
+                try { ShowR18 = normalized != "safe"; }
+                finally { _syncingR18 = false; }
+            }
+            if (SelectedArtist != null)
+                _artworkCache.Remove(SelectedArtist.UserId);
+            RebuildFilteredArtworks();
+        }
+    }
+
+    public bool IsR18FilterSafe => _r18Filter == "safe";
+    public bool IsR18FilterAll => _r18Filter == "all";
+    public bool IsR18FilterOnly => _r18Filter == "only";
+
+    [RelayCommand]
+    private void SetR18Filter(string? mode)
+    {
+        if (!string.IsNullOrWhiteSpace(mode))
+            R18Filter = mode;
+    }
     [ObservableProperty] private ArtistCardViewModel? _selectedArtist;
     [ObservableProperty] private int _selectedCount;
     partial void OnSelectedCountChanged(int value)
@@ -692,7 +739,7 @@ public partial class GalleryViewModel : ViewModelBase
 
     private string CurrentGalleryViewerSource => SelectedArtist == null
         ? "Gallery"
-        : $"Gallery:{SelectedArtist.UserId}:{ShowR18}:{TagIncludeFilter}:{TagExcludeFilter}:{DateFrom:O}:{DateTo:O}:{SortMode}";
+        : $"Gallery:{SelectedArtist.UserId}:{R18Filter}:{TagIncludeFilter}:{TagExcludeFilter}:{DateFrom:O}:{DateTo:O}:{SortMode}";
 
     /// <summary>The single global tab collection — every section shows the same tabs.</summary>
     public ObservableCollection<ViewerTab> ViewerTabs { get; } = [];
@@ -998,7 +1045,14 @@ public partial class GalleryViewModel : ViewModelBase
         _showPreview = s.ShowPreview;
         _isCondensedToolbar = s.CondensedGalleryToolbar;
         _browsePanelWidth = s.BrowsePanelWidth >= 200 ? s.BrowsePanelWidth : 350;
-        _showR18 = s.GalleryShowR18;
+        _r18Filter = s.GalleryR18Filter?.ToLowerInvariant() switch
+        {
+            "all" => "all",
+            "only" => "only",
+            "safe" => "safe",
+            _ => s.GalleryShowR18 ? "all" : "safe"
+        };
+        _showR18 = _r18Filter != "safe";
 
         // Clean up stale active jobs from a previous session.
         // On a fresh app launch, nothing is actually running, so any job left in
@@ -1193,12 +1247,13 @@ public partial class GalleryViewModel : ViewModelBase
 
     partial void OnShowR18Changed(bool value)
     {
-        _settingsService.Update(s => s.GalleryShowR18 = value);
-        // Invalidate cache for current artist so R-18 works are included/excluded on next load
-        if (SelectedArtist != null)
-            _artworkCache.Remove(SelectedArtist.UserId);
-        // Rebuild the filtered view — R-18 filter is applied in RebuildFilteredArtworks
-        RebuildFilteredArtworks();
+        if (_syncingR18) return;
+        _syncingR18 = true;
+        try
+        {
+            R18Filter = value ? "all" : "safe";
+        }
+        finally { _syncingR18 = false; }
     }
 
     partial void OnCardHeightModeChanged(CardHeightMode value)
@@ -1282,23 +1337,16 @@ public partial class GalleryViewModel : ViewModelBase
         var exc = TagExcludeFilter.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         IEnumerable<ArtworkCardViewModel> src = VisibleArtworks;
 
-        // R-18 filter logic based on global R18Mode and view toggle
+        // 3-way R-18 filter logic (Safe | All | R-18 Only) respecting global R18Mode & R18TypeFilter
         var r18Mode = _settingsService.Current.R18Mode;
         var r18Type = _settingsService.Current.R18Type;
 
-        // R-18 filtering logic:
-        // - R18Mode.Off: Always hide R-18 content regardless of toggle
-        // - R18Mode.Show: Show all content (no filtering)
-        // - R18Mode.Only: Show ONLY R-18 content when toggle is ON
-        // - ShowR18 toggle: When OFF in Show mode, hide R-18; When ON in Show mode, show all
-        if (r18Mode == R18Mode.Off)
+        if (r18Mode == R18Mode.Off || _r18Filter == "safe")
         {
-            // Always hide R-18 content in Off mode
             src = src.Where(a => !a.IsR18);
         }
-        else if (r18Mode == R18Mode.Only && ShowR18)
+        else if (_r18Filter == "only" || r18Mode == R18Mode.Only)
         {
-            // Only mode + toggle ON: Show ONLY R-18 content (filtered by R18Type)
             src = r18Type switch
             {
                 R18TypeFilter.Both => src.Where(a => a.IsR18),
@@ -1307,12 +1355,7 @@ public partial class GalleryViewModel : ViewModelBase
                 _ => src.Where(a => a.IsR18)
             };
         }
-        else if (r18Mode == R18Mode.Show && !ShowR18)
-        {
-            // Show mode but toggle OFF: Hide R-18 content (show only safe)
-            src = src.Where(a => !a.IsR18);
-        }
-        // R18Mode.Show with toggle ON shows all content (no filtering needed)
+        // _r18Filter == "all" with R18Mode.Show shows both safe and R-18 artworks.
         
         // AI-generated content filtering
         if (_settingsService.Current.FilterAiGenerated)
