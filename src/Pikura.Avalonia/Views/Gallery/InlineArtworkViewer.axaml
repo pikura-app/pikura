@@ -49,90 +49,76 @@
         <!-- ── Tab strip ── -->
         <Border Grid.Row="0"
                 Background="{DynamicResource Container1BackgroundBrush}"
-                Padding="6,4">
-            <!-- Tabs get their own full-width row so titles aren't squeezed beside the panel buttons. -->
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="8,4,8,0">
+            <!-- Row 0 = subtle Atelier utility strip (Groups / Collage / Hide / Expand / F11 / Close All) · Row 1 = flush Chrome tabs -->
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                <ScrollViewer Grid.Row="1" Grid.ColumnSpan="2"
-                              HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Disabled"
-                              Margin="0,4,0,0">
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <Button x:Name="BrowsePanelButton"
-                            Classes="tb"
-                            Click="OnBrowseButtonClicked"
-                            ToolTip.Tip="{loc:Tr Viewer_HideOrShowTheSidePanel}">
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <Path x:Name="ShowPanelIcon" Data="{StaticResource ShowPanelIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.5"
-                                  StrokeLineCap="Round"
-                                  VerticalAlignment="Center" UseLayoutRounding="False"/>
-                            <Path x:Name="HidePanelIcon" Data="{StaticResource HidePanelIcon}" Width="14" Height="14"
-                                  Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.5"
-                                  StrokeLineCap="Round"
-                                  VerticalAlignment="Center" UseLayoutRounding="False" IsVisible="False"/>
-                            <TextBlock x:Name="ShowPanelLabel" Text="{loc:Tr Search_ShowPanel}" FontSize="12" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="HidePanelLabel" Text="{loc:Tr Search_HidePanel}" FontSize="12" VerticalAlignment="Center" IsVisible="False"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb"
-                            Click="OnExpandButtonClicked"
-                            ToolTip.Tip="{loc:Tr Viewer_ExpandToFullScreenRestoreSide}">
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <ctl:AppIcon Icon="FullscreenEnter" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="ExpandLabel" Text="{loc:Tr Viewer_Expand}" FontSize="12" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="RestoreLabel" Text="{loc:Tr Viewer_Restore}" FontSize="12" VerticalAlignment="Center" IsVisible="False"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb"
-                            Click="OnFullscreen"
-                            ToolTip.Tip="{loc:Tr Viewer_OpenInFullscreenWindowF11}">
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <ctl:AppIcon Icon="FullscreenEnter" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Common_Fullscreen}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb"
-                            Click="OnCloseCurrentTabClicked"
-                            IsVisible="{Binding SelectedViewerTab, Converter={x:Static ObjectConverters.IsNotNull}}"
-                            ToolTip.Tip="Close current tab (Ctrl+W)">
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <ctl:AppIcon Icon="Close" Size="12" VerticalAlignment="Center" UseLayoutRounding="False"/>
-                            <TextBlock Text="Close tab" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="tb"
-                            Click="OnCloseAllClicked"
-                            ToolTip.Tip="{loc:Tr Viewer_CloseAllTabs}">
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
-                            <TextBlock Text="{loc:Tr Viewer_CloseAll}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="2,0"
-                               VerticalAlignment="Center" IsVisible="{Binding IsCollageGridVisible}"/>
-                    <Button Classes="tb"
-                            Command="{Binding DownloadCollageCommand}"
-                            IsVisible="{Binding IsCollageGridVisible}"
-                            ToolTip.Tip="{loc:Tr Viewer_DownloadAllCollageArtworksIntoA}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <ctl:AppIcon Icon="Download" Size="12" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Collage_Download}" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-                </ScrollViewer>
-
-                <!-- Chrome-style left Tab Groups (⊞) button + scrollable tab list -->
-                <Grid Grid.Column="0" ColumnDefinitions="Auto,*" IsVisible="{Binding HasTabs}">
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,6,0">
-                        <Button Name="GroupsMenuBtn" Classes="tb" Padding="6,4"
+                <Grid Grid.Row="0" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,4">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button Name="GroupsMenuBtn" Classes="tb" Padding="6,2" MinHeight="22"
                                 ToolTip.Tip="Viewer tab groups — create, collapse/expand, download"
                                 Click="OnGroupsMenuClick">
-                            <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ctl:AppIcon Icon="GridView" Size="12" VerticalAlignment="Center"/>
+                                <TextBlock Text="Groups" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Button>
-                        <Rectangle Width="1" Height="18" Fill="{DynamicResource Container1BorderBrush}" VerticalAlignment="Center"/>
+                        <Button Classes="tb" Padding="6,2" MinHeight="22"
+                                Command="{Binding DownloadCollageCommand}"
+                                IsVisible="{Binding IsCollageGridVisible}"
+                                ToolTip.Tip="{loc:Tr Viewer_DownloadAllCollageArtworksIntoA}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ctl:AppIcon Icon="Download" Size="12" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Collage_Download}" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
-                <ScrollViewer Grid.Column="1" Name="TabStripScroll" HorizontalScrollBarVisibility="Auto"
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                        <Button x:Name="BrowsePanelButton"
+                                Background="Transparent" BorderThickness="0" Padding="6,2" MinHeight="22"
+                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                Click="OnBrowseButtonClicked"
+                                ToolTip.Tip="{loc:Tr Viewer_HideOrShowTheSidePanel}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Path x:Name="ShowPanelIcon" Data="{StaticResource ShowPanelIcon}" Width="12" Height="12"
+                                      Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.5"
+                                      StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                <Path x:Name="HidePanelIcon" Data="{StaticResource HidePanelIcon}" Width="12" Height="12"
+                                      Stretch="Uniform" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.5"
+                                      StrokeLineCap="Round" VerticalAlignment="Center" UseLayoutRounding="False" IsVisible="False"/>
+                                <TextBlock x:Name="ShowPanelLabel" Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="HidePanelLabel" Text="{loc:Tr Search_HidePanel}" FontSize="11" VerticalAlignment="Center" IsVisible="False"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Background="Transparent" BorderThickness="0" Padding="6,2" MinHeight="22"
+                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                Click="OnExpandButtonClicked"
+                                ToolTip.Tip="{loc:Tr Viewer_ExpandToFullScreenRestoreSide}">
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                <TextBlock x:Name="ExpandLabel" Text="{loc:Tr Viewer_Expand}" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="RestoreLabel" Text="{loc:Tr Viewer_Restore}" FontSize="11" VerticalAlignment="Center" IsVisible="False"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Background="Transparent" BorderThickness="0" Padding="6,2" MinHeight="22"
+                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                Click="OnFullscreen"
+                                ToolTip.Tip="{loc:Tr Viewer_OpenInFullscreenWindowF11}">
+                            <TextBlock Text="F11" FontSize="11" VerticalAlignment="Center"/>
+                        </Button>
+                        <Button Background="Transparent" BorderThickness="0" Padding="6,2" MinHeight="22"
+                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                Click="OnCloseAllClicked"
+                                ToolTip.Tip="{loc:Tr Viewer_CloseAllTabs}">
+                            <TextBlock Text="{loc:Tr Viewer_CloseAll}" FontSize="11" VerticalAlignment="Center"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Row 1: Flush Chrome artwork tabs -->
+                <Grid Grid.Row="1" Grid.Column="0" ColumnDefinitions="*" IsVisible="{Binding HasTabs}">
+                <ScrollViewer Grid.Column="0" Name="TabStripScroll" HorizontalScrollBarVisibility="Hidden"
                               VerticalScrollBarVisibility="Disabled">
                     <ItemsControl Name="TabStrip" ItemsSource="{Binding ViewerTabs}"
                                   Background="Transparent"
@@ -172,12 +158,12 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Name="TabItem" CornerRadius="6"
+                                    <Border Name="TabItem" CornerRadius="8,8,0,0"
                                             Background="{DynamicResource Container2BackgroundBrush}"
-                                            BorderThickness="0,0,0,2.5"
+                                            BorderThickness="0,2,0,0"
                                             BorderBrush="{Binding GroupBrush}"
-                                            Padding="4,2" Margin="0,0,4,0"
-                                            MinWidth="80" MaxWidth="200"
+                                            Padding="4,2" Margin="0,2,2,0"
+                                            MinWidth="80" MaxWidth="190"
                                             IsVisible="{Binding IsVisibleInStrip}"
                                             Classes.multi-selected="{Binding IsMultiSelected}"
                                             RenderTransformOrigin="0.5,0.5"
@@ -240,9 +226,8 @@
                 </ScrollViewer>
                 </Grid>
 
-                <!-- Right: tab list picker + zoom label -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="6,0,4,0"
-                            Height="{Binding #TabStrip.Bounds.Height}">
+                <!-- Right: tab list picker + zoom label (aligned on Row 1 beside Chrome tabs) -->
+                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="6,0,2,2">
                     <Button Name="TabListBtn" Classes="tb"
                             ToolTip.Tip="{loc:Tr Viewer_AllOpenTabs}"
                             Click="OnTabListClick">
@@ -412,25 +397,25 @@
                         </SplitButton.Flyout>
                     </SplitButton>
 
-                    <!-- Pixiv Like -->
-                    <Button Name="LikeBtn" Classes="tb"
+                    <!-- Pixiv Like (compact icon button so entire dock stays on 1 clean row) -->
+                    <Button Name="LikeBtn" Classes="tb" Padding="7,0"
                             Click="OnLikeClicked"
                             IsVisible="{Binding !IsLibraryTab}"
                             ToolTip.Tip="{loc:Tr Viewer_LikeThisArtworkOnPixiv}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
                             <PathIcon Data="{StaticResource HeartIcon}" Width="13" Height="13" VerticalAlignment="Center" Name="LikeBtnIcon" Foreground="{Binding $parent[Button].Foreground}" />
-                            <TextBlock Name="LikeBtnLabel" Text="{loc:Tr Viewer_Like}" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Name="LikeBtnLabel" Text="{loc:Tr Viewer_Like}" IsVisible="False"/>
                         </StackPanel>
                     </Button>
 
-                    <!-- Pixiv Bookmark -->
+                    <!-- Pixiv Bookmark (compact icon SplitButton) -->
                     <SplitButton Name="BookmarkSplitBtn" Classes="tb"
                                  Click="OnBookmarkMainClicked"
                                  IsVisible="{Binding !IsLibraryTab}"
                                  ToolTip.Tip="{loc:Tr Viewer_MainClickAddsAPublicPixiv}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
                             <PathIcon Data="{StaticResource BookmarkIcon}" Width="13" Height="13" VerticalAlignment="Center" Name="BookmarkBtnIcon"/>
-                            <TextBlock Name="BookmarkBtnLabel" Text="{loc:Tr Viewer_Bookmark}" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Name="BookmarkBtnLabel" Text="{loc:Tr Viewer_Bookmark}" IsVisible="False"/>
                         </StackPanel>
                         <SplitButton.Flyout>
                             <MenuFlyout Placement="TopEdgeAlignedLeft">
@@ -462,15 +447,15 @@
                         </StackPanel>
                     </Button>
 
-                    <!-- Comments -->
+                    <!-- Comments (compact icon button) -->
                     <Panel IsVisible="{Binding !IsLibraryTab}">
-                        <Button Name="CommentsBtn" Classes="tb"
+                        <Button Name="CommentsBtn" Classes="tb" Padding="7,0"
                                 Click="OnCommentsClicked"
                                 IsVisible="{Binding InlineViewerCard, Converter={x:Static ObjectConverters.IsNotNull}}"
                                 ToolTip.Tip="{loc:Tr Viewer_ViewAndPostComments}">
-                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
                                 <ctl:AppIcon Icon="Comment" Size="13" VerticalAlignment="Center"/>
-                                <TextBlock Name="CommentsBtnLabel" Text="{loc:Tr Viewer_Comments}" FontSize="12" VerticalAlignment="Center"/>
+                                <TextBlock Name="CommentsBtnLabel" Text="{loc:Tr Viewer_Comments}" IsVisible="False"/>
                             </StackPanel>
                         </Button>
                         <Popup Name="CommentsPopup" PlacementTarget="{Binding #CommentsBtn}"

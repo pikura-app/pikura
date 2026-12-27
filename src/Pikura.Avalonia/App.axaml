@@ -229,17 +229,34 @@
             <Setter Property="CornerRadius" Value="5"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
-        <Style Selector="Border.segments ToggleButton.r18:checked">
+        <Style Selector="Border.segments Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrushSecondary}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.segments Button:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1FFFFFFF"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+        </Style>
+        <Style Selector="Border.segments Button.segActive">
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Border.segments Button.segActive /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+        </Style>
+        <Style Selector="Border.segments Button.r18Active">
             <Setter Property="Background" Value="#38F43F5E"/>
+            <Setter Property="BorderBrush" Value="#66F43F5E"/>
             <Setter Property="Foreground" Value="#FB7185"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
-        <Style Selector="Border.segments ToggleButton.r18:checked /template/ ContentPresenter">
+        <Style Selector="Border.segments Button.r18Active /template/ ContentPresenter">
             <Setter Property="Background" Value="#38F43F5E"/>
             <Setter Property="Foreground" Value="#FB7185"/>
-        </Style>
-        <Style Selector="Border.segments ToggleButton.r18:checked /template/ Border">
-            <Setter Property="Background" Value="#38F43F5E"/>
         </Style>
 
         <!-- Card selection boxes appear on hover, keyboard focus, or once checked. -->

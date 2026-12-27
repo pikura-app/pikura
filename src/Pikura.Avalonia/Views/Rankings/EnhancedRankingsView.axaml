@@ -142,16 +142,15 @@
                     <Border Classes="segments"
                             IsVisible="{Binding ShowR18Buttons}"
                             ToolTip.Tip="{loc:Tr Rankings_ShowR18Rankings}">
-                        <StackPanel Orientation="Horizontal" Spacing="1">
-                            <ToggleButton IsChecked="{Binding !ShowR18, Mode=OneWay}"
-                                          Command="{Binding SetAllAgesFeedCommand}"
-                                          FontSize="11"
-                                          Content="{loc:Tr Search_Safe}"/>
-                            <ToggleButton IsChecked="{Binding ShowR18, Mode=OneWay}"
-                                          Command="{Binding SetR18FeedCommand}"
-                                          Classes="r18"
-                                          FontSize="11"
-                                          Content="R-18"/>
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <Button Classes.segActive="{Binding !ShowR18}"
+                                    Command="{Binding SetAllAgesFeedCommand}"
+                                    FontSize="11"
+                                    Content="{loc:Tr Search_Safe}"/>
+                            <Button Classes.r18Active="{Binding ShowR18}"
+                                    Command="{Binding SetR18FeedCommand}"
+                                    FontSize="11"
+                                    Content="R-18"/>
                         </StackPanel>
                     </Border>
 
