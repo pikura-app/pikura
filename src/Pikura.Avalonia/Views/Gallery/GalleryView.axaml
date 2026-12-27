@@ -44,7 +44,8 @@
                 Margin="0,32,0,0">
             <Grid>
             <!-- EXPANDED LAYOUT (Single-row Atelier bar: Search · Safe|All|R-18 · Filters · Sort · Display · Download All ▾) -->
-            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" IsVisible="{Binding IsExpandedToolbar}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" VerticalAlignment="Center" IsVisible="{Binding IsExpandedToolbar}">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
 
                 <!-- Restore Followed sidebar button (only shown when sidebar is hidden) -->
                 <Button CornerRadius="6" Padding="7,6" FontSize="11" Margin="0,2,6,2"
@@ -108,113 +109,7 @@
                     </Grid>
                 </Border>
 
-                <!-- RIGHT: Atelier command cluster — Download SplitButton | 3-way R-18 | Filters | Sort | Display popover -->
-                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
-
-                    <!-- Primary Download SplitButton + contextual selection actions — only shown when an artist is selected -->
-                    <StackPanel Orientation="Horizontal" Spacing="4"
-                                IsVisible="{Binding SelectedArtist}">
-                        <SplitButton CornerRadius="7" Padding="10,6" FontSize="11"
-                                     Classes="accent"
-                                     Click="OnDownloadAllClicked"
-                                     ToolTip.Tip="{loc:Tr Gallery_DownloadEveryArtworkFromThisArtist}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_DownloadAll}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <SplitButton.Flyout>
-                                <MenuFlyout>
-                                    <MenuItem Header="{loc:Tr Gallery_DownloadLoaded}" Click="OnDownloadLoadedClicked">
-                                        <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
-                                    </MenuItem>
-                                    <MenuItem Header="{loc:Tr Gallery_DownloadRange}" Click="OnDownloadRangeClicked">
-                                        <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
-                                    </MenuItem>
-                                    <Separator/>
-                                    <MenuItem Header="{loc:Tr Gallery_DownloadPreset}" Click="OnDownloadPresetClicked">
-                                        <MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon>
-                                    </MenuItem>
-                                </MenuFlyout>
-                            </SplitButton.Flyout>
-                        </SplitButton>
-                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
-                                Click="OnDownloadSelectedClicked"
-                                IsVisible="{Binding SelectedCount}"
-                                ToolTip.Tip="{loc:Tr Gallery_DownloadOnlyTheCheckedArtworks}">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
-                            </StackPanel>
-                        </Button>
-                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
-                                Click="OnAddSelectedToTabGroupClicked"
-                                IsVisible="{Binding SelectedCount}"
-                                ToolTip.Tip="Add selected artworks to a new, existing, or multiple viewer tab groups">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <ctl:AppIcon Icon="Folder" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock><Run Text="Group"/><Run Text="{Binding SelectedCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
-                            </StackPanel>
-                        </Button>
-                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
-                                Command="{Binding ViewSelectedAsCollageCommand}"
-                                IsVisible="{Binding CanViewSelectedAsCollage}"
-                                ToolTip.Tip="{loc:Tr Gallery_ShowTheCheckedArtworksInA}">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <ctl:AppIcon Icon="GridView" Size="14"/>
-                                <TextBlock Text="{loc:Tr Collage_ViewAsCollage}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <SplitButton CornerRadius="7" Padding="10,6" FontSize="11"
-                                Command="{Binding AddSelectedToCollageCommand}"
-                                IsVisible="{Binding CanAddSelectedToCollage}"
-                                ToolTip.Tip="{loc:Tr Gallery_AddTheCheckedArtworksToThe}">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <ctl:AppIcon Icon="GridView" Size="14"/>
-                                <TextBlock Text="{loc:Tr Collage_AddToCollage}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <SplitButton.Flyout>
-                                <MenuFlyout>
-                                    <MenuItem Header="{loc:Tr Collage_ChooseCollage}"
-                                              Command="{Binding AddSelectedToCollagePickCommand}"/>
-                                </MenuFlyout>
-                            </SplitButton.Flyout>
-                        </SplitButton>
-                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
-                                Command="{Binding ViewSelectedInNewTabsCommand}"
-                                IsVisible="{Binding CanViewSelectedInNewTabs}"
-                                ToolTip.Tip="{loc:Tr Search_OpenEachSelectedArtworkInIts}">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <ctl:AppIcon Icon="New" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Search_ViewInNewTabs}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
-                                Command="{Binding ClearSelectionCommand}"
-                                IsVisible="{Binding SelectedCount}"
-                                ToolTip.Tip="{loc:Tr Gallery_ClearSelection}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
-                                <TextBlock>
-                                    <Run Text="{loc:Tr Gallery_DeselectAll}"/><Run Text="{Binding SelectedCount}"/><Run Text=")"/>
-                                </TextBlock>
-                            </StackPanel>
-                        </Button>
-                        <Border IsVisible="{Binding HasQueuedDownloads}"
-                                Background="{DynamicResource Container3BackgroundBrush}"
-                                BorderBrush="{DynamicResource Container3BorderBrush}"
-                                BorderThickness="1" CornerRadius="10" Padding="8,4"
-                                VerticalAlignment="Center"
-                                ToolTip.Tip="{loc:Tr Gallery_DownloadsWaitingInQueueAutoStart}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ctl:AppIcon Icon="Clock" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding QueuedDownloadCount, StringFormat='Queued: {0}'}"
-                                           FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-
-                    <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"
-                               IsVisible="{Binding SelectedArtist, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                
 
                     <!-- 3-way R-18 filter (Safe | All | R-18) — Button-based so R-18 renders rose instead of white -->
                     <Border Classes="segments" Margin="0,0,6,0"
@@ -233,6 +128,8 @@
                         </StackPanel>
                     </Border>
 
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                     <!-- Preview + Filters + Sort -->
                     <Button Command="{Binding TogglePreviewCommand}"
                             IsVisible="{Binding !ShowPreview}"
@@ -379,9 +276,114 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
-                </WrapPanel>
 
-            </WrapPanel>
+                    <!-- Primary Download SplitButton + contextual selection actions — only shown when an artist is selected -->
+                    <StackPanel Orientation="Horizontal" Spacing="4"
+                                IsVisible="{Binding SelectedArtist}">
+                        <SplitButton CornerRadius="7" Padding="10,6" FontSize="11"
+                                     Classes="accent"
+                                     Click="OnDownloadAllClicked"
+                                     ToolTip.Tip="{loc:Tr Gallery_DownloadEveryArtworkFromThisArtist}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Gallery_DownloadAll}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <SplitButton.Flyout>
+                                <MenuFlyout>
+                                    <MenuItem Header="{loc:Tr Gallery_DownloadLoaded}" Click="OnDownloadLoadedClicked">
+                                        <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="{loc:Tr Gallery_DownloadRange}" Click="OnDownloadRangeClicked">
+                                        <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator/>
+                                    <MenuItem Header="{loc:Tr Gallery_DownloadPreset}" Click="OnDownloadPresetClicked">
+                                        <MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon>
+                                    </MenuItem>
+                                </MenuFlyout>
+                            </SplitButton.Flyout>
+                        </SplitButton>
+                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
+                                Click="OnDownloadSelectedClicked"
+                                IsVisible="{Binding SelectedCount}"
+                                ToolTip.Tip="{loc:Tr Gallery_DownloadOnlyTheCheckedArtworks}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="Download" Size="14" VerticalAlignment="Center"/>
+                                <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
+                            </StackPanel>
+                        </Button>
+                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
+                                Click="OnAddSelectedToTabGroupClicked"
+                                IsVisible="{Binding SelectedCount}"
+                                ToolTip.Tip="Add selected artworks to a new, existing, or multiple viewer tab groups">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="Folder" Size="14" VerticalAlignment="Center"/>
+                                <TextBlock><Run Text="Group"/><Run Text="{Binding SelectedCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
+                            </StackPanel>
+                        </Button>
+                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
+                                Command="{Binding ViewSelectedAsCollageCommand}"
+                                IsVisible="{Binding CanViewSelectedAsCollage}"
+                                ToolTip.Tip="{loc:Tr Gallery_ShowTheCheckedArtworksInA}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="GridView" Size="14"/>
+                                <TextBlock Text="{loc:Tr Collage_ViewAsCollage}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <SplitButton CornerRadius="7" Padding="10,6" FontSize="11"
+                                Command="{Binding AddSelectedToCollageCommand}"
+                                IsVisible="{Binding CanAddSelectedToCollage}"
+                                ToolTip.Tip="{loc:Tr Gallery_AddTheCheckedArtworksToThe}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="GridView" Size="14"/>
+                                <TextBlock Text="{loc:Tr Collage_AddToCollage}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <SplitButton.Flyout>
+                                <MenuFlyout>
+                                    <MenuItem Header="{loc:Tr Collage_ChooseCollage}"
+                                              Command="{Binding AddSelectedToCollagePickCommand}"/>
+                                </MenuFlyout>
+                            </SplitButton.Flyout>
+                        </SplitButton>
+                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
+                                Command="{Binding ViewSelectedInNewTabsCommand}"
+                                IsVisible="{Binding CanViewSelectedInNewTabs}"
+                                ToolTip.Tip="{loc:Tr Search_OpenEachSelectedArtworkInIts}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="New" Size="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Search_ViewInNewTabs}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button CornerRadius="7" Padding="10,6" FontSize="11"
+                                Command="{Binding ClearSelectionCommand}"
+                                IsVisible="{Binding SelectedCount}"
+                                ToolTip.Tip="{loc:Tr Gallery_ClearSelection}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ctl:AppIcon Icon="Close" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                <TextBlock>
+                                    <Run Text="{loc:Tr Gallery_DeselectAll}"/><Run Text="{Binding SelectedCount}"/><Run Text=")"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Button>
+                        <Border IsVisible="{Binding HasQueuedDownloads}"
+                                Background="{DynamicResource Container3BackgroundBrush}"
+                                BorderBrush="{DynamicResource Container3BorderBrush}"
+                                BorderThickness="1" CornerRadius="10" Padding="8,4"
+                                VerticalAlignment="Center"
+                                ToolTip.Tip="{loc:Tr Gallery_DownloadsWaitingInQueueAutoStart}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ctl:AppIcon Icon="Clock" Size="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding QueuedDownloadCount, StringFormat='Queued: {0}'}"
+                                           FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"
+                               IsVisible="{Binding SelectedArtist, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+
+                </StackPanel>
+            </Grid>
 
             <!-- CONDENSED LAYOUT (optional setting — balanced compact 2-row toolbar) -->
             <StackPanel Spacing="6" IsVisible="{Binding IsCondensedToolbar}">
@@ -2011,12 +2013,16 @@
 
                 <!-- Pagination controls at bottom -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,20,0">
-                    <!-- Pagination Toggle -->
+                    <!-- Pagination Toggle (calm Atelier style) -->
                     <ToggleButton IsChecked="{Binding UsePagination, Mode=TwoWay}"
-                                  CornerRadius="8" Padding="8,4" FontSize="11"
+                                  Background="{DynamicResource Container2BackgroundBrush}"
+                                  Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                  BorderBrush="{DynamicResource Container1BorderBrush}"
+                                  BorderThickness="1"
+                                  CornerRadius="7" Padding="8,4" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Gallery_TogglePaginationOffShowAllOn}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="Document" Size="14" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="Document" Size="13" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Search_Pages}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>

@@ -3058,6 +3058,7 @@ if (result != null && presetWindow.DownloadClicked)
             if (idx < 0)
             {
                 ArtworkCounterLabel.Text = "";
+                if (ArtworkNavPanel != null) ArtworkNavPanel.IsVisible = false;
                 if (FirstArtworkBtn != null) FirstArtworkBtn.IsEnabled = false;
                 if (PrevArtworkBtn != null) PrevArtworkBtn.IsEnabled = false;
                 if (NextArtworkBtn != null) NextArtworkBtn.IsEnabled = false;
@@ -3067,6 +3068,7 @@ if (result != null && presetWindow.DownloadClicked)
             // Use the tab's true total (full artist catalogue) if available
             var tab = VM.SelectedViewerTab;
             var total = (tab != null && tab.TotalCount > list.Count) ? tab.TotalCount : list.Count;
+            if (ArtworkNavPanel != null) ArtworkNavPanel.IsVisible = total > 1;
             var position = _currentCard.ViewerPosition ?? idx + 1;
             ArtworkCounterLabel.Text = $"{position} / {total}";
             if (FirstArtworkBtn != null) FirstArtworkBtn.IsEnabled = idx > 0;

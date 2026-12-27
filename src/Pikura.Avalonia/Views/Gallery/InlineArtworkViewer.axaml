@@ -96,7 +96,8 @@
                                 Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                 Click="OnExpandButtonClicked"
                                 ToolTip.Tip="{loc:Tr Viewer_ExpandToFullScreenRestoreSide}">
-                            <StackPanel Orientation="Horizontal" Spacing="3">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ctl:AppIcon Icon="Maximize" Size="12" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="ExpandLabel" Text="{loc:Tr Viewer_Expand}" FontSize="11" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="RestoreLabel" Text="{loc:Tr Viewer_Restore}" FontSize="11" VerticalAlignment="Center" IsVisible="False"/>
                             </StackPanel>
@@ -104,14 +105,21 @@
                         <Button Background="Transparent" BorderThickness="0" Padding="6,2" MinHeight="22"
                                 Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                 Click="OnFullscreen"
-                                ToolTip.Tip="{loc:Tr Viewer_OpenInFullscreenWindowF11}">
-                            <TextBlock Text="F11" FontSize="11" VerticalAlignment="Center"/>
+                                ToolTip.Tip="Fullscreen (F11)">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ctl:AppIcon Icon="FullscreenEnter" Size="12" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Common_Fullscreen}" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Button>
+                        <Rectangle Width="1" Height="12" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0" VerticalAlignment="Center"/>
                         <Button Background="Transparent" BorderThickness="0" Padding="6,2" MinHeight="22"
                                 Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                 Click="OnCloseAllClicked"
                                 ToolTip.Tip="{loc:Tr Viewer_CloseAllTabs}">
-                            <TextBlock Text="{loc:Tr Viewer_CloseAll}" FontSize="11" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ctl:AppIcon Icon="Close" Size="11" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                <TextBlock Text="{loc:Tr Viewer_CloseAll}" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -226,8 +234,8 @@
                 </ScrollViewer>
                 </Grid>
 
-                <!-- Right: tab list picker + zoom label (aligned on Row 1 beside Chrome tabs) -->
-                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="6,0,2,2">
+                <!-- Right: tab list picker (Zoom moved to Darkroom Stage Footer beside page strip) -->
+                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="6,0,2,2">
                     <Button Name="TabListBtn" Classes="tb"
                             ToolTip.Tip="{loc:Tr Viewer_AllOpenTabs}"
                             Click="OnTabListClick">
@@ -239,19 +247,15 @@
                         </Button.IsVisible>
                         <ctl:AppIcon Icon="Hamburger" Size="14" VerticalAlignment="Center"/>
                     </Button>
-                    <TextBlock Name="ZoomLabel" FontSize="12"
-                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                               VerticalAlignment="Center"
-                               IsVisible="{Binding !IsCollageGridVisible}"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- ── Active artwork info row (below darkroom stage) ── -->
-        <Border Classes="toolbar" Grid.Row="2"
+        <!-- ── Active artwork metadata row (Zone 4: directly below Action Dock, above Tags) ── -->
+        <Border Classes="toolbar" Grid.Row="3"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,1,0,1" Padding="10,6"
+                BorderThickness="0,0,0,1" Padding="10,6"
                 IsVisible="{Binding !IsCollageGridVisible}">
             <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
                 <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4"
@@ -323,7 +327,7 @@
                         <TextBlock Name="LibrarySourceLabel" FontSize="12" Foreground="{DynamicResource AccentBrush}"/>
                     </Button>
                 </WrapPanel>
-                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <StackPanel Name="ArtworkNavPanel" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="False">
                     <TextBlock Name="ArtworkCounterLabel" FontSize="12"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                VerticalAlignment="Center"/>
@@ -357,11 +361,11 @@
             </WrapPanel>
         </Border>
 
-        <!-- ── Atelier Single-Row Action Dock (Download SplitButton · Like · Bookmark · Hoshi · Artist · Comments · More · Zoom) ── -->
-        <Border Grid.Row="3"
+        <!-- ── Atelier Single-Row Action Dock (Zone 3: directly below Darkroom Stage) ── -->
+        <Border Grid.Row="2"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1"
+                BorderThickness="0,1,0,1"
                 Padding="10,6"
                 IsVisible="{Binding !IsCollageGridVisible}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -608,32 +612,11 @@
                     </Button>
                 </WrapPanel>
 
-                <!-- Right edge: compact Page Prev/Next + Zoom − □ + -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                    <Button Classes="tb" Padding="6,0" Name="PrevPageBtn" Click="OnPrevPage"
-                            IsVisible="{Binding InlineViewerCard.IsMultiPage}"
-                            ToolTip.Tip="{loc:Tr Viewer_PreviousPage}">
-                        <ctl:AppIcon Icon="ChevronLeft" Size="13" VerticalAlignment="Center"/>
-                    </Button>
-                    <TextBlock Name="PageIndicatorText" FontSize="11" VerticalAlignment="Center" Margin="2,0"
-                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                               IsVisible="{Binding InlineViewerCard.IsMultiPage}"/>
-                    <Button Classes="tb" Padding="6,0" Name="NextPageBtn" Click="OnNextPage"
-                            IsVisible="{Binding InlineViewerCard.IsMultiPage}"
-                            ToolTip.Tip="{loc:Tr Viewer_NextPage}">
-                        <ctl:AppIcon Icon="ChevronRight" Size="13" VerticalAlignment="Center"/>
-                    </Button>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"
-                               IsVisible="{Binding InlineViewerCard.IsMultiPage}"/>
-                    <Button Classes="tb" Padding="6,0" Name="ZoomOutBtn" Click="OnZoomOut" ToolTip.Tip="{loc:Tr Viewer_ZoomOut}">
-                        <ctl:AppIcon Icon="Minus" Size="12" VerticalAlignment="Center"/>
-                    </Button>
-                    <Button Classes="tb" Padding="6,0" Name="ZoomFitBtn" Click="OnZoomFit" ToolTip.Tip="{loc:Tr Viewer_FitToWindow}">
-                        <ctl:AppIcon Icon="Maximize" Size="12" VerticalAlignment="Center"/>
-                    </Button>
-                    <Button Classes="tb" Padding="6,0" Name="ZoomInBtn" Click="OnZoomIn" ToolTip.Tip="{loc:Tr Viewer_ZoomIn}">
-                        <ctl:AppIcon Icon="Plus" Size="12" VerticalAlignment="Center"/>
-                    </Button>
+                <!-- Hidden legacy page-nav placeholders (primary page nav & zoom now live together on the Darkroom Stage Footer) -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" IsVisible="False">
+                    <Button Name="PrevPageBtn" Click="OnPrevPage"/>
+                    <TextBlock Name="PageIndicatorText"/>
+                    <Button Name="NextPageBtn" Click="OnNextPage"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -812,37 +795,52 @@
                     </Grid>
                 </Border>
 
-                <!-- ── Page strip for multi-page artworks ── -->
+                <!-- ── Unified Darkroom Stage Footer: Page strip (multi-page) on left · Zoom (− 100% □ +) on right ── -->
                 <Border Name="PageStrip" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
-                        Background="#CC000000" Padding="8,4"
-                        IsVisible="{Binding InlineViewerCard.IsMultiPage}"
+                        Background="#CC0B0B0D" Padding="8,5"
+                        IsVisible="{Binding !IsCollageGridVisible}"
                         ZIndex="20">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <ScrollViewer Grid.Column="0"
-                                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                            <ItemsControl ItemsSource="{Binding InlinePageList}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" Spacing="6"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:PageThumbnailItem">
-                                        <Button Content="{Binding Number}" CornerRadius="4" Padding="8,4" FontSize="11"
-                                                Click="OnPageStripItemClick"
-                                                Background="{DynamicResource Container2BackgroundBrush}"
-                                                Foreground="White"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                        <Button Grid.Column="1"
-                                Content="{loc:Tr Search_All}"
-                                CornerRadius="4" Padding="10,4" FontSize="11" Margin="8,0,0,0"
-                                Click="OnToggleInlinePageGrid"
-                                Background="{DynamicResource Container2BackgroundBrush}"
-                                Foreground="White"
-                                ToolTip.Tip="{loc:Tr Viewer_ShowAllPages}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
+                                    IsVisible="{Binding InlineViewerCard.IsMultiPage}">
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding InlinePageList}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="4"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PageThumbnailItem">
+                                            <Button Content="{Binding Number}" CornerRadius="5" Padding="8,3" FontSize="11"
+                                                    Click="OnPageStripItemClick"
+                                                    Background="{DynamicResource Container2BackgroundBrush}"
+                                                    Foreground="White"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <Button Content="{loc:Tr Search_All}"
+                                    CornerRadius="5" Padding="8,3" FontSize="11"
+                                    Click="OnToggleInlinePageGrid"
+                                    Background="{DynamicResource Container2BackgroundBrush}"
+                                    Foreground="White"
+                                    ToolTip.Tip="{loc:Tr Viewer_ShowAllPages}"/>
+                        </StackPanel>
+
+                        <!-- Unified Zoom cluster (−  100%  □  +) -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                            <Button Classes="tb" Padding="6,0" Height="24" MinHeight="24" Name="ZoomOutBtn" Click="OnZoomOut" ToolTip.Tip="{loc:Tr Viewer_ZoomOut}">
+                                <ctl:AppIcon Icon="Minus" Size="11" VerticalAlignment="Center"/>
+                            </Button>
+                            <Button Classes="tb" Padding="7,0" Height="24" MinHeight="24" Name="ZoomFitBtn" Click="OnZoomFit" ToolTip.Tip="{loc:Tr Viewer_FitToWindow}">
+                                <TextBlock Name="ZoomLabel" Text="100%" FontSize="11" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                            </Button>
+                            <Button Classes="tb" Padding="6,0" Height="24" MinHeight="24" Name="ZoomInBtn" Click="OnZoomIn" ToolTip.Tip="{loc:Tr Viewer_ZoomIn}">
+                                <ctl:AppIcon Icon="Plus" Size="11" VerticalAlignment="Center"/>
+                            </Button>
+                        </StackPanel>
                     </Grid>
                 </Border>
 
