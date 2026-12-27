@@ -37,7 +37,8 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Name="RootGrid" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+    <!-- Atelier Artwork-First Layout: Row 0 = Chrome Tabs · Row 1 = Darkroom Artwork Stage (*) · Row 2 = Info · Row 3 = Action Dock · Row 4 = Tags · Row 5 = Hoshi -->
+    <Grid Name="RootGrid" RowDefinitions="Auto,*,Auto,Auto,Auto,Auto">
         <!-- Novel tabs share this viewer's tab strip and Hide Panel / Expand / Fullscreen / Close all bar;
              the reader replaces the artwork rows below it. -->
         <Border Grid.Row="1" Grid.RowSpan="5" ZIndex="10" IsVisible="{Binding IsNovelTabSelected}"
@@ -261,11 +262,11 @@
             </Grid>
         </Border>
 
-        <!-- ── Active artwork info row ── -->
-        <Border Classes="toolbar" Grid.Row="1"
+        <!-- ── Active artwork info row (below darkroom stage) ── -->
+        <Border Classes="toolbar" Grid.Row="2"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="10,6"
+                BorderThickness="0,1,0,1" Padding="10,6"
                 IsVisible="{Binding !IsCollageGridVisible}">
             <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
                 <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4"
@@ -371,9 +372,11 @@
             </WrapPanel>
         </Border>
 
-        <!-- ── Action bar (scrollable so it never clips; hidden in collage grid mode where Download Collage lives in the top bar) ── -->
-        <Border Grid.Row="2"
+        <!-- ── Action dock (below info row; hidden in collage grid mode where Download Collage lives in the top bar) ── -->
+        <Border Grid.Row="3"
                 Background="{DynamicResource Container1BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1"
                 Padding="8,5"
                 IsVisible="{Binding !IsCollageGridVisible}">
             <Grid ColumnDefinitions="*,Auto">
@@ -712,7 +715,8 @@
         </Border>
 
         <!-- ── Zoomable image canvas ── -->
-        <Border Grid.Row="3" ClipToBounds="True" Name="ImageCanvas"
+        <!-- ── Darkroom Artwork Stage (Hero first, directly below Chrome tabs) ── -->
+        <Border Grid.Row="1" ClipToBounds="True" Name="ImageCanvas"
                 Background="{DynamicResource ImageCanvasBackgroundBrush}"
                 BorderThickness="0"
                 PointerWheelChanged="OnImageWheel"

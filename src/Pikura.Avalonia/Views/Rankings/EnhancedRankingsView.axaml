@@ -236,41 +236,34 @@
             </Grid>
         </Border>
 
-        <!-- ══ Row 1: Content tabs (clean single Atelier strip) ══ -->
+        <!-- ══ Row 1: Unified Content tabs + Period modes bar (Atelier single strip) ══ -->
         <Border Classes="toolbar" Grid.Row="1"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1" Padding="20,6">
-            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <Border Classes="segments">
                     <StackPanel Orientation="Horizontal" Spacing="2">
-                        <Button CornerRadius="5" Padding="12,4" FontSize="12"
+                        <Button CornerRadius="5" Padding="11,4" FontSize="12"
                                 Command="{Binding SelectContentCommand}" CommandParameter="all"
                                 Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=all}"><ctl:IconLabel Icon="Star" Optional="True" Text="{loc:Tr Rankings_Overall}"/></Button>
-                        <Button CornerRadius="5" Padding="12,4" FontSize="12"
+                        <Button CornerRadius="5" Padding="11,4" FontSize="12"
                                 Command="{Binding SelectContentCommand}" CommandParameter="illust"
                                 Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=illust}"><ctl:IconLabel Icon="Image" Optional="True" Text="{loc:Tr Search_Illustrations}"/></Button>
-                        <Button CornerRadius="5" Padding="12,4" FontSize="12"
+                        <Button CornerRadius="5" Padding="11,4" FontSize="12"
                                 Command="{Binding SelectContentCommand}" CommandParameter="ugoira"
                                 Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=ugoira}"><ctl:IconLabel Icon="Play" Optional="True" Text="{loc:Tr Rankings_Ugoira}"/></Button>
-                        <Button CornerRadius="5" Padding="12,4" FontSize="12"
+                        <Button CornerRadius="5" Padding="11,4" FontSize="12"
                                 Command="{Binding SelectContentCommand}" CommandParameter="manga"
                                 Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=manga}"><ctl:IconLabel Icon="Book" Optional="True" Text="{loc:Tr Search_Manga}"/></Button>
-                        <Button CornerRadius="5" Padding="12,4" FontSize="12"
+                        <Button CornerRadius="5" Padding="11,4" FontSize="12"
                                 Command="{Binding SelectContentCommand}" CommandParameter="novel"
                                 Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel}"><ctl:IconLabel Icon="Document" Optional="True" Text="{loc:Tr Search_Novels}"/></Button>
                     </StackPanel>
                 </Border>
-            </WrapPanel>
-        </Border>
-
-        <!-- ══ Row 2: Mode pills ══ -->
-        <Border Classes="toolbar" Grid.Row="2"
-                Background="{DynamicResource Container1BackgroundBrush}"
-                BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="20,7">
-            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Rectangle Width="1" Height="18" Fill="{DynamicResource Container1BorderBrush}" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                 <!-- Overall modes: Daily, Weekly, AI, Male, Female -->
                 <StackPanel Orientation="Horizontal" Spacing="4"
                             IsVisible="{Binding ShowOverallModes}">
@@ -365,6 +358,7 @@
                             Command="{Binding SelectModeCommand}" CommandParameter="novel_history"
                             Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel_history}"/>
                 </StackPanel>
+            </StackPanel>
             </StackPanel>
             </ScrollViewer>
         </Border>
