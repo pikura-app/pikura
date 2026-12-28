@@ -272,9 +272,10 @@
                         </StackPanel>
                     </Button>
                     </Panel>
-                    <Border Background="#CCDC2626" CornerRadius="4" Padding="6,2"
+                    <Border Background="#38F43F5E" BorderBrush="#55F43F5E" BorderThickness="1"
+                            CornerRadius="6" Padding="7,2" VerticalAlignment="Center"
                             IsVisible="{Binding InlineViewerCard.IsR18}">
-                        <TextBlock Text="R-18" FontSize="10" Foreground="White" FontWeight="Bold"/>
+                        <TextBlock Text="R-18" FontSize="10" Foreground="#FB7185" FontWeight="SemiBold"/>
                     </Border>
 
                     <Panel IsVisible="{Binding !IsLibraryTab}"><Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"
