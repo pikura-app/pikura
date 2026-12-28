@@ -53,7 +53,7 @@ public class AppIcon : Border
     {
         "Close", "Check", "Warning", "Image", "Paste", "Queue", "Clock", "Trash", "Fullscreen",
         "FullscreenEnter", "FullscreenExit", "Globe", "ExternalLink", "Sun", "Palette", "Panel",
-        "ShowPanel", "HidePanel", "Document", "Minimize", "Restore", "NewTab", "Popup", "Tag",
+        "ShowPanel", "HidePanel", "Document", "Minimize", "Maximize", "Restore", "NewTab", "Popup", "Tag",
         "Info", "Monitor", "Search",
     };
 

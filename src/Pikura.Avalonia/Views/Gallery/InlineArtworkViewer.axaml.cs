@@ -122,6 +122,8 @@ public partial class InlineArtworkViewer : UserControl
     {
         if (this.FindControl<Button>("BrowsePanelButton") is { } browse)
             browse.IsVisible = !expanded;
+        if (this.FindControl<Pikura.Avalonia.Controls.AppIcon>("ExpandIcon") is { } expandIcon)
+            expandIcon.Icon = expanded ? "Restore" : "Maximize";
         if (this.FindControl<TextBlock>("ExpandLabel") is { } expandLbl)
             expandLbl.IsVisible = !expanded;
         if (this.FindControl<TextBlock>("RestoreLabel") is { } restoreLbl)
