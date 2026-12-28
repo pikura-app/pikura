@@ -116,7 +116,7 @@ public partial class BookmarksView : UserControl
     // ── Tab pills ───────────────────────────────────────────────────────────
     private void OnTabClicked(object? sender, RoutedEventArgs e)
     {
-        if (sender is ToggleButton tb && tb.Tag is string s && int.TryParse(s, out var idx) && VM != null)
+        if (sender is Control { Tag: string s } && int.TryParse(s, out var idx) && VM != null)
         {
             foreach (var c in VM.FilteredPublic.Concat(VM.FilteredPrivate).Concat(VM.FilteredFavorites))
                 c.IsSelected = false;

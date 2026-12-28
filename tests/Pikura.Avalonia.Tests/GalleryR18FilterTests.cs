@@ -40,6 +40,24 @@ public class GalleryR18FilterTests
     }
 
     [Fact]
+    public void SafeFilterRetainsLoadedR18CardsAndDownloadLoadedUsesFilteredSnapshot()
+    {
+        var (vm, _) = CreateVm(R18Mode.Show, R18TypeFilter.Both);
+
+        vm.SetR18FilterCommand.Execute("safe");
+        Assert.Equal(["1", "2", "3"], vm.VisibleArtworks.Select(a => a.Id));
+        Assert.Equal(["1"], vm.FilteredArtworks.Select(a => a.Id));
+        Assert.Equal(["1"], vm.GetDownloadLoadedSnapshot().Select(a => a.Id));
+
+        vm.SetR18FilterCommand.Execute("only");
+        Assert.Equal(["1", "2", "3"], vm.VisibleArtworks.Select(a => a.Id));
+        Assert.Equal(["2", "3"], vm.FilteredArtworks.Select(a => a.Id));
+
+        vm.SetR18FilterCommand.Execute("all");
+        Assert.Equal(["1", "2", "3"], vm.FilteredArtworks.Select(a => a.Id));
+    }
+
+    [Fact]
     public void GlobalR18ModeOff_AlwaysHidesR18RegardlessOfFilter()
     {
         var (vm, _) = CreateVm(R18Mode.Off, R18TypeFilter.Both);
