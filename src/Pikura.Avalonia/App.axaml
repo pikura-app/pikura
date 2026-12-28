@@ -60,7 +60,6 @@
                     <SolidColorBrush x:Key="ControlBackgroundBrushSolidAccent" Color="#6366F1"/>
                     <SolidColorBrush x:Key="ControlBackgroundBrushSolidAccentHover" Color="#4F46E5"/>
                     <SolidColorBrush x:Key="ControlForegroundBrushSolidAccent" Color="#FFFFFF"/>
-                    <SolidColorBrush x:Key="ControlForegroundBrushOutlineAccent" Color="#27272A"/>
                     <SolidColorBrush x:Key="ControlBackgroundBrushSelected" Color="#E4E4E7"/>
                     <SolidColorBrush x:Key="CaptionButtonHoverBrush" Color="#26000000"/>
                     <SolidColorBrush x:Key="CaptionButtonPressedBrush" Color="#4D000000"/>
@@ -120,7 +119,6 @@
                     <SolidColorBrush x:Key="ControlBackgroundBrushSolidAccent" Color="#F4F4F5"/>
                     <SolidColorBrush x:Key="ControlBackgroundBrushSolidAccentHover" Color="#FFFFFF"/>
                     <SolidColorBrush x:Key="ControlForegroundBrushSolidAccent" Color="#09090B"/>
-                    <SolidColorBrush x:Key="ControlForegroundBrushOutlineAccent" Color="#38BDF8"/>
                     <SolidColorBrush x:Key="ControlBackgroundBrushSelected" Color="#2C2C32"/>
                     <SolidColorBrush x:Key="CaptionButtonHoverBrush" Color="#1AFFFFFF"/>
                     <SolidColorBrush x:Key="CaptionButtonPressedBrush" Color="#33FFFFFF"/>
