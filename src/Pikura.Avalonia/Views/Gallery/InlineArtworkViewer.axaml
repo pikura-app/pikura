@@ -252,11 +252,11 @@
             </Grid>
         </Border>
 
-        <!-- ── Active artwork metadata row (Row 3: directly below Darkroom Stage, above Tags; hidden when preview is empty) ── -->
-        <Border Classes="toolbar" Grid.Row="3"
+        <!-- ── Active artwork info header (Row 1: directly above Darkroom Stage; hidden when preview is empty) ── -->
+        <Border Classes="toolbar" Grid.Row="1"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,1,0,1" Padding="12,8">
+                BorderThickness="0,0,0,1" Padding="12,7">
             <Border.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="!IsCollageGridVisible"/>
@@ -297,12 +297,12 @@
 
                     <Panel IsVisible="{Binding !IsLibraryTab}"><ToggleButton Name="ShowStatsBtn" Classes="tb"
                                   Click="OnShowStatsToggled" IsChecked="True"
-                                  MinHeight="24" MinWidth="28"
+                                  Padding="8,0"
                                   VerticalAlignment="Center"
                                   HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                   ToolTip.Tip="{loc:Tr Viewer_ShowHidePixivLikeBookmarkView}"
                                   IsVisible="{Binding InlineViewerCard, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <ctl:AppIcon Icon="Eye" Size="14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        <ctl:AppIcon Icon="Eye" Tone="Slate" Size="14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </ToggleButton></Panel>
                     <Panel IsVisible="{Binding !IsLibraryTab}"><StackPanel Name="StatsStackPanel" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"
                                 IsVisible="{Binding InlineViewerCard, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -367,11 +367,11 @@
             </WrapPanel>
         </Border>
 
-        <!-- ── Option 1: Top Action Bar (Row 1: directly above Darkroom Stage, airy breathing room, hidden when preview is empty) ── -->
-        <Border Grid.Row="1"
+        <!-- ── Action Dock (Row 3: directly below Darkroom Stage, above Tags; hidden when preview is empty) ── -->
+        <Border Grid.Row="3"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1"
+                BorderThickness="0,1,0,1"
                 Padding="12,8">
             <Border.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -392,7 +392,7 @@
                             <TextBlock Text="{loc:Tr Common_Download}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                         <SplitButton.Flyout>
-                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                            <MenuFlyout Placement="TopEdgeAlignedLeft">
                                 <MenuItem Header="{loc:Tr Viewer_DownloadCurrentPage}" Click="OnDownloadCurrentPage">
                                     <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="13"/></MenuItem.Icon>
                                 </MenuItem>
@@ -433,7 +433,7 @@
                             <TextBlock Name="BookmarkBtnLabel" Text="{loc:Tr Viewer_Bookmark}" IsVisible="False"/>
                         </StackPanel>
                         <SplitButton.Flyout>
-                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                            <MenuFlyout Placement="TopEdgeAlignedLeft">
                                 <MenuItem Header="{loc:Tr Viewer_PublicBookmark}" Click="OnBookmarkPublicClicked" Name="BookmarkPublicMenuItem"
                                           ToolTip.Tip="{loc:Tr Viewer_AddAsAPublicPixivBookmark}"/>
                                 <MenuItem Header="{loc:Tr Viewer_PrivateBookmark}" Click="OnBookmarkPrivateClicked" Name="BookmarkPrivateMenuItem"
@@ -474,7 +474,7 @@
                             </StackPanel>
                         </Button>
                         <Popup Name="CommentsPopup" PlacementTarget="{Binding #CommentsBtn}"
-                               Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="True"
+                               Placement="TopEdgeAlignedLeft" IsLightDismissEnabled="True"
                                Width="380" MaxHeight="480" Closed="OnCommentsPopupClosed">
                             <Border Background="{DynamicResource Container1BackgroundBrush}"
                                     BorderBrush="{DynamicResource Container1BorderBrush}"
@@ -599,7 +599,7 @@
                     <Button Classes="tb" Padding="8,0" ToolTip.Tip="More actions (Favorite, Pixiv, Popup, Copy)">
                         <TextBlock Text="⋯" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
                         <Button.Flyout>
-                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuFlyout Placement="TopEdgeAlignedRight">
                                 <MenuItem Name="LocalFavBtn" Click="OnToggleLocalFavorite" IsVisible="{Binding !IsLibraryTab}">
                                     <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="13"/></MenuItem.Icon>
                                     <MenuItem.Header>

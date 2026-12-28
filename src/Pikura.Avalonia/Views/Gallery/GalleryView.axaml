@@ -143,8 +143,8 @@
                     <ToggleButton IsChecked="{Binding ShowFilters}"
                                   CornerRadius="7" Padding="10,6" FontSize="11" Margin="0,0,4,0"
                                   ToolTip.Tip="{loc:Tr Gallery_ToggleTagAndDateFilters}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="Filter" Size="14" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Icon="Filter" Tone="Slate" Size="13" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Gallery_Filters}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
@@ -157,7 +157,7 @@
                               ToolTip.Tip="{loc:Tr Gallery_SortArtworks}">
                         <ComboBoxItem>
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ctl:AppIcon Icon="Document" Size="14" VerticalAlignment="Center"/>
+                                <ctl:AppIcon Icon="Document" Tone="Slate" Size="13" VerticalAlignment="Center"/>
                                 <TextBlock Text="{loc:Tr Gallery_Default}" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
                         </ComboBoxItem>
@@ -183,38 +183,38 @@
                         </ComboBoxItem>
                     </ComboBox>
 
-                    <!-- Display popover (Grid/List, Fixed/Natural, Card Size, Tags/Info/Badges) -->
+                    <!-- Display popover (Grid/List, Fixed/Natural, Card Size, Tags/Info/Badges) — consistent Atelier .segments & neutral icons -->
                     <Button CornerRadius="7" Padding="10,6" FontSize="11"
                             ToolTip.Tip="Display options (layout, card height, size, overlays)">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <ctl:AppIcon Icon="GridView" Size="13" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="GridView" Tone="Slate" Size="13" VerticalAlignment="Center"/>
                             <TextBlock Text="Display ▾" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
-                                <StackPanel Spacing="10" Width="236" Margin="4">
+                                <StackPanel Spacing="12" Width="244" Margin="4">
                                     <!-- View mode -->
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Grid.Column="0" Text="Layout" FontSize="11" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}" VerticalAlignment="Center"/>
                                         <Border Grid.Column="1" Classes="segments">
                                             <StackPanel Orientation="Horizontal" Spacing="2">
-                                                <ToggleButton IsChecked="{Binding IsGridView}"
-                                                              Command="{Binding SetGridViewCommand}" FontSize="11"
-                                                              ToolTip.Tip="{loc:Tr Rankings_GridView}">
+                                                <Button Classes.segActive="{Binding IsGridView}"
+                                                        Command="{Binding SetGridViewCommand}" FontSize="11"
+                                                        ToolTip.Tip="{loc:Tr Rankings_GridView}">
                                                     <StackPanel Orientation="Horizontal" Spacing="4">
-                                                        <ctl:AppIcon Icon="GridView" Size="12" VerticalAlignment="Center"/>
+                                                        <ctl:AppIcon Icon="GridView" Tone="Slate" Size="12" VerticalAlignment="Center"/>
                                                         <TextBlock Text="{loc:Tr Gallery_Grid}" FontSize="11" VerticalAlignment="Center"/>
                                                     </StackPanel>
-                                                </ToggleButton>
-                                                <ToggleButton IsChecked="{Binding IsListView}"
-                                                              Command="{Binding SetListViewCommand}" FontSize="11"
-                                                              ToolTip.Tip="{loc:Tr Rankings_ListView}">
+                                                </Button>
+                                                <Button Classes.segActive="{Binding IsListView}"
+                                                        Command="{Binding SetListViewCommand}" FontSize="11"
+                                                        ToolTip.Tip="{loc:Tr Rankings_ListView}">
                                                     <StackPanel Orientation="Horizontal" Spacing="4">
-                                                        <ctl:AppIcon Icon="ListView" Size="12" VerticalAlignment="Center"/>
+                                                        <ctl:AppIcon Icon="ListView" Tone="Slate" Size="12" VerticalAlignment="Center"/>
                                                         <TextBlock Text="{loc:Tr Gallery_List}" FontSize="11" VerticalAlignment="Center"/>
                                                     </StackPanel>
-                                                </ToggleButton>
+                                                </Button>
                                             </StackPanel>
                                         </Border>
                                     </Grid>
@@ -224,16 +224,16 @@
                                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}" VerticalAlignment="Center"/>
                                         <Border Grid.Column="1" Classes="segments">
                                             <StackPanel Orientation="Horizontal" Spacing="2">
-                                                <ToggleButton IsChecked="{Binding IsFixedHeight}"
-                                                              Command="{Binding SetFixedHeightCommand}" FontSize="11"
-                                                              ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}">
+                                                <Button Classes.segActive="{Binding IsFixedHeight}"
+                                                        Command="{Binding SetFixedHeightCommand}" FontSize="11"
+                                                        ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}">
                                                     <TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="11" VerticalAlignment="Center"/>
-                                                </ToggleButton>
-                                                <ToggleButton IsChecked="{Binding IsNaturalHeight}"
-                                                              Command="{Binding SetNaturalHeightCommand}" FontSize="11"
-                                                              ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}">
+                                                </Button>
+                                                <Button Classes.segActive="{Binding IsNaturalHeight}"
+                                                        Command="{Binding SetNaturalHeightCommand}" FontSize="11"
+                                                        ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}">
                                                     <TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="11" VerticalAlignment="Center"/>
-                                                </ToggleButton>
+                                                </Button>
                                             </StackPanel>
                                         </Border>
                                     </Grid>
@@ -249,25 +249,28 @@
                                     </StackPanel>
                                     <Rectangle Height="1" Fill="{DynamicResource Container1BorderBrush}" IsVisible="{Binding IsGridView}"/>
                                     <!-- Card overlays -->
-                                    <StackPanel Spacing="6" IsVisible="{Binding IsGridView}">
+                                    <StackPanel Spacing="8" IsVisible="{Binding IsGridView}">
+                                        <TextBlock Text="Overlays" FontSize="10" FontWeight="SemiBold" LetterSpacing="0.8"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                         <CheckBox IsChecked="{Binding ShowTags}" FontSize="11"
                                                   ToolTip.Tip="{loc:Tr Gallery_ShowHideTagsOnCards}">
-                                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                                <ctl:AppIcon Icon="Tag" Size="12" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <ctl:AppIcon Icon="Tag" Tone="Slate" Size="12" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </CheckBox>
                                         <CheckBox IsChecked="{Binding ShowInfo}" FontSize="11"
                                                   ToolTip.Tip="{loc:Tr Gallery_ShowHideCardInfoStripTitle}">
-                                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                                <ctl:AppIcon Icon="Info" Size="12" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <ctl:AppIcon Icon="Info" Tone="Slate" Size="12" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </CheckBox>
                                         <CheckBox IsChecked="{Binding ShowBadges}" FontSize="11"
                                                   ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
-                                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                                <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}"/>
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center"
+                                                          Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                 <TextBlock Text="{loc:Tr Search_Badges}" FontSize="11" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </CheckBox>
@@ -761,63 +764,69 @@
             </Grid>
         </Border>
 
-        <!-- ── Collapsible filter bar (tag + date only, no sort) ────────── -->
+        <!-- ── Collapsible filter bar (aligned Atelier sub-bar: Include · Exclude · Date Range · Clear) ────────── -->
         <Border Grid.Row="1"
-                Background="{DynamicResource Container1BackgroundBrush}"
-                Padding="14,8">
+                Background="{DynamicResource Container4BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="14,10">
             <Border.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="ShowFilters"/>
                     <Binding Path="!IsViewerFullScreen"/>
                 </MultiBinding>
             </Border.IsVisible>
-            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="12">
 
                 <!-- Tag include -->
-                <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_INCLUDETAGS}" FontSize="11" FontWeight="SemiBold"
-                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                               LetterSpacing="1"/>
-                    <TextBox Text="{Binding TagIncludeFilter}" Width="160"
-                             PlaceholderText="{loc:Tr Gallery_Tag1Tag2}" CornerRadius="8" FontSize="11"
-                             Padding="8,5"
+                <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Bottom">
+                    <TextBlock Text="{loc:Tr Gallery_INCLUDETAGS}" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                               LetterSpacing="0.8"/>
+                    <TextBox Text="{Binding TagIncludeFilter}" Width="165" Height="32"
+                             PlaceholderText="{loc:Tr Gallery_Tag1Tag2}" CornerRadius="7" FontSize="11"
+                             Padding="9,0" VerticalContentAlignment="Center"
                              ToolTip.Tip="{loc:Tr Gallery_ShowOnlyArtworksThatHaveALL}"/>
                 </StackPanel>
 
                 <!-- Tag exclude -->
-                <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_EXCLUDETAGS}" FontSize="11" FontWeight="SemiBold"
-                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                               LetterSpacing="1"/>
-                    <TextBox Text="{Binding TagExcludeFilter}" Width="160"
-                             PlaceholderText="{loc:Tr Gallery_Tag1Tag2}" CornerRadius="8" FontSize="11"
-                             Padding="8,5"
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Bottom">
+                    <TextBlock Text="{loc:Tr Gallery_EXCLUDETAGS}" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                               LetterSpacing="0.8"/>
+                    <TextBox Text="{Binding TagExcludeFilter}" Width="165" Height="32"
+                             PlaceholderText="{loc:Tr Gallery_Tag1Tag2}" CornerRadius="7" FontSize="11"
+                             Padding="9,0" VerticalContentAlignment="Center"
                              ToolTip.Tip="{loc:Tr Gallery_HideArtworksThatHaveANYOf}"/>
                 </StackPanel>
 
-                <Rectangle Width="1" Height="36" Fill="{DynamicResource Container1BorderBrush}" VerticalAlignment="Center"/>
+                <Rectangle Grid.Column="2" Width="1" Height="32" Fill="{DynamicResource Container1BorderBrush}"
+                           VerticalAlignment="Bottom" Margin="2,0"/>
 
                 <!-- Date range -->
-                <StackPanel Spacing="4">
-                    <TextBlock Text="{loc:Tr Gallery_DATERANGE}" FontSize="11" FontWeight="SemiBold"
-                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                               LetterSpacing="1"/>
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <DatePicker SelectedDate="{Binding DateFrom}" FontSize="11"
+                <StackPanel Grid.Column="3" Spacing="4" VerticalAlignment="Bottom">
+                    <TextBlock Text="{loc:Tr Gallery_DATERANGE}" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                               LetterSpacing="0.8"/>
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <DatePicker SelectedDate="{Binding DateFrom}" FontSize="11" Height="32"
                                     ToolTip.Tip="{loc:Tr Gallery_ShowArtworksFromThisDate}"/>
                         <TextBlock Text="→" FontSize="12" VerticalAlignment="Center"
                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                        <DatePicker SelectedDate="{Binding DateTo}" FontSize="11"
+                        <DatePicker SelectedDate="{Binding DateTo}" FontSize="11" Height="32"
                                     ToolTip.Tip="{loc:Tr Gallery_ShowArtworksUpToThisDate}"/>
                     </StackPanel>
                 </StackPanel>
 
-                <Rectangle Width="1" Height="36" Fill="{DynamicResource Container1BorderBrush}" VerticalAlignment="Center"/>
-
-                <Button CornerRadius="8" Padding="10,6" FontSize="11"
-            Click="OnClearFilters" VerticalAlignment="Bottom"
-            ToolTip.Tip="{loc:Tr Gallery_ClearAllTagAndDateFilters}"><ctl:IconLabel Icon="Close" Text="{loc:Tr Gallery_ClearFilters}"/></Button>
-            </StackPanel>
+                <Button Grid.Column="5" CornerRadius="7" Height="32" Padding="11,0" FontSize="11"
+                        Click="OnClearFilters" VerticalAlignment="Bottom"
+                        ToolTip.Tip="{loc:Tr Gallery_ClearAllTagAndDateFilters}">
+                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                        <ctl:AppIcon Icon="Close" Tone="Slate" Size="11" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Tr Gallery_ClearFilters}" FontSize="11" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
         </Border>
 
         <!-- ── Main body: sidebar | artwork grid | inline viewer ──────────── -->
@@ -992,21 +1001,21 @@
                             <ProgressBar IsIndeterminate="True" Width="28" Height="2"
                                          IsVisible="{Binding IsLoadingArtists}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                            <Button CornerRadius="6" Padding="7,3" FontSize="11"
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Button CornerRadius="6" Height="26" Padding="8,0" FontSize="11"
                                     Command="{Binding LoadRecentWorksCommand}"
                                     ToolTip.Tip="{loc:Tr Gallery_ViewRecentWorksFromAllFollowed}">
-                                <TextBlock Text="All Feed" FontSize="11"/>
+                                <TextBlock Text="All Feed" FontSize="11" VerticalAlignment="Center"/>
                             </Button>
-                            <Button CornerRadius="6" Padding="5,4"
+                            <Button CornerRadius="6" Height="26" Width="26" Padding="0"
                                     Command="{Binding RefreshFollowedArtistsCommand}"
                                     ToolTip.Tip="{loc:Tr Gallery_RefreshFollowedArtistsListFromPixiv}">
-                                <ctl:AppIcon Icon="Refresh" Size="13" VerticalAlignment="Center"/>
+                                <ctl:AppIcon Icon="Refresh" Tone="Slate" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Button>
-                            <Button CornerRadius="6" Padding="5,4"
+                            <Button CornerRadius="6" Height="26" Width="26" Padding="0"
                                     Command="{Binding CopyAllArtistIdsCommand}"
                                     ToolTip.Tip="{loc:Tr Gallery_ClickIndividualArtistIDsToQueue}">
-                                <ctl:AppIcon Icon="Copy" Size="13" VerticalAlignment="Center"/>
+                                <ctl:AppIcon Icon="Copy" Tone="Slate" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Button>
                         </StackPanel>
                     </Grid>
@@ -1015,30 +1024,30 @@
                     <Border Grid.Row="1" Margin="10,4,10,6"
                             Background="{DynamicResource Container4BackgroundBrush}"
                             BorderBrush="{DynamicResource Container1BorderBrush}"
-                            BorderThickness="1" CornerRadius="8">
+                            BorderThickness="1" CornerRadius="7">
                         <Grid ColumnDefinitions="Auto,*">
-                            <ctl:AppIcon Grid.Column="0" Icon="Search" Size="13" Margin="10,0,6,0" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Grid.Column="0" Icon="Search" Tone="Slate" Size="13" Margin="10,0,6,0" VerticalAlignment="Center"/>
                             <TextBox Grid.Column="1" Text="{Binding ArtistFilter}"
                                      PlaceholderText="{loc:Tr Gallery_FilterArtists}"
                                      CornerRadius="0" FontSize="12"
                                      Background="Transparent" BorderThickness="0"
-                                     Padding="0,7"/>
+                                     Padding="0,6"/>
                         </Grid>
                     </Border>
 
-                    <!-- Frameless Atelier Followed Artists list (no nested box-in-box border) -->
-                    <Border Grid.Row="2" Margin="6,0,6,0"
+                    <!-- Frameless Atelier Followed Artists list (BorderThickness=0 removes default ListBox frame) -->
+                    <Border Grid.Row="2" Margin="4,0,4,0"
                             Background="Transparent"
                             BorderThickness="0"
                             ClipToBounds="True">
                     <Panel>
                     <ListBox x:Name="ArtistList" ItemsSource="{Binding FilteredArtists}"
                              SelectedItem="{Binding SelectedArtist}"
-                             Background="Transparent" Padding="6,4,6,6"
+                             Background="Transparent" BorderThickness="0" Padding="4,2,4,6"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <ListBox.ItemContainerTheme>
                             <ControlTheme TargetType="ListBoxItem">
-                                <Setter Property="Padding" Value="8,7"/>
+                                <Setter Property="Padding" Value="8,6"/>
                                 <Setter Property="Margin" Value="0,1"/>
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                                 <Setter Property="Cursor" Value="Hand"/>
@@ -1046,7 +1055,7 @@
                                     <ControlTemplate>
                                         <Border Name="Root"
                                                 Background="Transparent"
-                                                CornerRadius="10"
+                                                CornerRadius="8"
                                                 Padding="{TemplateBinding Padding}">
                                             <ContentPresenter Content="{TemplateBinding Content}"
                                                               ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -2015,14 +2024,10 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,20,0">
                     <!-- Pagination Toggle (calm Atelier style) -->
                     <ToggleButton IsChecked="{Binding UsePagination, Mode=TwoWay}"
-                                  Background="{DynamicResource Container2BackgroundBrush}"
-                                  Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                                  BorderBrush="{DynamicResource Container1BorderBrush}"
-                                  BorderThickness="1"
-                                  CornerRadius="7" Padding="8,4" FontSize="11"
+                                  CornerRadius="7" Padding="9,4" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Gallery_TogglePaginationOffShowAllOn}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="Document" Size="13" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="Document" Tone="Slate" Size="12" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Search_Pages}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>

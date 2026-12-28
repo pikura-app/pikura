@@ -459,19 +459,18 @@
             <Setter Property="BorderBrush" Value="Transparent"/>
         </Style>
         <Style Selector="ToggleButton:checked">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+            <Setter Property="BorderBrush" Value="#3F3F48"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style Selector="ToggleButton:checked /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+            <Setter Property="BorderBrush" Value="#3F3F48"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BoxShadow" Value="0 0 0 0 #00000000"/>
-            <Setter Property="Padding" Value="10,6"/>
         </Style>
         <Style Selector="ToggleButton:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSoftAccent}"/>
@@ -484,29 +483,27 @@
             <Setter Property="CornerRadius" Value="{TemplateBinding CornerRadius}"/>
         </Style>
         <Style Selector="ToggleButton:checked:pointerover">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccentHover}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
+            <Setter Property="Background" Value="#383842"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
         </Style>
         <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccentHover}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="#383842"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+            <Setter Property="BorderBrush" Value="#4A4A55"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BoxShadow" Value="0 0 0 0 #00000000"/>
-            <Setter Property="Padding" Value="10,6"/>
         </Style>
         <Style Selector="ToggleButton:checked:pressed">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
         </Style>
         <Style Selector="ToggleButton:checked:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+            <Setter Property="BorderBrush" Value="#3F3F48"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BoxShadow" Value="0 0 0 0 #00000000"/>
-            <Setter Property="Padding" Value="10,6"/>
-            <Setter Property="Opacity" Value="0.85"/>
+            <Setter Property="Opacity" Value="0.9"/>
         </Style>
         <Style Selector="Border.card">
             <Setter Property="Background" Value="{DynamicResource Container1BackgroundBrush}"/>
