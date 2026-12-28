@@ -694,9 +694,10 @@
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1" Margin="0,32,0,0" Padding="14,8">
-            <Grid ColumnDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <!-- Left: Bookmarks tabs (.segments) + Tag filter + Sort + Refresh -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Border Classes="segments">
                         <StackPanel Orientation="Horizontal" Spacing="2">
                             <Button Classes.segActive="{Binding IsPublicTab}" FontSize="11" Click="OnTabClicked" Tag="0">
@@ -734,10 +735,7 @@
                             <TextBlock Text="{loc:Tr Gallery_SelectAll}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                </StackPanel>
 
-                <!-- Right: calm rose R-18 + contextual selection + Show Panel + Display ▾ + Download All ▾ -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Button CornerRadius="7" Padding="9,0" Height="32" MinHeight="32" FontSize="11"
                             Command="{Binding ClearFavoritesSelectionCommand}"
                             IsVisible="{Binding HasSelection}" ToolTip.Tip="{loc:Tr Gallery_ClearSelection}">
@@ -815,7 +813,11 @@
                             <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
+                </StackPanel>
+                </ScrollViewer>
 
+                <!-- Right: Display ▾ + Download All ▾ -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <!-- Standard Atelier Display ▾ popover -->
                     <Button CornerRadius="7" Padding="11,0" Height="32" MinHeight="32" FontSize="11"
                             ToolTip.Tip="Display options (layout, card height, size, overlays)">

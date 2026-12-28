@@ -980,14 +980,11 @@ public partial class GalleryViewModel : ViewModelBase
     {
         var artistId = currentArtistId ?? SelectedArtist?.UserId;
         var batch = new List<ArtworkCardViewModel>();
-        var thumbnailLoads = new List<Task>();
 
         foreach (var vm in vms)
         {
             vm.IsCurrentArtist = artistId != null && artistId == vm.UserId;
             batch.Add(vm);
-            // Queue thumbnail loading but don't await yet
-            thumbnailLoads.Add(vm.LoadThumbnailAsync(_imageLoader));
         }
 
         using (DeferFilterRebuild())
@@ -995,9 +992,6 @@ public partial class GalleryViewModel : ViewModelBase
             foreach (var vm in batch)
                 VisibleArtworks.Add(vm);
         }
-
-        // Fire-and-forget thumbnail loads
-        _ = Task.WhenAll(thumbnailLoads);
     }
 
     public GalleryViewModel(
@@ -1401,6 +1395,9 @@ public partial class GalleryViewModel : ViewModelBase
 
         FilteredArtworks.Clear();
         foreach (var a in src) FilteredArtworks.Add(a);
+        foreach (var a in FilteredArtworks)
+            if (a.Thumbnail is null && !a.IsThumbnailLoading)
+                _ = a.LoadThumbnailAsync(_imageLoader);
     }
 
     [RelayCommand] private void SetFixedHeight() => CardHeightMode = CardHeightMode.Fixed;
@@ -1460,7 +1457,7 @@ public partial class GalleryViewModel : ViewModelBase
             var batch = new List<ArtworkCardViewModel>();
             foreach (var row in rows)
             {
-                if (!ShowR18 && row.XRestrict >= 1) continue;
+                if (_settingsService.Current.R18Mode == R18Mode.Off && row.XRestrict >= 1) continue;
                 var preview = IndexedArtworkToPreview(row);
                 batch.Add(new ArtworkCardViewModel(preview)
                 {
@@ -2553,14 +2550,13 @@ ShowPreview = true;
             using var deferRebuild = DeferFilterRebuild();
             foreach (var preview in allIds)
             {
-                if (!ShowR18 && preview.IsR18) continue;
+                if (_settingsService.Current.R18Mode == R18Mode.Off && preview.IsR18) continue;
                 var vm = new ArtworkCardViewModel(preview)
                 {
                     IsFollowed = IsArtistFollowed(preview.UserId),
                     IsBlurred = _settingsService.Current.BlurR18Content && preview.IsR18
                 };
                 AddArtworkCard(vm);
-                _ = vm.LoadThumbnailAsync(_imageLoader);
             }
             SetStatus("Gallery_RecentWorksLoaded", VisibleArtworks.Count);
         }
@@ -3720,9 +3716,6 @@ ShowPreview = true;
                 VisibleArtworks.Clear();
                 foreach (var c in cached.Cards) AddArtworkCard(c, artist.UserId);
             }
-            // Hidden Gallery tabs release their thumbnails after a while; bring them back.
-            foreach (var c in cached.Cards)
-                if (c.Thumbnail is null) _ = c.LoadThumbnailAsync(_imageLoader);
             _currentArtistAllIds = cached.AllIds;   // full list so Load More works
             _currentArtistLoadedCount = cached.LoadedCount;
             ArtworksTotal = cached.TotalIds;
@@ -3759,8 +3752,6 @@ ShowPreview = true;
             IsLoading = false;
             UpdateArtworkCountStatus();
             RefreshLikedBookmarkedFavoriteFlags();
-            foreach (var c in restoredCards)
-                _ = c.LoadThumbnailAsync(_imageLoader);
             return;
         }
 
@@ -3875,7 +3866,6 @@ ShowPreview = true;
                 IsBlurred = _settingsService.Current.BlurR18Content && artwork.IsR18
             };
             AddArtworkCard(vm, artist.UserId);
-            _ = vm.LoadThumbnailAsync(_imageLoader, ct: ct);
         }
         _currentArtistLoadedCount += batch.Count;
         CanLoadMore = _currentArtistLoadedCount < _currentArtistAllIds.Count;
@@ -3910,7 +3900,7 @@ ShowPreview = true;
     [RelayCommand]
     public async Task DownloadVisibleAsync()
     {
-        var snapshot = VisibleArtworks.ToList();
+        var snapshot = GetDownloadLoadedSnapshot();
         if (snapshot.Count == 0) { SetStatus("Gallery_NoArtworksLoaded"); return; }
 
         Func<Task> downloadTask = () => DownloadCoreAsync(snapshot);
@@ -3925,6 +3915,8 @@ ShowPreview = true;
             finally { ReleaseBulkSlot(); }
         }
     }
+
+    internal List<ArtworkCardViewModel> GetDownloadLoadedSnapshot() => _navigableArtworks.ToList();
 
     [RelayCommand]
     public async Task DownloadAllAsync()
@@ -4497,6 +4489,8 @@ public partial class ArtistCardViewModel : ObservableObject, ILanguageAware
 public partial class ArtworkCardViewModel : ObservableObject, ILanguageAware
 {
     void ILanguageAware.OnLanguageChanged() => LanguageRefresh.RaiseComputedStrings(this, OnPropertyChanged);
+    private readonly object _thumbnailLoadLock = new();
+    private Task? _thumbnailLoadTask;
     [ObservableProperty] private bool _isSelected;
     [ObservableProperty] private bool _isDownloading;
     [ObservableProperty] private Bitmap? _thumbnail;
@@ -4533,6 +4527,15 @@ public partial class ArtworkCardViewModel : ObservableObject, ILanguageAware
     /// <summary>True when the card refers to a real pixiv artwork (Library-only files use "local-{id}").</summary>
     public bool HasPixivId => !string.IsNullOrEmpty(Id) && Id.All(char.IsAsciiDigit);
     public string? ThumbnailUrl { get; private set; }
+    internal bool IsThumbnailLoading
+    {
+        get
+        {
+            lock (_thumbnailLoadLock)
+                return _thumbnailLoadTask is { IsCompleted: false };
+        }
+    }
+
     /// <summary>Recompute the high-quality thumbnail URL from a raw artwork URL (used by bookmark backfill).</summary>
     public void RefreshThumbnailUrl(string? artworkThumbnailUrl)
         => ThumbnailUrl = GetHighQualityThumbnailUrl(artworkThumbnailUrl, PageCount);
@@ -4662,7 +4665,17 @@ public partial class ArtworkCardViewModel : ObservableObject, ILanguageAware
         return upgraded;
     }
 
-    public async Task LoadThumbnailAsync(PixivImageLoader loader, ThumbnailSize size = ThumbnailSize.Medium, CancellationToken ct = default)
+    public Task LoadThumbnailAsync(PixivImageLoader loader, ThumbnailSize size = ThumbnailSize.Medium, CancellationToken ct = default)
+    {
+        lock (_thumbnailLoadLock)
+        {
+            if (Thumbnail is not null) return Task.CompletedTask;
+            if (_thumbnailLoadTask is { IsCompleted: false } inFlight) return inFlight;
+            return _thumbnailLoadTask = LoadThumbnailCoreAsync(loader, size, ct);
+        }
+    }
+
+    private async Task LoadThumbnailCoreAsync(PixivImageLoader loader, ThumbnailSize size, CancellationToken ct)
     {
         // Once a thumbnail has been decoded, keep it so the same card doesn't flicker/reload
         // when it appears in different views (gallery, fullscreen collage, side panel, etc.).

@@ -803,9 +803,9 @@
                             </Button>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
-                                    IsVisible="{Binding InlineViewerCard.IsMultiPage}">
-                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6"
+                              VerticalAlignment="Center" IsVisible="{Binding InlineViewerCard.IsMultiPage}">
+                            <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                                 <ItemsControl ItemsSource="{Binding InlinePageList}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -822,13 +822,13 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </ScrollViewer>
-                            <Button Content="{loc:Tr Search_All}"
+                            <Button Grid.Column="1" Content="{loc:Tr Search_All}"
                                     CornerRadius="5" Padding="8,3" FontSize="11"
                                     Click="OnToggleInlinePageGrid"
                                     Background="{DynamicResource Container2BackgroundBrush}"
                                     Foreground="White"
                                     ToolTip.Tip="{loc:Tr Viewer_ShowAllPages}"/>
-                        </StackPanel>
+                        </Grid>
 
                         <!-- Unified Zoom cluster (−  100%  +) -->
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
