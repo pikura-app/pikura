@@ -250,7 +250,7 @@
                             </Button>
                             <Button x:Name="NavHoshi" Classes="nav" Click="HoshiButton_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <ctl:AppIcon Data="{StaticResource HoshiIconGeometry}" Tone="Sky" Size="15"/>
+                                    <ctl:AppIcon Data="{StaticResource HoshiIconGeometry}" Tone="Purple" Size="15"/>
                                     <TextBlock Text="Hoshi 星"/>
                                 </StackPanel>
                             </Button>
