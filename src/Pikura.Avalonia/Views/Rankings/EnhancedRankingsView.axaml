@@ -58,17 +58,17 @@
     <!-- title | tabs+view | modes | actions | grid | status -->
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
 
-        <!-- ══ Row 0: Title + date controls ══ -->
+        <!-- ══ Row 0: Atelier Header (Title · Date Stepper · Safe|R-18 · Show Panel · Display ▾ · Download Visible ▾) ══ -->
         <Border Classes="toolbar" Grid.Row="0"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="20,10"
+                BorderThickness="0,0,0,1" Padding="14,8"
                 Margin="0,32,0,0">
             <Grid ColumnDefinitions="Auto,*,Auto">
 
                 <!-- Title -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <TextBlock Text="{loc:Tr Nav_Rankings}" FontWeight="Bold" FontSize="20" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Tr Nav_Rankings}" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
                     <ProgressBar IsIndeterminate="True" Width="70" Height="3"
                                  IsVisible="{Binding IsLoading}" VerticalAlignment="Center"/>
                 </StackPanel>
@@ -78,14 +78,16 @@
                             HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Border Background="{DynamicResource Container2BackgroundBrush}"
                             BorderBrush="{DynamicResource Container1BorderBrush}"
-                            BorderThickness="1" CornerRadius="7" Padding="3">
+                            BorderThickness="1" CornerRadius="7" Padding="3,2" Height="32">
                         <Border.Styles>
                             <!-- All buttons inside the toolbar share a flat compact style -->
                             <Style Selector="Button.tool">
                                 <Setter Property="Background" Value="Transparent"/>
                                 <Setter Property="BorderThickness" Value="0"/>
                                 <Setter Property="CornerRadius" Value="5"/>
-                                <Setter Property="Padding" Value="7,4"/>
+                                <Setter Property="Padding" Value="7,0"/>
+                                <Setter Property="Height" Value="26"/>
+                                <Setter Property="MinHeight" Value="26"/>
                                 <Setter Property="FontSize" Value="13"/>
                                 <Setter Property="MinWidth" Value="0"/>
                             </Style>
@@ -93,15 +95,16 @@
                                 <Setter Property="Background" Value="{DynamicResource Container3BackgroundBrush}"/>
                             </Style>
                         </Border.Styles>
-                        <StackPanel Orientation="Horizontal" Spacing="0">
+                        <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
                             <!-- ‹ = newer (toward today); hidden when already on latest -->
                             <Button Classes="tool" Content="‹"
                                     Command="{Binding GoToNextDateCommand}"
                                     IsVisible="{Binding NextDate, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                     ToolTip.Tip="{loc:Tr Rankings_NewerDate}"/>
                             <!-- Calendar popup trigger -->
-                            <Button Name="CalendarFlyoutButton" Classes="tool" Content="📅"
-                                    FontSize="12" ToolTip.Tip="{loc:Tr Rankings_PickADate}">
+                            <Button Name="CalendarFlyoutButton" Classes="tool"
+                                    ToolTip.Tip="{loc:Tr Rankings_PickADate}">
+                                <ctl:AppIcon Icon="Clock" Tone="Slate" Size="13" VerticalAlignment="Center"/>
                                 <Button.Flyout>
                                     <Flyout Placement="Bottom" ShowMode="Standard"
                                             Opened="OnCalendarOpened">
@@ -114,9 +117,9 @@
                             <!-- Manual date input -->
                             <TextBox Text="{Binding DateInput}"
                                      PlaceholderText="{loc:Tr Rankings_YYYYMMDD}"
-                                     Width="100" BorderThickness="0"
+                                     Width="96" Height="26" MinHeight="26" BorderThickness="0"
                                      Background="Transparent"
-                                     Padding="6,4" FontSize="11"
+                                     Padding="6,0" FontSize="11"
                                      VerticalContentAlignment="Center"
                                      KeyDown="OnDateInputKeyDown"
                                      ToolTip.Tip="{loc:Tr Rankings_TypeYYYYMMDDAndPress}"/>
@@ -132,13 +135,15 @@
                                     ToolTip.Tip="{loc:Tr Rankings_OlderDate}"/>
                         </StackPanel>
                     </Border>
-                    <Button CornerRadius="6" Padding="9,5" FontSize="12"
-                            Command="{Binding ReloadCommand}" ToolTip.Tip="{loc:Tr Rankings_Reload}"><ctl:AppIcon Icon="Refresh" Size="13"/></Button>
+                    <Button CornerRadius="7" Padding="9,0" Height="32" MinHeight="32" FontSize="12"
+                            Command="{Binding ReloadCommand}" ToolTip.Tip="{loc:Tr Rankings_Reload}">
+                        <ctl:AppIcon Icon="Refresh" Tone="Slate" Size="13"/>
+                    </Button>
                 </StackPanel>
 
-                <!-- Right cluster: 2-way All Ages | R-18 + Show Panel + Display popover -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <!-- 2-way All Ages | R-18 segmented toggle (Pixiv Rankings API serves Safe or R-18 feeds separately) -->
+                <!-- Right cluster: 2-way Safe | R-18 + Show Panel + Display ▾ + Download Visible ▾ -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <!-- 2-way Safe | R-18 segmented toggle (Pixiv Rankings API serves Safe or R-18 feeds separately) -->
                     <Border Classes="segments"
                             IsVisible="{Binding ShowR18Buttons}"
                             ToolTip.Tip="{loc:Tr Rankings_ShowR18Rankings}">
@@ -157,35 +162,47 @@
                     <!-- Side panel toggle (only shown when panel is hidden; open viewer has Hide Panel) -->
                     <ToggleButton IsChecked="{Binding ShowPreview}"
                                   IsVisible="{Binding !ShowPreview}"
-                                  CornerRadius="7" Padding="10,5" FontSize="11"
+                                  CornerRadius="7" Padding="10,0" Height="32" MinHeight="32" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Rankings_ToggleTheSidePanelBrowseArtworks}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Icon="ShowPanel" Tone="Slate" Size="13" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
 
-                    <!-- Display popover (Grid/List, Fixed/Natural, Card Size, Info/Tags/Badges) -->
-                    <Button CornerRadius="7" Padding="10,5" FontSize="11"
+                    <!-- Display popover (matches Gallery Atelier Display popover 1:1) -->
+                    <Button CornerRadius="7" Padding="11,0" Height="32" MinHeight="32" FontSize="11"
                             ToolTip.Tip="Display options (layout, card height, size, overlays)">
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <ctl:AppIcon Icon="GridView" Size="13" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ctl:AppIcon Icon="GridView" Tone="Slate" Size="13" VerticalAlignment="Center"/>
                             <TextBlock Text="Display ▾" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
-                                <StackPanel Spacing="10" Width="236" Margin="4">
+                                <StackPanel Spacing="12" Width="244" Margin="4">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Grid.Column="0" Text="Layout" FontSize="11" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}" VerticalAlignment="Center"/>
                                         <Border Grid.Column="1" Classes="segments">
                                             <StackPanel Orientation="Horizontal" Spacing="2">
-                                                <ToggleButton IsChecked="{Binding IsGridView}" FontSize="11"
-                                                              Command="{Binding SetGridViewCommand}"
-                                                              ToolTip.Tip="{loc:Tr Rankings_GridView}"><ctl:IconLabel Icon="GridView" Size="12" Text="{loc:Tr Gallery_Grid}"/></ToggleButton>
-                                                <ToggleButton IsChecked="{Binding IsListView}" FontSize="11"
-                                                              Command="{Binding SetListViewCommand}"
-                                                              ToolTip.Tip="{loc:Tr Rankings_ListView}"><ctl:IconLabel Icon="ListView" Size="12" Text="{loc:Tr Gallery_List}"/></ToggleButton>
+                                                <Button Classes.segActive="{Binding IsGridView}"
+                                                        Command="{Binding SetGridViewCommand}"
+                                                        FontSize="11"
+                                                        ToolTip.Tip="{loc:Tr Rankings_GridView}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <ctl:AppIcon Icon="GridView" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{loc:Tr Gallery_Grid}" FontSize="11" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Classes.segActive="{Binding IsListView}"
+                                                        Command="{Binding SetListViewCommand}"
+                                                        FontSize="11"
+                                                        ToolTip.Tip="{loc:Tr Rankings_ListView}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <ctl:AppIcon Icon="ListView" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{loc:Tr Gallery_List}" FontSize="11" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
                                             </StackPanel>
                                         </Border>
                                     </Grid>
@@ -194,12 +211,16 @@
                                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}" VerticalAlignment="Center"/>
                                         <Border Grid.Column="1" Classes="segments">
                                             <StackPanel Orientation="Horizontal" Spacing="2">
-                                                <ToggleButton IsChecked="{Binding IsFixedHeight}" FontSize="11"
-                                                              Command="{Binding SetFixedHeightCommand}"
-                                                              ToolTip.Tip="{loc:Tr Rankings_FixedCardHeightImagesCroppedTo}"><TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="11"/></ToggleButton>
-                                                <ToggleButton IsChecked="{Binding IsNaturalHeight}" FontSize="11"
-                                                              Command="{Binding SetNaturalHeightCommand}"
-                                                              ToolTip.Tip="{loc:Tr Rankings_NaturalCardHeightImagesShowFull}"><TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="11"/></ToggleButton>
+                                                <Button Classes.segActive="{Binding IsFixedHeight}"
+                                                        Command="{Binding SetFixedHeightCommand}"
+                                                        FontSize="11"
+                                                        Content="{loc:Tr Gallery_Fixed}"
+                                                        ToolTip.Tip="{loc:Tr Rankings_FixedCardHeightImagesCroppedTo}"/>
+                                                <Button Classes.segActive="{Binding IsNaturalHeight}"
+                                                        Command="{Binding SetNaturalHeightCommand}"
+                                                        FontSize="11"
+                                                        Content="{loc:Tr Gallery_Natural}"
+                                                        ToolTip.Tip="{loc:Tr Rankings_NaturalCardHeightImagesShowFull}"/>
                                             </StackPanel>
                                         </Border>
                                     </Grid>
@@ -214,15 +235,28 @@
                                                 ToolTip.Tip="{loc:Tr Rankings_CardSize}"/>
                                     </StackPanel>
                                     <Rectangle Height="1" Fill="{DynamicResource Container1BorderBrush}"/>
-                                    <StackPanel Spacing="6">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="OVERLAYS" FontSize="10" FontWeight="SemiBold" LetterSpacing="0.8"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                                         <CheckBox IsChecked="{Binding ShowInfo}" FontSize="11"
-                                                  ToolTip.Tip="{loc:Tr Rankings_ShowHideArtworkInfo}"><TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11"/></CheckBox>
+                                                  ToolTip.Tip="{loc:Tr Rankings_ShowHideArtworkInfo}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <ctl:AppIcon Icon="Info" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
                                         <CheckBox IsChecked="{Binding ShowTags}" FontSize="11"
-                                                  ToolTip.Tip="{loc:Tr Rankings_ShowHideTags}"><TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11"/></CheckBox>
+                                                  ToolTip.Tip="{loc:Tr Rankings_ShowHideTags}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <ctl:AppIcon Icon="Tag" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
                                         <CheckBox IsChecked="{Binding ShowBadges}" FontSize="11"
                                                   ToolTip.Tip="{loc:Tr Search_ShowHideLikedBookmarkedFavoriteBadges}">
-                                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                                <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource HeartBadgeIconBrush}"/>
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <PathIcon Data="{StaticResource HeartFilledIcon}" Width="12" Height="12" VerticalAlignment="Center"
+                                                          Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
                                                 <TextBlock Text="{loc:Tr Search_Badges}" FontSize="11" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </CheckBox>
@@ -231,151 +265,208 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
+
+                    <!-- Primary Atelier CTA: Download Visible ▾ (with Download Preset in flyout) -->
+                    <SplitButton Classes="accent" CornerRadius="7" Padding="12,0" Height="32" MinHeight="32" FontSize="11"
+                                 Command="{Binding DownloadVisibleCommand}"
+                                 IsVisible="{Binding !ShowNovelModes}"
+                                 IsEnabled="{Binding !IsLoading}"
+                                 ToolTip.Tip="{loc:Tr Rankings_DownloadAllVisibleArtworks}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ctl:AppIcon Icon="Download" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Search_DownloadVisible}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <SplitButton.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuItem Header="{loc:Tr Search_DownloadVisible}"
+                                          Command="{Binding DownloadVisibleCommand}">
+                                    <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="14"/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{loc:Tr Search_DownloadPreset}"
+                                          Click="OnDownloadPresetClicked">
+                                    <MenuItem.Icon><ctl:AppIcon Icon="Palette" Size="14"/></MenuItem.Icon>
+                                </MenuItem>
+                            </MenuFlyout>
+                        </SplitButton.Flyout>
+                    </SplitButton>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- ══ Row 1: Unified Content tabs + Period modes bar (Atelier single strip) ══ -->
+        <!-- ══ Row 1: Unified Content tabs + Period modes bar (Atelier calm .segments pills) ══ -->
         <Border Classes="toolbar" Grid.Row="1"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="20,6">
+                BorderThickness="0,0,0,1" Padding="14,6">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <Border Classes="segments">
                     <StackPanel Orientation="Horizontal" Spacing="2">
-                        <Button CornerRadius="5" Padding="11,4" FontSize="12"
+                        <Button FontSize="11"
                                 Command="{Binding SelectContentCommand}" CommandParameter="all"
-                                Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=all}"><ctl:IconLabel Icon="Star" Optional="True" Text="{loc:Tr Rankings_Overall}"/></Button>
-                        <Button CornerRadius="5" Padding="11,4" FontSize="12"
+                                Classes.segActive="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=all}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="Star" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Rankings_Overall}" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button FontSize="11"
                                 Command="{Binding SelectContentCommand}" CommandParameter="illust"
-                                Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=illust}"><ctl:IconLabel Icon="Image" Optional="True" Text="{loc:Tr Search_Illustrations}"/></Button>
-                        <Button CornerRadius="5" Padding="11,4" FontSize="12"
+                                Classes.segActive="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=illust}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="Image" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Search_Illustrations}" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button FontSize="11"
                                 Command="{Binding SelectContentCommand}" CommandParameter="ugoira"
-                                Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=ugoira}"><ctl:IconLabel Icon="Play" Optional="True" Text="{loc:Tr Rankings_Ugoira}"/></Button>
-                        <Button CornerRadius="5" Padding="11,4" FontSize="12"
+                                Classes.segActive="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=ugoira}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="Play" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Rankings_Ugoira}" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button FontSize="11"
                                 Command="{Binding SelectContentCommand}" CommandParameter="manga"
-                                Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=manga}"><ctl:IconLabel Icon="Book" Optional="True" Text="{loc:Tr Search_Manga}"/></Button>
-                        <Button CornerRadius="5" Padding="11,4" FontSize="12"
+                                Classes.segActive="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=manga}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="Book" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Search_Manga}" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button FontSize="11"
                                 Command="{Binding SelectContentCommand}" CommandParameter="novel"
-                                Classes.accent="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel}"><ctl:IconLabel Icon="Document" Optional="True" Text="{loc:Tr Search_Novels}"/></Button>
+                                Classes.segActive="{Binding SelectedContent, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="Document" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Search_Novels}" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </Border>
                 <Rectangle Width="1" Height="18" Fill="{DynamicResource Container1BorderBrush}" VerticalAlignment="Center"/>
-                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <Border Classes="segments">
+                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
                 <!-- Overall modes: Daily, Weekly, AI, Male, Female -->
-                <StackPanel Orientation="Horizontal" Spacing="4"
+                <StackPanel Orientation="Horizontal" Spacing="2"
                             IsVisible="{Binding ShowOverallModes}">
-                    <Button Content="{loc:Tr Rankings_Daily}"    CornerRadius="6" Padding="12,5" FontSize="11"
+                    <Button Content="{loc:Tr Rankings_Daily}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="daily"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily}"/>
-                    <Button Content="{loc:Tr Rankings_Weekly}"   CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily}"/>
+                    <Button Content="{loc:Tr Rankings_Weekly}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="weekly"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly}"/>
-                    <Button Content="{loc:Tr Rankings_AI}"       CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly}"/>
+                    <Button Content="{loc:Tr Rankings_AI}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="daily_ai"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily_ai}"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily_ai}"
                             IsVisible="{Binding ShowAiButton}"/>
-                    <Button Content="{loc:Tr Rankings_Male}"     CornerRadius="6" Padding="12,5" FontSize="11"
+                    <Button Content="{loc:Tr Rankings_Male}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="male"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=male}"/>
-                    <Button Content="{loc:Tr Rankings_Female}"   CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=male}"/>
+                    <Button Content="{loc:Tr Rankings_Female}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="female"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=female}"/>
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=female}"/>
                 </StackPanel>
 
                 <!-- Illustrations modes: Daily, Weekly only -->
-                <StackPanel Orientation="Horizontal" Spacing="4"
+                <StackPanel Orientation="Horizontal" Spacing="2"
                             IsVisible="{Binding ShowIllustModes}">
-                    <Button Content="{loc:Tr Rankings_Daily}"    CornerRadius="6" Padding="12,5" FontSize="11"
+                    <Button Content="{loc:Tr Rankings_Daily}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="daily"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily}"/>
-                    <Button Content="{loc:Tr Rankings_Weekly}"   CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily}"/>
+                    <Button Content="{loc:Tr Rankings_Weekly}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="weekly"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly}"/>
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly}"/>
                 </StackPanel>
 
                 <!-- Ugoira modes: Daily, Weekly only -->
-                <StackPanel Orientation="Horizontal" Spacing="4"
+                <StackPanel Orientation="Horizontal" Spacing="2"
                             IsVisible="{Binding ShowUgoiraModes}">
-                    <Button Content="{loc:Tr Rankings_Daily}"    CornerRadius="6" Padding="12,5" FontSize="11"
+                    <Button Content="{loc:Tr Rankings_Daily}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="daily"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily}"/>
-                    <Button Content="{loc:Tr Rankings_Weekly}"   CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily}"/>
+                    <Button Content="{loc:Tr Rankings_Weekly}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="weekly"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly}"/>
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly}"/>
                 </StackPanel>
 
                 <!-- Manga modes: Daily, Weekly only -->
-                <StackPanel Orientation="Horizontal" Spacing="4"
+                <StackPanel Orientation="Horizontal" Spacing="2"
                             IsVisible="{Binding ShowMangaModes}">
-                    <Button Content="{loc:Tr Rankings_Daily}"    CornerRadius="6" Padding="12,5" FontSize="11"
+                    <Button Content="{loc:Tr Rankings_Daily}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="daily"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily}"/>
-                    <Button Content="{loc:Tr Rankings_Weekly}"   CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily}"/>
+                    <Button Content="{loc:Tr Rankings_Weekly}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="weekly"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly}"/>
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly}"/>
                 </StackPanel>
 
                 <!-- Novel modes: Daily, Weekly, Monthly, Rookie, Original, AI, Male, Female -->
-                <StackPanel Orientation="Horizontal" Spacing="4"
+                <StackPanel Orientation="Horizontal" Spacing="2"
                             IsVisible="{Binding ShowNovelModes}">
-                    <Button Content="{loc:Tr Rankings_Daily}"    CornerRadius="6" Padding="12,5" FontSize="11"
+                    <Button Content="{loc:Tr Rankings_Daily}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="daily"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily}"/>
-                    <Button Content="{loc:Tr Rankings_Weekly}"   CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=daily}"/>
+                    <Button Content="{loc:Tr Rankings_Weekly}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="weekly"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly}"/>
-                    <Button Content="{loc:Tr Rankings_Monthly}"  CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly}"/>
+                    <Button Content="{loc:Tr Rankings_Monthly}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="monthly"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=monthly}"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=monthly}"
                             IsVisible="{Binding ShowNovelSafeOnlyModes}"/>
-                    <Button Content="{loc:Tr Rankings_Rookie}"   CornerRadius="6" Padding="12,5" FontSize="11"
+                    <Button Content="{loc:Tr Rankings_Rookie}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="rookie"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=rookie}"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=rookie}"
                             IsVisible="{Binding ShowNovelSafeOnlyModes}"/>
-                    <Button Content="{loc:Tr Rankings_Original}" CornerRadius="6" Padding="12,5" FontSize="11"
+                    <Button Content="{loc:Tr Rankings_Original}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="weekly_original"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly_original}"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly_original}"
                             IsVisible="{Binding ShowNovelSafeOnlyModes}"/>
-                    <Button Content="{loc:Tr Rankings_AI}"       CornerRadius="6" Padding="12,5" FontSize="11"
+                    <Button Content="{loc:Tr Rankings_AI}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="weekly_ai"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly_ai}"/>
-                    <Button Content="{loc:Tr Rankings_Male}"     CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=weekly_ai}"/>
+                    <Button Content="{loc:Tr Rankings_Male}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="male"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=male}"/>
-                    <Button Content="{loc:Tr Rankings_Female}"   CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=male}"/>
+                    <Button Content="{loc:Tr Rankings_Female}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="female"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=female}"/>
-                    <Button Content="{loc:Tr Novel_FavoritesList}" CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=female}"/>
+                    <Button Content="{loc:Tr Novel_FavoritesList}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="novel_favorites"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel_favorites}"/>
-                    <Button Content="{loc:Tr Novel_SavedList}" CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel_favorites}"/>
+                    <Button Content="{loc:Tr Novel_SavedList}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="novel_saved"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel_saved}"/>
-                    <Button Content="{loc:Tr Novel_HistoryList}" CornerRadius="6" Padding="12,5" FontSize="11"
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel_saved}"/>
+                    <Button Content="{loc:Tr Novel_HistoryList}" FontSize="11"
                             Command="{Binding SelectModeCommand}" CommandParameter="novel_history"
-                            Classes.accent="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel_history}"/>
+                            Classes.segActive="{Binding SelectedMode, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=novel_history}"/>
                 </StackPanel>
-            </StackPanel>
+                </StackPanel>
+                </Border>
             </StackPanel>
             </ScrollViewer>
         </Border>
 
-        <!-- ══ Row 3: Action buttons ══ -->
+        <!-- ══ Row 3: Contextual Selection & Novel Batch Bar (hidden when idle so Rankings stays 2 crisp header rows) ══ -->
         <Border Classes="toolbar" Grid.Row="3"
-                Background="{DynamicResource Container1BackgroundBrush}"
+                Background="{DynamicResource Container4BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="20,6">
+                BorderThickness="0,0,0,1" Padding="14,6">
+            <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                    <Binding Path="HasSelection"/>
+                    <Binding Path="ShowNovelModes"/>
+                </MultiBinding>
+            </Border.IsVisible>
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-<Button CornerRadius="6" Padding="12,6" FontSize="11"
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button CornerRadius="7" Padding="12,0" Height="30" MinHeight="30" FontSize="11"
                         IsVisible="{Binding ShowNovelModes}"
                         Classes.accent="{Binding HasSelection}"
                         ToolTip.Tip="{loc:Tr Novel_BatchDownloadTip}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <ctl:AppIcon Icon="Download" Size="14"/>
-                        <TextBlock Text="{loc:Tr Novel_BatchDownload}"/>
+                        <ctl:AppIcon Icon="Download" Size="13"/>
+                        <TextBlock Text="{loc:Tr Novel_BatchDownload}" VerticalAlignment="Center"/>
                         <TextBlock Text="▾" FontSize="10" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Button.Flyout>
@@ -400,7 +491,7 @@
                 <TextBlock Text="{Binding NovelDownloadStatus}" VerticalAlignment="Center" FontSize="11"
                            IsVisible="{Binding ShowNovelModes}"
                            Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                <Button CornerRadius="6" Padding="12,6" FontSize="11"
+                <Button CornerRadius="7" Padding="12,0" Height="30" MinHeight="30" FontSize="11"
                         Classes.accent="{Binding HasSelection}"
                         Command="{Binding DownloadSelectedCommand}"
                         ToolTip.Tip="{loc:Tr Rankings_DownloadSelectedArtworks}">
@@ -411,11 +502,11 @@
                         </MultiBinding>
                     </Button.IsVisible>
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <ctl:AppIcon Icon="Download" Size="14"/>
-                        <TextBlock><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
+                        <ctl:AppIcon Icon="Download" Size="13"/>
+                        <TextBlock VerticalAlignment="Center"><Run Text="{loc:Tr Collections_DownloadSelected}"/><Run Text="{Binding SelectedCount, StringFormat=' ({0})'}"/></TextBlock>
                     </StackPanel>
                 </Button>
-                <Button CornerRadius="6" Padding="10,6" FontSize="11"
+                <Button CornerRadius="7" Padding="10,0" Height="30" MinHeight="30" FontSize="11"
                         Click="OnAddSelectedToTabGroupClicked"
                         ToolTip.Tip="Add selected artworks to a new, existing, or multiple viewer tab groups">
                     <Button.IsVisible>
@@ -425,26 +516,26 @@
                         </MultiBinding>
                     </Button.IsVisible>
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <ctl:AppIcon Icon="Folder" Size="14"/>
-                        <TextBlock><Run Text="Group"/><Run Text="{Binding SelectedCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
+                        <ctl:AppIcon Icon="Folder" Tone="Slate" Size="13"/>
+                        <TextBlock VerticalAlignment="Center"><Run Text="Group"/><Run Text="{Binding SelectedCount, StringFormat=' ({0}) ▾'}"/></TextBlock>
                     </StackPanel>
                 </Button>
                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !ShowNovelModes}">
-                <Button CornerRadius="6" Padding="12,6" FontSize="11"
+                <Button CornerRadius="7" Padding="11,0" Height="30" MinHeight="30" FontSize="11"
                         Command="{Binding ViewSelectedAsCollageCommand}"
                         IsVisible="{Binding CanViewSelectedAsCollage}"
                         ToolTip.Tip="{loc:Tr Search_ShowTheSelectedArtworksTiledTogether}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <ctl:AppIcon Icon="GridView" Size="14"/>
+                        <ctl:AppIcon Icon="GridView" Tone="Slate" Size="13"/>
                         <TextBlock Text="{loc:Tr Search_Collage}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <SplitButton CornerRadius="6" Padding="12,6" FontSize="11"
+                <SplitButton CornerRadius="7" Padding="11,0" Height="30" MinHeight="30" FontSize="11"
                         Command="{Binding AddSelectedAsCollageCommand}"
                         IsVisible="{Binding CanAddSelectedAsCollage}"
                         ToolTip.Tip="{loc:Tr Search_AddTheSelectedArtworksToThe}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <ctl:AppIcon Icon="GridView" Size="14"/>
+                        <ctl:AppIcon Icon="GridView" Tone="Slate" Size="13"/>
                         <TextBlock Text="{loc:Tr Collage_AddToCollage}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <SplitButton.Flyout>
@@ -454,36 +545,20 @@
                         </MenuFlyout>
                     </SplitButton.Flyout>
                 </SplitButton>
-                <Button CornerRadius="6" Padding="12,6" FontSize="11"
+                <Button CornerRadius="7" Padding="11,0" Height="30" MinHeight="30" FontSize="11"
                         Command="{Binding ViewSelectedInNewTabsCommand}"
                         IsVisible="{Binding CanViewSelectedInNewTabs}"
                         ToolTip.Tip="{loc:Tr Search_OpenEachSelectedArtworkInIts}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
-                        <ctl:AppIcon Icon="New" Size="14" VerticalAlignment="Center"/>
+                        <ctl:AppIcon Icon="New" Tone="Slate" Size="13" VerticalAlignment="Center"/>
                         <TextBlock Text="{loc:Tr Search_ViewInNewTabs}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 </StackPanel>
-                <Button CornerRadius="6" Padding="12,6" FontSize="11"
-                        Command="{Binding DownloadVisibleCommand}"
-                        IsVisible="{Binding !ShowNovelModes}"
-                        ToolTip.Tip="{loc:Tr Rankings_DownloadAllVisibleArtworks}">
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                        <ctl:AppIcon Icon="GridView" Size="14"/>
-                        <TextBlock Text="{loc:Tr Search_DownloadVisible}"/>
-                    </StackPanel>
-                </Button>
-                <Button CornerRadius="6" Padding="12,6" FontSize="11"
-            Classes="accent"
-            Click="OnDownloadPresetClicked"
-            IsVisible="{Binding !ShowNovelModes}"
-            IsEnabled="{Binding !IsLoading}"
-            ToolTip.Tip="{loc:Tr Search_DownloadWithImageProcessingPreset}"><ctl:IconLabel Icon="Palette" Text="{loc:Tr Search_DownloadPreset}"/></Button>
-                <Button CornerRadius="6" Padding="12,6" FontSize="11"
-            Command="{Binding SelectAllCommand}"
-            ToolTip.Tip="{loc:Tr Rankings_SelectAllVisibleArtworks}"><ctl:IconLabel Icon="Check" Text="{loc:Tr Search_SelectAll}"/></Button>
-                <Button Content="{Binding SelectedCount, StringFormat='☒ Deselect All ({0})'}"
-                        CornerRadius="6" Padding="12,6" FontSize="11"
+                <Button Content="{Binding SelectedCount, StringFormat='Clear ({0})'}"
+                        CornerRadius="7" Padding="10,0" Height="30" MinHeight="30" FontSize="11"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                         Command="{Binding ClearSelectionCommand}"
                         IsVisible="{Binding HasSelection}"/>
             </StackPanel>
@@ -971,11 +1046,19 @@
                 <!-- Single switch: checked = paged (Prev/Next), unchecked = autoload while scrolling —
                      mirrors Pixivision's "Pages" toggle for a consistent, unambiguous control. -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button CornerRadius="6" Padding="9,0" Height="28" MinHeight="28" FontSize="11"
+                            Command="{Binding SelectAllCommand}"
+                            ToolTip.Tip="{loc:Tr Rankings_SelectAllVisibleArtworks}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ctl:AppIcon Icon="Check" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Search_SelectAll}" FontSize="11" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <ToggleButton IsChecked="{Binding UsePagination, Mode=TwoWay}"
-                                  CornerRadius="6" Padding="8,4" FontSize="11"
+                                  CornerRadius="6" Padding="9,0" Height="28" MinHeight="28" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Search_TogglePaginationOffAutoloadWhileScrollin}">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="Document" Size="14" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="Document" Tone="Slate" Size="12" VerticalAlignment="Center"/>
                             <TextBlock Text="{loc:Tr Search_Pages}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
@@ -1014,7 +1097,7 @@
         <gallery:InlineArtworkViewer Name="RankingsOverlayViewer"
                                      Grid.Row="0" Grid.RowSpan="6"
                                      Margin="0,32,0,0"
-                                     ZIndex="10"
+                                     ZIndex="50"
                                      DataContext="{Binding GalleryVm}"
                                      IsExpanded="{Binding $parent[UserControl].((vm:EnhancedRankingsViewModel)DataContext).IsViewerExpanded}"
                                      IsPanelOpen="{Binding $parent[UserControl].((vm:EnhancedRankingsViewModel)DataContext).ShowPreview}">
