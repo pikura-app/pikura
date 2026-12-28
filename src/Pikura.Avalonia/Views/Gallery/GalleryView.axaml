@@ -35,7 +35,7 @@
     </UserControl.Styles>
 
     <!-- Root: top bar | optional filter bar | content | status bar -->
-    <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
 
         <!-- ── Top bar (Single-row Atelier command bar with airy 32px consistent button rhythm) ── -->
         <Border Grid.Row="0" Classes="toolbar"
@@ -829,89 +829,12 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*" Name="BodyGrid"
-              Background="{DynamicResource Container1BackgroundBrush}">
-            <!-- Top gallery separator -->
-            <Rectangle Grid.ColumnSpan="3"
-                       Height="1"
-                       VerticalAlignment="Top"
-                       Fill="{DynamicResource Container2BorderBrush}"
-                       IsHitTestVisible="False"
-                       ZIndex="100"/>
-
-            <!-- Sidebar divider — hidden with sidebar -->
-            <Rectangle Grid.Column="1"
-                       Fill="{DynamicResource Container1BorderBrush}"
-                       Width="1" HorizontalAlignment="Stretch">
-                <Rectangle.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                        <Binding Path="ShowSidebar"/>
-                        <Binding Path="!IsViewerFullScreen"/>
-                    </MultiBinding>
-                </Rectangle.IsVisible>
-            </Rectangle>
-
-            <!-- ── Artist sidebar — hidden when viewer is full-screen or sidebar toggled off ── -->
-            <Border Grid.Column="0" Width="230"
-                    Background="{DynamicResource Container1BackgroundBrush}"
-                    BorderBrush="{DynamicResource Container1BorderBrush}"
-                    BorderThickness="0,0,1,0">
-                <Border.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                        <Binding Path="ShowSidebar"/>
-                        <Binding Path="!IsViewerFullScreen"/>
-                    </MultiBinding>
-                </Border.IsVisible>
-                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
-
-                    <!-- Atelier Left-Column Header: Followed 1,687 · All Feed · ↻ · Copy -->
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="12,10,8,4">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <TextBlock Text="Followed" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"
-                                       AutomationProperties.Name="Gallery Header"/>
-                            <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                                       VerticalAlignment="Center" Text="{Binding ArtistsTotal}"/>
-                            <ProgressBar IsIndeterminate="True" Width="28" Height="2"
-                                         IsVisible="{Binding IsLoadingArtists}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <Button CornerRadius="6" Height="26" Padding="8,0" FontSize="11"
-                                    Command="{Binding LoadRecentWorksCommand}"
-                                    ToolTip.Tip="{loc:Tr Gallery_ViewRecentWorksFromAllFollowed}">
-                                <TextBlock Text="All Feed" FontSize="11" VerticalAlignment="Center"/>
-                            </Button>
-                            <Button CornerRadius="6" Height="26" Width="26" Padding="0"
-                                    Command="{Binding RefreshFollowedArtistsCommand}"
-                                    ToolTip.Tip="{loc:Tr Gallery_RefreshFollowedArtistsListFromPixiv}">
-                                <ctl:AppIcon Icon="Refresh" Tone="Slate" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            </Button>
-                            <Button CornerRadius="6" Height="26" Width="26" Padding="0"
-                                    Command="{Binding CopyAllArtistIdsCommand}"
-                                    ToolTip.Tip="{loc:Tr Gallery_ClickIndividualArtistIDsToQueue}">
-                                <ctl:AppIcon Icon="Copy" Tone="Slate" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Search bar — stretches full width -->
-                    <Border Grid.Row="1" Margin="10,4,10,6"
-                            Background="{DynamicResource Container4BackgroundBrush}"
-                            BorderBrush="{DynamicResource Container1BorderBrush}"
-                            BorderThickness="1" CornerRadius="7">
-                        <Grid ColumnDefinitions="Auto,*">
-                            <ctl:AppIcon Grid.Column="0" Icon="Search" Tone="Slate" Size="13" Margin="10,0,6,0" VerticalAlignment="Center"/>
-                            <TextBox Grid.Column="1" Text="{Binding ArtistFilter}"
-                                     PlaceholderText="{loc:Tr Gallery_FilterArtists}"
-                                     CornerRadius="0" FontSize="12"
-                                     Background="Transparent" BorderThickness="0"
-                                     Padding="0,6"/>
-                        </Grid>
-                    </Border>
-
-                    <!-- Artist Tab Groups & Artist Tabs (tucked inside Followed pane) -->
-                    <Border Grid.Row="2" Padding="10,2,10,6"
-                            Background="Transparent"
-                            BorderThickness="0">
+        <!-- ── Main body: sidebar | artwork grid | inline viewer ──────────── -->
+        <!-- ── Artist tabs ─────────────── -->
+        <Border Grid.Row="2" Padding="16,4"
+                Background="{DynamicResource Container1BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1">
             <Border.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="ShowArtistTabs"/>
@@ -1033,9 +956,87 @@
             </Grid>
         </Border>
 
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,*" Name="BodyGrid"
+              Background="{DynamicResource Container1BackgroundBrush}">
+            <!-- Top gallery separator -->
+            <Rectangle Grid.ColumnSpan="3"
+                       Height="1"
+                       VerticalAlignment="Top"
+                       Fill="{DynamicResource Container2BorderBrush}"
+                       IsHitTestVisible="False"
+                       ZIndex="100"/>
+
+            <!-- Sidebar divider — hidden with sidebar -->
+            <Rectangle Grid.Column="1"
+                       Fill="{DynamicResource Container1BorderBrush}"
+                       Width="1" HorizontalAlignment="Stretch">
+                <Rectangle.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="ShowSidebar"/>
+                        <Binding Path="!IsViewerFullScreen"/>
+                    </MultiBinding>
+                </Rectangle.IsVisible>
+            </Rectangle>
+
+            <!-- ── Artist sidebar — hidden when viewer is full-screen or sidebar toggled off ── -->
+            <Border Grid.Column="0" Width="230"
+                    Background="{DynamicResource Container1BackgroundBrush}"
+                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                    BorderThickness="0,0,1,0">
+                <Border.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="ShowSidebar"/>
+                        <Binding Path="!IsViewerFullScreen"/>
+                    </MultiBinding>
+                </Border.IsVisible>
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+                    <!-- Atelier Left-Column Header: Followed 1,687 · All Feed · ↻ · Copy -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="12,10,8,4">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="Followed" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"
+                                       AutomationProperties.Name="Gallery Header"/>
+                            <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                       VerticalAlignment="Center" Text="{Binding ArtistsTotal}"/>
+                            <ProgressBar IsIndeterminate="True" Width="28" Height="2"
+                                         IsVisible="{Binding IsLoadingArtists}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Button CornerRadius="6" Height="26" Padding="8,0" FontSize="11"
+                                    Command="{Binding LoadRecentWorksCommand}"
+                                    ToolTip.Tip="{loc:Tr Gallery_ViewRecentWorksFromAllFollowed}">
+                                <TextBlock Text="All Feed" FontSize="11" VerticalAlignment="Center"/>
+                            </Button>
+                            <Button CornerRadius="6" Height="26" Width="26" Padding="0"
+                                    Command="{Binding RefreshFollowedArtistsCommand}"
+                                    ToolTip.Tip="{loc:Tr Gallery_RefreshFollowedArtistsListFromPixiv}">
+                                <ctl:AppIcon Icon="Refresh" Tone="Slate" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Button>
+                            <Button CornerRadius="6" Height="26" Width="26" Padding="0"
+                                    Command="{Binding CopyAllArtistIdsCommand}"
+                                    ToolTip.Tip="{loc:Tr Gallery_ClickIndividualArtistIDsToQueue}">
+                                <ctl:AppIcon Icon="Copy" Tone="Slate" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Search bar — stretches full width -->
+                    <Border Grid.Row="1" Margin="10,4,10,6"
+                            Background="{DynamicResource Container4BackgroundBrush}"
+                            BorderBrush="{DynamicResource Container1BorderBrush}"
+                            BorderThickness="1" CornerRadius="7">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <ctl:AppIcon Grid.Column="0" Icon="Search" Tone="Slate" Size="13" Margin="10,0,6,0" VerticalAlignment="Center"/>
+                            <TextBox Grid.Column="1" Text="{Binding ArtistFilter}"
+                                     PlaceholderText="{loc:Tr Gallery_FilterArtists}"
+                                     CornerRadius="0" FontSize="12"
+                                     Background="Transparent" BorderThickness="0"
+                                     Padding="0,6"/>
+                        </Grid>
+                    </Border>
 
                     <!-- Frameless Atelier Followed Artists list (BorderThickness=0 removes default ListBox frame) -->
-                    <Border Grid.Row="3" Margin="4,0,4,0"
+                    <Border Grid.Row="2" Margin="4,0,4,0"
                             Background="Transparent"
                             BorderThickness="0"
                             ClipToBounds="True">
@@ -1176,7 +1177,7 @@
                     </Border>
 
                     <!-- Atelier Left-Column Footer: Click ID hint + Hide ‹ toggle -->
-                    <Border Grid.Row="4" BorderBrush="{DynamicResource Container1BorderBrush}" BorderThickness="0,1,0,0"
+                    <Border Grid.Row="3" BorderBrush="{DynamicResource Container1BorderBrush}" BorderThickness="0,1,0,0"
                             Padding="10,6">
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Grid.Column="0" Text="Click ID to quick-queue" FontSize="11"
@@ -2001,7 +2002,7 @@
 
         <!-- Full-screen viewer overlay — covers entire view incl. toolbars -->
         <local:InlineArtworkViewer x:Name="GalleryFullViewer"
-                                    Grid.Row="0" Grid.RowSpan="3"
+                                    Grid.Row="0" Grid.RowSpan="4"
                                     Margin="0,32,0,0"
                                     IsVisible="{Binding IsViewerExpanded}"
                                     IsExpanded="{Binding IsViewerExpanded}"
@@ -2010,7 +2011,7 @@
                                     DataContext="{Binding}"/>
 
         <!-- ── Status bar ─────────────────────────────────────────────── -->
-        <Border Grid.Row="3"
+        <Border Grid.Row="4"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,1,0,0" Padding="14,9">
