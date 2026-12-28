@@ -236,9 +236,38 @@ public partial class App : Application
     }
 
     // Accent currently baked into the generated Actipro brushes ("Default" = App.axaml as loaded).
+    private static readonly Dictionary<string, (Color Dark, Color Light)> AccentShades = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Blue"] = (Color.Parse("#60A5FA"), Color.Parse("#2563EB")),
+        ["Indigo"] = (Color.Parse("#818CF8"), Color.Parse("#4F46E5")),
+        ["Purple"] = (Color.Parse("#C084FC"), Color.Parse("#9333EA")),
+        ["Pink"] = (Color.Parse("#F472B6"), Color.Parse("#DB2777")),
+        ["Red"] = (Color.Parse("#F87171"), Color.Parse("#DC2626")),
+        ["Orange"] = (Color.Parse("#FB923C"), Color.Parse("#EA580C")),
+        ["Green"] = (Color.Parse("#4ADE80"), Color.Parse("#16A34A")),
+        ["Teal"] = (Color.Parse("#2DD4BF"), Color.Parse("#0D9488")),
+    };
+
     private static string _appliedAccent = "Default";
     private static Color? _defaultBlueMidtone;
     private static bool _accentEventsSubscribed;
+
+    /// <summary>App theme dictionaries shadow Actipro's ramp, so the readable outline-accent
+    /// (active nav text/bar, accent links) is set here per variant.</summary>
+    private static void ApplyOutlineAccent(string rampName, Color? systemColor)
+    {
+        if (Current is null) return;
+        var (dark, light) = systemColor is { } sc ? (sc, sc)
+            : AccentShades.TryGetValue(rampName, out var s) ? s : AccentShades["Blue"];
+        SetThemeBrush(ThemeVariant.Dark, "ControlForegroundBrushOutlineAccent", dark);
+        SetThemeBrush(ThemeVariant.Light, "ControlForegroundBrushOutlineAccent", light);
+    }
+
+    private static void SetThemeBrush(ThemeVariant variant, string key, Color color)
+    {
+        if (Current!.Resources.ThemeDictionaries.TryGetValue(variant, out var provider) && provider is IResourceDictionary dict)
+            dict[key] = new SolidColorBrush(color);
+    }
 
     /// <summary>Recolors Actipro's accent ramp. "System" feeds the Windows accent color into the
     /// blue ramp; hue names switch ramps. Regenerating brushes is costly, so it's skipped when
@@ -260,6 +289,7 @@ public partial class App : Application
         }
 
         var key = systemColor is { } c ? $"System:{c}" : accent;
+        ApplyOutlineAccent(accent is "Default" or "System" ? "Blue" : accent, systemColor);
         if (key == _appliedAccent) return;
         if (!ActiproSoftware.UI.Avalonia.Themes.ModernTheme.TryGetCurrent(out var theme) || theme.Definition is not { } def)
             return;
