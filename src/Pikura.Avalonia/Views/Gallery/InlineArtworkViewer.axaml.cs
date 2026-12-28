@@ -124,10 +124,6 @@ public partial class InlineArtworkViewer : UserControl
             browse.IsVisible = !expanded;
         if (this.FindControl<Pikura.Avalonia.Controls.AppIcon>("ExpandIcon") is { } expandIcon)
             expandIcon.Icon = expanded ? "Restore" : "Maximize";
-        if (this.FindControl<TextBlock>("ExpandLabel") is { } expandLbl)
-            expandLbl.IsVisible = !expanded;
-        if (this.FindControl<TextBlock>("RestoreLabel") is { } restoreLbl)
-            restoreLbl.IsVisible = expanded;
     }
 
     private void ApplyPanelOpenState(bool open)
@@ -136,10 +132,6 @@ public partial class InlineArtworkViewer : UserControl
             showIcon.IsVisible = !open;
         if (this.FindControl<ShapePath>("HidePanelIcon") is { } hideIcon)
             hideIcon.IsVisible = open;
-        if (this.FindControl<TextBlock>("ShowPanelLabel") is { } showLbl)
-            showLbl.IsVisible = !open;
-        if (this.FindControl<TextBlock>("HidePanelLabel") is { } hideLbl)
-            hideLbl.IsVisible = open;
     }
 
     private readonly PixivClient _pixivClient;

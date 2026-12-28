@@ -216,9 +216,10 @@
                         <TextBlock Text="{Binding PageCount, StringFormat='{}{0} pages'}"
                                    FontSize="12" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                    IsVisible="{Binding HasMultiplePages}"/>
-                        <Border Background="#CCDC2626" CornerRadius="4" Padding="5,1"
+                        <Border Background="#38F43F5E" BorderBrush="#55F43F5E" BorderThickness="1"
+                                CornerRadius="6" Padding="7,2" VerticalAlignment="Center"
                                 IsVisible="{Binding IsR18}">
-                            <TextBlock Text="R-18" FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            <TextBlock Text="R-18" FontSize="10" Foreground="#FB7185" FontWeight="SemiBold"/>
                         </Border>
                     </StackPanel>
                     <TextBlock Text="{Binding TagsText}" FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
