@@ -2103,10 +2103,10 @@ public partial class InlineArtworkViewer : UserControl
 
             // Drive the visible action-bar buttons from the real page count too —
             // pre-load metadata can be wrong, so override the XAML IsVisible binding.
-            var prev = this.FindControl<Button>("PrevPageBtn");
-            var next = this.FindControl<Button>("NextPageBtn");
-            var dlAll = this.FindControl<Button>("DlAllBtn");
-            var dlRange = this.FindControl<Button>("DlRangeBtn");
+            var prev = this.FindControl<Control>("PrevPageBtn");
+            var next = this.FindControl<Control>("NextPageBtn");
+            var dlAll = this.FindControl<Control>("DlAllBtn");
+            var dlRange = this.FindControl<Control>("DlRangeBtn");
             if (prev != null) prev.IsVisible = isMulti;
             if (next != null) next.IsVisible = isMulti;
             if (dlAll != null) dlAll.IsVisible = isMulti;
