@@ -625,8 +625,8 @@
                         <DataTemplate x:DataType="models:PixivisionCategoryGroup">
                             <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Bottom" Margin="0,0,16,0">
                                 <StackPanel Spacing="4" VerticalAlignment="Bottom">
-                                    <TextBlock FontSize="10" FontWeight="SemiBold" LetterSpacing="0.8"
-                                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
+                                    <TextBlock FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{Binding Color}"
                                                IsVisible="{Binding HasLabel}">
                                         <TextBlock.Text>
                                             <MultiBinding Converter="{x:Static loc:LocLabelConverter.Instance}" ConverterParameter="Pixivision_Cat_">
