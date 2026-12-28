@@ -16,29 +16,30 @@
              Background="{DynamicResource Container1BackgroundBrush}">
 
     <UserControl.Styles>
-        <!-- One size for every viewer toolbar button so the rows line up. -->
+        <!-- Consistent airy Atelier sizing (32px height, 7px radius, comfortable horizontal padding) -->
         <Style Selector="Button.tb, ToggleButton.tb, SplitButton.tb">
-            <Setter Property="Height" Value="28"/>
-            <Setter Property="MinHeight" Value="28"/>
-            <Setter Property="Padding" Value="9,0"/>
-            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Padding" Value="11,0"/>
+            <Setter Property="CornerRadius" Value="7"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
-        <!-- Bookmark ▾: keep the dropdown half compact and joined to the main half. -->
+        <!-- Joined SplitButton halves matching 7px Atelier radius -->
         <Style Selector="SplitButton.tb /template/ Button#PART_PrimaryButton">
-            <Setter Property="CornerRadius" Value="6,0,0,6"/>
+            <Setter Property="CornerRadius" Value="7,0,0,7"/>
+            <Setter Property="Padding" Value="11,0"/>
         </Style>
         <Style Selector="SplitButton.tb /template/ Button#PART_SecondaryButton">
-            <Setter Property="CornerRadius" Value="0,6,6,0"/>
-            <Setter Property="Padding" Value="5,0"/>
+            <Setter Property="CornerRadius" Value="0,7,7,0"/>
+            <Setter Property="Padding" Value="6,0"/>
             <Setter Property="MinWidth" Value="0"/>
             <Setter Property="Margin" Value="0"/>
         </Style>
     </UserControl.Styles>
 
-    <!-- Atelier Artwork-First Layout: Row 0 = Chrome Tabs · Row 1 = Darkroom Artwork Stage (*) · Row 2 = Info · Row 3 = Action Dock · Row 4 = Tags · Row 5 = Hoshi -->
-    <Grid Name="RootGrid" RowDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+    <!-- Option 1 Atelier Layout: Row 0 = Panel Bar & Chrome Tabs · Row 1 = Top Action Bar · Row 2 = Darkroom Stage (*) · Row 3 = Metadata · Row 4 = Tags · Row 5 = Hoshi -->
+    <Grid Name="RootGrid" RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
         <!-- Novel tabs share this viewer's tab strip and Hide Panel / Expand / Fullscreen / Close all bar;
              the reader replaces the artwork rows below it. -->
         <Border Grid.Row="1" Grid.RowSpan="5" ZIndex="10" IsVisible="{Binding IsNovelTabSelected}"
@@ -251,12 +252,17 @@
             </Grid>
         </Border>
 
-        <!-- ── Active artwork metadata row (Zone 4: directly below Action Dock, above Tags) ── -->
+        <!-- ── Active artwork metadata row (Row 3: directly below Darkroom Stage, above Tags; hidden when preview is empty) ── -->
         <Border Classes="toolbar" Grid.Row="3"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="10,6"
-                IsVisible="{Binding !IsCollageGridVisible}">
+                BorderThickness="0,1,0,1" Padding="12,8">
+            <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="!IsCollageGridVisible"/>
+                    <Binding Path="InlineViewerCard" Converter="{x:Static ObjectConverters.IsNotNull}"/>
+                </MultiBinding>
+            </Border.IsVisible>
             <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4">
                 <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4"
                            VerticalAlignment="Center" Margin="0,0,8,0">
@@ -361,15 +367,20 @@
             </WrapPanel>
         </Border>
 
-        <!-- ── Atelier Single-Row Action Dock (Zone 3: directly below Darkroom Stage) ── -->
-        <Border Grid.Row="2"
+        <!-- ── Option 1: Top Action Bar (Row 1: directly above Darkroom Stage, airy breathing room, hidden when preview is empty) ── -->
+        <Border Grid.Row="1"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,1,0,1"
-                Padding="10,6"
-                IsVisible="{Binding !IsCollageGridVisible}">
+                BorderThickness="0,0,0,1"
+                Padding="12,8">
+            <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="!IsCollageGridVisible"/>
+                    <Binding Path="InlineViewerCard" Converter="{x:Static ObjectConverters.IsNotNull}"/>
+                </MultiBinding>
+            </Border.IsVisible>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="5" LineSpacing="4" VerticalAlignment="Center">
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" VerticalAlignment="Center">
 
                     <!-- Primary Download SplitButton (replaces 4 separate Page/All/Range/Preset buttons) -->
                     <SplitButton Name="DlPageBtn" Classes="tb accent"
@@ -381,7 +392,7 @@
                             <TextBlock Text="{loc:Tr Common_Download}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                         <SplitButton.Flyout>
-                            <MenuFlyout Placement="TopEdgeAlignedLeft">
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
                                 <MenuItem Header="{loc:Tr Viewer_DownloadCurrentPage}" Click="OnDownloadCurrentPage">
                                     <MenuItem.Icon><ctl:AppIcon Icon="Download" Size="13"/></MenuItem.Icon>
                                 </MenuItem>
@@ -422,7 +433,7 @@
                             <TextBlock Name="BookmarkBtnLabel" Text="{loc:Tr Viewer_Bookmark}" IsVisible="False"/>
                         </StackPanel>
                         <SplitButton.Flyout>
-                            <MenuFlyout Placement="TopEdgeAlignedLeft">
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
                                 <MenuItem Header="{loc:Tr Viewer_PublicBookmark}" Click="OnBookmarkPublicClicked" Name="BookmarkPublicMenuItem"
                                           ToolTip.Tip="{loc:Tr Viewer_AddAsAPublicPixivBookmark}"/>
                                 <MenuItem Header="{loc:Tr Viewer_PrivateBookmark}" Click="OnBookmarkPrivateClicked" Name="BookmarkPrivateMenuItem"
@@ -463,7 +474,7 @@
                             </StackPanel>
                         </Button>
                         <Popup Name="CommentsPopup" PlacementTarget="{Binding #CommentsBtn}"
-                               Placement="TopEdgeAlignedLeft" IsLightDismissEnabled="True"
+                               Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="True"
                                Width="380" MaxHeight="480" Closed="OnCommentsPopupClosed">
                             <Border Background="{DynamicResource Container1BackgroundBrush}"
                                     BorderBrush="{DynamicResource Container1BorderBrush}"
@@ -588,7 +599,7 @@
                     <Button Classes="tb" Padding="8,0" ToolTip.Tip="More actions (Favorite, Pixiv, Popup, Copy)">
                         <TextBlock Text="⋯" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
                         <Button.Flyout>
-                            <MenuFlyout Placement="TopEdgeAlignedRight">
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
                                 <MenuItem Name="LocalFavBtn" Click="OnToggleLocalFavorite" IsVisible="{Binding !IsLibraryTab}">
                                     <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="13"/></MenuItem.Icon>
                                     <MenuItem.Header>
@@ -622,8 +633,8 @@
         </Border>
 
         <!-- ── Zoomable image canvas ── -->
-        <!-- ── Darkroom Artwork Stage (Hero first, directly below Chrome tabs) ── -->
-        <Border Grid.Row="1" ClipToBounds="True" Name="ImageCanvas"
+        <!-- ── Darkroom Artwork Stage (Row 2: directly below Top Action Bar) ── -->
+        <Border Grid.Row="2" ClipToBounds="True" Name="ImageCanvas"
                 Background="{DynamicResource ImageCanvasBackgroundBrush}"
                 BorderThickness="0"
                 PointerWheelChanged="OnImageWheel"
@@ -795,11 +806,16 @@
                     </Grid>
                 </Border>
 
-                <!-- ── Unified Darkroom Stage Footer: Page strip (multi-page) on left · Zoom (− 100% □ +) on right ── -->
+                <!-- ── Unified Darkroom Stage Footer: Page strip (multi-page) on left · Zoom (− 100% +) on right · hidden when preview is empty ── -->
                 <Border Name="PageStrip" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
-                        Background="#CC0B0B0D" Padding="8,5"
-                        IsVisible="{Binding !IsCollageGridVisible}"
+                        Background="#CC0B0B0D" Padding="10,6"
                         ZIndex="20">
+                    <Border.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="!IsCollageGridVisible"/>
+                            <Binding Path="InlineViewerCard" Converter="{x:Static ObjectConverters.IsNotNull}"/>
+                        </MultiBinding>
+                    </Border.IsVisible>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
                                     IsVisible="{Binding InlineViewerCard.IsMultiPage}">
