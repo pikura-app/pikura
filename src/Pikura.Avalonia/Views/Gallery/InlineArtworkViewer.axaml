@@ -549,28 +549,26 @@
                         </Button>
                     </StackPanel>
 
-                    <!-- More (⋯) overflow: Favorite · Open on Pixiv · Floating Popup · Copy Image -->
-                    <Button Classes="tb" Padding="8,0" ToolTip.Tip="More actions (Favorite, Pixiv, Popup, Copy)">
-                        <TextBlock Text="⋯" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
-                        <Button.Flyout>
-                            <MenuFlyout Placement="TopEdgeAlignedRight">
-                                <MenuItem Name="LocalFavBtn" Click="OnToggleLocalFavorite" IsVisible="{Binding !IsLibraryTab}">
-                                    <MenuItem.Icon><ctl:AppIcon Icon="Star" Size="13"/></MenuItem.Icon>
-                                    <MenuItem.Header>
-                                        <TextBlock Name="LocalFavLabel" Text="{loc:Tr Viewer_Favorite}" FontSize="12"/>
-                                    </MenuItem.Header>
-                                </MenuItem>
-                                <MenuItem Name="OpenPixivBtn" Header="{loc:Tr Viewer_OpenOnPixivNet}" Click="OnOpenInPixiv">
-                                    <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="13"/></MenuItem.Icon>
-                                </MenuItem>
-                                <MenuItem Header="{loc:Tr Viewer_Popup}" Click="OnOpenPopup">
-                                    <MenuItem.Icon><ctl:AppIcon Icon="Popup" Size="13"/></MenuItem.Icon>
-                                </MenuItem>
-                                <MenuItem Header="{loc:Tr Common_Copy}" Click="OnCopyImage">
-                                    <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="13"/></MenuItem.Icon>
-                                </MenuItem>
-                            </MenuFlyout>
-                        </Button.Flyout>
+                    <!-- Expanded Utility Actions: Favorite · Open on Pixiv · Floating Popup · Copy Image -->
+                    <Button Classes="tb" Name="LocalFavBtn" Padding="9,0" Click="OnToggleLocalFavorite"
+                            IsVisible="{Binding !IsLibraryTab}"
+                            ToolTip.Tip="{loc:Tr Viewer_Favorite}">
+                        <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                            <ctl:AppIcon Icon="Star" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Name="LocalFavLabel" Text="{loc:Tr Viewer_Favorite}" IsVisible="False"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tb" Name="OpenPixivBtn" Padding="9,0" Click="OnOpenInPixiv"
+                            ToolTip.Tip="{loc:Tr Viewer_OpenOnPixivNet}">
+                        <ctl:AppIcon Icon="Globe" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button Classes="tb" Padding="9,0" Click="OnOpenPopup"
+                            ToolTip.Tip="{loc:Tr Viewer_Popup}">
+                        <ctl:AppIcon Icon="Popup" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button Classes="tb" Padding="9,0" Click="OnCopyImage"
+                            ToolTip.Tip="{loc:Tr Common_Copy}">
+                        <ctl:AppIcon Icon="Copy" Tone="Slate" Size="13" VerticalAlignment="Center"/>
                     </Button>
                     <Button Classes="tb" Name="EffectToggleBtn" Click="OnToggleEffect" IsVisible="False">
                         <TextBlock Text="✨" FontSize="13" VerticalAlignment="Center" FontFamily="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji"/>
