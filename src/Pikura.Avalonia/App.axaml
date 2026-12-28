@@ -60,7 +60,6 @@
                     <SolidColorBrush x:Key="ControlBackgroundBrushSolidAccent" Color="#6366F1"/>
                     <SolidColorBrush x:Key="ControlBackgroundBrushSolidAccentHover" Color="#4F46E5"/>
                     <SolidColorBrush x:Key="ControlForegroundBrushSolidAccent" Color="#FFFFFF"/>
-                    <SolidColorBrush x:Key="ControlForegroundBrushOutlineAccent" Color="#27272A"/>
                     <SolidColorBrush x:Key="ControlBackgroundBrushSelected" Color="#E4E4E7"/>
                     <SolidColorBrush x:Key="CaptionButtonHoverBrush" Color="#26000000"/>
                     <SolidColorBrush x:Key="CaptionButtonPressedBrush" Color="#4D000000"/>
@@ -83,60 +82,59 @@
                     <BoxShadows x:Key="DropdownShadow">0 4 12 0 #26000000</BoxShadows>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <!-- Dark-mode palette: deep neutral zinc, lighter than pure black but still dark -->
-                    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#0F0F11"/>
-                    <SolidColorBrush x:Key="Container1BackgroundBrush" Color="#1A1A1E"/>
-                    <SolidColorBrush x:Key="Container2BackgroundBrush" Color="#252529"/>
-                    <SolidColorBrush x:Key="Container3BackgroundBrush" Color="#1A1A1E"/>
-                    <SolidColorBrush x:Key="Container4BackgroundBrush" Color="#0F0F11"/>
-                    <SolidColorBrush x:Key="Container1BorderBrush" Color="#2F2F35"/>
+                    <!-- Dark-mode palette: Atelier neutral graphite (color-accurate for artwork) -->
+                    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#0E0E10"/>
+                    <SolidColorBrush x:Key="Container1BackgroundBrush" Color="#1A1A1D"/>
+                    <SolidColorBrush x:Key="Container2BackgroundBrush" Color="#232327"/>
+                    <SolidColorBrush x:Key="Container3BackgroundBrush" Color="#1A1A1D"/>
+                    <SolidColorBrush x:Key="Container4BackgroundBrush" Color="#131315"/>
+                    <SolidColorBrush x:Key="Container1BorderBrush" Color="#27272C"/>
                     <!-- Actipro popup keys (dropdown lists, flyouts, menus) follow the card colours. -->
-                    <SolidColorBrush x:Key="PopupBackgroundBrush" Color="#1A1A1E"/>
-                    <SolidColorBrush x:Key="MenuPopupBackgroundBrush" Color="#1A1A1E"/>
-                    <SolidColorBrush x:Key="PopupBorderBrush" Color="#2F2F35"/>
-                    <SolidColorBrush x:Key="MenuPopupBorderBrush" Color="#2F2F35"/>
-                    <SolidColorBrush x:Key="Container2BorderBrush" Color="#3F3F46"/>
-                    <SolidColorBrush x:Key="Container3BorderBrush" Color="#3F3F46"/>
-                    <SolidColorBrush x:Key="Container4BorderBrush" Color="#3F3F46"/>
+                    <SolidColorBrush x:Key="PopupBackgroundBrush" Color="#1A1A1D"/>
+                    <SolidColorBrush x:Key="MenuPopupBackgroundBrush" Color="#1A1A1D"/>
+                    <SolidColorBrush x:Key="PopupBorderBrush" Color="#2F2F36"/>
+                    <SolidColorBrush x:Key="MenuPopupBorderBrush" Color="#2F2F36"/>
+                    <SolidColorBrush x:Key="Container2BorderBrush" Color="#34343B"/>
+                    <SolidColorBrush x:Key="Container3BorderBrush" Color="#34343B"/>
+                    <SolidColorBrush x:Key="Container4BorderBrush" Color="#27272C"/>
                     <SolidColorBrush x:Key="DefaultForegroundBrush" Color="#F4F4F5"/>
-                    <SolidColorBrush x:Key="DefaultForegroundBrushSecondary" Color="#F4F4F5"/>
-                    <SolidColorBrush x:Key="DefaultForegroundBrushTertiary" Color="#B4B4BD"/>
+                    <SolidColorBrush x:Key="DefaultForegroundBrushSecondary" Color="#A1A1AA"/>
+                    <SolidColorBrush x:Key="DefaultForegroundBrushTertiary" Color="#8E8E98"/>
                     <SolidColorBrush x:Key="DefaultForegroundBrushDisabled" Color="#52525B"/>
-                    <SolidColorBrush x:Key="ErrorForegroundBrush" Color="#F87171"/>
-                    <SolidColorBrush x:Key="DicLinkBrush" Color="#4EA1F3"/>
-                    <SolidColorBrush x:Key="LinkForegroundBrush" Color="#60A5FA"/>
-                    <SolidColorBrush x:Key="HoshiUserBubbleBrush" Color="#2E3F63"/>
-                    <SolidColorBrush x:Key="HoshiUserBubbleBorderBrush" Color="#4A6BAE"/>
-                    <SolidColorBrush x:Key="HoshiBubbleBrush" Color="#2A2A32"/>
-                    <SolidColorBrush x:Key="HoshiBubbleBorderBrush" Color="#3A3A44"/>
-                    <SolidColorBrush x:Key="SuccessForegroundBrush" Color="#4ADE80"/>
-                    <SolidColorBrush x:Key="WarningForegroundBrush" Color="#FBBF24"/>
-                    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#252529"/>
-                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent"/>
+                    <SolidColorBrush x:Key="ErrorForegroundBrush" Color="#F43F5E"/>
+                    <SolidColorBrush x:Key="DicLinkBrush" Color="#38BDF8"/>
+                    <SolidColorBrush x:Key="LinkForegroundBrush" Color="#38BDF8"/>
+                    <SolidColorBrush x:Key="HoshiUserBubbleBrush" Color="#232B3A"/>
+                    <SolidColorBrush x:Key="HoshiUserBubbleBorderBrush" Color="#38BDF8"/>
+                    <SolidColorBrush x:Key="HoshiBubbleBrush" Color="#232327"/>
+                    <SolidColorBrush x:Key="HoshiBubbleBorderBrush" Color="#34343B"/>
+                    <SolidColorBrush x:Key="SuccessForegroundBrush" Color="#10B981"/>
+                    <SolidColorBrush x:Key="WarningForegroundBrush" Color="#F59E0B"/>
+                    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#232327"/>
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#2C2C32"/>
                     <SolidColorBrush x:Key="ControlForegroundBrush" Color="#F4F4F5"/>
-                    <SolidColorBrush x:Key="ControlBorderBrush" Color="#3F3F46"/>
-                    <SolidColorBrush x:Key="ControlBackgroundBrushSoftAccent" Color="#48484F"/>
-                    <SolidColorBrush x:Key="ControlBackgroundBrushSoftAccentPressed" Color="#58585F"/>
-                    <SolidColorBrush x:Key="ControlBackgroundBrushSolidAccent" Color="#E4E4E7"/>
-                    <SolidColorBrush x:Key="ControlBackgroundBrushSolidAccentHover" Color="#F4F4F5"/>
-                    <SolidColorBrush x:Key="ControlForegroundBrushSolidAccent" Color="#000000"/>
-                    <SolidColorBrush x:Key="ControlForegroundBrushOutlineAccent" Color="#F4F4F5"/>
-                    <SolidColorBrush x:Key="ControlBackgroundBrushSelected" Color="#52525B"/>
+                    <SolidColorBrush x:Key="ControlBorderBrush" Color="#34343B"/>
+                    <SolidColorBrush x:Key="ControlBackgroundBrushSoftAccent" Color="#2C2C32"/>
+                    <SolidColorBrush x:Key="ControlBackgroundBrushSoftAccentPressed" Color="#383840"/>
+                    <SolidColorBrush x:Key="ControlBackgroundBrushSolidAccent" Color="#F4F4F5"/>
+                    <SolidColorBrush x:Key="ControlBackgroundBrushSolidAccentHover" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="ControlForegroundBrushSolidAccent" Color="#09090B"/>
+                    <SolidColorBrush x:Key="ControlBackgroundBrushSelected" Color="#2C2C32"/>
                     <SolidColorBrush x:Key="CaptionButtonHoverBrush" Color="#1AFFFFFF"/>
                     <SolidColorBrush x:Key="CaptionButtonPressedBrush" Color="#33FFFFFF"/>
                     <SolidColorBrush x:Key="R18ButtonForegroundBrush" Color="#FFFFFF"/>
-                    <SolidColorBrush x:Key="HeartBadgeIconBrush" Color="#EF4444"/>
-                    <SolidColorBrush x:Key="ImageCanvasBackgroundBrush" Color="#1A1A1E"/>
+                    <SolidColorBrush x:Key="HeartBadgeIconBrush" Color="#F43F5E"/>
+                    <SolidColorBrush x:Key="ImageCanvasBackgroundBrush" Color="#0B0B0D"/>
                     <!-- Fluent ColorPicker / ColorView brushes (Actipro does not define Fluent SystemControl/TabItem keys) -->
                     <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#F4F4F5"/>
-                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#F4F4F5"/>
                     <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#FFFFFF"/>
                     <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPressed" Color="#E4E4E7"/>
-                    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#B4B4BD"/>
+                    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#A1A1AA"/>
                     <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#F4F4F5"/>
                     <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPressed" Color="#E4E4E7"/>
-                    <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="#60A5FA"/>
-                    <Color x:Key="SystemChromeLowColor">#0F0F11</Color>
+                    <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="#38BDF8"/>
+                    <Color x:Key="SystemChromeLowColor">#0E0E10</Color>
                     <BoxShadows x:Key="CardShadow">0 2 6 0 #80000000</BoxShadows>
                     <BoxShadows x:Key="CardShadowHover">0 6 12 0 #A0000000</BoxShadows>
                     <BoxShadows x:Key="PanelShadow">-2 0 10 0 #80000000</BoxShadows>
@@ -214,17 +212,49 @@
             <Setter Property="FontSize" Value="{DynamicResource AccessibilityFontSize}"/>
         </Style>
         
-        <!-- Segmented switch: a pair of mutually exclusive view options (Grid/List, Fixed/Natural). -->
+        <!-- Segmented switch: mutually exclusive options (Grid/List, Fixed/Natural, Safe/All/R-18). -->
         <Style Selector="Border.segments">
-            <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="{DynamicResource Container4BackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Container1BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="7"/>
             <Setter Property="Padding" Value="2"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
         <Style Selector="Border.segments ToggleButton, Border.segments Button">
-            <Setter Property="MinHeight" Value="26"/>
-            <Setter Property="Padding" Value="10,3"/>
-            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="MinHeight" Value="24"/>
+            <Setter Property="Padding" Value="9,3"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Border.segments Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrushSecondary}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.segments Button:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1FFFFFFF"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+        </Style>
+        <Style Selector="Border.segments Button.segActive">
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Border.segments Button.segActive /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+        </Style>
+        <Style Selector="Border.segments Button.r18Active">
+            <Setter Property="Background" Value="#38F43F5E"/>
+            <Setter Property="BorderBrush" Value="#66F43F5E"/>
+            <Setter Property="Foreground" Value="#FB7185"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Border.segments Button.r18Active /template/ ContentPresenter">
+            <Setter Property="Background" Value="#38F43F5E"/>
+            <Setter Property="Foreground" Value="#FB7185"/>
         </Style>
 
         <!-- Card selection boxes appear on hover, keyboard focus, or once checked. -->
@@ -427,19 +457,18 @@
             <Setter Property="BorderBrush" Value="Transparent"/>
         </Style>
         <Style Selector="ToggleButton:checked">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+            <Setter Property="BorderBrush" Value="#3F3F48"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style Selector="ToggleButton:checked /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+            <Setter Property="BorderBrush" Value="#3F3F48"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BoxShadow" Value="0 0 0 0 #00000000"/>
-            <Setter Property="Padding" Value="10,6"/>
         </Style>
         <Style Selector="ToggleButton:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSoftAccent}"/>
@@ -452,29 +481,27 @@
             <Setter Property="CornerRadius" Value="{TemplateBinding CornerRadius}"/>
         </Style>
         <Style Selector="ToggleButton:checked:pointerover">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccentHover}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
+            <Setter Property="Background" Value="#383842"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
         </Style>
         <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccentHover}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="#383842"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+            <Setter Property="BorderBrush" Value="#4A4A55"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BoxShadow" Value="0 0 0 0 #00000000"/>
-            <Setter Property="Padding" Value="10,6"/>
         </Style>
         <Style Selector="ToggleButton:checked:pressed">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
         </Style>
         <Style Selector="ToggleButton:checked:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundBrushSolidAccent}"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="#2E2E35"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+            <Setter Property="BorderBrush" Value="#3F3F48"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BoxShadow" Value="0 0 0 0 #00000000"/>
-            <Setter Property="Padding" Value="10,6"/>
-            <Setter Property="Opacity" Value="0.85"/>
+            <Setter Property="Opacity" Value="0.9"/>
         </Style>
         <Style Selector="Border.card">
             <Setter Property="Background" Value="{DynamicResource Container1BackgroundBrush}"/>

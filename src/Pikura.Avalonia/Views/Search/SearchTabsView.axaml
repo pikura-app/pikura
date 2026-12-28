@@ -6,22 +6,22 @@
              x:Class="Pikura.Avalonia.Views.Search.SearchTabsView"
              x:DataType="vm:SearchTabsViewModel">
     <Grid RowDefinitions="Auto,*">
-        <Border Grid.Row="0" Margin="0,32,0,0" Padding="16,4"
+        <Border Grid.Row="0" Margin="0,32,0,0" Padding="12,4,12,0"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,0,0,1">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                <StackPanel Orientation="Horizontal" Spacing="0">
+                <StackPanel Orientation="Horizontal" Spacing="2">
                     <ItemsControl ItemsSource="{Binding Tabs}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="0"/>
+                                <StackPanel Orientation="Horizontal" Spacing="2"/>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:SearchTab">
-                                <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
-                                    <Border CornerRadius="6" Padding="8,3" Margin="0,0,4,0" Cursor="Hand" VerticalAlignment="Center"
+                                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Bottom">
+                                    <Border CornerRadius="6" Padding="8,3" Margin="0,0,4,5" Cursor="Hand" VerticalAlignment="Center"
                                             Background="{Binding GroupBrush}"
                                             IsVisible="{Binding IsGroupFirst}"
                                             PointerPressed="OnGroupPillPressed"
@@ -29,9 +29,9 @@
                                         <TextBlock Text="{Binding Group.DisplayName}" FontSize="11" FontWeight="SemiBold"
                                                    Foreground="White" VerticalAlignment="Center"/>
                                     </Border>
-                                    <Border CornerRadius="6" Padding="4,2" Margin="0,0,4,0" MinWidth="80" MaxWidth="200" Cursor="Hand"
-                                            Background="{DynamicResource Container2BackgroundBrush}"
-                                            BorderBrush="Transparent" BorderThickness="0,0,0,2"
+                                    <Border CornerRadius="8,8,0,0" Padding="6,4,4,4" Margin="0,0,2,0" MinWidth="84" MaxWidth="200" Cursor="Hand"
+                                            Background="Transparent"
+                                            BorderBrush="Transparent" BorderThickness="1,1,1,0"
                                             Classes.selected="{Binding IsSelected}"
                                             IsVisible="{Binding IsVisibleInStrip}"
                                             ToolTip.Tip="{Binding Header}"
@@ -40,6 +40,9 @@
                                             <Style Selector="Border > StackPanel">
                                                 <Setter Property="Opacity" Value="0.65"/>
                                             </Style>
+                                            <Style Selector="Border:pointerover">
+                                                <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
+                                            </Style>
                                             <Style Selector="Border:pointerover > StackPanel">
                                                 <Setter Property="Opacity" Value="0.9"/>
                                             </Style>
@@ -47,20 +50,22 @@
                                                 <Setter Property="Opacity" Value="1"/>
                                             </Style>
                                             <Style Selector="Border.selected">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
+                                                <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Container1BorderBrush}"/>
                                             </Style>
                                         </Border.Styles>
                                         <StackPanel Orientation="Horizontal">
-                                            <Border Width="3" Height="16" CornerRadius="2" Margin="2,0,4,0"
+                                            <Border Width="3" Height="14" CornerRadius="2" Margin="2,0,4,0"
                                                     VerticalAlignment="Center"
                                                     Background="{Binding GroupBrush}"
                                                     IsVisible="{Binding HasGroup}"/>
-                                            <TextBlock Text="{Binding Header}" FontSize="12" VerticalAlignment="Center"
-                                                       TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="6,4,6,4"/>
-                                            <Button Classes="tabClose" FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
+                                            <TextBlock Text="{Binding Header}" FontSize="11" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="4,3,4,3"/>
+                                            <Button Classes="tabClose" FontSize="9" Padding="4,2" Margin="0,1,2,1" CornerRadius="3"
+                                                    Background="Transparent" BorderThickness="0"
                                                     VerticalAlignment="Center" Click="OnTabCloseClick"
                                                     ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
-                                                <ctl:AppIcon Icon="Close" Size="9" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                                <ctl:AppIcon Icon="Close" Tone="Slate" Size="9" VerticalAlignment="Center" UseLayoutRounding="False"/>
                                             </Button>
                                         </StackPanel>
                                     </Border>
@@ -68,7 +73,8 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <Button Content="+" FontSize="14" Padding="10,2" CornerRadius="6" VerticalAlignment="Center"
+                    <Button Content="+" FontSize="13" Padding="9,2" Margin="2,0,0,4" CornerRadius="6" VerticalAlignment="Center"
+                            Background="Transparent" BorderThickness="0"
                             Command="{Binding NewTabCommand}" IsEnabled="{Binding CanAddTab}"
                             ToolTip.Tip="{Binding AddTabTip}" ToolTip.ShowOnDisabled="True"/>
                 </StackPanel>

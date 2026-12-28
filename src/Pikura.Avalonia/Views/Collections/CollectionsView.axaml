@@ -68,17 +68,17 @@
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,Auto,*">
-        <!-- ══ Row 0: Header + actions + view options ══ -->
+        <!-- ══ Row 0: Atelier Header + actions + view options ══ -->
         <Border Classes="toolbar" Grid.Row="0"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="20,10"
+                BorderThickness="0,0,0,1" Padding="14,8"
                 Margin="0,32,0,0">
             <StackPanel Spacing="8">
                 <!-- Browse-mode top header -->
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
                             IsVisible="{Binding IsBrowsing}">
-                    <TextBlock Text="{loc:Tr Nav_Collections}" FontWeight="Bold" FontSize="20" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Tr Nav_Collections}" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
                     <ProgressBar IsIndeterminate="True" Width="70" Height="3"
                                  IsVisible="{Binding IsLoading}" VerticalAlignment="Center"/>
                 </StackPanel>
@@ -182,24 +182,19 @@
                 <!-- Browse-mode bulk action toolbar (selecting collection tiles) -->
                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBrowsing}">
                     <ToggleButton IsChecked="{Binding ShowR18, Mode=TwoWay}"
-                                  CornerRadius="6" Padding="10,5" FontSize="11"
+                                  CornerRadius="7" Padding="10,0" Height="30" MinHeight="30" FontSize="11"
                                   ToolTip.Tip="{loc:Tr Collections_ShowHideR18Collections}">
                         <ToggleButton.Styles>
                             <Style Selector="ToggleButton:checked">
-                                <Setter Property="Background" Value="#DC2626"/>
-                                <Setter Property="Foreground" Value="{DynamicResource R18ButtonForegroundBrush}"/>
+                                <Setter Property="Background" Value="#38F43F5E"/>
+                                <Setter Property="Foreground" Value="#FB7185"/>
+                                <Setter Property="BorderBrush" Value="#55F43F5E"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
                             </Style>
                             <Style Selector="ToggleButton:checked /template/ ContentPresenter">
-                                <Setter Property="Background" Value="#DC2626"/>
-                                <Setter Property="Foreground" Value="{DynamicResource R18ButtonForegroundBrush}"/>
-                            </Style>
-                            <Style Selector="ToggleButton:not(:checked)">
-                                <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSoftAccent}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
-                            </Style>
-                            <Style Selector="ToggleButton:not(:checked) /template/ ContentPresenter">
-                                <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSoftAccent}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+                                <Setter Property="Background" Value="#38F43F5E"/>
+                                <Setter Property="Foreground" Value="#FB7185"/>
+                                <Setter Property="BorderBrush" Value="#55F43F5E"/>
                             </Style>
                         </ToggleButton.Styles>
                         <TextBlock Text="R-18" FontSize="11"/>

@@ -8,61 +8,74 @@
              x:DataType="vm:AnalyticsViewModel">
     <UserControl.Styles>
         <Style Selector="Border.card">
-            <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Container2BorderBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource Container1BackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Container1BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="18,14"/>
         </Style>
-        <Style Selector="TextBlock.cardTitle"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
-        <Style Selector="TextBlock.big"><Setter Property="FontSize" Value="32"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
-        <Style Selector="TextBlock.sub"><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrushSecondary}"/></Style>
-        <Style Selector="TextBlock.note"><Setter Property="FontSize" Value="12"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrushTertiary}"/></Style>
-        <Style Selector="ProgressBar.stat"><Setter Property="Height" Value="10"/><Setter Property="MinHeight" Value="10"/><Setter Property="CornerRadius" Value="5"/><Setter Property="Foreground" Value="{DynamicResource ControlBackgroundBrushSolidAccent}"/><Setter Property="Maximum" Value="100"/><Setter Property="Opacity" Value="0.7"/></Style>
+        <Style Selector="TextBlock.cardTitle"><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+        <Style Selector="TextBlock.big"><Setter Property="FontSize" Value="30"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+        <Style Selector="TextBlock.sub"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrushSecondary}"/></Style>
+        <Style Selector="TextBlock.note"><Setter Property="FontSize" Value="11"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrushTertiary}"/></Style>
+        <Style Selector="ProgressBar.stat"><Setter Property="Height" Value="8"/><Setter Property="MinHeight" Value="8"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Foreground" Value="#38BDF8"/><Setter Property="Maximum" Value="100"/><Setter Property="Opacity" Value="0.7"/></Style>
         <Style Selector="ProgressBar.stat.top"><Setter Property="Opacity" Value="1"/></Style>
-        <Style Selector="TextBlock.top"><Setter Property="FontWeight" Value="Bold"/></Style>
+        <Style Selector="TextBlock.top"><Setter Property="FontWeight" Value="SemiBold"/></Style>
     </UserControl.Styles>
 
     <UserControl.DataTemplates>
         <DataTemplate DataType="vm:StatRow">
             <Grid ColumnDefinitions="150,*,110" Margin="0,4">
-                <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Classes.top="{Binding IsTop}"/>
+                <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Classes.top="{Binding IsTop}"/>
                 <ProgressBar Grid.Column="1" Classes="stat" Classes.top="{Binding IsTop}" Value="{Binding Percent}" VerticalAlignment="Center" Margin="8,0"/>
-                <TextBlock Grid.Column="2" Text="{Binding ValueText}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="{Binding ValueText}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
             </Grid>
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <ScrollViewer Margin="0,32,0,0" VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="14" Margin="24,16,24,24">
+    <Grid RowDefinitions="Auto,*">
+        <!-- Atelier Top Command Bar -->
+        <Border Grid.Row="0" Classes="toolbar" Margin="0,32,0,0" Padding="14,8"
+                Background="{DynamicResource Container1BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                    <TextBlock Text="{loc:Tr Analytics_Stats}" FontSize="26" FontWeight="SemiBold"/>
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Tr Analytics_Stats}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding Subtitle}" Classes="sub" VerticalAlignment="Center"/>
-                    <TextBlock Text="{loc:Tr Analytics_IncognitoNote}" Classes="sub" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Tr Analytics_IncognitoNote}" Classes="note" VerticalAlignment="Center"/>
                     <ProgressBar IsIndeterminate="True" Width="60" Height="3" VerticalAlignment="Center" IsVisible="{Binding IsLoading}"/>
                 </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-                    <Button Content="{loc:Tr Analytics_Period7d}" Padding="12,4" Command="{Binding SetPeriodCommand}" CommandParameter="7d"
-                            Classes.accent="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=7d}"/>
-                    <Button Content="{loc:Tr Analytics_Period30d}" Padding="12,4" Command="{Binding SetPeriodCommand}" CommandParameter="30d"
-                            Classes.accent="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=30d}"/>
-                    <Button Content="{loc:Tr Analytics_Period6m}" Padding="12,4" Command="{Binding SetPeriodCommand}" CommandParameter="6m"
-                            Classes.accent="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=6m}"/>
-                    <Button Content="{loc:Tr Analytics_Period1y}" Padding="12,4" Command="{Binding SetPeriodCommand}" CommandParameter="1y"
-                            Classes.accent="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=1y}"/>
-                    <Button Content="{loc:Tr Analytics_Period5y}" Padding="12,4" Command="{Binding SetPeriodCommand}" CommandParameter="5y"
-                            Classes.accent="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=5y}"/>
-                    <Button Content="{loc:Tr Analytics_PeriodAll}" Padding="12,4" Command="{Binding SetPeriodCommand}" CommandParameter="all"
-                            Classes.accent="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=all}"/>
-                <Button Command="{Binding LoadAnalyticsCommand}" Padding="12,6" Margin="8,0,0,0">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ctl:AppIcon Icon="Refresh" Size="14"/>
-                        <TextBlock Text="{loc:Tr Common_Refresh}" FontSize="13"/>
-                    </StackPanel>
-                </Button>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Classes="segments">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <Button Content="{loc:Tr Analytics_Period7d}" FontSize="11" Command="{Binding SetPeriodCommand}" CommandParameter="7d"
+                                    Classes.segActive="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=7d}"/>
+                            <Button Content="{loc:Tr Analytics_Period30d}" FontSize="11" Command="{Binding SetPeriodCommand}" CommandParameter="30d"
+                                    Classes.segActive="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=30d}"/>
+                            <Button Content="{loc:Tr Analytics_Period6m}" FontSize="11" Command="{Binding SetPeriodCommand}" CommandParameter="6m"
+                                    Classes.segActive="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=6m}"/>
+                            <Button Content="{loc:Tr Analytics_Period1y}" FontSize="11" Command="{Binding SetPeriodCommand}" CommandParameter="1y"
+                                    Classes.segActive="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=1y}"/>
+                            <Button Content="{loc:Tr Analytics_Period5y}" FontSize="11" Command="{Binding SetPeriodCommand}" CommandParameter="5y"
+                                    Classes.segActive="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=5y}"/>
+                            <Button Content="{loc:Tr Analytics_PeriodAll}" FontSize="11" Command="{Binding SetPeriodCommand}" CommandParameter="all"
+                                    Classes.segActive="{Binding Period, Converter={x:Static conv:StringEqualityConverter.Instance}, ConverterParameter=all}"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Command="{Binding LoadAnalyticsCommand}" CornerRadius="7" Padding="11,0" Height="32" MinHeight="32" FontSize="11">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ctl:AppIcon Icon="Refresh" Tone="Slate" Size="13"/>
+                            <TextBlock Text="{loc:Tr Common_Refresh}" FontSize="11" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="14" Margin="20,16,20,24">
 
             <Border Classes="card">
                 <Grid ColumnDefinitions="170,*">
@@ -371,5 +384,6 @@
                 </StackPanel></Border>
             </Grid>
         </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

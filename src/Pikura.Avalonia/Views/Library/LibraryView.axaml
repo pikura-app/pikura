@@ -24,74 +24,34 @@
         </Style>
     </UserControl.Styles>
     <DockPanel>
-        <!-- Header: Browse/Duplicates switch, status, view switches, Folders, More, panel toggle.
-             Inside a .toolbar so only the selected segment and checked toggles are filled. -->
-        <Border DockPanel.Dock="Top" Margin="16,44,16,8" Classes="toolbar">
-            <Border.Styles>
-                <Style Selector="Border.segments">
-                    <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
-                    <Setter Property="CornerRadius" Value="8"/>
-                    <Setter Property="Padding" Value="2"/>
-                    <Setter Property="VerticalAlignment" Value="Center"/>
-                </Style>
-                <Style Selector="Border.segments Button">
-                    <Setter Property="MinHeight" Value="26"/>
-                    <Setter Property="Padding" Value="10,3"/>
-                </Style>
-            </Border.Styles>
-            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Classes="segments" Margin="0,2,10,2">
-                    <StackPanel Orientation="Horizontal" Spacing="2">
-                        <Button Content="{loc:Tr Library_Browse}" Click="BrowseTab_Click"
-                                Classes.accent="{Binding IsBrowseTab}"/>
-                        <Button Content="{loc:Tr Library_Duplicates}" Click="DuplicatesTab_Click"
-                                Classes.accent="{Binding IsDuplicatesTab}"/>
-                    </StackPanel>
-                </Border>
-                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,2,10,2">
+        <!-- Header: Browse/Duplicates switch, status, Folders, Display ▾, More, panel toggle. -->
+        <Border DockPanel.Dock="Top" Margin="0,32,0,0" Padding="14,8" Classes="toolbar"
+                Background="{DynamicResource Container1BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Border Classes="segments">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <Button Content="{loc:Tr Library_Browse}" Click="BrowseTab_Click" FontSize="11"
+                                    Classes.segActive="{Binding IsBrowseTab}"/>
+                            <Button Content="{loc:Tr Library_Duplicates}" Click="DuplicatesTab_Click" FontSize="11"
+                                    Classes.segActive="{Binding IsDuplicatesTab}"/>
+                        </StackPanel>
+                    </Border>
                     <TextBlock Text="{Binding StatusLine}" FontSize="12" VerticalAlignment="Center"
                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                    <TextBlock Text="{Binding LastScanText}" FontSize="12" VerticalAlignment="Center"
-                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                    <TextBlock Text="{Binding LastScanText}" FontSize="11" VerticalAlignment="Center"
+                               Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                IsVisible="{Binding LastScanText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 </StackPanel>
-                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" IsVisible="{Binding IsBrowseTab}">
-                        <Border Classes="segments" Margin="0,2,8,2">
-                            <StackPanel Orientation="Horizontal" Spacing="2">
-                                <Button Command="{Binding SetGridViewCommand}" Classes.accent="{Binding IsGridView}"
-                                        ToolTip.Tip="{loc:Tr Gallery_GridView}">
-                                    <ctl:IconLabel Icon="GridView" Text="{loc:Tr Gallery_Grid}"/>
-                                </Button>
-                                <Button Command="{Binding SetListViewCommand}" Classes.accent="{Binding IsListView}"
-                                        ToolTip.Tip="{loc:Tr Gallery_ListView}">
-                                    <ctl:IconLabel Icon="ListView" Text="{loc:Tr Gallery_List}"/>
-                                </Button>
-                            </StackPanel>
-                        </Border>
-                        <Border Classes="segments" IsEnabled="{Binding IsGridView}" Margin="0,2,8,2">
-                            <StackPanel Orientation="Horizontal" Spacing="2">
-                                <Button Content="{loc:Tr Gallery_Fixed}"
-                                        Command="{Binding SetFixedHeightCommand}" Classes.accent="{Binding IsFixedHeight}"
-                                        ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}"/>
-                                <Button Content="{loc:Tr Gallery_Natural}"
-                                        Command="{Binding SetNaturalHeightCommand}" Classes.accent="{Binding IsNaturalHeight}"
-                                        ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}"/>
-                            </StackPanel>
-                        </Border>
-                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,2,8,2">
-                            <TextBlock Text="{loc:Tr Gallery_Size}" FontSize="12" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                            <Slider Minimum="100" Maximum="320" Value="{Binding CardSize, Mode=TwoWay}"
-                                    Width="90" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <CheckBox Content="{loc:Tr Gallery_Info}" IsChecked="{Binding ShowInfo}" VerticalAlignment="Center" Margin="0,2,8,2"/>
-                        <CheckBox Content="{loc:Tr Gallery_Tags}" IsChecked="{Binding ShowTags}" VerticalAlignment="Center" Margin="0,2,8,2"/>
-                    </WrapPanel>
-                    <Button ToolTip.Tip="{loc:Tr Library_SubfoldersIncluded}" Margin="0,2,8,2">
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button CornerRadius="7" Padding="10,0" Height="32" MinHeight="32" FontSize="11"
+                            ToolTip.Tip="{loc:Tr Library_SubfoldersIncluded}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <ctl:AppIcon Icon="Folder" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding FoldersLabel}" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="Folder" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding FoldersLabel}" FontSize="11" VerticalAlignment="Center"/>
                             <ctl:AppIcon Icon="Warning" Size="12" Tone="Amber" VerticalAlignment="Center"
                                          IsVisible="{Binding AnyFolderMissing}"
                                          ToolTip.Tip="{loc:Tr Library_FolderMissingTip}"/>
@@ -117,13 +77,13 @@
                                                             ToolTip.Tip="{loc:Tr Library_OpenFolderTooltip}"
                                                             Command="{Binding $parent[ItemsControl].DataContext.OpenFolderCommand}"
                                                             CommandParameter="{Binding}">
-                                                        <ctl:AppIcon Icon="ExternalLink" Size="12"/>
+                                                        <ctl:AppIcon Icon="ExternalLink" Tone="Slate" Size="12"/>
                                                     </Button>
                                                     <Button Grid.Column="2" Padding="6,3" MinHeight="24" VerticalAlignment="Center"
                                                             ToolTip.Tip="{loc:Tr Library_RemoveFolderTip}"
                                                             Command="{Binding $parent[ItemsControl].DataContext.RemoveFolderCommand}"
                                                             CommandParameter="{Binding}">
-                                                        <ctl:AppIcon Icon="Close" Size="12"/>
+                                                        <ctl:AppIcon Icon="Close" Tone="Slate" Size="12"/>
                                                     </Button>
                                                 </Grid>
                                             </Border>
@@ -143,8 +103,99 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
-                    <Button IsVisible="{Binding IsBrowseTab}" ToolTip.Tip="{loc:Tr Library_MoreActions}" Margin="0,2,8,2">
-                        <ctl:IconLabel Icon="More" Text="{loc:Tr Library_MoreActions}"/>
+
+                    <!-- Atelier Display ▾ popover (matches Gallery & Rankings 1:1) -->
+                    <Button CornerRadius="7" Padding="11,0" Height="32" MinHeight="32" FontSize="11"
+                            IsVisible="{Binding IsBrowseTab}"
+                            ToolTip.Tip="Display options (layout, card height, size, overlays)">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ctl:AppIcon Icon="GridView" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="Display ▾" FontSize="11" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <StackPanel Spacing="12" Width="244" Margin="4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Layout" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" Classes="segments">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Button Classes.segActive="{Binding IsGridView}"
+                                                        Command="{Binding SetGridViewCommand}"
+                                                        FontSize="11"
+                                                        ToolTip.Tip="{loc:Tr Gallery_GridView}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <ctl:AppIcon Icon="GridView" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{loc:Tr Gallery_Grid}" FontSize="11" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Classes.segActive="{Binding IsListView}"
+                                                        Command="{Binding SetListViewCommand}"
+                                                        FontSize="11"
+                                                        ToolTip.Tip="{loc:Tr Gallery_ListView}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <ctl:AppIcon Icon="ListView" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{loc:Tr Gallery_List}" FontSize="11" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsGridView}">
+                                        <TextBlock Grid.Column="0" Text="Cards" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" Classes="segments">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Button Classes.segActive="{Binding IsFixedHeight}"
+                                                        Command="{Binding SetFixedHeightCommand}"
+                                                        FontSize="11"
+                                                        Content="{loc:Tr Gallery_Fixed}"
+                                                        ToolTip.Tip="{loc:Tr Gallery_FixedCardHeight}"/>
+                                                <Button Classes.segActive="{Binding IsNaturalHeight}"
+                                                        Command="{Binding SetNaturalHeightCommand}"
+                                                        FontSize="11"
+                                                        Content="{loc:Tr Gallery_Natural}"
+                                                        ToolTip.Tip="{loc:Tr Gallery_NaturalHeightPreservesAspectRatio}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel Spacing="4" IsVisible="{Binding IsGridView}">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{loc:Tr Gallery_Size}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding CardSize, StringFormat='{}{0} px'}" FontSize="11"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                        </Grid>
+                                        <Slider Minimum="100" Maximum="320" Value="{Binding CardSize, Mode=TwoWay}"/>
+                                    </StackPanel>
+                                    <Rectangle Height="1" Fill="{DynamicResource Container1BorderBrush}"/>
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="OVERLAYS" FontSize="10" FontWeight="SemiBold" LetterSpacing="0.8"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                        <CheckBox IsChecked="{Binding ShowInfo}" FontSize="11">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <ctl:AppIcon Icon="Info" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <CheckBox IsChecked="{Binding ShowTags}" FontSize="11">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <ctl:AppIcon Icon="Tag" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <Button CornerRadius="7" Padding="10,0" Height="32" MinHeight="32" FontSize="11"
+                            IsVisible="{Binding IsBrowseTab}" ToolTip.Tip="{loc:Tr Library_MoreActions}">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Icon="More" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Library_MoreActions}" FontSize="11" VerticalAlignment="Center"/>
+                        </StackPanel>
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
                                 <MenuItem Header="{loc:Tr Library_Rescan}" Command="{Binding RescanCommand}">
@@ -167,20 +218,22 @@
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
-                    <ToggleButton IsChecked="{Binding ShowPreview, Mode=TwoWay}" Margin="0,2,0,2">
+
+                    <ToggleButton IsChecked="{Binding ShowPreview, Mode=TwoWay}"
+                                  CornerRadius="7" Padding="10,0" Height="32" MinHeight="32" FontSize="11">
                         <ToggleButton.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                 <Binding Path="IsBrowseTab"/>
                                 <Binding Path="!ShowPreview"/>
                             </MultiBinding>
                         </ToggleButton.IsVisible>
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="ShowPanel" Size="14" VerticalAlignment="Center" UseLayoutRounding="False"/>
-                            <TextBlock Text="{loc:Tr Search_ShowPanel}"/>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Icon="ShowPanel" Tone="Slate" Size="13" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                            <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
-                </WrapPanel>
-            </WrapPanel>
+                </StackPanel>
+            </Grid>
         </Border>
 
         <!-- Status bar: only while there is a multi-selection, a running job or a message. -->
@@ -222,32 +275,32 @@
         <Grid IsVisible="{Binding IsBrowseTab}" ColumnDefinitions="*,Auto,Auto" Name="LibraryBodyGrid"
               PointerMoved="OnSplitterPointerMoved"
               PointerReleased="OnSplitterPointerReleased">
-            <DockPanel Grid.Column="0" Margin="16,0,0,0">
-                <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,16,0">
+            <DockPanel Grid.Column="0" Margin="14,10,0,0">
+                <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,14,4">
                     <WrapPanel>
                         <WrapPanel.Styles>
                             <Style Selector="WrapPanel > :is(Control)">
-                                <Setter Property="Margin" Value="0,0,8,6"/>
+                                <Setter Property="Margin" Value="0,0,8,4"/>
                             </Style>
                         </WrapPanel.Styles>
-                        <TextBox Text="{Binding SearchText}" PlaceholderText="{loc:Tr Library_SearchWatermark}" Width="240">
+                        <TextBox Text="{Binding SearchText}" PlaceholderText="{loc:Tr Library_SearchWatermark}" Width="200" Height="32" MinHeight="32" CornerRadius="7">
                             <TextBox.InnerLeftContent>
-                                <ctl:AppIcon Icon="Search" Size="14" Margin="8,0,0,0" VerticalAlignment="Center" Opacity="0.7"/>
+                                <ctl:AppIcon Icon="Search" Tone="Slate" Size="13" Margin="8,0,0,0" VerticalAlignment="Center" Opacity="0.7"/>
                             </TextBox.InnerLeftContent>
                         </TextBox>
                         <controls:SearchableComboBox SelectedIndex="{Binding ArtistIndex}" ItemsSource="{Binding ArtistOptions}"
                                   SearchPlaceholder="{loc:Tr Library_FilterOptionsWatermark}"
-                                  Width="170" IsVisible="{Binding HasArtistOptions}"
+                                  Width="148" Height="32" MinHeight="32" IsVisible="{Binding HasArtistOptions}"
                                   ToolTip.Tip="{loc:Tr Library_FilterArtist}"/>
                         <controls:SearchableComboBox SelectedIndex="{Binding CharacterIndex}" ItemsSource="{Binding CharacterOptions}"
                                   SearchPlaceholder="{loc:Tr Library_FilterOptionsWatermark}"
-                                  Width="170" IsVisible="{Binding HasCharacterOptions}"
+                                  Width="148" Height="32" MinHeight="32" IsVisible="{Binding HasCharacterOptions}"
                                   ToolTip.Tip="{loc:Tr Library_FilterCharacter}"/>
                         <controls:SearchableComboBox SelectedIndex="{Binding SeriesIndex}" ItemsSource="{Binding SeriesOptions}"
                                   SearchPlaceholder="{loc:Tr Library_FilterOptionsWatermark}"
-                                  Width="170" IsVisible="{Binding HasSeriesOptions}"
+                                  Width="148" Height="32" MinHeight="32" IsVisible="{Binding HasSeriesOptions}"
                                   ToolTip.Tip="{loc:Tr Library_FilterSeries}"/>
-                        <ComboBox SelectedIndex="{Binding SortIndex}" MinWidth="130">
+                        <ComboBox SelectedIndex="{Binding SortIndex}" MinWidth="128" Height="32" MinHeight="32" CornerRadius="7">
                             <ComboBoxItem Content="{loc:Tr Library_SortAdded}"/>
                             <ComboBoxItem Content="{loc:Tr Library_SortCreated}"/>
                             <ComboBoxItem Content="{loc:Tr Library_SortTitle}"/>
@@ -257,8 +310,11 @@
                             <ComboBoxItem Content="{loc:Tr Library_SortSize}"/>
                             <ComboBoxItem Content="{loc:Tr Library_SortName}"/>
                         </ComboBox>
-                        <Button MinHeight="30" Classes.accent="{Binding HasSecondaryFilters}">
-                            <ctl:IconLabel Icon="Filter" Text="{Binding FiltersLabel}"/>
+                        <Button Height="32" MinHeight="32" Padding="11,0" CornerRadius="7" Classes.segActive="{Binding HasSecondaryFilters}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ctl:AppIcon Icon="Filter" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding FiltersLabel}" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <Button.Flyout>
                                 <Flyout Placement="BottomEdgeAlignedLeft">
                                     <Grid ColumnDefinitions="200,200" RowDefinitions="Auto,Auto,Auto,Auto"
@@ -295,19 +351,20 @@
                                 </Flyout>
                             </Button.Flyout>
                         </Button>
-                        <Button Content="{loc:Tr Library_ClearFilters}" MinHeight="30"
+                        <Button Content="{loc:Tr Library_ClearFilters}" Height="32" MinHeight="32" Padding="10,0" CornerRadius="7"
+                                Background="Transparent" BorderThickness="0"
+                                Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
                                 Command="{Binding ClearFiltersCommand}"
                                 IsVisible="{Binding HasActiveFilters}"/>
                     </WrapPanel>
-                    <!-- One tags row: AI tags or Pixiv tags, switched in place. -->
+                    <!-- One tags row: AI tags or Pixiv tags, switched in place with calm Atelier .segments pill -->
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding HasTagChips}">
-                        <Border Background="{DynamicResource Container2BackgroundBrush}" CornerRadius="8" Padding="2"
-                                VerticalAlignment="Top" IsVisible="{Binding HasBothTagSources}">
+                        <Border Classes="segments" VerticalAlignment="Top" IsVisible="{Binding HasBothTagSources}">
                             <StackPanel Orientation="Horizontal" Spacing="2">
                                 <Button Content="{loc:Tr Library_TagSourceAi}" Command="{Binding ShowAiTagsCommand}"
-                                        Classes.accent="{Binding !ShowingPixivTags}" MinHeight="24" Padding="8,2" FontSize="11"/>
+                                        Classes.segActive="{Binding !ShowingPixivTags}" MinHeight="24" Padding="9,2" FontSize="11"/>
                                 <Button Content="{loc:Tr Library_TagSourcePixiv}" Command="{Binding ShowPixivTagsCommand}"
-                                        Classes.accent="{Binding ShowingPixivTags}" MinHeight="24" Padding="8,2" FontSize="11"/>
+                                        Classes.segActive="{Binding ShowingPixivTags}" MinHeight="24" Padding="9,2" FontSize="11"/>
                             </StackPanel>
                         </Border>
                         <TextBlock Text="{Binding SingleTagSourceLabel}" FontWeight="SemiBold" VerticalAlignment="Top" Margin="0,4,0,0"

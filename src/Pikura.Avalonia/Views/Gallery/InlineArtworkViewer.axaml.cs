@@ -122,10 +122,8 @@ public partial class InlineArtworkViewer : UserControl
     {
         if (this.FindControl<Button>("BrowsePanelButton") is { } browse)
             browse.IsVisible = !expanded;
-        if (this.FindControl<TextBlock>("ExpandLabel") is { } expandLbl)
-            expandLbl.IsVisible = !expanded;
-        if (this.FindControl<TextBlock>("RestoreLabel") is { } restoreLbl)
-            restoreLbl.IsVisible = expanded;
+        if (this.FindControl<Pikura.Avalonia.Controls.AppIcon>("ExpandIcon") is { } expandIcon)
+            expandIcon.Icon = expanded ? "Restore" : "Maximize";
     }
 
     private void ApplyPanelOpenState(bool open)
@@ -134,10 +132,6 @@ public partial class InlineArtworkViewer : UserControl
             showIcon.IsVisible = !open;
         if (this.FindControl<ShapePath>("HidePanelIcon") is { } hideIcon)
             hideIcon.IsVisible = open;
-        if (this.FindControl<TextBlock>("ShowPanelLabel") is { } showLbl)
-            showLbl.IsVisible = !open;
-        if (this.FindControl<TextBlock>("HidePanelLabel") is { } hideLbl)
-            hideLbl.IsVisible = open;
     }
 
     private readonly PixivClient _pixivClient;
@@ -2101,10 +2095,10 @@ public partial class InlineArtworkViewer : UserControl
 
             // Drive the visible action-bar buttons from the real page count too —
             // pre-load metadata can be wrong, so override the XAML IsVisible binding.
-            var prev = this.FindControl<Button>("PrevPageBtn");
-            var next = this.FindControl<Button>("NextPageBtn");
-            var dlAll = this.FindControl<Button>("DlAllBtn");
-            var dlRange = this.FindControl<Button>("DlRangeBtn");
+            var prev = this.FindControl<Control>("PrevPageBtn");
+            var next = this.FindControl<Control>("NextPageBtn");
+            var dlAll = this.FindControl<Control>("DlAllBtn");
+            var dlRange = this.FindControl<Control>("DlRangeBtn");
             if (prev != null) prev.IsVisible = isMulti;
             if (next != null) next.IsVisible = isMulti;
             if (dlAll != null) dlAll.IsVisible = isMulti;
@@ -3058,6 +3052,7 @@ if (result != null && presetWindow.DownloadClicked)
             if (idx < 0)
             {
                 ArtworkCounterLabel.Text = "";
+                if (ArtworkNavPanel != null) ArtworkNavPanel.IsVisible = false;
                 if (FirstArtworkBtn != null) FirstArtworkBtn.IsEnabled = false;
                 if (PrevArtworkBtn != null) PrevArtworkBtn.IsEnabled = false;
                 if (NextArtworkBtn != null) NextArtworkBtn.IsEnabled = false;
@@ -3067,6 +3062,7 @@ if (result != null && presetWindow.DownloadClicked)
             // Use the tab's true total (full artist catalogue) if available
             var tab = VM.SelectedViewerTab;
             var total = (tab != null && tab.TotalCount > list.Count) ? tab.TotalCount : list.Count;
+            if (ArtworkNavPanel != null) ArtworkNavPanel.IsVisible = total > 1;
             var position = _currentCard.ViewerPosition ?? idx + 1;
             ArtworkCounterLabel.Text = $"{position} / {total}";
             if (FirstArtworkBtn != null) FirstArtworkBtn.IsEnabled = idx > 0;
@@ -3168,8 +3164,8 @@ if (result != null && presetWindow.DownloadClicked)
         if (FollowToggleBtn == null || FollowToggleLabel == null) return;
         FollowToggleBtn.IsVisible = _currentCard != null;
         FollowToggleLabel.Text = _isFollowing ? Pikura.Avalonia.Localization.LocalizationService.Instance["Artwork_Following"] : Pikura.Avalonia.Localization.LocalizationService.Instance["Viewer_Follow"];
-        if (_isFollowing) FollowToggleBtn.Classes.Add("accent");
-        else FollowToggleBtn.Classes.Remove("accent");
+        // Keep Following calm so the primary Download SplitButton stays the single high-contrast CTA.
+        FollowToggleBtn.Classes.Remove("accent");
     }
 
     private async Task LoadArtworkStateAsync(ArtworkCardViewModel card)

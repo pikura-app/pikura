@@ -20,30 +20,54 @@
         <conv:BlocklistScopeToDisplayConverter x:Key="BlocklistScopeToDisplayConverter"/>
     </UserControl.Resources>
 
+    <UserControl.Styles>
+        <!-- Atelier horizontal Settings tab bar polish (preserves horizontal top tabs) -->
+        <Style Selector="TabControl.atelierSettings > TabItem">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrushSecondary}"/>
+        </Style>
+        <Style Selector="TabControl.atelierSettings > TabItem:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+        </Style>
+        <Style Selector="TabControl.atelierSettings > TabItem:selected">
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Styles>
+
     <Grid RowDefinitions="Auto,Auto,*">
 
-        <!-- Page title -->
-        <TextBlock Grid.Row="0" Text="{loc:Tr Settings_Title}" FontSize="22" FontWeight="Bold"
-                   Margin="24,36,24,8"/>
+        <!-- Atelier Page Header -->
+        <Border Grid.Row="0" Classes="toolbar" Margin="0,32,0,0" Padding="18,10"
+                Background="{DynamicResource Container1BackgroundBrush}"
+                BorderBrush="{DynamicResource Container1BorderBrush}"
+                BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <ctl:AppIcon Icon="Settings" Tone="Slate" Size="16" VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Tr Settings_Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
 
         <!-- Restart banner -->
-        <Border Grid.Row="1" Background="#1AFFA500" BorderBrush="Orange"
-                BorderThickness="0,0,0,2" Padding="16,7"
+        <Border Grid.Row="1" Background="#1FF59E0B" BorderBrush="#66F59E0B"
+                BorderThickness="0,0,0,1" Padding="18,8"
                 IsVisible="{Binding RestartRequired}">
-            <StackPanel Orientation="Horizontal" Spacing="20">
+            <StackPanel Orientation="Horizontal" Spacing="14">
                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <PathIcon Data="{StaticResource WarningIcon}" Width="14" Height="14" VerticalAlignment="Center"
                               Foreground="{DynamicResource WarningForegroundBrush}"/>
                     <TextBlock Text="{loc:Tr Settings_RestartRequired}" FontSize="12" VerticalAlignment="Center"/>
                 </StackPanel>
-                <Button Content="{loc:Tr Settings_RestartNow}"   FontSize="11"
+                <Button Content="{loc:Tr Settings_RestartNow}" CornerRadius="7" Padding="10,0" Height="28" MinHeight="28" FontSize="11"
                         Classes="accent" Command="{Binding RestartApplicationCommand}"/>
-                <Button Content="{loc:Tr Common_Dismiss}"   FontSize="11"
+                <Button Content="{loc:Tr Common_Dismiss}" CornerRadius="7" Padding="10,0" Height="28" MinHeight="28" FontSize="11"
                         Command="{Binding DismissRestartNotificationCommand}"/>
             </StackPanel>
         </Border>
 
-        <TabControl Grid.Row="2" TabStripPlacement="Top" Margin="16,0,16,16"
+        <TabControl Grid.Row="2" Classes="atelierSettings" TabStripPlacement="Top" Margin="14,6,14,14"
                     VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
 
             <!-- ====================== GENERAL ====================== -->
