@@ -2,6 +2,20 @@
 
 All notable changes to Pikura are documented in this file.
 
+## [2.9.4]
+
+### Changes
+- **Atelier redesign**: a calmer, neutral graphite theme across the whole app — off-white primary actions, restrained accent highlights, consistent 32px controls with more breathing room, and grouped sidebar navigation (**Browse · Explore · Personal · Tools**).
+- **Gallery & Inline Viewer**: single-row command bar with **Download All ▾**, a three-way **Safe | All | R-18** filter (remembered across restarts), and a unified **Display ▾** popover for layout, card size, and overlays. The Inline Viewer now shows artwork info above the image, actions below it, page + zoom controls in one stage footer, labeled **Expand** / **Fullscreen (F11)** controls, and one-click Favorite, Open on Pixiv, Popup, and Copy buttons.
+- **Rankings, Library & Pixivision**: compact two-row headers, segmented content/period strips, **Download Visible ▾** split button, and the same **Display ▾** popover as Gallery.
+- **Every other tab**: Dic, Discover, Collections, Search (Chrome-style tabs), Bookmarks, Hoshi, History, Batch, Jobs, Analytics, and Settings now share the same toolbar, segmented controls, and Display popover; Settings keeps its horizontal tabs with a new page header.
+- **R-18 styling**: R-18 toggles and header badges use a subtle rose style instead of bright red.
+
+### Fixes
+- The sidebar now follows **Settings → Appearance → Accent color** (active item text and bar) and the **Icons** style (Standard / Colored / Tiles).
+- Fixed a crash when opening multi-page artworks in the Inline Viewer after the download buttons moved into the **Download ▾** menu.
+- Fixed the Inline Viewer **Expand** button.
+
 ## [2.9.3]
 
 🎄🕎🎆❄️🎉 Happy Holidays to everyone — Merry Christmas, Happy Hanukkah, Happy Festivus, and Happy New Year!

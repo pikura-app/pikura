@@ -1,3 +1,17 @@
+## Pikura 2.9.4
+
+### Changes
+- **Atelier redesign**: a calmer, neutral graphite theme across the whole app — off-white primary actions, restrained accent highlights, consistent 32px controls with more breathing room, and grouped sidebar navigation (**Browse · Explore · Personal · Tools**).
+- **Gallery & Inline Viewer**: single-row command bar with **Download All ▾**, a three-way **Safe | All | R-18** filter (remembered across restarts), and a unified **Display ▾** popover for layout, card size, and overlays. The Inline Viewer now shows artwork info above the image, actions below it, page + zoom controls in one stage footer, labeled **Expand** / **Fullscreen (F11)** controls, and one-click Favorite, Open on Pixiv, Popup, and Copy buttons.
+- **Rankings, Library & Pixivision**: compact two-row headers, segmented content/period strips, **Download Visible ▾** split button, and the same **Display ▾** popover as Gallery.
+- **Every other tab**: Dic, Discover, Collections, Search (Chrome-style tabs), Bookmarks, Hoshi, History, Batch, Jobs, Analytics, and Settings now share the same toolbar, segmented controls, and Display popover; Settings keeps its horizontal tabs with a new page header.
+- **R-18 styling**: R-18 toggles and header badges use a subtle rose style instead of bright red.
+
+### Fixes
+- The sidebar now follows **Settings → Appearance → Accent color** (active item text and bar) and the **Icons** style (Standard / Colored / Tiles).
+- Fixed a crash when opening multi-page artworks in the Inline Viewer after the download buttons moved into the **Download ▾** menu.
+- Fixed the Inline Viewer **Expand** button.
+
 ## Pikura 2.9.3
 
 🎄🕎🎆❄️🎉 Happy Holidays to everyone — Merry Christmas, Happy Hanukkah, Happy Festivus, and Happy New Year! Thank you for using Pikura.
@@ -808,5 +822,4 @@ Safer downloads with a new Safe Mode toggle, reliable Linux sign-in via Playwrig
 - **Hoshi sidebar — prompt bubble disappearing mid-response**: Fixed: clicking *Describe*/*Tags*/*R-18* showed the prompt briefly, then it vanished as the AI streamed its answer. The `SessionsChanged` event used by the account-switch handler was being raised by routine session create/delete/duplicate operations and wiping the active chat. It now fires only on actual account swaps.
 - **Hoshi sidebar — "I don't have the ability to see the image"**: Fixed: Pikura wiped the AI's image bytes on every card switch and only repopulated them after the full-resolution image finished downloading. The quick-action buttons now have an instant thumbnail-byte seed plus a belt-and-suspenders fallback that re-fetches from the cache before sending a vision query.
 - **Inline viewer — chat bubble race**: Assistant streaming chunks now marshal cleanly to the UI thread via `Dispatcher.InvokeAsync` instead of racing with the user prompt add from a background thread.
-
 
