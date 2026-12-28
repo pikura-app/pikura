@@ -34,425 +34,18 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- Root: full-height 3-column Atelier body | slim status bar -->
-    <Grid RowDefinitions="*,Auto">
+    <!-- Root: top bar | optional filter bar | content | status bar -->
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-        <Grid Grid.Row="0" Margin="0,32,0,0" ColumnDefinitions="Auto,Auto,*" Name="BodyGrid"
-              Background="{DynamicResource Container1BackgroundBrush}">
-            <!-- Top gallery separator -->
-            <Rectangle Grid.ColumnSpan="3"
-                       Height="1"
-                       VerticalAlignment="Top"
-                       Fill="{DynamicResource Container2BorderBrush}"
-                       IsHitTestVisible="False"
-                       ZIndex="100"/>
-
-            <!-- Sidebar divider — hidden with sidebar -->
-            <Rectangle Grid.Column="1"
-                       Fill="{DynamicResource Container1BorderBrush}"
-                       Width="1" HorizontalAlignment="Stretch">
-                <Rectangle.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                        <Binding Path="ShowSidebar"/>
-                        <Binding Path="!IsViewerFullScreen"/>
-                    </MultiBinding>
-                </Rectangle.IsVisible>
-            </Rectangle>
-
-            <!-- ── Artist sidebar — hidden when viewer is full-screen or sidebar toggled off ── -->
-            <Border Grid.Column="0" Width="230"
-                    Background="{DynamicResource Container1BackgroundBrush}"
-                    BorderBrush="{DynamicResource Container1BorderBrush}"
-                    BorderThickness="0,0,1,0">
-                <Border.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                        <Binding Path="ShowSidebar"/>
-                        <Binding Path="!IsViewerFullScreen"/>
-                    </MultiBinding>
-                </Border.IsVisible>
-                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
-
-                    <!-- Atelier Left-Column Header: Followed 1,687 · All Feed · ↻ · Copy -->
-                    <Border Grid.Row="0" BorderBrush="{DynamicResource Container1BorderBrush}" BorderThickness="0,0,0,1" Padding="12,0,8,0" MinHeight="42">
-                    <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <TextBlock Text="Followed" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"
-                                       AutomationProperties.Name="Gallery Header"/>
-                            <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                                       VerticalAlignment="Center" Text="{Binding ArtistsTotal}"/>
-                            <ProgressBar IsIndeterminate="True" Width="28" Height="2"
-                                         IsVisible="{Binding IsLoadingArtists}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <Button CornerRadius="6" Height="26" Padding="8,0" FontSize="11"
-                                    Command="{Binding LoadRecentWorksCommand}"
-                                    ToolTip.Tip="{loc:Tr Gallery_ViewRecentWorksFromAllFollowed}">
-                                <TextBlock Text="All Feed" FontSize="11" VerticalAlignment="Center"/>
-                            </Button>
-                            <Button CornerRadius="6" Height="26" Width="26" Padding="0"
-                                    Command="{Binding RefreshFollowedArtistsCommand}"
-                                    ToolTip.Tip="{loc:Tr Gallery_RefreshFollowedArtistsListFromPixiv}">
-                                <ctl:AppIcon Icon="Refresh" Tone="Slate" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            </Button>
-                            <Button CornerRadius="6" Height="26" Width="26" Padding="0"
-                                    Command="{Binding CopyAllArtistIdsCommand}"
-                                    ToolTip.Tip="{loc:Tr Gallery_ClickIndividualArtistIDsToQueue}">
-                                <ctl:AppIcon Icon="Copy" Tone="Slate" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-                    </Border>
-
-                    <!-- Search bar — stretches full width -->
-                    <Border Grid.Row="1" Margin="10,4,10,6"
-                            Background="{DynamicResource Container4BackgroundBrush}"
-                            BorderBrush="{DynamicResource Container1BorderBrush}"
-                            BorderThickness="1" CornerRadius="7">
-                        <Grid ColumnDefinitions="Auto,*">
-                            <ctl:AppIcon Grid.Column="0" Icon="Search" Tone="Slate" Size="13" Margin="10,0,6,0" VerticalAlignment="Center"/>
-                            <TextBox Grid.Column="1" Text="{Binding ArtistFilter}"
-                                     PlaceholderText="{loc:Tr Gallery_FilterArtists}"
-                                     CornerRadius="0" FontSize="12"
-                                     Background="Transparent" BorderThickness="0"
-                                     Padding="0,6"/>
-                        </Grid>
-                    </Border>
-
-                    <!-- Artist Tab Groups & Artist Tabs (tucked inside Followed pane) -->
-                    <Border Grid.Row="2" Padding="10,2,10,6"
-                            Background="Transparent"
-                            BorderThickness="0">
-            <Border.IsVisible>
-                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                    <Binding Path="ShowArtistTabs"/>
-                    <Binding Path="!IsViewerFullScreen"/>
-                </MultiBinding>
-            </Border.IsVisible>
-            <Grid ColumnDefinitions="Auto,*">
-                <!-- Chrome-style left Tab Groups (⊞) button + subtle divider -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,6,0">
-                    <Button CornerRadius="6" Padding="6,4"
-                            VerticalAlignment="Center"
-                            Click="OnArtistGroupsMenuClick"
-                            ToolTip.Tip="Artist tab groups — create, collapse/expand, download">
-                        <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
-                    </Button>
-                    <Rectangle Width="1" Height="18" Fill="{DynamicResource Container1BorderBrush}" VerticalAlignment="Center"/>
-                </StackPanel>
-                <ScrollViewer Grid.Column="1" x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                              PointerWheelChanged="OnArtistTabStripWheel">
-                <StackPanel Orientation="Horizontal" Spacing="0">
-                    <ItemsControl x:Name="ArtistTabItems" ItemsSource="{Binding ArtistTabs}"
-                                  Background="Transparent"
-                                  PointerMoved="OnArtistStripPointerMoved"
-                                  PointerReleased="OnArtistStripPointerReleased"
-                                  PointerCaptureLost="OnArtistStripPointerCaptureLost">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="0"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:GalleryArtistTab">
-                                <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
-                                    <!-- Chrome-style colored collapsible Tab Group pill -->
-                                    <Border Name="ArtistGroupPill" CornerRadius="6" Padding="8,3" Margin="0,0,4,0" Cursor="Hand" VerticalAlignment="Center"
-                                            BorderThickness="2" BorderBrush="Transparent"
-                                            Background="{Binding GroupBrush}"
-                                            IsVisible="{Binding IsGroupFirst}"
-                                            Classes.group-selected="{Binding Group.IsMultiSelected}"
-                                            PointerPressed="OnArtistGroupPillPressed"
-                                            ToolTip.Tip="Click to collapse/expand · Drag to reorder · Ctrl/Shift+Click to select multiple groups · Right-click for actions">
-                                        <Border.Styles>
-                                            <Style Selector="Border.group-selected">
-                                                <Setter Property="BorderBrush" Value="White"/>
-                                            </Style>
-                                        </Border.Styles>
-                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                            <TextBlock Text="✓" FontSize="10" FontWeight="Bold"
-                                                       Foreground="White" VerticalAlignment="Center"
-                                                       IsVisible="{Binding Group.IsMultiSelected}"/>
-                                            <TextBlock Text="{Binding Group.DisplayName}" FontSize="11" FontWeight="SemiBold"
-                                                       Foreground="White" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <Border Name="ArtistTabItem" CornerRadius="6" Padding="4,2" Margin="0,0,4,0" MinWidth="80" MaxWidth="200" Cursor="Hand"
-                                            Background="{DynamicResource Container2BackgroundBrush}"
-                                            BorderBrush="{Binding GroupBrush}" BorderThickness="0,0,0,2.5"
-                                            Classes.selected="{Binding IsSelected}"
-                                            Classes.multi-selected="{Binding IsMultiSelected}"
-                                            IsVisible="{Binding IsVisibleInStrip}"
-                                            ToolTip.Tip="{Binding Header}"
-                                            PointerPressed="OnArtistTabPressed">
-                                        <Border.Styles>
-                                            <Style Selector="Border.multi-selected">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
-                                                <Setter Property="Background" Value="{DynamicResource Container3BackgroundBrush}"/>
-                                            </Style>
-                                            <Style Selector="Border > StackPanel">
-                                                <Setter Property="Opacity" Value="0.65"/>
-                                            </Style>
-                                            <Style Selector="Border:pointerover > StackPanel">
-                                                <Setter Property="Opacity" Value="0.9"/>
-                                            </Style>
-                                            <Style Selector="Border.selected > StackPanel">
-                                                <Setter Property="Opacity" Value="1"/>
-                                            </Style>
-                                            <Style Selector="Border.selected">
-                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
-                                            </Style>
-                                        </Border.Styles>
-                                        <StackPanel Orientation="Horizontal">
-                                            <ctl:AppIcon Icon="Check" Size="11" VerticalAlignment="Center"
-                                                         Margin="4,0,2,0"
-                                                         IsVisible="{Binding IsMultiSelected}"/>
-                                            <Border Width="3" Height="16" CornerRadius="2" Margin="2,0,4,0"
-                                                    VerticalAlignment="Center"
-                                                    Background="{Binding GroupBrush}"
-                                                    IsVisible="{Binding HasGroup}"/>
-                                            <Border Width="18" Height="18" CornerRadius="9" ClipToBounds="True" Margin="2,0,0,0"
-                                                    VerticalAlignment="Center" IsVisible="{Binding !IsBlank}"
-                                                    Background="{DynamicResource Container1BackgroundBrush}">
-                                                <Panel>
-                                                    <TextBlock Text="{Binding Initial}" FontSize="11" FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                                                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                               IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                                    <Image Source="{Binding Avatar}" Stretch="UniformToFill"
-                                                           IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                                </Panel>
-                                            </Border>
-                                            <TextBlock Text="{Binding Header}" FontSize="12" VerticalAlignment="Center"
-                                                       TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="6,4,6,4"/>
-                                            <Button Classes="tabClose" FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
-                                                    VerticalAlignment="Center" Click="OnArtistTabCloseClick"
-                                                    ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
-                                                <ctl:AppIcon Icon="Close" Size="9" VerticalAlignment="Center" UseLayoutRounding="False"/>
-                                            </Button>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button Content="+" FontSize="14" Padding="10,2" CornerRadius="6" VerticalAlignment="Center"
-                            Command="{Binding NewArtistTabCommand}" IsEnabled="{Binding CanAddArtistTab}"
-                            ToolTip.Tip="{Binding AddArtistTabTip}" ToolTip.ShowOnDisabled="True"/>
-                </StackPanel>
-            </ScrollViewer>
-            </Grid>
-        </Border>
-
-
-                    <!-- Frameless Atelier Followed Artists list (BorderThickness=0 removes default ListBox frame) -->
-                    <Border Grid.Row="3" Margin="4,0,4,0"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            ClipToBounds="True">
-                    <Panel>
-                    <ListBox x:Name="ArtistList" ItemsSource="{Binding FilteredArtists}"
-                             SelectedItem="{Binding SelectedArtist}"
-                             Background="Transparent" BorderThickness="0" Padding="4,2,4,6"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                        <ListBox.ItemContainerTheme>
-                            <ControlTheme TargetType="ListBoxItem">
-                                <Setter Property="Padding" Value="8,6"/>
-                                <Setter Property="Margin" Value="0,1"/>
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                <Setter Property="Cursor" Value="Hand"/>
-                                <Setter Property="Template">
-                                    <ControlTemplate>
-                                        <Border Name="Root"
-                                                Background="Transparent"
-                                                CornerRadius="8"
-                                                Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter Content="{TemplateBinding Content}"
-                                                              ContentTemplate="{TemplateBinding ContentTemplate}"
-                                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Setter>
-                                <Style Selector="^:pointerover /template/ Border#Root">
-                                    <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
-                                </Style>
-                                <Style Selector="^:selected /template/ Border#Root">
-                                    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSoftAccent}"/>
-                                </Style>
-                                <Style Selector="^:selected:pointerover /template/ Border#Root">
-                                    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSoftAccentPressed}"/>
-                                </Style>
-                            </ControlTheme>
-                        </ListBox.ItemContainerTheme>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ArtistCardViewModel">
-                                <Grid ColumnDefinitions="3,Auto,*,Auto" VerticalAlignment="Center"
-                                      PointerPressed="OnArtistRowPointerPressed"
-                                      Tag="{Binding UserId}">
-                                    <Grid.ContextMenu>
-                                        <ContextMenu Opening="OnArtistRowContextMenuOpening">
-                                            <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnOpenArtistGalleryMenu">
-                                                <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnOpenArtistInNewTabMenu"
-                                                      Tag="{Binding UserId}">
-                                                <MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon>
-                                            </MenuItem>
-                                            <Separator/>
-                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistPage}" Click="OnOpenArtistPageMenu" Tag="{Binding UserId}">
-                                                <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnCopyArtistIdMenu" Tag="{Binding UserId}">
-                                                <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
-                                            </MenuItem>
-                                            <Separator/>
-                                            <MenuItem Header="{loc:Tr Gallery_Unfollow}" Click="OnUnfollowArtistMenu">
-                                                <MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon>
-                                            </MenuItem>
-                                        </ContextMenu>
-                                    </Grid.ContextMenu>
-                                    <!-- Left accent bar — visible when selected -->
-                                    <Border Grid.Column="0" Width="3" Height="20" CornerRadius="2"
-                                            Background="{DynamicResource ControlForegroundBrushOutlineAccent}" VerticalAlignment="Center"
-                                            IsVisible="{Binding $parent[ListBoxItem].IsSelected}"/>
-                                    <!-- Avatar -->
-                                    <Border Grid.Column="1" Width="36" Height="36" CornerRadius="18"
-                                            ClipToBounds="True"
-                                            Background="{DynamicResource Container2BackgroundBrush}">
-                                        <Panel>
-                                            <TextBlock Text="{Binding Initial}"
-                                                       FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                       IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                            <Image Source="{Binding Avatar}" Stretch="UniformToFill"
-                                                   IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                        </Panel>
-                                    </Border>
-                                    <!-- Name + ID -->
-                                    <StackPanel Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="2">
-                                        <TextBlock Text="{Binding Name}"
-                                                   FontSize="13" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource DefaultForegroundBrush}"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock x:Name="ArtistIdText"
-                                                   Text="{Binding UserId, StringFormat='ID {0}'}"
-                                                   FontSize="11"
-                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                                                   Cursor="IBeam"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   PointerPressed="OnArtistIdPointerPressed"
-                                                   Tag="{Binding UserId}"/>
-                                    </StackPanel>
-                                </Grid>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" Spacing="8" MaxWidth="220">
-                        <StackPanel.IsVisible>
-                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                <Binding Path="!HasArtists"/>
-                                <Binding Path="!IsLoadingArtists"/>
-                                <Binding Path="ArtistsLoadError" Converter="{x:Static ObjectConverters.IsNull}"/>
-                            </MultiBinding>
-                        </StackPanel.IsVisible>
-                        <TextBlock Text="{loc:Tr Gallery_NoFollowedTitle}" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource DefaultForegroundBrush}"/>
-                        <TextBlock Text="{loc:Tr Gallery_NoFollowedBody}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                        <Button HorizontalAlignment="Center" Click="OnOpenSearchClicked" CornerRadius="8" Padding="12,6">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ctl:AppIcon Icon="Search" Size="14" VerticalAlignment="Center"/>
-                                <TextBlock Text="{loc:Tr Gallery_OpenSearch}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" Spacing="8" MaxWidth="220">
-                        <StackPanel.IsVisible>
-                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                <Binding Path="!HasArtists"/>
-                                <Binding Path="!IsLoadingArtists"/>
-                                <Binding Path="ArtistsLoadError" Converter="{x:Static ObjectConverters.IsNotNull}"/>
-                            </MultiBinding>
-                        </StackPanel.IsVisible>
-                        <ctl:AppIcon Icon="Warning" Size="20" HorizontalAlignment="Center"/>
-                        <TextBlock Text="{loc:Tr Gallery_ArtistsLoadFailed}" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource DefaultForegroundBrush}"/>
-                        <TextBlock Text="{Binding ArtistsLoadError}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="3"
-                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
-                        <Button HorizontalAlignment="Center" Content="{loc:Tr Viewer_Retry}" Command="{Binding RefreshFollowedArtistsCommand}"
-                                CornerRadius="8" Padding="12,6"/>
-                    </StackPanel>
-                    </Panel>
-                    </Border>
-
-                    <!-- Atelier Left-Column Footer: Click ID hint + Hide ‹ toggle -->
-                    <Border Grid.Row="4" BorderBrush="{DynamicResource Container1BorderBrush}" BorderThickness="0,1,0,0"
-                            Padding="10,6">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Click ID to quick-queue" FontSize="11"
-                                       Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
-                                       VerticalAlignment="Center"/>
-                            <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="6,2"
-                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
-                                    Command="{Binding ToggleSidebarCommand}"
-                                    ToolTip.Tip="Hide Followed Artists sidebar">
-                                <TextBlock Text="Hide ‹" FontSize="11" VerticalAlignment="Center"/>
-                            </Button>
-                        </Grid>
-                    </Border>
-                </Grid>
-            </Border>
-
-            <!-- ── Artwork area: grid | optional preview side panel ─────────── -->
-            <Grid Grid.Column="2" x:Name="ContentGrid">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="280"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto" MinWidth="0"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Custom splitter (Border with pointer events) — avoids GridSplitter's direct column manipulation -->
-                <Border Grid.Column="1" Width="4" Name="GallerySplitter"
-                        Cursor="SizeWestEast"
-                        Background="{DynamicResource Container1BorderBrush}"
-                        IsVisible="{Binding ShowPreview}"
-                        PointerPressed="OnSplitterPointerPressed"
-                        PointerMoved="OnSplitterPointerMoved"
-                        PointerReleased="OnSplitterPointerReleased"/>
-
-                <!-- Side preview panel -->
-                <Border Grid.Column="2"
-                        x:Name="GallerySidePanelHost"
-                        Margin="0"
-                        IsVisible="{Binding ShowPreview}">
-                    <Border
-                        x:Name="GallerySidePanelBox"
-                        Width="{Binding BrowsePanelWidth}"
-                        MinWidth="300"
-                        ClipToBounds="True"
-                        Background="{DynamicResource Container1BackgroundBrush}"
-                        BoxShadow="{DynamicResource PanelShadow}">
-                        <local:InlineArtworkViewer x:Name="GallerySideViewer"
-                                                   DataContext="{Binding}"
-                                                   IsExpanded="{Binding IsViewerExpanded}"
-                                                   IsPanelOpen="{Binding ShowPreview}"/>
-                    </Border>
-                </Border>
-
-
-                <!-- ── Center Artwork Column: owns its own Command Bar + Filter Bar + Artwork Grid ── -->
-                <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*">
         <!-- ── Top bar (Single-row Atelier command bar with airy 32px consistent button rhythm) ── -->
         <Border Grid.Row="0" Classes="toolbar"
                 Background="{DynamicResource Container1BackgroundBrush}"
-                BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1"
-                Padding="12,5,12,5"
-                MinHeight="42">
+                Padding="14,8,14,8"
+                Margin="0,32,0,0">
             <Grid>
             <!-- EXPANDED LAYOUT (Single-row Atelier bar: Search · Safe|All|R-18 · Filters · Sort · Display · Download All ▾) -->
-            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" VerticalAlignment="Center" IsVisible="{Binding IsExpandedToolbar}">
-                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" VerticalAlignment="Center" IsVisible="{Binding IsExpandedToolbar}">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
 
                 <!-- Restore Followed sidebar button (only shown when sidebar is hidden) -->
                 <Button CornerRadius="6" Padding="7,6" FontSize="11" Margin="0,2,6,2"
@@ -468,7 +61,7 @@
                 <!-- CENTER: unified search bar with integrated scope selector -->
                 <Border Background="{DynamicResource Container1BackgroundBrush}"
                         BorderBrush="{DynamicResource Container1BorderBrush}"
-                        BorderThickness="1" CornerRadius="8" Height="32" MinWidth="170" Width="225"
+                        BorderThickness="1" CornerRadius="8" Height="34" MinWidth="200" Width="260"
                         Margin="0,2,8,2"
                         VerticalAlignment="Center">
                     <Grid ColumnDefinitions="Auto,Auto,*,Auto">
@@ -476,7 +69,7 @@
                                   SelectedIndex="{Binding SearchScopeIndex, Mode=TwoWay}"
                                   ToolTip.Tip="{loc:Tr Gallery_SearchScopeCurrentArtistFiltersThe}"
                                   FontSize="11" Background="Transparent" BorderThickness="0"
-                                  Padding="8,0,4,0" Height="32" VerticalAlignment="Center">
+                                  Padding="8,0,4,0" Height="34" VerticalAlignment="Center">
                             <ComboBoxItem Content="{loc:Tr Gallery_CurrentArtist}"/>
                             <ComboBoxItem Content="{loc:Tr Gallery_AllFollowed}"/>
                         </ComboBox>
@@ -536,7 +129,7 @@
                     </Border>
 
                 </StackPanel>
-                <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" VerticalAlignment="Center">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <!-- Preview + Filters + Sort -->
                     <Button Command="{Binding TogglePreviewCommand}"
                             IsVisible="{Binding !ShowPreview}"
@@ -792,8 +385,8 @@
                     <Rectangle Width="1" Height="20" Fill="{DynamicResource Container1BorderBrush}" Margin="4,0"
                                IsVisible="{Binding SelectedArtist, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-                </WrapPanel>
-            </WrapPanel>
+                </StackPanel>
+            </Grid>
 
             <!-- CONDENSED LAYOUT (optional setting — balanced compact 2-row toolbar) -->
             <StackPanel Spacing="6" IsVisible="{Binding IsCondensedToolbar}">
@@ -870,7 +463,7 @@
                                   SelectedIndex="{Binding SearchScopeIndex, Mode=TwoWay}"
                                   ToolTip.Tip="{loc:Tr Gallery_SearchScopeCurrentArtistFiltersThe}"
                                   FontSize="11" Background="Transparent" BorderThickness="0"
-                                  Padding="8,0,4,0" Height="32" VerticalAlignment="Center">
+                                  Padding="8,0,4,0" Height="34" VerticalAlignment="Center">
                             <ComboBoxItem Content="{loc:Tr Gallery_CurrentArtist}"/>
                             <ComboBoxItem Content="{loc:Tr Gallery_AllFollowed}"/>
                         </ComboBox>
@@ -1236,7 +829,409 @@
             </Grid>
         </Border>
 
-                <Border Grid.Row="2"
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*" Name="BodyGrid"
+              Background="{DynamicResource Container1BackgroundBrush}">
+            <!-- Top gallery separator -->
+            <Rectangle Grid.ColumnSpan="3"
+                       Height="1"
+                       VerticalAlignment="Top"
+                       Fill="{DynamicResource Container2BorderBrush}"
+                       IsHitTestVisible="False"
+                       ZIndex="100"/>
+
+            <!-- Sidebar divider — hidden with sidebar -->
+            <Rectangle Grid.Column="1"
+                       Fill="{DynamicResource Container1BorderBrush}"
+                       Width="1" HorizontalAlignment="Stretch">
+                <Rectangle.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="ShowSidebar"/>
+                        <Binding Path="!IsViewerFullScreen"/>
+                    </MultiBinding>
+                </Rectangle.IsVisible>
+            </Rectangle>
+
+            <!-- ── Artist sidebar — hidden when viewer is full-screen or sidebar toggled off ── -->
+            <Border Grid.Column="0" Width="230"
+                    Background="{DynamicResource Container1BackgroundBrush}"
+                    BorderBrush="{DynamicResource Container1BorderBrush}"
+                    BorderThickness="0,0,1,0">
+                <Border.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="ShowSidebar"/>
+                        <Binding Path="!IsViewerFullScreen"/>
+                    </MultiBinding>
+                </Border.IsVisible>
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+                    <!-- Atelier Left-Column Header: Followed 1,687 · All Feed · ↻ · Copy -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="12,10,8,4">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="Followed" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"
+                                       AutomationProperties.Name="Gallery Header"/>
+                            <TextBlock FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                       VerticalAlignment="Center" Text="{Binding ArtistsTotal}"/>
+                            <ProgressBar IsIndeterminate="True" Width="28" Height="2"
+                                         IsVisible="{Binding IsLoadingArtists}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Button CornerRadius="6" Height="26" Padding="8,0" FontSize="11"
+                                    Command="{Binding LoadRecentWorksCommand}"
+                                    ToolTip.Tip="{loc:Tr Gallery_ViewRecentWorksFromAllFollowed}">
+                                <TextBlock Text="All Feed" FontSize="11" VerticalAlignment="Center"/>
+                            </Button>
+                            <Button CornerRadius="6" Height="26" Width="26" Padding="0"
+                                    Command="{Binding RefreshFollowedArtistsCommand}"
+                                    ToolTip.Tip="{loc:Tr Gallery_RefreshFollowedArtistsListFromPixiv}">
+                                <ctl:AppIcon Icon="Refresh" Tone="Slate" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Button>
+                            <Button CornerRadius="6" Height="26" Width="26" Padding="0"
+                                    Command="{Binding CopyAllArtistIdsCommand}"
+                                    ToolTip.Tip="{loc:Tr Gallery_ClickIndividualArtistIDsToQueue}">
+                                <ctl:AppIcon Icon="Copy" Tone="Slate" Size="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Search bar — stretches full width -->
+                    <Border Grid.Row="1" Margin="10,4,10,6"
+                            Background="{DynamicResource Container4BackgroundBrush}"
+                            BorderBrush="{DynamicResource Container1BorderBrush}"
+                            BorderThickness="1" CornerRadius="7">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <ctl:AppIcon Grid.Column="0" Icon="Search" Tone="Slate" Size="13" Margin="10,0,6,0" VerticalAlignment="Center"/>
+                            <TextBox Grid.Column="1" Text="{Binding ArtistFilter}"
+                                     PlaceholderText="{loc:Tr Gallery_FilterArtists}"
+                                     CornerRadius="0" FontSize="12"
+                                     Background="Transparent" BorderThickness="0"
+                                     Padding="0,6"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Artist Tab Groups & Artist Tabs (tucked inside Followed pane) -->
+                    <Border Grid.Row="2" Padding="10,2,10,6"
+                            Background="Transparent"
+                            BorderThickness="0">
+            <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="ShowArtistTabs"/>
+                    <Binding Path="!IsViewerFullScreen"/>
+                </MultiBinding>
+            </Border.IsVisible>
+            <Grid ColumnDefinitions="Auto,*">
+                <!-- Chrome-style left Tab Groups (⊞) button + subtle divider -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <Button CornerRadius="6" Padding="6,4"
+                            VerticalAlignment="Center"
+                            Click="OnArtistGroupsMenuClick"
+                            ToolTip.Tip="Artist tab groups — create, collapse/expand, download">
+                        <ctl:AppIcon Icon="GridView" Size="14" VerticalAlignment="Center"/>
+                    </Button>
+                    <Rectangle Width="1" Height="18" Fill="{DynamicResource Container1BorderBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <ScrollViewer Grid.Column="1" x:Name="ArtistTabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                              PointerWheelChanged="OnArtistTabStripWheel">
+                <StackPanel Orientation="Horizontal" Spacing="0">
+                    <ItemsControl x:Name="ArtistTabItems" ItemsSource="{Binding ArtistTabs}"
+                                  Background="Transparent"
+                                  PointerMoved="OnArtistStripPointerMoved"
+                                  PointerReleased="OnArtistStripPointerReleased"
+                                  PointerCaptureLost="OnArtistStripPointerCaptureLost">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="0"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GalleryArtistTab">
+                                <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                                    <!-- Chrome-style colored collapsible Tab Group pill -->
+                                    <Border Name="ArtistGroupPill" CornerRadius="6" Padding="8,3" Margin="0,0,4,0" Cursor="Hand" VerticalAlignment="Center"
+                                            BorderThickness="2" BorderBrush="Transparent"
+                                            Background="{Binding GroupBrush}"
+                                            IsVisible="{Binding IsGroupFirst}"
+                                            Classes.group-selected="{Binding Group.IsMultiSelected}"
+                                            PointerPressed="OnArtistGroupPillPressed"
+                                            ToolTip.Tip="Click to collapse/expand · Drag to reorder · Ctrl/Shift+Click to select multiple groups · Right-click for actions">
+                                        <Border.Styles>
+                                            <Style Selector="Border.group-selected">
+                                                <Setter Property="BorderBrush" Value="White"/>
+                                            </Style>
+                                        </Border.Styles>
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <TextBlock Text="✓" FontSize="10" FontWeight="Bold"
+                                                       Foreground="White" VerticalAlignment="Center"
+                                                       IsVisible="{Binding Group.IsMultiSelected}"/>
+                                            <TextBlock Text="{Binding Group.DisplayName}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="White" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Name="ArtistTabItem" CornerRadius="6" Padding="4,2" Margin="0,0,4,0" MinWidth="80" MaxWidth="200" Cursor="Hand"
+                                            Background="{DynamicResource Container2BackgroundBrush}"
+                                            BorderBrush="{Binding GroupBrush}" BorderThickness="0,0,0,2.5"
+                                            Classes.selected="{Binding IsSelected}"
+                                            Classes.multi-selected="{Binding IsMultiSelected}"
+                                            IsVisible="{Binding IsVisibleInStrip}"
+                                            ToolTip.Tip="{Binding Header}"
+                                            PointerPressed="OnArtistTabPressed">
+                                        <Border.Styles>
+                                            <Style Selector="Border.multi-selected">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
+                                                <Setter Property="Background" Value="{DynamicResource Container3BackgroundBrush}"/>
+                                            </Style>
+                                            <Style Selector="Border > StackPanel">
+                                                <Setter Property="Opacity" Value="0.65"/>
+                                            </Style>
+                                            <Style Selector="Border:pointerover > StackPanel">
+                                                <Setter Property="Opacity" Value="0.9"/>
+                                            </Style>
+                                            <Style Selector="Border.selected > StackPanel">
+                                                <Setter Property="Opacity" Value="1"/>
+                                            </Style>
+                                            <Style Selector="Border.selected">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}"/>
+                                            </Style>
+                                        </Border.Styles>
+                                        <StackPanel Orientation="Horizontal">
+                                            <ctl:AppIcon Icon="Check" Size="11" VerticalAlignment="Center"
+                                                         Margin="4,0,2,0"
+                                                         IsVisible="{Binding IsMultiSelected}"/>
+                                            <Border Width="3" Height="16" CornerRadius="2" Margin="2,0,4,0"
+                                                    VerticalAlignment="Center"
+                                                    Background="{Binding GroupBrush}"
+                                                    IsVisible="{Binding HasGroup}"/>
+                                            <Border Width="18" Height="18" CornerRadius="9" ClipToBounds="True" Margin="2,0,0,0"
+                                                    VerticalAlignment="Center" IsVisible="{Binding !IsBlank}"
+                                                    Background="{DynamicResource Container1BackgroundBrush}">
+                                                <Panel>
+                                                    <TextBlock Text="{Binding Initial}" FontSize="11" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                                    <Image Source="{Binding Avatar}" Stretch="UniformToFill"
+                                                           IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                                </Panel>
+                                            </Border>
+                                            <TextBlock Text="{Binding Header}" FontSize="12" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="6,4,6,4"/>
+                                            <Button Classes="tabClose" FontSize="9" Padding="4,2" Margin="0,2,2,2" CornerRadius="3"
+                                                    VerticalAlignment="Center" Click="OnArtistTabCloseClick"
+                                                    ToolTip.Tip="{loc:Tr Viewer_CloseThisTab}">
+                                                <ctl:AppIcon Icon="Close" Size="9" VerticalAlignment="Center" UseLayoutRounding="False"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="+" FontSize="14" Padding="10,2" CornerRadius="6" VerticalAlignment="Center"
+                            Command="{Binding NewArtistTabCommand}" IsEnabled="{Binding CanAddArtistTab}"
+                            ToolTip.Tip="{Binding AddArtistTabTip}" ToolTip.ShowOnDisabled="True"/>
+                </StackPanel>
+            </ScrollViewer>
+            </Grid>
+        </Border>
+
+
+                    <!-- Frameless Atelier Followed Artists list (BorderThickness=0 removes default ListBox frame) -->
+                    <Border Grid.Row="3" Margin="4,0,4,0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ClipToBounds="True">
+                    <Panel>
+                    <ListBox x:Name="ArtistList" ItemsSource="{Binding FilteredArtists}"
+                             SelectedItem="{Binding SelectedArtist}"
+                             Background="Transparent" BorderThickness="0" Padding="4,2,4,6"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerTheme>
+                            <ControlTheme TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="8,6"/>
+                                <Setter Property="Margin" Value="0,1"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="Template">
+                                    <ControlTemplate>
+                                        <Border Name="Root"
+                                                Background="Transparent"
+                                                CornerRadius="8"
+                                                Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter Content="{TemplateBinding Content}"
+                                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter>
+                                <Style Selector="^:pointerover /template/ Border#Root">
+                                    <Setter Property="Background" Value="{DynamicResource Container2BackgroundBrush}"/>
+                                </Style>
+                                <Style Selector="^:selected /template/ Border#Root">
+                                    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSoftAccent}"/>
+                                </Style>
+                                <Style Selector="^:selected:pointerover /template/ Border#Root">
+                                    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrushSoftAccentPressed}"/>
+                                </Style>
+                            </ControlTheme>
+                        </ListBox.ItemContainerTheme>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ArtistCardViewModel">
+                                <Grid ColumnDefinitions="3,Auto,*,Auto" VerticalAlignment="Center"
+                                      PointerPressed="OnArtistRowPointerPressed"
+                                      Tag="{Binding UserId}">
+                                    <Grid.ContextMenu>
+                                        <ContextMenu Opening="OnArtistRowContextMenuOpening">
+                                            <MenuItem Header="{loc:Tr Search_OpenArtistGallery}" Click="OnOpenArtistGalleryMenu">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="Person" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistGalleryNewTab}" Click="OnOpenArtistInNewTabMenu"
+                                                      Tag="{Binding UserId}">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="NewTab" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Gallery_OpenArtistPage}" Click="OnOpenArtistPageMenu" Tag="{Binding UserId}">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="Globe" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="{loc:Tr Gallery_CopyID}" Click="OnCopyArtistIdMenu" Tag="{Binding UserId}">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="Copy" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator/>
+                                            <MenuItem Header="{loc:Tr Gallery_Unfollow}" Click="OnUnfollowArtistMenu">
+                                                <MenuItem.Icon><ctl:AppIcon Icon="HeartFilled" Size="14"/></MenuItem.Icon>
+                                            </MenuItem>
+                                        </ContextMenu>
+                                    </Grid.ContextMenu>
+                                    <!-- Left accent bar — visible when selected -->
+                                    <Border Grid.Column="0" Width="3" Height="20" CornerRadius="2"
+                                            Background="{DynamicResource ControlForegroundBrushOutlineAccent}" VerticalAlignment="Center"
+                                            IsVisible="{Binding $parent[ListBoxItem].IsSelected}"/>
+                                    <!-- Avatar -->
+                                    <Border Grid.Column="1" Width="36" Height="36" CornerRadius="18"
+                                            ClipToBounds="True"
+                                            Background="{DynamicResource Container2BackgroundBrush}">
+                                        <Panel>
+                                            <TextBlock Text="{Binding Initial}"
+                                                       FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                            <Image Source="{Binding Avatar}" Stretch="UniformToFill"
+                                                   IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                        </Panel>
+                                    </Border>
+                                    <!-- Name + ID -->
+                                    <StackPanel Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource DefaultForegroundBrush}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="ArtistIdText"
+                                                   Text="{Binding UserId, StringFormat='ID {0}'}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                                   Cursor="IBeam"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   PointerPressed="OnArtistIdPointerPressed"
+                                                   Tag="{Binding UserId}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" Spacing="8" MaxWidth="220">
+                        <StackPanel.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!HasArtists"/>
+                                <Binding Path="!IsLoadingArtists"/>
+                                <Binding Path="ArtistsLoadError" Converter="{x:Static ObjectConverters.IsNull}"/>
+                            </MultiBinding>
+                        </StackPanel.IsVisible>
+                        <TextBlock Text="{loc:Tr Gallery_NoFollowedTitle}" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource DefaultForegroundBrush}"/>
+                        <TextBlock Text="{loc:Tr Gallery_NoFollowedBody}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                        <Button HorizontalAlignment="Center" Click="OnOpenSearchClicked" CornerRadius="8" Padding="12,6">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ctl:AppIcon Icon="Search" Size="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Tr Gallery_OpenSearch}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" Spacing="8" MaxWidth="220">
+                        <StackPanel.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!HasArtists"/>
+                                <Binding Path="!IsLoadingArtists"/>
+                                <Binding Path="ArtistsLoadError" Converter="{x:Static ObjectConverters.IsNotNull}"/>
+                            </MultiBinding>
+                        </StackPanel.IsVisible>
+                        <ctl:AppIcon Icon="Warning" Size="20" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{loc:Tr Gallery_ArtistsLoadFailed}" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource DefaultForegroundBrush}"/>
+                        <TextBlock Text="{Binding ArtistsLoadError}" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="3"
+                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                        <Button HorizontalAlignment="Center" Content="{loc:Tr Viewer_Retry}" Command="{Binding RefreshFollowedArtistsCommand}"
+                                CornerRadius="8" Padding="12,6"/>
+                    </StackPanel>
+                    </Panel>
+                    </Border>
+
+                    <!-- Atelier Left-Column Footer: Click ID hint + Hide ‹ toggle -->
+                    <Border Grid.Row="4" BorderBrush="{DynamicResource Container1BorderBrush}" BorderThickness="0,1,0,0"
+                            Padding="10,6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Click ID to quick-queue" FontSize="11"
+                                       Foreground="{DynamicResource DefaultForegroundBrushDisabled}"
+                                       VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="6,2"
+                                    Foreground="{DynamicResource DefaultForegroundBrushSecondary}"
+                                    Command="{Binding ToggleSidebarCommand}"
+                                    ToolTip.Tip="Hide Followed Artists sidebar">
+                                <TextBlock Text="Hide ‹" FontSize="11" VerticalAlignment="Center"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ── Artwork area: grid | optional preview side panel ─────────── -->
+            <Grid Grid.Column="2" x:Name="ContentGrid">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="280"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto" MinWidth="0"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Custom splitter (Border with pointer events) — avoids GridSplitter's direct column manipulation -->
+                <Border Grid.Column="1" Width="4" Name="GallerySplitter"
+                        Cursor="SizeWestEast"
+                        Background="{DynamicResource Container1BorderBrush}"
+                        IsVisible="{Binding ShowPreview}"
+                        PointerPressed="OnSplitterPointerPressed"
+                        PointerMoved="OnSplitterPointerMoved"
+                        PointerReleased="OnSplitterPointerReleased"/>
+
+                <!-- Side preview panel -->
+                <Border Grid.Column="2"
+                        x:Name="GallerySidePanelHost"
+                        Margin="6,0,0,0"
+                        IsVisible="{Binding ShowPreview}">
+                    <Border
+                        x:Name="GallerySidePanelBox"
+                        Width="{Binding BrowsePanelWidth}"
+                        MinWidth="300"
+                        ClipToBounds="True"
+                        Background="{DynamicResource Container1BackgroundBrush}"
+                        BoxShadow="{DynamicResource PanelShadow}">
+                        <local:InlineArtworkViewer x:Name="GallerySideViewer"
+                                                   DataContext="{Binding}"
+                                                   IsExpanded="{Binding IsViewerExpanded}"
+                                                   IsPanelOpen="{Binding ShowPreview}"/>
+                    </Border>
+                </Border>
+
+
+                <!-- ── Main content area (full-screen viewer OR grid/list) ── -->
+                <Border Grid.Column="0"
                         Background="{DynamicResource Container1BackgroundBrush}"
                         ClipToBounds="True">
 
@@ -2000,14 +1995,13 @@
                 </Grid>
 
                 </Border>
-                </Grid>
             </Grid>
 
         </Grid>
 
         <!-- Full-screen viewer overlay — covers entire view incl. toolbars -->
         <local:InlineArtworkViewer x:Name="GalleryFullViewer"
-                                    Grid.Row="0"
+                                    Grid.Row="0" Grid.RowSpan="3"
                                     Margin="0,32,0,0"
                                     IsVisible="{Binding IsViewerExpanded}"
                                     IsExpanded="{Binding IsViewerExpanded}"
@@ -2016,7 +2010,7 @@
                                     DataContext="{Binding}"/>
 
         <!-- ── Status bar ─────────────────────────────────────────────── -->
-        <Border Grid.Row="1"
+        <Border Grid.Row="3"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
                 BorderThickness="0,1,0,0" Padding="14,9">
