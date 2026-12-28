@@ -46,38 +46,41 @@
 
     <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-        <!-- ══ Row 0: Title + actions ══ -->
+        <!-- ══ Row 0: Atelier Header + Date + View Mode + Display ▾ popover ══ -->
         <Border Classes="toolbar" Grid.Row="0"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="20,10"
+                BorderThickness="0,0,0,1" Padding="14,8"
                 Margin="0,32,0,0">
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <TextBlock Text="{loc:Tr Nav_History}" FontWeight="Bold" FontSize="20" VerticalAlignment="Center"/>
-                    <Button FontSize="11"
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Tr Nav_History}" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
+                    <Button CornerRadius="7" Padding="9,0" Height="32" MinHeight="32" FontSize="11"
                             VerticalAlignment="Center"
-                            Command="{Binding ReloadCommand}" ToolTip.Tip="{loc:Tr Common_Refresh}"><ctl:AppIcon Icon="Refresh" Size="13"/></Button>
-                    <ToggleButton IsChecked="{Binding IncognitoModeEnabled, Mode=TwoWay}"   FontSize="11"
+                            Command="{Binding ReloadCommand}" ToolTip.Tip="{loc:Tr Common_Refresh}">
+                        <ctl:AppIcon Icon="Refresh" Tone="Slate" Size="13"/>
+                    </Button>
+                    <ToggleButton IsChecked="{Binding IncognitoModeEnabled, Mode=TwoWay}"
+                                  CornerRadius="7" Padding="10,0" Height="32" MinHeight="32" FontSize="11"
                                   BorderThickness="1" VerticalAlignment="Center"
                                   ToolTip.Tip="{loc:Tr Viewed_IncognitoModeArtworksYouOpenWon}">
                         <ToggleButton.Styles>
-                            <Style Selector="ToggleButton">
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="BorderBrush" Value="{DynamicResource Container1BorderBrush}"/>
-                            </Style>
                             <Style Selector="ToggleButton:checked">
-                                <Setter Property="Background" Value="#7C3AED"/>
-                                <Setter Property="BorderBrush" Value="#7C3AED"/>
+                                <Setter Property="Background" Value="#388B5CF6"/>
+                                <Setter Property="BorderBrush" Value="#668B5CF6"/>
+                                <Setter Property="Foreground" Value="#C4B5FD"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
                             </Style>
-                            <Style Selector="ToggleButton:checked TextBlock">
-                                <Setter Property="Foreground" Value="White"/>
+                            <Style Selector="ToggleButton:checked /template/ ContentPresenter">
+                                <Setter Property="Background" Value="#388B5CF6"/>
+                                <Setter Property="BorderBrush" Value="#668B5CF6"/>
+                                <Setter Property="Foreground" Value="#C4B5FD"/>
                             </Style>
                         </ToggleButton.Styles>
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Text="🕶" FontSize="12"/>
-                            <TextBlock Text="{loc:Tr Viewed_IncognitoOff}" FontSize="11" IsVisible="{Binding !IncognitoModeEnabled}"/>
-                            <TextBlock Text="{loc:Tr Viewed_IncognitoOn}" FontSize="11" FontWeight="Bold" IsVisible="{Binding IncognitoModeEnabled}"/>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Icon="Eye" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Viewed_IncognitoOff}" FontSize="11" IsVisible="{Binding !IncognitoModeEnabled}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Viewed_IncognitoOn}" FontSize="11" FontWeight="SemiBold" IsVisible="{Binding IncognitoModeEnabled}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
                     <ProgressBar IsIndeterminate="True" Width="70" Height="3"
@@ -88,11 +91,12 @@
                             HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Border Background="{DynamicResource Container2BackgroundBrush}"
                             BorderBrush="{DynamicResource Container1BorderBrush}"
-                            BorderThickness="1" CornerRadius="7" Padding="3">
+                            BorderThickness="1" CornerRadius="7" Padding="3" Height="32">
                         <StackPanel Orientation="Horizontal" Spacing="0">
-                            <Button Name="CalendarFlyoutButton" Content="📅" FontSize="12"
-                                      Background="Transparent" BorderThickness="0"
+                            <Button Name="CalendarFlyoutButton" Padding="7,0" Height="24" MinHeight="24"
+                                    Background="Transparent" BorderThickness="0"
                                     ToolTip.Tip="{loc:Tr Viewed_BrowseByExactDate}">
+                                <ctl:AppIcon Icon="Calendar" Tone="Slate" Size="13"/>
                                 <Button.Flyout>
                                     <Flyout Placement="Bottom" ShowMode="Standard" Opened="OnCalendarOpened">
                                         <Calendar Name="DatePopupCalendar"
@@ -112,9 +116,10 @@
                                     </Flyout>
                                 </Button.Flyout>
                             </Button>
-                            <Button Name="QuickRangeButton" Content="⏱" FontSize="12"
-                                      Background="Transparent" BorderThickness="0"
+                            <Button Name="QuickRangeButton" Padding="7,0" Height="24" MinHeight="24"
+                                    Background="Transparent" BorderThickness="0"
                                     ToolTip.Tip="{loc:Tr Pixivision_QuickRange}">
+                                <ctl:AppIcon Icon="Clock" Tone="Slate" Size="13"/>
                                 <Button.Flyout>
                                     <MenuFlyout Placement="Bottom">
                                         <MenuItem Header="{loc:Tr Pixivision_Today}"      Command="{Binding SetQuickRangeCommand}" CommandParameter="today"/>
@@ -130,15 +135,15 @@
                                 </Button.Flyout>
                             </Button>
                             <TextBlock Text="{Binding DateLabel}" FontSize="11" VerticalAlignment="Center" Margin="8,0"/>
-                            <Button Content="⊙" FontSize="12"  
+                            <Button Padding="6,0" Height="24" MinHeight="24"
                                     Background="Transparent" BorderThickness="0"
                                     IsVisible="{Binding IsFilteredByDate}"
                                     Command="{Binding GoToAllTimeCommand}"
-                                    ToolTip.Tip="{loc:Tr Viewed_BackToAllTime}"/>
+                                    ToolTip.Tip="{loc:Tr Viewed_BackToAllTime}">
+                                <ctl:AppIcon Icon="Close" Tone="Slate" Size="11"/>
+                            </Button>
                         </StackPanel>
                     </Border>
-                    <!-- Custom range picker — an anchored Popup (like an airline booking site's
-                         inline date-range dropdown) rather than a separate modal window. -->
                     <Popup Name="CustomRangePopup" PlacementTarget="{Binding #QuickRangeButton}"
                            Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="False">
                         <dialogs:DateRangePickerPanel Name="CustomRangePanel"
@@ -147,48 +152,126 @@
                     </Popup>
                 </StackPanel>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                    <ToggleButton IsChecked="{Binding IsDefaultMode}"   FontSize="11"
-                                  Command="{Binding SetViewModeCommand}" CommandParameter="default"
-                                  ToolTip.Tip="{loc:Tr Viewed_DefaultFlatChronologicalFeed}"><ctl:IconLabel Icon="Clock" Size="12" Text="{loc:Tr Gallery_Default}"/></ToggleButton>
-                    <ToggleButton IsChecked="{Binding IsGroupedMode}"   FontSize="11"
-                                  Command="{Binding SetViewModeCommand}" CommandParameter="grouped"
-                                  ToolTip.Tip="{loc:Tr Viewed_GroupedCollageThumbnailPerDay}"><TextBlock FontSize="{Binding $parent[ContentControl].FontSize}"><Run Text="▦ "/><Run Text="{loc:Tr History_Grouped}"/></TextBlock></ToggleButton>
-                    <ToggleButton IsChecked="{Binding IsListMode}"   FontSize="11"
-                                  Command="{Binding SetViewModeCommand}" CommandParameter="list"
-                                  ToolTip.Tip="{loc:Tr Viewed_ListDayByDayList}"><ctl:IconLabel Icon="Copy" Size="12" Text="{loc:Tr History_ByDay}"/></ToggleButton>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"/>
-                    <Border Classes="segments" IsVisible="{Binding IsDefaultMode}">
+                <!-- Right cluster: Mode (.segments) + Show Panel + Atelier Display ▾ popover + Clear History -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Classes="segments">
                         <StackPanel Orientation="Horizontal" Spacing="2">
-                            <ToggleButton IsChecked="{Binding IsGridView}"   FontSize="11"
-                                  Command="{Binding SetGridViewCommand}"><ctl:IconLabel Icon="GridView" Size="12" Text="{loc:Tr Gallery_Grid}"/></ToggleButton>
-                            <ToggleButton IsChecked="{Binding IsListView}"   FontSize="11"
-                                  Command="{Binding SetListViewCommand}"><ctl:IconLabel Icon="ListView" Size="12" Text="{loc:Tr Gallery_List}"/></ToggleButton>
+                            <Button Classes.segActive="{Binding IsDefaultMode}" FontSize="11"
+                                    Command="{Binding SetViewModeCommand}" CommandParameter="default"
+                                    ToolTip.Tip="{loc:Tr Viewed_DefaultFlatChronologicalFeed}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <ctl:AppIcon Icon="Clock" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Tr Gallery_Default}" FontSize="11" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes.segActive="{Binding IsGroupedMode}" FontSize="11"
+                                    Command="{Binding SetViewModeCommand}" CommandParameter="grouped"
+                                    ToolTip.Tip="{loc:Tr Viewed_GroupedCollageThumbnailPerDay}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <ctl:AppIcon Icon="GridView" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Tr History_Grouped}" FontSize="11" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes.segActive="{Binding IsListMode}" FontSize="11"
+                                    Command="{Binding SetViewModeCommand}" CommandParameter="list"
+                                    ToolTip.Tip="{loc:Tr Viewed_ListDayByDayList}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <ctl:AppIcon Icon="ListView" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{loc:Tr History_ByDay}" FontSize="11" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </Border>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"
-                               IsVisible="{Binding IsDefaultMode}"/>
-                    <Border Classes="segments" IsVisible="{Binding ShowResultsGrid}">
-                        <StackPanel Orientation="Horizontal" Spacing="2">
-                            <ToggleButton IsChecked="{Binding IsFixedHeight}"   FontSize="11"
-                                  Command="{Binding SetFixedHeightCommand}"><TextBlock Text="{loc:Tr Gallery_Fixed}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
-                            <ToggleButton IsChecked="{Binding IsNaturalHeight}"   FontSize="11"
-                                  Command="{Binding SetNaturalHeightCommand}"><TextBlock Text="{loc:Tr Gallery_Natural}" FontSize="{Binding $parent[ContentControl].FontSize}"/></ToggleButton>
-                        </StackPanel>
-                    </Border>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"/>
-                    <Slider Value="{Binding CardSize}" Minimum="100" Maximum="320" Width="80" IsVisible="{Binding ShowResultsGrid}"/>
-                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowInfo}"   FontSize="11"><TextBlock Text="{loc:Tr Gallery_Info}" FontSize="{Binding $parent[ContentControl].FontSize}"/></CheckBox>
-                    <CheckBox VerticalAlignment="Center" IsChecked="{Binding ShowTags}"   FontSize="11"><TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="{Binding $parent[ContentControl].FontSize}"/></CheckBox>
-                    <Rectangle Width="1" Height="16" Fill="{DynamicResource Container1BorderBrush}" Margin="3,0"/>
-                    <ToggleButton IsChecked="{Binding ShowPreview}"  Padding="10,5" FontSize="11">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ctl:AppIcon Icon="Panel" Size="14"/>
-                            <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" IsVisible="{Binding !ShowPreview}"/>
-                            <TextBlock Text="{loc:Tr Search_HidePanel}" FontSize="11" IsVisible="{Binding ShowPreview}"/>
+
+                    <ToggleButton IsChecked="{Binding ShowPreview}"
+                                  IsVisible="{Binding !ShowPreview}"
+                                  CornerRadius="7" Padding="10,0" Height="32" MinHeight="32" FontSize="11">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctl:AppIcon Icon="ShowPanel" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Search_ShowPanel}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ToggleButton>
-                    <Button Content="🗑"   FontSize="11" ToolTip.Tip="{loc:Tr Viewed_ClearHistory}">
+
+                    <!-- Standard Atelier Display ▾ popover -->
+                    <Button CornerRadius="7" Padding="11,0" Height="32" MinHeight="32" FontSize="11"
+                            ToolTip.Tip="Display options (layout, card height, size, overlays)">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ctl:AppIcon Icon="GridView" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="Display ▾" FontSize="11" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <StackPanel Spacing="12" Width="244" Margin="4">
+                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsDefaultMode}">
+                                        <TextBlock Grid.Column="0" Text="Layout" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" Classes="segments">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Button Classes.segActive="{Binding IsGridView}"
+                                                        Command="{Binding SetGridViewCommand}" FontSize="11">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <ctl:AppIcon Icon="GridView" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{loc:Tr Gallery_Grid}" FontSize="11" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Classes.segActive="{Binding IsListView}"
+                                                        Command="{Binding SetListViewCommand}" FontSize="11">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <ctl:AppIcon Icon="ListView" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{loc:Tr Gallery_List}" FontSize="11" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowResultsGrid}">
+                                        <TextBlock Grid.Column="0" Text="Cards" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushSecondary}" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" Classes="segments">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Button Classes.segActive="{Binding IsFixedHeight}"
+                                                        Command="{Binding SetFixedHeightCommand}" FontSize="11"
+                                                        Content="{loc:Tr Gallery_Fixed}"/>
+                                                <Button Classes.segActive="{Binding IsNaturalHeight}"
+                                                        Command="{Binding SetNaturalHeightCommand}" FontSize="11"
+                                                        Content="{loc:Tr Gallery_Natural}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel Spacing="4" IsVisible="{Binding ShowResultsGrid}">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{loc:Tr Gallery_Size}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushSecondary}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding CardSize, StringFormat='{}{0} px'}" FontSize="11"
+                                                       Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                        </Grid>
+                                        <Slider Value="{Binding CardSize}" Minimum="100" Maximum="320"/>
+                                    </StackPanel>
+                                    <Rectangle Height="1" Fill="{DynamicResource Container1BorderBrush}"/>
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="OVERLAYS" FontSize="10" FontWeight="SemiBold" LetterSpacing="0.8"
+                                                   Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
+                                        <CheckBox IsChecked="{Binding ShowInfo}" FontSize="11">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <ctl:AppIcon Icon="Info" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{loc:Tr Gallery_Info}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <CheckBox IsChecked="{Binding ShowTags}" FontSize="11">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <ctl:AppIcon Icon="Tag" Tone="Slate" Size="12" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{loc:Tr Gallery_Tags}" FontSize="11" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <Button CornerRadius="7" Padding="9,0" Height="32" MinHeight="32" FontSize="11"
+                            ToolTip.Tip="{loc:Tr Viewed_ClearHistory}">
+                        <ctl:AppIcon Icon="Trash" Tone="Slate" Size="13"/>
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
                                 <MenuItem Header="{loc:Tr Viewed_PastHour}"  Command="{Binding ClearHistoryRangeCommand}" CommandParameter="hour"/>

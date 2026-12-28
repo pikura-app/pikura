@@ -14,29 +14,40 @@
         <vm:BatchDownloadViewModel/>
     </Design.DataContext>
 
+    <UserControl.Styles>
+        <Style Selector="TabControl > TabItem">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrushSecondary}"/>
+        </Style>
+        <Style Selector="TabControl > TabItem:selected">
+            <Setter Property="Foreground" Value="{DynamicResource DefaultForegroundBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Styles>
+
     <Grid RowDefinitions="Auto,*">
-        <!-- Header -->
-        <Border Grid.Row="0" Background="{DynamicResource Container1BackgroundBrush}"
+        <!-- Atelier Header -->
+        <Border Grid.Row="0" Classes="toolbar"
+                Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="16,10"
+                BorderThickness="0,0,0,1" Padding="14,8"
                 Margin="0,32,0,0">
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <!-- LEFT: Title -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBlock Text="{loc:Tr Nav_BatchDownload}" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <!-- CENTER: Spacer -->
                 <Border Grid.Column="1"/>
 
-                <!-- RIGHT: Queue button -->
                 <Button Grid.Column="2"
                         Command="{Binding OpenQueueCommand}"
-                          FontSize="12"
+                        CornerRadius="7" Padding="11,0" Height="32" MinHeight="32" FontSize="11"
                         ToolTip.Tip="{loc:Tr Queue_DownloadQueue}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ctl:AppIcon Icon="Copy" Size="16" VerticalAlignment="Center"/>
-                        <TextBlock Text="{loc:Tr Batch_Queue}" FontSize="12" VerticalAlignment="Center"/>
+                        <ctl:AppIcon Icon="Queue" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Tr Batch_Queue}" FontSize="11" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </Grid>

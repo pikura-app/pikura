@@ -84,34 +84,35 @@
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,*">
-        <!-- Header -->
-        <Border Grid.Row="0" Background="{DynamicResource Container1BackgroundBrush}"
+        <!-- Atelier Header -->
+        <Border Grid.Row="0" Classes="toolbar"
+                Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="16,10"
+                BorderThickness="0,0,0,1" Padding="14,8"
                 Margin="0,32,0,0">
             <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <ctl:AppIcon Icon="Queue" Size="24" VerticalAlignment="Center"/>
-                    <StackPanel Orientation="Vertical" Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="{loc:Tr Nav_Jobs}" FontWeight="SemiBold" FontSize="18"/>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <ctl:AppIcon Icon="Queue" Tone="Slate" Size="18" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Vertical" Spacing="1" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Tr Nav_Jobs}" FontWeight="SemiBold" FontSize="16"/>
                         <TextBlock Text="{loc:Tr History_ActiveAndCompletedDownloads}"
                                    FontSize="11" Foreground="{DynamicResource DefaultForegroundBrushTertiary}"/>
                     </StackPanel>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Button Command="{Binding RefreshCommand}"
-                             Padding="10,6" FontSize="12">
+                            CornerRadius="7" Padding="11,0" Height="32" MinHeight="32" FontSize="11">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr Common_Refresh}" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="Refresh" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr Common_Refresh}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding RetryAllFailedCommand}"
                             IsVisible="{Binding FailedJobs.Count}"
-                             Padding="10,6" FontSize="12" Classes="accent">
+                            CornerRadius="7" Padding="11,0" Height="32" MinHeight="32" FontSize="11" Classes="accent">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
-                            <TextBlock Text="{loc:Tr History_RetryAllFailed}" VerticalAlignment="Center"/>
+                            <ctl:AppIcon Icon="Refresh" Size="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:Tr History_RetryAllFailed}" FontSize="11" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -125,12 +126,12 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ctl:AppIcon Icon="Clock" Size="14" VerticalAlignment="Center"/>
+                        <ctl:AppIcon Icon="Clock" Tone="Slate" Size="13" VerticalAlignment="Center"/>
                         <TextBlock Text="{loc:Tr Settings_Active}" FontSize="12" VerticalAlignment="Center"/>
                         <Border Background="{DynamicResource Container3BackgroundBrush}"
                                 CornerRadius="8" Padding="5,1"
                                 IsVisible="{Binding ActiveJobs.Count}">
-                            <TextBlock Text="{Binding ActiveJobs.Count}" FontSize="11" Foreground="DodgerBlue"/>
+                            <TextBlock Text="{Binding ActiveJobs.Count}" FontSize="11" Foreground="#38BDF8"/>
                         </Border>
                     </StackPanel>
                 </TabItem.Header>

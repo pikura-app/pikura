@@ -8,24 +8,24 @@
 
     <Grid RowDefinitions="Auto,*,Auto">
 
-        <!-- Header -->
-        <Border Grid.Row="0"
+        <!-- Atelier Header -->
+        <Border Grid.Row="0" Classes="toolbar"
                 Background="{DynamicResource Container1BackgroundBrush}"
                 BorderBrush="{DynamicResource Container1BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="16,10">
+                BorderThickness="0,0,0,1" Padding="14,8">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <ctl:AppIcon Icon="Copy" Size="18" VerticalAlignment="Center"/>
+                    <ctl:AppIcon Icon="Queue" Tone="Slate" Size="16" VerticalAlignment="Center"/>
                     <TextBlock Text="{loc:Tr Queue_DownloadQueue}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="JobCountLabel" FontSize="12"
+                    <TextBlock x:Name="JobCountLabel" FontSize="11"
                                Foreground="{DynamicResource DefaultForegroundBrushTertiary}"
                                VerticalAlignment="Center"/>
                 </StackPanel>
-                <Button Grid.Column="1"  Padding="10,6" FontSize="12"
+                <Button Grid.Column="1" CornerRadius="7" Padding="10,0" Height="30" MinHeight="30" FontSize="11"
                         Click="OnRefresh">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ctl:AppIcon Icon="Refresh" Size="14" VerticalAlignment="Center"/>
-                        <TextBlock Text="{loc:Tr Common_Refresh}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <ctl:AppIcon Icon="Refresh" Tone="Slate" Size="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Tr Common_Refresh}" FontSize="11" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </Grid>

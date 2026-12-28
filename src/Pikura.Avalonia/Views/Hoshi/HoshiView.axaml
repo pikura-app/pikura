@@ -45,12 +45,13 @@
                 BorderBrush="{DynamicResource Container1BorderBrush}" BorderThickness="0,0,1,0">
             <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
                 <!-- header row: title + new + overflow -->
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="10,8,10,4">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="12,10,10,6">
                     <TextBlock Grid.Column="0" Text="{loc:Tr Hoshi_Sessions}" FontSize="13" FontWeight="SemiBold"
                                Foreground="{DynamicResource DefaultForegroundBrush}" VerticalAlignment="Center"/>
                     <Button Grid.Column="1" Name="NewSessionBtn" Content="{loc:Tr Hoshi_New}" Click="OnNewSessionClicked"
-                            FontSize="11" Padding="8,2" Margin="0,0,4,0"/>
-                    <Button Grid.Column="2" Name="SidebarOverflowBtn" Content="⋯" FontSize="13" Padding="6,0">
+                            CornerRadius="7" FontSize="11" Padding="10,0" Height="28" MinHeight="28" Margin="0,0,4,0"/>
+                    <Button Grid.Column="2" Name="SidebarOverflowBtn" Content="⋯" FontSize="13"
+                            CornerRadius="7" Padding="7,0" Height="28" MinHeight="28">
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
                                 <MenuItem Header="{loc:Tr Hoshi_Select}" Click="OnToggleSelectionMode"/>
@@ -201,18 +202,18 @@
 
         <!-- ══ Chat area ══ -->
         <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto">
-            <!-- Header: title + status dot + model + overflow menu -->
+            <!-- Header: title + Atelier sky status dot + model + overflow menu -->
             <Border Grid.Row="0" Background="{DynamicResource Container1BackgroundBrush}"
-                    BorderBrush="{DynamicResource Container1BorderBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+                    BorderBrush="{DynamicResource Container1BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
                 <Grid ColumnDefinitions="Auto,*,Auto">
                     <Ellipse Name="StatusDot" Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,8,0"
-                             Fill="{DynamicResource SystemAccentColor}"/>
+                             Fill="#38BDF8"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <TextBlock Name="SessionTitleLabel" Text="Hoshi 星" FontSize="15" FontWeight="SemiBold"/>
                         <TextBlock Name="StatusLabel" Text="{Binding StatusText}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center"/>
-                        <Button Content="{loc:Tr Viewer_Retry}" Command="{Binding RetryLastCommand}" FontSize="11" Padding="10,2"
-                                CornerRadius="6" VerticalAlignment="Center">
+                        <Button Content="{loc:Tr Viewer_Retry}" Command="{Binding RetryLastCommand}" FontSize="11" Padding="10,0"
+                                Height="28" MinHeight="28" CornerRadius="7" VerticalAlignment="Center">
                             <Button.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                                     <Binding Path="HasFailedPrompt"/>
@@ -220,8 +221,8 @@
                                 </MultiBinding>
                             </Button.IsVisible>
                         </Button>
-                        <ComboBox SelectedIndex="{Binding BackendIndex}" FontSize="11" Padding="6,2" MinHeight="24"
-                                  VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Hoshi_BackendTip}">
+                        <ComboBox SelectedIndex="{Binding BackendIndex}" FontSize="11" Padding="8,0" Height="28" MinHeight="28"
+                                  CornerRadius="7" VerticalAlignment="Center" ToolTip.Tip="{loc:Tr Hoshi_BackendTip}">
                             <ComboBoxItem Content="{loc:Tr Hoshi_BackendLocalShort}"/>
                             <ComboBoxItem Content="Claude"/>
                             <ComboBoxItem Content="ChatGPT"/>
@@ -230,7 +231,7 @@
                         <TextBlock Text="{Binding ActiveModelName}" FontSize="11"
                                    Foreground="{DynamicResource DefaultForegroundBrushTertiary}" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <Button Grid.Column="2" Content="⋯" FontSize="14" Padding="6,0">
+                    <Button Grid.Column="2" Content="⋯" FontSize="14" Padding="8,0" Height="28" MinHeight="28" CornerRadius="7">
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">
                                 <MenuItem Name="ToggleBtn" Header="{loc:Tr Hoshi_Enable}" Click="OnToggleClicked"/>
